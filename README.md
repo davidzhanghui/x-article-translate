@@ -1,0 +1,31 @@
+# x-article-translate
+
+X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三段式中文全文翻译归档库。
+
+直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、Mermaid 图表与关键词搜索）。
+
+## 已收录文章（8 篇）
+
+| 发布日期 | 中文标题 | 作者 | 网页阅读 |
+| :--- | :--- | :--- | :--- |
+| 2026-11-30 | 聪明人如何在未来 10 年赢得成功 | Hussain Ibarra (`@HussainIbarra`) | [打开 HTML](./how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant-zh.html) |
+| 2026-11-27 | 如果 P = NP 会发生什么？ | Dan Hollick (`@DanHollick`) | [打开 HTML](./what-happens-if-p-np/what-happens-if-p-np-zh.html) |
+| 2026-11-25 | 使用 Claude Code 高效交付的实战指南 | Addy Osmani (`@addyosmani`) | [打开 HTML](./a-practical-guide-to-shipping-with-claude-code/a-practical-guide-to-shipping-with-claude-code-zh.html) |
+| 2026-11-25 | Gemini 4 Neon 实战全课程：8 步组建 AI Agent 团队 | Movez (`@0xMovez`) | [打开 HTML](./gemini-4-neon-build-an-ai-agent-team-in-8-steps/gemini-4-neon-build-an-ai-agent-team-in-8-steps-zh.html) |
+| 2026-11-17 | Claude Code 团队如何思考「验证」 | Addy Osmani (`@addyosmani`) | [打开 HTML](./how-the-claude-code-team-thinks-about-verification/how-the-claude-code-team-thinks-about-verification-zh.html) |
+| 2026-10-26 | Claude Code 团队如何做代码审查 | Addy Osmani (`@addyosmani`) | [打开 HTML](./how-the-claude-code-team-does-code-review/how-the-claude-code-team-does-code-review-zh.html) |
+| 2026-10-26 | 留给软件工程师去解决的全新问题集 | Katelyn Lesse (`@katelyn_lesse`) | [打开 HTML](./the-new-set-of-problems-for-engineers-to-solve/the-new-set-of-problems-for-engineers-to-solve-zh.html) |
+| 2026-01-12 | 如何在一天之内彻底重塑你的人生 | DAN KOE (`@thedankoe`) | [打开 HTML](./how-to-fix-your-entire-life-in-1-day/how-to-fix-your-entire-life-in-1-day-zh.html) |
+
+## 目录结构
+
+每篇文章目录包含完整四件套 + 本地高清原图：
+
+```text
+<article-slug>/
+├── <article-slug>.md          # 英文完整原稿（本地图片引用）
+├── <article-slug>-zh.md       # 三段式中文研读文档（概要总结 + 全文翻译 + 评论总结）
+├── <article-slug>-zh.html     # 基于 md2html 渲染的离线可读网页版
+├── comments-summary.md        # 独立评论区洞察报告
+└── images/                    # 本地高清原图
+```

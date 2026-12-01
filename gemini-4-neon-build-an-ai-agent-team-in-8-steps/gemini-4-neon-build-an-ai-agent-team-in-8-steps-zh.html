@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Gemini 4 Neon 实战全课程：8 步用 Google 最强模型组建 AI Agent 团队</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-8-步构建-neon-团队全景图" class="lvl-3">1.3 方法论：8 步构建 Neon 团队全景图</a>
+        <a href="#1-4-深度启发与实操避坑" class="lvl-3">1.4 深度启发与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#gemini-4-neon-8-步用-google-最强模型搭建-ai-agent-团队-完整实战课" class="lvl-2">Gemini 4 Neon：8 步用 Google 最强模型搭建 AI Agent 团队（完整实战课）</a>
+        <a href="#全景地图-一支-neon-团队里谁干什么" class="lvl-2">全景地图：一支 Neon 团队里谁干什么</a>
+        <a href="#按任务类型挑选思考档位" class="lvl-2">按任务类型挑选思考档位</a>
+        <a href="#那次运行究竟发生了什么" class="lvl-2">那次运行究竟发生了什么</a>
+        <a href="#11-月-23-日重磅更新-工具可以直接返回视频" class="lvl-2">11 月 23 日重磅更新：工具可以直接返回视频</a>
+        <a href="#真实成本究竟是多少" class="lvl-2">真实成本究竟是多少</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#3-1-总体构成与作者答疑" class="lvl-3">3.1 总体构成与作者答疑</a>
+        <a href="#3-2-四大核心讨论亮点" class="lvl-3">3.2 四大核心讨论亮点</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">Gemini 4 Neon 实战全课程：8 步用 Google 最强模型组建 AI Agent 团队</h1>
+        <p class="doc-subtitle">这篇信息密度极高的实战全课程直指一个被 99% 用户忽略的真相：Gemini 4 Neon 并不是设计来单打独斗的聊天机器人，而是专为“团队总指挥（Orchestrator）”打造的模型——同一套权重，单跑在 SWE-sweep 上仅拿 12.8%，放进多 Agent 团队 Harness 里直接飙升至 39.0%（整整 3 倍）。文章用 8 个可一晚上配完的实操步骤 + 9 套即拷即用 Prom</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            gemini-4-neon-build-an-ai-agent-team-in-8-steps-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-11-25
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~35 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：Gemini 4 Neon: Build an AI Agent team with the best Google model in 8 Steps ( Full-course )</p>
+    <p><strong>作者</strong>：Movez (<code>@0xMovez</code>)</p>
+    <p><strong>发布时间</strong>：2026-11-25（<em>注：原文中嵌有 11-18 至 11-25 多条参考推文</em>）</p>
+    <p><strong>原文链接</strong>：https://x.com/0xMovez/status/2125577359269019791</p>
+    <p><strong>本地档案：</strong><a href="../index.html">← 返回文章目录首页</a> ｜ <a href="./gemini-4-neon-build-an-ai-agent-team-in-8-steps.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>这篇信息密度极高的实战全课程直指一个被 99% 用户忽略的真相：<strong>Gemini 4 Neon 并不是设计来单打独斗的聊天机器人，而是专为“团队总指挥（Orchestrator）”打造的模型</strong>——同一套权重，单跑在 SWE-sweep 上仅拿 <strong>12.8%</strong>，放进多 Agent 团队 Harness 里直接飙升至 <strong>39.0%</strong>（整整 3 倍）。文章用 <strong>8 个可一晚上配完的实操步骤 + 9 套即拷即用 Prompt + 真实成本账单</strong>，手把手教你把 Neon 组装成完整的 AI 研发与动效制作团队。</p>
+
+<hr>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>提示词工程已经演进为“团队排兵布阵（Staffing）”</strong>：用好 Neon 不再是抠一句绝妙的 prompt，而是写好一份组织架构图——<strong>让 Neon 做决策、让 Hydrogen 敲代码、让“陌生模型”做验收</strong>（<em>Let Neon decide. Let Hydrogen type. Let a stranger check.</em>）。</li>
+  <li><strong>最关键的开关不是 Prompt，而是选中 <code>Orchestrator</code> 模式</strong>：在一个会话里同时驱动两个模型——<strong>Neon (High)</strong> 负责读仓库、拆计划、卡壳纠偏与最终签收；价格仅一半的 <strong>Hydrogen</strong> 负责批量执行和敲代码，空闲待命零 Token 消耗。</li>
+  <li><strong>Thinking Level 按任务选档，警惕 <code>xhigh</code> 成本陡增与反噬</strong>：Neon 取消了旧版 <code>thinking_budget</code> 和 <code>MINIMAL</code>（传了直接报 HTTP 400），改用 <code>low / medium / high / xhigh</code> 四档；相对 <code>low</code> 的单任务成本曲线为 <strong>1x / 2.5x / 5x / 8.6x</strong>。从 <code>high</code> 升到 <code>xhigh</code> 贵约 72%，但提升有限甚至在部分基准上倒退，因此日常一律以 <strong>High</strong> 起步，仅在架构、深挖 Bug 和评测时启用 <code>xhigh</code>。</li>
+  <li><strong>“只读 + 异构模型 + 必须贴命令输出”的 Verifier 是整个团队的灵魂</strong>：单聊模型经常自信地胡说八道，而独立的只读 Verifier 强制校验每个文件路径、1-based 行号并亲手重跑测试（贴最后 20 行输出），换用不同模型还能避免共享同源盲区。</li>
+  <li><strong>跨厂商混搭 + 原生多模态工具流打破单工具边界</strong>：在 <strong>T3 Code</strong> 中可并行调用 Claude Code、Codex 与 Antigravity；而开源单文件 <strong><code>gemini-api</code> CLI</strong>（纯 Go、零依赖）加上 11 月 23 日新发布的 <strong>Function Result 原生视频/音频/文档回传</strong>，让 Claude Code/Codex 也能一行命令调用 Gemini Deep Research、生图/生视频/TTS/音乐，并让 Neon 直接“看录像修 UI Bug”。</li>
+  <li><strong>单 Token 标价会骗人，必须看“单任务总成本”</strong>：Neon API 标价虽低（$3/$15 per 1M），但因为极爱思考（SimpleBench 平均输出 2,385 tokens vs Opus 5.5 的 575 tokens），单次完整跑分反而比 Opus 5.5 更贵；正确省钱法是把 <code>AGENTS.md</code> 与稳定 brief 放顶部吃满 <strong>95% 隐式缓存折扣</strong>（≥4,096 tokens 自动触发），规划/审查用 Neon High，大量代码生成交给 Hydrogen。</li>
+</ol>
+
+<hr>
+
+<h3 id="1-3-方法论-8-步构建-neon-团队全景图">1.3 方法论：8 步构建 Neon 团队全景图</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart TD
+    S1[&quot;01. 选入口与安装&lt;br/&gt;Antigravity App / agy CLI（订阅或 API Key）/ T3 Code&quot;] --&gt; S2[&quot;02. 设定大脑与思考档位&lt;br/&gt;选 Orchestrator · Neon High（+ Hydrogen 执行）&lt;br/&gt;日常用 High，架构/深调试才用 xhigh&quot;]
+    S2 --&gt; S3[&quot;03. 把团队规则写进 .agents/&lt;br/&gt;AGENTS.md（权限边界 + Done 标准）&lt;br/&gt;+ .agents/agents/verifier.md（只读校验器）&quot;]
+    S3 --&gt; S4[&quot;04. 跑通首个 /swarm&lt;br/&gt;先只读审计（验证路径/行号）→ 再分轨写代码&lt;br/&gt;Verifier 强制使用不同模型&quot;]
+    S4 --&gt; S5[&quot;05. T3 Code 跨厂混编&lt;br/&gt;Neon 规划/审查/文案 + 别家实现 + 第三方扮演用户&quot;]
+    S5 --&gt; S6[&quot;06. 全员接入 gemini-api CLI&lt;br/&gt;任何 shell Agent 一行调 Deep Research &amp; 音视频&lt;br/&gt;工具结果原生回传 mp4/音频/文档&quot;]
+    S6 --&gt; S7[&quot;07. 用 ADK 2.0 工程化上线&lt;br/&gt;Interactions API / Workflow 图部署至 Cloud Run&quot;]
+    S7 --&gt; S8[&quot;08. 扩展为代码驱动动效工作室&lt;br/&gt;单文件 Canvas/Three.js + window.seek(t) + TTS/配乐 + Verifier 卡节拍&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<hr>
+
+<h3 id="1-4-深度启发与实操避坑">1.4 深度启发与实操避坑</h3>
+
+<ol>
+  <li><strong>一晚 105 分钟上手路线极佳</strong>：15 分钟安装选 Orchestrator → 10 分钟跑代码库地图 → 25 分钟写 <code>AGENTS.md</code> 和 <code>verifier.md</code> → 30 分钟跑只读 <code>/swarm</code> 审计 → 15 分钟装 <code>gemini-api</code> 跑竞品 Deep Research → 10 分钟跑第一个异构校验写代码 <code>/swarm</code>。</li>
+  <li><strong>代码化动效视频的可验证范式</strong>：通过暴露 <code>window.seek(t)</code>，用 Playwright 60fps 逐帧渲染再经 ffmpeg 合成，把原本主观的“做视频”变成了可量化检验（时长误差 ±0.2s、切镜踩节拍、色值严格限定、音频峰值 &lt; -1 dBFS）的工程流水线。</li>
+  <li><strong>评论区重磅避坑补充</strong>：<strong>切勿把 Google AI Pro/Ultra 订阅制额度接到 Pi / OMP 等第三方非官方 harness 里跑 Neon</strong>，社区已出现多起封号案例；若需通过第三方或 Workspace 账号使用，请走正规付费 Gemini API Key 或官方支持接入方式。</li>
+</ol>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="gemini-4-neon-8-步用-google-最强模型搭建-ai-agent-团队-完整实战课">Gemini 4 Neon：8 步用 Google 最强模型搭建 AI Agent 团队（完整实战课）</h2>
+
+<p><strong>Gemini 4 Neon 是本月最被低估的 AI 模型，而 99% 的人只发挥出了它三分之一的功力：</strong></p>
+
+<ul>
+  <li>其中一半人在聊天窗口里试了一下，拿到个还凑合的回答，转身就回 Claude 去了；</li>
+  <li>另一半人开着 <code>xhigh</code> 单枪匹马猛跑，结果午饭还没吃，额度就烧光了。</li>
+</ul>
+
+<p><strong>Google 于 11 月 18 日发布了这款模型：</strong></p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="方形资料图片" loading="lazy">
+  <figcaption>Google AI（<code>@GoogleAI</code>，11 月 19 日）：认识一下 Gemini 4 Neon —— 我们的最新模型，在复杂软件工程、知识工作与科研工作流中兼具前沿级智能与极速端到端任务完成能力……（3,345 赞 · 405 万浏览）</figcaption>
+</figure>
+
+<blockquote>
+  <p>进入硬核干货前，欢迎关注我的 Substack 获取更多深度内容：<a href="https://substack.com/@0xmovez" target="_blank" rel="noopener noreferrer">substack.com/@0xmovez</a></p>
+</blockquote>
+
+<p>如果你以为 Neon 只是 Google 用来对标 Opus 的便宜平替，你绝不是一个人——我一开始也是这么想的。</p>
+
+<p>但 Neon 压根不是为了当聊天机器人而生的。Google 造它是为了<strong>当一支团队的老板</strong>：规划任务、分派工作、检查验收、拍板签字。</p>
+
+<p>Google 官方自己的评测数据就是明证：同一个模型，单跑在 SWE-sweep 上只拿 <strong>12.8%</strong>，放进它的团队 Harness 里则飙升到 <strong>39.0%</strong>。<strong>同一套权重，3 倍的结果。</strong></p>
+
+<p>Theo 就是按这种方式跑的：在不到 <strong>10 小时</strong>里，他的 Neon 蜂群（swarm）干翻了另一个模型苦追 7 天多才刷出的纪录——产出了体积缩小 <strong>5.95 倍</strong>的二进制文件，以及提速 <strong>48.6%</strong> 的测试套件。</p>
+
+<p><strong>在这篇文章里，我会手把手展示如何一步步做到：</strong></p>
+
+<ul>
+  <li>获取 Neon 的 4 种途径，包括 $19.99/月订阅方案，以及面向 Workspace 账号的 API Key 路线</li>
+  <li>Orchestrator（编排器）核心设置：让 Neon 与成本仅一半的 Worker 模型搭档协作</li>
+  <li>把整支 AI 团队写进一个文件夹：规划师（planner）、执行者（workers）、验收官（verifier）</li>
+  <li>一套实战 <code>/swarm</code> 提示词：它的验收官在交付前亲手拦下了 2 条错误结论</li>
+  <li>把 Gemini 最新工具（11 月 23 日刚上线：支持视频、音频和文档作为工具返回值）接入 Claude Code 和 Codex</li>
+  <li>用 ADK 将同一支团队代码化上线，并在其上搭建一座动效设计工作室</li>
+  <li><strong>9 套即拷即用的实战 Prompt</strong></li>
+</ul>
+
+<p>只需一个晚上的配置时间。赶紧收藏，你一定会反复回来翻它。</p>
+
+<h2 id="全景地图-一支-neon-团队里谁干什么">全景地图：一支 Neon 团队里谁干什么</h2>
+
+<p>Google 官方发布博文用一句话概括了这套预期架构：<strong>一个反应快、判断力强的 Orchestrator，指挥一群并行工作的 Hydrogen 子 Agent。</strong></p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+  <figcaption>完整团队架构图。编号对应一次完整运行：输入指令 (1) → 派发任务简报 (2) → Worker 向 Verifier 汇报 (3) → 按需调用工具 (4) → 输出经验证的结果 (5) → 返回给你 (6)。</figcaption>
+</figure>
+
+<p>以下是各个席位的分工：</p>
+
+<ul>
+  <li><strong>Gemini 4 Neon (High)</strong> —— 通读代码库、撰写任务简报、在 Worker 卡壳时修正计划、最终签收。</li>
+  <li><strong>Gemini 4 Hydrogen</strong> —— 每人负责一项边界清晰的任务、拥有独立工作区副本，在被 <code>@</code> 提及前处于零消耗休眠状态。</li>
+  <li><strong>独立异构模型 + 全新上下文（Verifier）</strong> —— 核查每一个路径、行号和测试结论。必须换用不同模型，避免与 Worker 共享同样的思维盲区。</li>
+  <li><strong><code>gemini-api</code> CLI</strong> —— Deep Research、生图、生视频、语音合成、音乐生成。只要能跑 shell 的任何 Agent 都能调用它。</li>
+</ul>
+
+<p><strong>01. 安装并选好你的主入口</strong></p>
+
+<p><strong>Neon 通过四扇门抵达你手中，选哪扇门决定了你的付费方式：</strong></p>
+
+<ul>
+  <li><strong>Antigravity 桌面应用</strong>与 <strong><code>agy</code> CLI</strong> 走你的 Google AI Pro 或 Ultra 订阅额度。</li>
+  <li><strong>T3 Code</strong> 通过 ACP 驱动同一套 Antigravity 运行时，因此同样消耗你的订阅额度。</li>
+  <li><strong>Gemini API</strong> 与 <strong>ADK</strong> 则按 Token 计费。</li>
+</ul>
+
+<p>现在先挑一个主入口用起来，日后随时可以叠加其他入口，无需任何返工——因为它们全部共用同一套 <code>.agents/</code> 目录和 <code>AGENTS.md</code>。</p>
+
+<blockquote>
+  <p>方案 A · Antigravity 桌面应用或 CLI（订阅制）：</p>
+</blockquote>
+
+<p>桌面应用是直观观察 <code>/swarm</code> 看板最轻松的地方；而 CLI 则是你在服务器或 SSH 环境下的不二之选。</p>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+  <figcaption>安装、版本检查，以及选中 Orchestrator 后的会话头部界面（基于 Antigravity CLI 官方文档）。</figcaption>
+</figure>
+
+<p>无论选哪种，先把 CLI 装上，只需两分钟：</p>
+
+<pre><code class="language-bash"># macOS / Linux（安装至 ~/.local/bin/agy）
+curl -fsSL https://antigravity.google/cli/install.sh | bash
+
+# Windows PowerShell
+irm https://antigravity.google/cli/install.ps1 | iex
+
+# 检查版本并启动
+agy --version
+agy</code></pre>
+
+<p>在桌面应用中：点击 <strong>New Project → Add Folder → Create</strong>，然后选择 <strong>Local</strong> 或 <strong>New worktree</strong> 模式。首次启动时它会提示：</p>
+
+<p><strong>Bring over my setup from other Agentic Developer Tools</strong>（从其他 Agent 开发工具迁移配置）。如果你在 Claude Code、Codex、Cursor 或 Gemini CLI 里已经配好了 MCP Server、Skills 或规则文件，直接选“是”即可一键导入，省得手动拷文件。</p>
+
+<blockquote>
+  <p>方案 B · 用 API Key 替代订阅制</p>
+</blockquote>
+
+<p>如果你使用的是无法购买个人 AI Pro 订阅的 Google Workspace 账号（正是下面 Richie 撞上的那堵墙），可以直接让 CLI 跑在付费 Gemini API Key 上。</p>
+
+<p>把下面这行放进 <code>~/.gemini/antigravity-cli/settings.json</code>：</p>
+
+<pre><code class="language-json">{ &quot;modelProvider&quot;: &quot;gemini&quot; }</code></pre>
+
+<pre><code class="language-bash">export GEMINI_API_KEY=&quot;your-key&quot;
+agy   # 此时会话顶部应显示 &quot;Gemini API key&quot;</code></pre>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+  <figcaption>Richie（<code>@richiemcilroy</code>，11 月 24 日）提问在 T3 Code 里用 Gemini 4 Neon 额度性价比最高的接入方式，以及此前在 Google Workspace 账号下遇到的购买障碍（36 赞 · 9,746 浏览）。</figcaption>
+</figure>
+
+<blockquote>
+  <p>方案 C · T3 Code（在一个窗口里集齐各家实验室模型）</p>
+</blockquote>
+
+<p>第 5 步会详细展开。</p>
+
+<p>如果 T3 Code 已经是你的主力工具，直接从这里起步：<strong>Settings → Providers → Antigravity</strong>，安装运行时并登录。Neon 就会和你的 Claude、GPT 席位并排出现在同一个模型列表中。</p>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
+</figure>
+
+<p>在 Antigravity 中，Neon 正面向付费 Google AI Pro 和 Ultra 订阅用户（以及通过 Gemini for Business 接入的企业用户）推送。</p>
+
+<p>不过 <strong><code>/swarm</code> 本身对所有套餐开放</strong>——哪怕你目前在免费版，也能先用你可见的模型练熟整套工作流，等升级后再把 Orchestrator 切到 Neon 即可。</p>
+
+<p><strong>02. 设定大脑：Orchestrator 与思考档位（Thinking Levels）</strong></p>
+
+<p><strong>全篇最重要的一项设置并不是什么提示词，而是在模型选择器里选定 “Orchestrator”。</strong></p>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
+</figure>
+
+<p>Orchestrator 在单个会话里协同运行两个模型：<strong>Neon 当规划师（planner），Hydrogen 当执行者（executor）</strong>。一旦 Hydrogen 遇到阻力卡壳，它会把控制权交回给 Neon，由 Neon 查验现场、修复计划后再继续推进。</p>
+
+<p>这样一来，你在关键决策上享受 Neon 的判断力，而在海量敲代码环节只付 Hydrogen 的低廉价格。</p>
+
+<p><strong>选定搭档组合：</strong></p>
+
+<ol>
+  <li>点开输入框下方的模型选择器，选中 <strong>Orchestrator · Gemini 4 Neon High</strong>。</li>
+  <li>如需更换搭档，进入 <strong>Settings → Models → Orchestrator Settings</strong>。规划师可选 Gemini 4 Neon（默认）、Carbon、Argon 和 Claude Opus 5.5；执行者可选 Gemini 4 Hydrogen（默认）和 Claude Sonnet 5.5。</li>
+  <li>第一周保持默认即可。只有面对跨多天的超长周期工程时，才考虑把规划师换成 Carbon。</li>
+</ol>
+
+<h2 id="按任务类型挑选思考档位">按任务类型挑选思考档位</h2>
+
+<p>Neon 提供四个思考档位：<code>low</code>、<code>medium</code>、<code>high</code>（默认）和 <code>xhigh</code>。</p>
+
+<p>旧版参数已经彻底作废：向 API 发送 <code>thinking_budget</code> 或 <code>MINIMAL</code> 会直接返回 HTTP 400 错误，所以从 Gemini 3.x 迁移代码时务必把它们删干净。</p>
+
+<figure>
+  <img src="./images/figure-07.png" alt="Figure 7" loading="lazy">
+</figure>
+
+<p>成本曲线比你想象的陡峭得多。Adam Holter 测算四档相对 <code>low</code> 的单任务成本倍数为：<strong>1x、2.5x、5x 和 8.6x</strong>。</p>
+
+<p>从 <code>high</code> 切到 <code>xhigh</code>，单任务成本暴涨约 <strong>72%</strong>，换来的仅是 Terminal-Bench Science +4.3、FrontierCode +1.1、AutomationBench +0.1——而且在 GDP.pdf 上甚至<strong>倒退了 5.4 分</strong>。</p>
+
+<p>Google DeepMind 的 Philipp Schmid 给出了我日常沿用的选档准则：</p>
+
+<figure>
+  <img src="./images/figure-08.jpg" alt="Figure 8" loading="lazy">
+  <figcaption>Philipp Schmid（<code>@_philschmid</code>，11 月 23 日）：Gemini 4 Neon 思考档位建议 —— Medium：有人实时互动的快速来回；High：写代码与 Agent 日常主力；xHigh：架构设计、深度调试与复杂推理。一律从 High 起步，把 xhigh 留给评测、调试、测试与长程任务。（1,515 赞 · 8.7 万浏览）</figcaption>
+</figure>
+
+<p><strong>03. 把你的团队写进 <code>.agents/</code> 目录</strong></p>
+
+<p>没有书面规则的蜂群，每次运行都得重新摸索一遍你的代码库。Antigravity 会在任何 Agent 启动前读取一组固定文件，所以这里才是你 AI 团队真正安家的地方。</p>
+
+<p>它会从仓库根目录及上级目录加载 <code>AGENTS.md</code> 和 <code>GEMINI.md</code>，并读取 <code>.agents/</code> 里的所有配置；个人全局默认配置则放在 <code>~/.gemini/config/</code>。</p>
+
+<blockquote>
+  <p>目录结构：</p>
+</blockquote>
+
+<pre><code class="language-text">your-repo/
+├── AGENTS.md                 # 共享规范：所有 Agent、所有工具通用
+├── GEMINI.md                 # Gemini 专属补充（可选）
+└── .agents/
+    ├── agents/               # 自定义子 Agent，每个一个 .md
+    │   ├── planner.md
+    │   ├── implementer.md
+    │   ├── verifier.md
+    │   └── motion-designer.md
+    ├── rules/*.md
+    ├── skills/&lt;name&gt;/SKILL.md
+    ├── hooks.json
+    └── mcp_config.json</code></pre>
+
+<p>Antigravity 扫描深度为一层；如果某个子 Agent 需要配套辅助文件，也可以放在 <code>.agents/agents/&lt;name&gt;/agent.md</code>。</p>
+
+<blockquote>
+  <p><strong><code>AGENTS.md</code>：按“给蜂群看”而不是“给个人看”的方式来写</strong></p>
+</blockquote>
+
+<p>蜂群在公告板上发布的任务简报包含三段式结构：<strong>Worker 负责什么、严禁触碰什么、做到什么算完成</strong>。</p>
+
+<p>把你的仓库规范也写成完全相同的结构，每一份简报都会自动继承它们：</p>
+
+<pre><code class="language-markdown"># AGENTS.md
+
+## Project
+&lt;用一段话说明这个仓库是什么、技术栈、如何运行&gt;
+
+## Commands (agents may run these without asking)
+- install: pnpm install
+- test: pnpm test
+- typecheck: pnpm tsc --noEmit
+- lint: pnpm lint
+
+## Ownership
+- app/(marketing)/  → 仅限落地页工作
+- content/          → 仅限文案，Markdown 格式
+- lib/billing/      → 未经 @verifier 签字任何人不得修改
+
+## Done means
+- 测试和类型检查全部通过
+- 报告中的每一项断言都必须附带仓库相对路径 + 从 1 开始的行号
+- 提交 &quot;@verifier [done]&quot; 并附 15 行以内的摘要
+
+## Never
+- 严禁 push、deploy 或触碰 .env* 文件
+- 严禁重写归属路径之外的文件
+- 严禁编造数字：未实测的数据一律标明 &quot;not measured&quot;</code></pre>
+
+<blockquote>
+  <p><strong>自定义子 Agent</strong></p>
+</blockquote>
+
+<p>每个文件由 YAML frontmatter 加一段系统提示词构成，仅 <code>name</code> 和 <code>description</code> 为必填项。</p>
+
+<p>下面是我自己用的 <strong>Verifier（验收官）</strong>——它是整套配置里最值回票价的一个：</p>
+
+<pre><code class="language-markdown">---
+name: verifier
+description: Read-only reviewer. Checks every path, line number and test claim in worker reports before anything is accepted.
+tools: [view_file, grep_search, find_by_name, run_command]
+model: pro
+commandExecutionPolicy: sandbox
+skills: [skills/test-runner]
+---
+You review, you never edit.
+For each report you receive:
+1. Open every file path cited. If a path or 1-based line number is wrong, reply to the author with the exact mismatch.
+2. Re-run the commands the worker claims passed (test, typecheck). Paste the last 20 lines of output.
+3. Flag any number that has no command or file behind it.
+Only post &quot;[accepted]&quot; when all three hold. Otherwise post &quot;[rejected]&quot; with a numbered list of fixes.</code></pre>
+
+<p>其他值得了解的字段包括：<code>mainAgent</code> 与 <code>subagent</code>（定义允许使用的位置）、<code>mcpServers</code>，以及 <code>commandExecutionPolicy</code>（可选 <code>off</code>、<code>auto</code>、<code>eager</code> 或默认的 <code>sandbox</code>）。在真正信任 Worker 之前，一律保持 <code>sandbox</code>。</p>
+
+<figure>
+  <img src="./images/figure-09.jpg" alt="Figure 9" loading="lazy">
+</figure>
+
+<p>打开侧边栏的 <strong>Customizations</strong>，你的四个 Agent 就会出现在 Agents 列表下。在对话框里输入 <code>@verifier check README.md</code>，它就会在自己独立的上下文里作答。</p>
+
+<p><strong>04. 跑通你的第一个带验证的 <code>/swarm</code></strong></p>
+
+<p><strong>输入 <code>/swarm</code>，按 Tab，然后把任务按“并行分轨 + 一个验收官”的方式描述出来。</strong> 此时你的主对话就变成了 <code>@coordinator</code>。</p>
+
+<figure>
+  <img src="./images/figure-10.jpg" alt="Figure 10" loading="lazy">
+</figure>
+
+<p>它会花一分钟左右探查仓库，派生出带名字的各个 Worker，并在共享看板上公开发布各自的任务简报。处于待命状态的 Worker <strong>不消耗任何 Token</strong>。你只需盯着这一块看板，再也不用在十二个聊天标签页之间切来切去。</p>
+
+<figure>
+  <img src="./images/figure-11.jpg" alt="Figure 11" loading="lazy">
+  <figcaption>Kevin Hou（<code>@kevinhou22</code>，11 月 24 日）：如果你还没试过用 Neon + Orchestrator 跑 <code>/swarm</code>，那你可错过了；额度刚重置，正是试水的绝佳时机。（1,661 赞 · 13 万浏览）</figcaption>
+</figure>
+
+<p><strong>你的第一个 swarm，千万别让它改任何代码。</strong></p>
+
+<p>下面是 Flavio Copes 听了 Kevin Hou 推荐后，在自己网站上跑的原版提示词——它是绝佳模板，因为明确写清了目标文件、输出格式和验收官职责：</p>
+
+<pre><code class="language-text">/swarm Audit three areas of flaviocopes.com with separate read-only workers:
+(1) scripts/check-internal-links.mjs and recent drafts for broken internal links,
+(2) scripts/audit-images.mjs and public/images/ for oversized or unused assets,
+(3) scripts/build-site.mjs and package.json for the biggest build-time bottlenecks.
+Have a verifier cross-check every reported file path and line number,
+then post one ranked summary on the board.</code></pre>
+
+<p>把里面换成你自己的三个审计方向，但保留骨架：<strong>带编号的独立轨道、只读模式、验收官逐条核查路径和行号、最终汇总成一份排序简报</strong>。</p>
+
+<figure>
+  <img src="./images/figure-12.jpg" alt="Figure 12" loading="lazy">
+</figure>
+
+<h2 id="那次运行究竟发生了什么">那次运行究竟发生了什么</h2>
+
+<p>系统派生出 5 名成员：<code>@links-auditor</code>、<code>@images-auditor</code>、<code>@build-auditor</code>、<code>@verifier</code> 和 <code>@monitor</code>，全部跑在 <code>gemini-4-hydrogen</code> 上。</p>
+
+<p>Worker 们陆续汇报结果。紧接着，<strong>Verifier 在第 7 号报告里揪出了两条错误断言</strong>。9 分 42 秒后，<code>@links-auditor</code> 提交了修正后的报告，Verifier 核验签收，随后 Coordinator 作为第 14 号帖子发布了最终的 10 项优先级汇总。</p>
+
+<figure>
+  <img src="./images/figure-13.jpg" alt="Figure 13" loading="lazy">
+</figure>
+
+<p>揪出的全是实打实的真问题：233 MiB 的闲置或被遮蔽静态资源、一个漏掉了 3,646 张图中 3,021 张的图片审计脚本、一个对 79 个付费应用视而不见的断链检查器，以及在大约 8,721 个产物上仅以并发度 2 慢吞吞跑着的构建脚本。</p>
+
+<figure>
+  <img src="./images/figure-14.jpg" alt="Figure 14" loading="lazy">
+</figure>
+
+<p>换作普通单窗口聊天，模型八成会自信满满地把前面那两条错误结论直接交差，根本不会回头核查。</p>
+
+<blockquote>
+  <p>接着，再放手让它写代码</p>
+</blockquote>
+
+<p>一旦只读审计跑顺了，就可以下放修改权限。以下是改编自 Antigravity 官方文档的两条实用 Prompt：</p>
+
+<pre><code class="language-text">/swarm Add input validation to the three API handlers in src/routes/users.ts,
+src/routes/orders.ts and src/routes/products.ts. Give each handler its own worker,
+add tests next to each handler, and have a verifier run npm test when they finish.</code></pre>
+
+<pre><code class="language-text">/swarm Add retry with exponential backoff to the HTTP client in pkg/httpclient
+and the webhook sender in pkg/webhooks. Run the verifier on a different model
+than the workers, and have it check for race conditions and run go test -race ./...</code></pre>
+
+<p>第二段里那句<strong>“让 Verifier 跑在和 Worker 不同的模型上”</strong>至关重要。默认情况下 Worker 与你的主对话使用同一模型；显式指定异构模型做 Verifier，才能获得一份<strong>不与 Worker 共享盲区</strong>的第二意见。</p>
+
+<p><strong>05. 在 T3 Code 里混编各家实验室模型</strong></p>
+
+<p>我见过的最顶级 Neon 工作流，<strong>从不拿 Neon 干所有活</strong>——而是把它安排在它最擅长的席位，把其余环节交给其他实验室的模型，且各自走各自的原生订阅。</p>
+
+<p>T3 Code 让这件事变得轻而易举，因为它把各家原生 Harness 并排跑在一起：Claude Code、Codex，以及现在通过官方 ACP Agent（t3dotgg 的 PR #9348）接入的 Antigravity。</p>
+
+<figure>
+  <img src="./images/figure-15.jpg" alt="Figure 15" loading="lazy">
+  <figcaption>Theo - t3.gg（<code>@theo</code>，11 月 19 日）：又一款意外好用的新模型发布，真庆幸自己在用 T3 Code —— Fable 主导实现、GPT-6.2 Astra 当试玩测试员、Gemini 4 Neon 专职文案写作，全部走各自的原生 Harness 与订阅。（3,991 赞 · 21 万浏览）</figcaption>
+</figure>
+
+<p>Theo 的“选角”极其讲究。Neon 文笔出色，而且非常听从<strong>负面约束指令（negative instructions）</strong>——他专门测试过让 Neon 忽略某个 Skill 里的写作风格，它照做无误。</p>
+
+<p>在代码审查实测中，Neon 交出了 <strong>21 条有效发现、5 条次要建议、0 条错误</strong>；但在纯架构问答上，72 条断言里错了 10 条。于是他的分工清晰无比：<strong>Neon 负责写文档与审代码，另一家模型主导开发实现，第三家模型扮演真实用户挑刺</strong>。</p>
+
+<p>而且不只在 T3 Code，Neon 也在把其他编辑器的重度用户吸引过来：</p>
+
+<figure>
+  <img src="./images/figure-16.jpg" alt="Figure 16" loading="lazy">
+  <figcaption>lauren（<code>@poteto</code>，11 月 25 日）：从没想过自己会这么说，但我现在在 Cursor 里主力日用 Gemini Neon，它确实是个好模型。（1.8 万赞 · 99 万浏览）</figcaption>
+</figure>
+
+<blockquote>
+  <p>在 T3 Code 中接入 Antigravity：</p>
+</blockquote>
+
+<ol>
+  <li>进入 <strong>Settings → Providers</strong>，开启 <strong>Antigravity</strong>，点击安装运行时（需 Antigravity 1.5+，推荐 1.5.12，体积约 1.25 GiB）。</li>
+  <li>通过四种方式之一登录：Google 账号、Gemini Enterprise、Gemini API Key 或 Agent Platform（Vertex）。无法购买个人 AI Pro 的 Workspace 用户应走 API Key 或企业版路线。</li>
+  <li>在模型列表中选中 Gemini 4 Neon，思考档位选择器就紧挨在旁边。</li>
+  <li>原生命令直接透传：<code>/plan</code>、<code>/compact</code>、<code>/goal</code>。Skills 自动从 <code>.agents/skills</code> 加载——与第 3 步完全共用同一目录。</li>
+</ol>
+
+<figure>
+  <img src="./images/figure-17.jpg" alt="Figure 17" loading="lazy">
+</figure>
+
+<blockquote>
+  <p>一套实测好用的“跨厂选角表”：</p>
+</blockquote>
+
+<ul>
+  <li><strong>规划师与代码审查官</strong>：Neon High。判断力强、表达清晰，且便宜到每个 PR 都跑得起。</li>
+  <li><strong>大规模代码实现</strong>：通过 Orchestrator 交给 Hydrogen，或者用你已经付费的 Claude 席位。</li>
+  <li><strong>用户体验测试员（Playtester）</strong>：彻底换另一家实验室的模型，且<strong>绝不让它提前看设计方案</strong>。</li>
+  <li><strong>3D 与重 Shader 任务</strong>：不要只靠 Neon 单挑。Theo 指出其 3D 输出偏弱，那些惊艳的蜂群演示背后往往有人类明确指定的视觉规范。</li>
+</ul>
+
+<p>Theo 自己的配置经历，就是“团队化”理念的最好注脚：他让 Neon 在自己的 Windows 机器上配好带认证的 Antigravity、在 T3 Code 里验证跑通，并去通知另一个对话线程——全程只用了 <strong>8 分钟</strong>。顺手它还揪出 T3 Code 的 Antigravity 适配器存在丢弃 <code>html_render</code> 帧的 Bug，自己绕过问题并提了个 PR。</p>
+
+<p><strong>06. 让你的每一个 Agent 都能调用 Gemini 工具箱</strong></p>
+
+<p><strong>过去 72 小时发布的两个东西，彻底改写了 Neon 团队的能力边界：</strong></p>
+
+<p>11 月 23 日，Gemini API 正式支持将<strong>视频、音频和文档作为 Function Calling 的工具返回值</strong>；11 月 24 日，Google 开源的 <strong><code>gemini-api</code> CLI</strong> 刷爆全网——现在你的 Claude Code 或 Codex 也能直接在 shell 里一键调用整套 Gemini 多媒体栈。</p>
+
+<figure>
+  <img src="./images/figure-18.jpg" alt="Figure 18" loading="lazy">
+  <figcaption>青山（<code>@lbang_2580</code>，11 月 24 日）介绍谷歌开源纯 Go 零依赖单文件 <code>gemini-api-cli</code>：让 Claude Code、Codex 一行命令调 Gemini 生图、啃 PDF、后台跑调研，无需切窗口重讲上下文。（4,617 赞 · 48 万浏览）</figcaption>
+</figure>
+
+<p>那条推文的标题虽然有点夸张，却戳中了关键：并不是要告别 Antigravity，而是你团队里属于 Gemini 的那一半能力，再也不必被锁死在 Antigravity 内部了。</p>
+
+<blockquote>
+  <p>安装 <code>gemini-api</code>（v0.5.0，11 月 20 日版）：</p>
+</blockquote>
+
+<pre><code class="language-bash"># macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/google-gemini/gemini-api-cli/main/scripts/install.sh | bash
+# Windows PowerShell
+iwr -useb https://raw.githubusercontent.com/google-gemini/gemini-api-cli/main/scripts/install.ps1 | iex
+# 或通过 Go 安装
+go install github.com/google-gemini/gemini-api-cli/cmd/gemini-api@latest
+
+# 将密钥存入系统钥匙串并自检
+gemini-api configure --api-key &quot;YOUR_API_KEY&quot;
+gemini-api whoami
+gemini-api generate &quot;Hello from my agent&quot; --dry-run</code></pre>
+
+<blockquote>
+  <p>告诉你的 Agent 它拥有这件武器：</p>
+</blockquote>
+
+<p>把 README 里的这段指令直接粘贴进 <code>AGENTS.md</code>、<code>CLAUDE.md</code> 或 <code>.cursorrules</code>：</p>
+
+<pre><code class="language-text">You have access to gemini-api through the shell.
+Use it to call Gemini models, generate or edit media, analyze files, or launch managed agents.
+1. Inspect --help or --usage to choose a command, and --schema when building a --body JSON payload.
+2. Preview API calls with --dry-run (or --dry-run --output-format json).
+3. For discrete JSON output or --jq filtering on streaming commands (generate, agent run, agent status --stream), pass --stream=false --output-format json (--background on agent run returns a single interaction without streaming unless --stream is passed).
+4. Capture returned file paths (from media commands) and interaction IDs (from agent/model runs) to continue multi-step tasks.</code></pre>
+
+<p>它在设计上是完全无状态的：由你的主 Agent 掌管计划与上下文，<code>gemini-api</code> 只负责发起调用并返回一个本地文件路径或 Interaction ID。</p>
+
+<p>你的团队最常用的命令清单：</p>
+
+<pre><code class="language-bash"># 后台启动 Deep Research 深度调研，立即返回任务 ID
+ID=$(gemini-api agent run &quot;Research competing pricing pages for dev tools and cite sources&quot; \
+  --agent deep-research-preview-04-2026 --background --jq '.id')
+gemini-api agent status &quot;$ID&quot; --stream=false --output-format json
+
+# 研读 PDF / 对比前后界面截图
+gemini-api analyze --input product-brief.pdf &quot;What should we build first, and why?&quot; &gt; plan.md
+gemini-api analyze --input before.png --input after.png &quot;Summarize the visual design changes&quot;
+
+# 多媒体生成：Nano Banana 2.1 生图、Omni 1.2 Flash 生视频、3.8 Flash TTS、Lyria 音乐
+gemini-api image &quot;A friendly robot mascot, soft studio lighting&quot; --out ./assets/mascot.jpg
+gemini-api video &quot;A slow camera move through a sunlit workshop&quot; --out ./assets/
+gemini-api tts &quot;Welcome. Let's build something together.&quot; --out ./assets/welcome.wav
+gemini-api music &quot;Warm ambient music for a product walkthrough&quot; --out ./assets/</code></pre>
+
+<h2 id="11-月-23-日重磅更新-工具可以直接返回视频">11 月 23 日重磅更新：工具可以直接返回视频</h2>
+
+<figure>
+  <img src="./images/figure-19.jpg" alt="Figure 19" loading="lazy">
+  <figcaption>Philipp Schmid（<code>@_philschmid</code>，11 月 24 日）：Gemini 4 Neon 现已支持直接原生读取来自工具或子 Agent 返回的文档、音频与视频片段，Function Calling 全面覆盖原生多模态。（2,379 赞 · 12 万浏览）</figcaption>
+</figure>
+
+<p>在这之前，工具只能给 Neon 返回纯文本。现在，一个 UI 测试子 Agent 可以直接把复现 Bug 的过程录成一段 <code>.mp4</code> 当作函数结果返回，<strong>Neon 自己亲眼看录像定位问题</strong>，而不是去读别人转述的文字描述。</p>
+
+<figure>
+  <img src="./images/figure-20.png" alt="Figure 20" loading="lazy">
+</figure>
+
+<p>电话录音、<code>.docx</code> 需求文档或电子表格标签页同理。让它正确生效的铁律只有一条：<strong>务必把媒体直接封装在工具返回结果（tool result）内部</strong>，千万别把它重新贴成一条新的用户消息，否则会打断整个函数调用链。</p>
+
+<p><strong>07. 用 ADK 把整支团队代码化部署上线</strong></p>
+
+<p>Antigravity 是给你自己个人跑团队的地方；而当这支团队需要对外服务别人（比如做成 Slack 机器人、夜间定时任务或线上 API）时，你只需在 <strong>ADK 2.0</strong> 里把同一张协作图用代码搭出来，一键部署到 Cloud Run。</p>
+
+<figure>
+  <img src="./images/figure-21.png" alt="Figure 21" loading="lazy">
+</figure>
+
+<p>模型分工丝毫不变：Neon 负责规划与验收，Hydrogen Worker 并行扇出，再配一条条件边（conditional edge）把被拒的产出退回去返工。</p>
+
+<blockquote>
+  <p>最小实用交接：Interactions API</p>
+</blockquote>
+
+<p>直接取自 Google 的 Neon 开发者指南：Neon 制定计划，随后 Hydrogen 通过 <code>previous_interaction_id</code> 直接接手同一条上下文线程，完全不必重复发送计划文本：</p>
+
+<pre><code class="language-python">from google import genai
+
+client = genai.Client(enterprise=True, project=&quot;PROJECT_ID&quot;, location=&quot;global&quot;)
+
+plan_turn = client.interactions.create(
+    model=&quot;gemini-4-neon&quot;,
+    input=&quot;Design a 3-step plan to migrate our REST order service to gRPC in Go.&quot;,
+    store=True,
+)
+exec_turn = client.interactions.create(
+    model=&quot;gemini-4-hydrogen&quot;,
+    input=&quot;Implement step 1 (.proto service definition) from the plan.&quot;,
+    previous_interaction_id=plan_turn.id,
+)
+print(exec_turn.output_text)</code></pre>
+
+<blockquote>
+  <p>完整编排图：ADK 2.0 Workflow</p>
+</blockquote>
+
+<p>ADK 2.0 的工作流就是节点之间的有向边：用元组（tuple）实现并行扇出，<code>JoinNode</code> 等待所有分支汇合并按节点名打包成字典交给下一站，路由字典则定义条件跳转。</p>
+
+<p>只要回退边是条件边，就允许构建循环。下面是可直接套改的团队代码骨架（注意对照你所用 ADK 版本的最新命名）：</p>
+
+<pre><code class="language-python">from pydantic import BaseModel
+from google.adk import Agent, Workflow, Event
+from google.adk.workflow import START, JoinNode
+from google.genai import types
+
+HIGH = types.GenerateContentConfig(thinking_config=types.ThinkingConfig(thinking_level=&quot;HIGH&quot;))
+
+class Verdict(BaseModel):
+    accepted: bool
+    fixes: list[str]
+
+planner = Agent(name=&quot;planner&quot;, model=&quot;gemini-4-neon&quot;, generate_content_config=HIGH,
+    instruction=&quot;Split the request into api, ui and tests briefs. Each brief: owns / must not touch / done.&quot;)
+worker_api   = Agent(name=&quot;worker_api&quot;,   model=&quot;gemini-4-hydrogen&quot;, instruction=&quot;Do only the api brief.&quot;)
+worker_ui    = Agent(name=&quot;worker_ui&quot;,    model=&quot;gemini-4-hydrogen&quot;, instruction=&quot;Do only the ui brief.&quot;)
+worker_tests = Agent(name=&quot;worker_tests&quot;, model=&quot;gemini-4-hydrogen&quot;, instruction=&quot;Do only the tests brief.&quot;)
+join = JoinNode(name=&quot;join&quot;)
+verifier = Agent(name=&quot;verifier&quot;, model=&quot;gemini-4-neon&quot;, generate_content_config=HIGH,
+    output_schema=Verdict, instruction=&quot;Check every claim against the code. Reject anything unverified.&quot;)
+
+def check(node_input: Verdict):
+    yield Event(route=&quot;pass&quot; if node_input.accepted else &quot;revise&quot;)
+
+def respond(node_input):
+    return &quot;Done. Summary for the user.&quot;
+
+root_agent = Workflow(
+    name=&quot;neon_team&quot;,
+    edges=[
+        (START, planner, (worker_api, worker_ui, worker_tests), join, verifier, check),
+        (check, {&quot;pass&quot;: respond, &quot;revise&quot;: planner}),
+    ],
+)</code></pre>
+
+<p>在 Workflow 内部，Agent 节点默认处于 <code>mode=&quot;single_turn&quot;</code>，也就是不继承历史对话——这对 Worker 来说求之不得：一份干干净净的任务简报，零冗余上下文干扰。如果你想从 ADK 里直接驱动真实的 Antigravity Agent，也可以调用 <code>google.adk.labs.antigravity</code> 中的 <code>AntigravityAgent</code>。</p>
+
+<p><strong>08. 把它变成一座动效设计工作室</strong></p>
+
+<p>本周流传最广的 Neon 演示作品其实不是 App，而是<strong>宣传视频</strong>——而且每一支惊艳的作品都是纯代码写出来的：单个 HTML 文件里写满 Canvas、Three.js 或 WebGL，再逐帧渲染成片。</p>
+
+<figure>
+  <img src="./images/figure-22.jpg" alt="Figure 22" loading="lazy">
+</figure>
+
+<p>这让动效设计成了 AI 团队的绝佳练兵场，因为<strong>用代码写出来的影片，可以像代码一样被严格验证</strong>：总时长、每次切镜是否踩在节拍上、音频有没有破音削波。</p>
+
+<blockquote>
+  <p>创作者们实际输入的指令：</p>
+</blockquote>
+
+<ul>
+  <li><a href="https://x.com/@IshanJX" target="_blank" rel="noopener noreferrer"><strong>@IshanJX</strong></a> <strong>（Extra Effort）</strong>：“用单个纯代码文件（HTML/CSS/JS + WebGL/Canvas）做一支 15 秒 60FPS 动态图形样片。零外部库、零外部素材。全力拉满 3D 镜头转场、动态排版、程序化 Shader、物理粒子和踩点音效。”</li>
+  <li><a href="https://x.com/@atomtanstudio" target="_blank" rel="noopener noreferrer"><strong>@atomtanstudio</strong></a>：“仅用代码制作一支向世界介绍 Gemini 4 Neon 的动态图形宣传片……全力拉满，不用外部素材。”</li>
+  <li><a href="https://x.com/@cfenghub" target="_blank" rel="noopener noreferrer"><strong>@cfenghub</strong></a> 让 Neon 先自己写提示词，再自己生成影片：单页 Three.js + GLSL 广告、15 秒、明亮高调发布会风格、Gemini 渐变色——零人工修改。</li>
+  <li><a href="https://x.com/@Jonathascosta89" target="_blank" rel="noopener noreferrer"><strong>@Jonathascosta89</strong></a> 在 XHIGH 档位只丢给它一个项目文件夹加一句话“给我的项目做一支演示视频”，其余什么都没说。</li>
+</ul>
+
+<figure>
+  <img src="./images/figure-23.jpg" alt="Figure 23" loading="lazy">
+  <figcaption>AshutoshShrivastava（<code>@ai_for_success</code>，11 月 20 日）：只丢给 Gemini 4 Neon 一张静态图让它在 Three.js 里动起来，它自己去 Hugging Face 下载了 Depth Anything V2 Large 在 Mac 本地跑出深度图并自动分层动画化。（2,496 赞 · 16 万浏览）</figcaption>
+</figure>
+
+<p>那个雨景案例是最值得偷师的范式——压根没人教 Neon 去下深度估计模型，是它自己判断这张图需要景深，主动拉来 Depth Anything V2 Large 本地跑完再建图层。<strong>给一支团队明确目标和一位验收官，它自己会去造工具。</strong></p>
+
+<figure>
+  <img src="./images/figure-24.jpg" alt="Figure 24" loading="lazy">
+  <figcaption>のえる｜AI動画クリエイター（<code>@noel_ai_lab</code>，11 月 19 日）：吐槽完全甩手不给配色要求时，一发成片虽然成型但“品味”不足，容易落入固定渐变套路。（13 赞 · 2,020 浏览）</figcaption>
+</figure>
+
+<p>Noel 的吐槽很公允，但本质上是 <strong>Brief（任务简报）没写细</strong>。如果你不给色板，Neon 就会默认用它自带的渐变色。把品牌色值 Token 和精确节拍时间轴写进简报里，“设计品味”立刻就回来了。</p>
+
+<blockquote>
+  <p>完整流水线：</p>
+</blockquote>
+
+<figure>
+  <img src="./images/figure-25.png" alt="Figure 25" loading="lazy">
+</figure>
+
+<p>用 <code>/swarm</code> 跑起来就像下面这样——先把简报存成 <code>film/brief.md</code>：</p>
+
+<pre><code class="language-text">/swarm Make a 20-second launch film for this repo from film/brief.md.
+Workers:
+(1) @film writes film/film.html: one file, Canvas + Three.js, no external assets,
+    exposes window.seek(t) so frames can be rendered deterministically.
+(2) @copy writes film/script.md: 4 lines of voiceover, max 9 words each, timed to the beats in the brief.
+(3) @sound runs: gemini-api tts -f film/script.md --voice-prompt &quot;calm, warm narrator&quot; --out film/vo.wav
+    and gemini-api music &quot;minimal pulse, 120 bpm, 20 seconds&quot; --out film/
+(4) @render uses Playwright to call seek(t) at 60 fps, then ffmpeg to mux frames + vo + music into film/out.mp4.
+Verifier on a different model: duration 20.0s ±0.2s, every cut lands on a beat in the brief,
+brand colors only from brief.md, audio peak below -1 dBFS. Reject with the scene number, not &quot;make it better&quot;.</code></pre>
+
+<p><strong>9 套即拷即用 Prompt 工具包</strong></p>
+
+<p>囊括上面全部实战指令，外加我私藏在代码片段库里的压箱底模板（尖括号 <code>&lt;...&gt;</code> 为占位符）：</p>
+
+<ul>
+  <li><strong>1 · Orchestrator 开局探图</strong>（进任何新仓库的第一句话，动手前先摸清地图）</li>
+</ul>
+
+<pre><code class="language-text">Read AGENTS.md and the repo. Don't edit anything yet.
+Give me: (1) a 10-line map of the codebase, (2) the 3 riskiest files and why, with paths and line numbers,
+(3) which commands prove the project works. Then propose how you would split &lt;goal&gt; into 2-4 worker tracks
+with owned paths, forbidden paths and a done condition for each.</code></pre>
+
+<ul>
+  <li><strong>2 · 只读审计 Swarm</strong></li>
+</ul>
+
+<pre><code class="language-text">/swarm Audit &lt;N&gt; areas of &lt;repo&gt; with separate read-only workers:
+(1) &lt;files&gt; for &lt;problem&gt;, (2) &lt;files&gt; for &lt;problem&gt;, (3) &lt;files&gt; for &lt;problem&gt;.
+Every finding needs a repo-relative path and 1-based line number.
+Have a verifier on a different model cross-check every path and line, then post one ranked summary.</code></pre>
+
+<ul>
+  <li><strong>3 · 明确归属边界的功能开发 Swarm</strong></li>
+</ul>
+
+<pre><code class="language-text">/swarm Build &lt;feature&gt;. One worker per track:
+@api owns &lt;paths&gt;, @ui owns &lt;paths&gt;, @tests owns &lt;paths&gt;. Nobody edits &lt;shared files&gt; without asking @coordinator.
+Done = &lt;test command&gt; and &lt;typecheck command&gt; pass.
+Verifier on a different model reads every diff and reruns both commands before accepting.</code></pre>
+
+<ul>
+  <li><strong>4 · 通用 Verifier 系统提示词</strong>（第 3 步精简版，适配任何 Harness）</li>
+</ul>
+
+<pre><code class="language-text">You review, you never edit. Open every cited path. Re-run every command claimed to pass.
+Reject any number without a command or file behind it. Reply &quot;[accepted]&quot; or &quot;[rejected]&quot; + numbered fixes
+naming the file and line. Never write &quot;looks good&quot;.</code></pre>
+
+<ul>
+  <li><strong>5 · 标准 Worker 任务简报模板</strong></li>
+</ul>
+
+<pre><code class="language-text">You are @&lt;name&gt;. You own: &lt;paths&gt;. You must not touch: &lt;paths&gt;.
+Task: &lt;one sentence&gt;. Done when: &lt;command&gt; passes and &lt;observable result&gt;.
+When finished, post &quot;@verifier [done]&quot; with: files changed, commands run with last 10 lines of output,
+anything you could not verify marked &quot;not measured&quot;. If blocked for more than 2 attempts, tag @coordinator.</code></pre>
+
+<ul>
+  <li><strong>6 · 深度排错（Deep Debugging）</strong>（专攻顽固单 Bug，不用 swarm；正源于 Theo 追查 VPS 故障的实战——Neon 把 6.3 秒 worktree 延迟里的 3.8 秒定位到了他三周都没注意到的机械盘格式化配置上）</li>
+</ul>
+
+<pre><code class="language-text">&lt;symptom with exact numbers&gt; happens on &lt;machine&gt;, not on &lt;other machine&gt;.
+Measure before you theorize: time each stage, show me the table, then rank causes by measured share of the delay.
+Check the boring layers too (disk format, mount options, DNS, CPU governor). No fix until the cause is measured.</code></pre>
+
+<ul>
+  <li><strong>7 · 调用 Gemini 多媒体做落地页</strong>（README 官方示例，任何读过第 6 步 <code>AGENTS.md</code> 片段的 Agent 均可直接跑）</li>
+</ul>
+
+<pre><code class="language-text">Build a landing page for this app. Use Gemini to create a mascot image and a welcome voiceover,
+and launch a managed research agent to investigate competing products.
+Incorporate the assets and findings into the page.</code></pre>
+
+<ul>
+  <li><strong>8 · 按 Brief 写代码驱动动效视频</strong></li>
+</ul>
+
+<pre><code class="language-text">Write film/film.html: a &lt;duration&gt;s motion graphics film about &lt;subject&gt;, 1920x1080, 60 fps.
+One file, Canvas + Three.js only, no external assets. Colors only from: &lt;hex list&gt;. Fonts: &lt;font&gt;.
+Beats at: &lt;0.0, 2.4, 4.8 ...&gt; seconds; every cut lands on a beat.
+Expose window.seek(t) that renders the exact frame at time t. Add a 2-line comment per scene with its time range.</code></pre>
+
+<ul>
+  <li><strong>9 · 终局一页纸验收简报</strong></li>
+</ul>
+
+<pre><code class="language-text">Summarize this run for someone who saw none of it: what changed (files + one line each), what was verified
+and how, what was rejected and why, what is still unverified, and the one thing I should check by hand.
+Max 15 lines. No adjectives.</code></pre>
+
+<h2 id="真实成本究竟是多少">真实成本究竟是多少</h2>
+
+<p>两种计费方式，账单表现截然不同：</p>
+
+<ul>
+  <li><strong>订阅制（Antigravity 应用、<code>agy</code>、T3 Code）</strong>：Google AI Pro 为 <strong>$19.99/月</strong>。包月制吸收了思考 Token，所以 <code>xhigh</code> 用起来像免费一样——但别被骗了：跑一次 <code>/swarm</code> 消耗的额度是单 Agent 的 <strong>4 到 5 倍</strong>，完全可能跑到一半额度见底。</li>
+  <li><strong>Gemini 4 Neon（API）</strong>：输入 $3.00 / 输出 $15.00 每百万 Token，缓存命中输入仅 <strong>$0.15</strong>（95% 折扣）。只要提示词 ≥ 4,096 Token 就会自动触发隐式缓存，因此务必把你的 <code>AGENTS.md</code> 和简报固定放在提示词最顶部保持稳定。</li>
+  <li><strong>Gemini 4 Hydrogen（API）</strong>：输入 $1.50 / 输出 $7.50，缓存仅 $0.075——专职干活的 Worker。</li>
+  <li><strong>Gemini 4 Carbon（API）</strong>：11 月 30 日前推广价 $2 / $10，<strong>12 月 1 日起恢复原价 $4 / $20</strong>。如果你这个月拿 Carbon 做过原型，下周记得复核一下账单。</li>
+</ul>
+
+<figure>
+  <img src="./images/figure-26.jpg" alt="Figure 26" loading="lazy">
+</figure>
+
+<p><strong>按 Token 标价很容易掩盖“单次回答的真实花费”。</strong> Neon 非常爱深度思考：在 SimpleBench 上它平均每题输出 <strong>2,385 个 Token</strong>，而 Opus 5.5 只有 575 个。所以跑完整套评测，Neon 花了 <strong>$7.99</strong>，而标价更高的 Opus 5.5 反而只花了 <strong>$2.74</strong>。</p>
+
+<figure>
+  <img src="./images/figure-27.png" alt="Figure 27" loading="lazy">
+</figure>
+
+<p>落到实战里的铁律就是：<strong>用 Neon High 做规划和审查（每一分 Token 都买在判断力上），把大批量写代码交给 Hydrogen，把 <code>xhigh</code> 留到你真正卡壳的那个夜晚。</strong></p>
+
+<p>Google 官方自己的成本数据也印证了这种切分：在 High 档位下，Neon 的单任务成本比 Carbon 低 <strong>32%</strong>。</p>
+
+<p><strong>你的第一个夜晚实战日程（105 分钟上手）</strong></p>
+
+<ol>
+  <li><strong>15 分钟</strong>：安装 <code>agy</code> 或桌面应用，登录并选定 <strong>Orchestrator · Neon High</strong>。</li>
+  <li><strong>10 分钟</strong>：在你的主力仓库上跑 <strong>Prompt 1</strong>，仔细看它返回的代码库地图。</li>
+  <li><strong>25 分钟</strong>：写好包含常用命令、目录归属和 “done means” 的 <code>AGENTS.md</code>，外加 <code>.agents/agents/verifier.md</code>。</li>
+  <li><strong>30 分钟</strong>：跑一次三轨道的只读 <code>/swarm</code> 审计。只看最终排名简报，然后手工抽查其中两条发现核实真假。</li>
+  <li><strong>15 分钟</strong>：装上 <code>gemini-api</code>，把 <code>AGENTS.md</code> 片段贴进去，让你常用的 Agent 跑一份竞品 Deep Research 报告。</li>
+  <li><strong>10 分钟</strong>：从刚才的审计报告里挑一条问题，跑起你的第一个写代码 <code>/swarm</code>，并且把 Verifier 指定为不同模型。</li>
+</ol>
+
+<p><strong>结语：写 Prompt 如今就是搭组织架构（Prompting is now staffing）</strong></p>
+
+<p>同一个模型从 12.8% 到 39.0% 的差距，靠的是 Harness；Theo 从 7 天缩到 10 小时的差距，靠的是一支目标明确的团队；Flavio 拿到真实审计报告而不是一本正经胡说八道的差距，靠的是一个逐行核对路径和行号的 Verifier。</p>
+
+<p>过去“用好 Neon”意味着写出一条更巧妙的 Prompt；从这周开始，它意味着画出一张更合理的组织架构图——谁规划、谁敲代码、谁验收，以及什么叫“完成”。</p>
+
+<p><strong>让 Neon 做决策，让 Hydrogen 敲代码，让陌生模型来验收。</strong></p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<ul>
+  <li><strong>采样说明</strong>：原帖总回复数 <strong>119 条</strong>。通过 <code>browse</code> MCP 合并采集「最近」与「相关」双视图去重并剔除正文内嵌的 10 条历史引用推文后，共获得 <strong>89 条</strong>真实有效公开评论（<code>2026-11-25 13:09 UTC</code> 至 <code>2026-12-01 07:05 UTC</code>）。</li>
+</ul>
+
+<h3 id="3-1-总体构成与作者答疑">3.1 总体构成与作者答疑</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    Total[&quot;89 条有效公开评论&quot;] --&gt; Dev[&quot;实质性实战讨论、避坑与反馈&lt;br/&gt;42 条 (47.2%)&quot;]
+    Total --&gt; Bot[&quot;召唤 AI Bot 翻译/总结/存 Notion&lt;br/&gt;32 条 (36.0%)&quot;]
+    Total --&gt; Author[&quot;原作者 Movez 亲自答疑互动&lt;br/&gt;14 条 (15.7%)&quot;]
+    Total --&gt; Noise[&quot;无意义字符&lt;br/&gt;1 条 (1.1%)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<ul>
+  <li><strong>作者 <code>@0xMovez</code> 关键补充</strong>：亲自回复 14 条，明确说明 Verifier 通过 <code>run_command</code> <strong>既读 diff 也真跑测试</strong>，且必须贴出最后 20 行输出才给 <code>[accepted]</code>；一旦 reject，任务会打回给 Neon <strong>修正计划本身</strong>而不只是修代码。</li>
+</ul>
+
+<h3 id="3-2-四大核心讨论亮点">3.2 四大核心讨论亮点</h3>
+
+<ol>
+  <li><strong>重磅防封号红线预警</strong>：<code>@Neur000</code> 发出高危提示——<strong>用 Google 订阅额度接入 Pi/OMP 等第三方 harness 跑 Neon 极易导致封号</strong>（已有多人中招）；他推荐反过来在 <code>agy</code> 内部用 Neon 编排跑在 Pi 里的 DeepSeek Agent（<a href="https://x.com/Neur000/status/2125836493201805372" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>高度认同“三权分立”与异构 Verifier</strong>：<code>@OverviewEffect6</code>（基于同理念打造了 Mac 端 <code>Forge Desktop</code>）、<code>@birdna_engineer</code>、<code>@BlueTearsPT</code>（23 赞）、<code>@vexor4i</code>（12 赞）与 <code>@AiwithVinay</code>（10 分钟配完实测极佳）一致肯定“异构只读校验官”是整个流程里最不可替代的核心；<code>@li_xiao48563</code> 证实正用 Neon 当导演做系列视频。</li>
+  <li><strong>实战痛点与分歧</strong>：<code>@gippp69</code> 点出让 Hydrogen 乖乖按计划执行仍需不少调教；<code>@LKingdoms</code> 吐槽“没额度就没威力”；<code>@Usasbsp</code> 认为 Carbon 更好用；<code>@SolaxisX</code> 呼吁推出中文版 Antigravity。</li>
+  <li><strong>36% AI Bot 导档潮</strong>：32 条评论召唤 <code>@grok</code> / <code>@bot</code> / <code>@readwise</code> 逐段翻译中文、写成落地实操手册并同步至 Notion / Huntly，甚至转发给自家 AI 研究团队学习。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: gemini-4-neon-build-an-ai-agent-team-in-8-steps-zh.md ｜ Movez (@0xMovez)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
