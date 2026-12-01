@@ -4,11 +4,12 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（9 篇）
+## 已收录文章（10 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
 | 2026-11-30 | 聪明人如何在未来 10 年赢得成功 | Hussain Ibarra (@HussainIbarra) | [打开 HTML](./how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant-zh.html) |
+| 2026-11-30 | 软件曾经吞噬世界，如今却在活活饿死 | Andrew Wilkinson（@awilkinson） | [打开 HTML](./software-ate-the-world-now-it-s-starving-to-death/software-ate-the-world-now-it-s-starving-to-death-zh.html) |
 | 2026-11-27 | 如果 P = NP 会发生什么？ | Dan Hollick (@DanHollick，makingsoftware.com 作者) | [打开 HTML](./what-happens-if-p-np/what-happens-if-p-np-zh.html) |
 | 2026-11-25 | 使用 Claude Code 高效交付的实战指南 | Addy Osmani (@addyosmani，Claude Code 团队) | [打开 HTML](./a-practical-guide-to-shipping-with-claude-code/a-practical-guide-to-shipping-with-claude-code-zh.html) |
 | 2026-11-25 | Gemini 4 Neon 实战全课程：8 步用 Google 最强模型组建 AI Agent 团队 | Movez (@0xMovez) | [打开 HTML](./gemini-4-neon-build-an-ai-agent-team-in-8-steps/gemini-4-neon-build-an-ai-agent-team-in-8-steps-zh.html) |
