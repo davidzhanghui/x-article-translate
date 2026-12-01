@@ -1,0 +1,45 @@
+name: Build EPUB Library & Catalog
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**/*-zh.md"
+      - "**/images/**"
+      - "scripts/build_library.py"
+      - "scripts/requirements.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies and build EPUBs & catalog.json
+        run: |
+          python -m venv .venv
+          source .venv/bin/activate
+          pip install -r scripts/requirements.txt
+          python scripts/build_library.py
+
+      - name: Commit updated EPUBs and catalog.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add epubs/ catalog.json index.html
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: rebuild EPUBs and catalog.json [skip ci]"
+            git push
+          fi
