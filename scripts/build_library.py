@@ -268,8 +268,11 @@ def strip_markdown_inline(text: str) -> str:
 
 def clean_title(raw: str) -> str:
     title = raw.strip()
-    title = re.sub(r"（概要总结\s*[·•]\s*全文翻译\s*[·•]\s*评论洞察）$", "", title)
-    title = re.sub(r"\(概要总结\s*[·•]\s*全文翻译\s*[·•]\s*评论洞察\)$", "", title)
+    title = re.sub(
+        r"[（(]概要总结\s*[·•]\s*(?:全文翻译|原文归档|完整原文|原文收录)\s*[·•]\s*评论洞察[）)]$",
+        "",
+        title,
+    )
     return title.strip()
 
 
@@ -324,6 +327,8 @@ def parse_article_meta(article_dir: Path) -> Optional[ArticleMeta]:
 
     title = clean_title(raw_title)
     subtitle = strip_markdown_inline(extract_meta_field(lines, ["英文原标题", "原标题"]))
+    if subtitle == title:
+        subtitle = ""
     author = strip_markdown_inline(extract_meta_field(lines, ["作者"])) or "未知作者"
 
     raw_date = extract_meta_field(lines, ["发布时间", "发布日期"])
@@ -595,7 +600,7 @@ def build_intro_header_html(meta: ArticleMeta) -> str:
     parts: List[str] = [f"<h1>{xml_escape(meta.title)}</h1>"]
     meta_rows: List[str] = []
     if meta.subtitle:
-        meta_rows.append(f"<p><strong>英文原标题：</strong>{xml_escape(meta.subtitle)}</p>")
+        meta_rows.append(f"<p><strong>原标题：</strong>{xml_escape(meta.subtitle)}</p>")
     meta_rows.append(f"<p><strong>作者：</strong>{xml_escape(meta.author)}</p>")
     meta_rows.append(f"<p><strong>发布日期：</strong>{xml_escape(meta.published_at)}</p>")
     if meta.source_url:

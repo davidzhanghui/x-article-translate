@@ -4,7 +4,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（11 篇）
+## 已收录文章（12 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
@@ -18,6 +18,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-11-17 | Claude Code 团队如何思考「验证」 | Addy Osmani (@addyosmani，Claude Code 团队) | [打开 HTML](./how-the-claude-code-team-thinks-about-verification/how-the-claude-code-team-thinks-about-verification-zh.html) |
 | 2026-10-26 | Claude Code 团队如何做代码审查 | Addy Osmani (@addyosmani，Claude Code 团队) | [打开 HTML](./how-the-claude-code-team-does-code-review/how-the-claude-code-team-does-code-review-zh.html) |
 | 2026-10-26 | 留给软件工程师去解决的全新问题集 | Katelyn Lesse (@katelyn_lesse) | [打开 HTML](./the-new-set-of-problems-for-engineers-to-solve/the-new-set-of-problems-for-engineers-to-solve-zh.html) |
+| 2026-09-27 | 万字长文（含配图），讲清楚育儿的第一性原理 | 龙海（@longhaiqwe123｜节选编排自陈行甲《你，是孩子的前传》“缘起”第 01–04 节，新增《认知觉醒》风格 AI 配图） | [打开 HTML](./parenting-first-principles/parenting-first-principles-zh.html) |
 | 2026-01-12 | 如何在一天之内彻底重塑你的人生 | DAN KOE (@thedankoe) | [打开 HTML](./how-to-fix-your-entire-life-in-1-day/how-to-fix-your-entire-life-in-1-day-zh.html) |
 
 ## 目录结构
