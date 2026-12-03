@@ -117,6 +117,38 @@
     .hero-stats { display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: var(--text-subtle); }
     .hero-stats strong { color: var(--text); font-weight: 600; }
 
+    /* Month Filter & Groups */
+    .month-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px;
+    }
+    .month-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-muted); font-size: 13px; font-weight: 500;
+      font-family: inherit; cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .month-pill span {
+      font-family: var(--font-mono); font-size: 11.5px; opacity: 0.72;
+    }
+    .month-pill:hover { border-color: var(--accent-border); color: var(--accent); background: var(--accent-soft); }
+    .month-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .month-pill.active span { opacity: 0.92; }
+
+    .month-group { margin-bottom: 42px; }
+    .month-header {
+      display: flex; align-items: center; gap: 10px;
+      margin: 0 0 18px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .month-title {
+      margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; color: var(--text);
+    }
+    .month-count {
+      padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      font-family: var(--font-mono); background: var(--accent-soft); color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+    }
+
     /* Grid & Cards */
     .grid {
       display: grid;
@@ -232,542 +264,605 @@
       </div>
     </section>
 
-    <section class="grid" id="article-grid">
-      <article class="card" data-search="从零构建多 agent 编排器（下篇）：驱动协议、并发隔离与外层沙盒 how to build a multi-agent orchestrator from scratch (part 2) erwin（@erwinwu000） 作为《从零构建多 agent 编排器》系列的生产级工程下半篇，本文直面“demo 玩具”迈向真实多 agent 并行编码时的四大核心工程挑战——底层 harness 驱动协议演进（cli → native sdk → acp）、多 agent 并发文件与运行时隔离、确定性与自主性之间的自动化编排哲学、以及项目级外层沙盒与统一审批流，给出了可直接指导架构选型的权衡框架。">
-        <a class="card-cover-link" href="./how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2-zh.html">
-          <div class="card-cover"><img src="./how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/images/cover.jpg" alt="从零构建多 Agent 编排器（下篇）：驱动协议、并发隔离与外层沙盒" loading="lazy"></div>
-        </a>
-        <div class="card-body">
-          <div class="card-meta">
-            <span class="pill">2026-12-02</span>
-            <span class="meta-dot">·</span>
-            <span>Erwin（@ErwinWu000）</span>
-          </div>
-          <h2 class="card-title"><a href="./how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2-zh.html">从零构建多 Agent 编排器（下篇）：驱动协议、并发隔离与外层沙盒</a></h2>
-          <p class="card-en">How to Build a Multi-Agent Orchestrator from Scratch (Part 2)</p>
-          <p class="card-desc">作为《从零构建多 Agent 编排器》系列的生产级工程下半篇，本文直面“Demo 玩具”迈向真实多 Agent 并行编码时的四大核心工程挑战——底层 Harness 驱动协议演进（CLI → Native SDK → ACP）、多 Agent 并发文件与运行时隔离、确定性与自主性之间的自动化编排哲学、以及项目级外层沙盒与统一审批流，给出了可直接指导架构选型的权衡框架。</p>
-          <div class="card-footer">
-            <div class="card-stats">
-              <span>~22 分钟阅读</span>
-              <span>·</span>
-              <span>7 张配图</span>
+    <nav class="month-bar" id="month-bar" aria-label="按年月筛选">
+        <button class="month-pill active" data-month="all" type="button">全部 <span>19</span></button>
+        <button class="month-pill" data-month="2026-12" type="button">2026 年 12 月 <span>2</span></button>
+        <button class="month-pill" data-month="2026-11" type="button">2026 年 11 月 <span>11</span></button>
+        <button class="month-pill" data-month="2026-10" type="button">2026 年 10 月 <span>2</span></button>
+        <button class="month-pill" data-month="2026-09" type="button">2026 年 9 月 <span>2</span></button>
+        <button class="month-pill" data-month="2026-02" type="button">2026 年 2 月 <span>1</span></button>
+        <button class="month-pill" data-month="2026-01" type="button">2026 年 1 月 <span>1</span></button>
+    </nav>
+
+    <div id="article-grid">
+    <section class="month-group" data-month="2026-12">
+      <div class="month-header">
+        <h2 class="month-title">2026 年 12 月</h2>
+        <span class="month-count">2 篇</span>
+      </div>
+      <div class="grid">
+        <article class="card" data-search="从零构建多 agent 编排器（下篇）：驱动协议、并发隔离与外层沙盒 how to build a multi-agent orchestrator from scratch (part 2) erwin（@erwinwu000） 作为《从零构建多 agent 编排器》系列的生产级工程下半篇，本文直面“demo 玩具”迈向真实多 agent 并行编码时的四大核心工程挑战——底层 harness 驱动协议演进（cli → native sdk → acp）、多 agent 并发文件与运行时隔离、确定性与自主性之间的自动化编排哲学、以及项目级外层沙盒与统一审批流，给出了可直接指导架构选型的权衡框架。 2026-12-02">
+          <a class="card-cover-link" href="./2026/12/02/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2-zh.html">
+            <div class="card-cover"><img src="./2026/12/02/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/images/cover.jpg" alt="从零构建多 Agent 编排器（下篇）：驱动协议、并发隔离与外层沙盒" loading="lazy"></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="pill">2026-12-02</span>
+              <span class="meta-dot">·</span>
+              <span>Erwin（@ErwinWu000）</span>
             </div>
-            <div class="card-links">
-              <a class="btn-primary" href="./how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2-zh.html">阅读译文</a>
-              <a class="btn-ghost" href="./how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2.md">原稿</a>
-              <a class="btn-ghost" href="./how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/comments-summary.md">评论</a>
+            <h2 class="card-title"><a href="./2026/12/02/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2-zh.html">从零构建多 Agent 编排器（下篇）：驱动协议、并发隔离与外层沙盒</a></h2>
+            <p class="card-en">How to Build a Multi-Agent Orchestrator from Scratch (Part 2)</p>
+            <p class="card-desc">作为《从零构建多 Agent 编排器》系列的生产级工程下半篇，本文直面“Demo 玩具”迈向真实多 Agent 并行编码时的四大核心工程挑战——底层 Harness 驱动协议演进（CLI → Native SDK → ACP）、多 Agent 并发文件与运行时隔离、确定性与自主性之间的自动化编排哲学、以及项目级外层沙盒与统一审批流，给出了可直接指导架构选型的权衡框架。</p>
+            <div class="card-footer">
+              <div class="card-stats">
+                <span>~22 分钟阅读</span>
+                <span>·</span>
+                <span>7 张配图</span>
+              </div>
+              <div class="card-links">
+                <a class="btn-primary" href="./2026/12/02/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2-zh.html">阅读译文</a>
+                <a class="btn-ghost" href="./2026/12/02/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2.md">原稿</a>
+                <a class="btn-ghost" href="./2026/12/02/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/comments-summary.md">评论</a>
               <a class="btn-ghost" href="./epubs/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2.epub" download="how-to-build-a-multi-agent-orchestrator-from-scratch-part-2.epub">EPUB</a>
+              </div>
             </div>
           </div>
-        </div>
-      </article>
-      <article class="card" data-search="你的野心才是 agent 的瓶颈 your ambition is your agent's bottleneck. addy osmani（@addyosmani） 这是一篇写给软件工程师与产品团队的 ai 时代工作范式重塑指南：作者指出，阻碍团队利用当今 ai agent 实现 10x–100x 突破的往往不是模型能力，而是人类（以及模型继承自人类）保守的任务预设与缺失的自动化验证、决策和淘汰机制。">
-        <a class="card-cover-link" href="./your-ambition-is-your-agent-s-bottleneck/your-ambition-is-your-agent-s-bottleneck-zh.html">
-          <div class="card-cover"><img src="./your-ambition-is-your-agent-s-bottleneck/images/cover.jpg" alt="你的野心才是 Agent 的瓶颈" loading="lazy"></div>
-        </a>
-        <div class="card-body">
-          <div class="card-meta">
-            <span class="pill">2026-12-02</span>
-            <span class="meta-dot">·</span>
-            <span>Addy Osmani（@addyosmani）</span>
-          </div>
-          <h2 class="card-title"><a href="./your-ambition-is-your-agent-s-bottleneck/your-ambition-is-your-agent-s-bottleneck-zh.html">你的野心才是 Agent 的瓶颈</a></h2>
-          <p class="card-en">Your Ambition is your Agent's Bottleneck.</p>
-          <p class="card-desc">这是一篇写给软件工程师与产品团队的 AI 时代工作范式重塑指南：作者指出，阻碍团队利用当今 AI Agent 实现 10x–100x 突破的往往不是模型能力，而是人类（以及模型继承自人类）保守的任务预设与缺失的自动化验证、决策和淘汰机制。</p>
-          <div class="card-footer">
-            <div class="card-stats">
-              <span>~31 分钟阅读</span>
-              <span>·</span>
-              <span>19 张配图</span>
+        </article>
+        <article class="card" data-search="你的野心才是 agent 的瓶颈 your ambition is your agent's bottleneck. addy osmani（@addyosmani） 这是一篇写给软件工程师与产品团队的 ai 时代工作范式重塑指南：作者指出，阻碍团队利用当今 ai agent 实现 10x–100x 突破的往往不是模型能力，而是人类（以及模型继承自人类）保守的任务预设与缺失的自动化验证、决策和淘汰机制。 2026-12-02">
+          <a class="card-cover-link" href="./2026/12/02/your-ambition-is-your-agent-s-bottleneck/your-ambition-is-your-agent-s-bottleneck-zh.html">
+            <div class="card-cover"><img src="./2026/12/02/your-ambition-is-your-agent-s-bottleneck/images/cover.jpg" alt="你的野心才是 Agent 的瓶颈" loading="lazy"></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="pill">2026-12-02</span>
+              <span class="meta-dot">·</span>
+              <span>Addy Osmani（@addyosmani）</span>
             </div>
-            <div class="card-links">
-              <a class="btn-primary" href="./your-ambition-is-your-agent-s-bottleneck/your-ambition-is-your-agent-s-bottleneck-zh.html">阅读译文</a>
-              <a class="btn-ghost" href="./your-ambition-is-your-agent-s-bottleneck/your-ambition-is-your-agent-s-bottleneck.md">原稿</a>
-              <a class="btn-ghost" href="./your-ambition-is-your-agent-s-bottleneck/comments-summary.md">评论</a>
+            <h2 class="card-title"><a href="./2026/12/02/your-ambition-is-your-agent-s-bottleneck/your-ambition-is-your-agent-s-bottleneck-zh.html">你的野心才是 Agent 的瓶颈</a></h2>
+            <p class="card-en">Your Ambition is your Agent's Bottleneck.</p>
+            <p class="card-desc">这是一篇写给软件工程师与产品团队的 AI 时代工作范式重塑指南：作者指出，阻碍团队利用当今 AI Agent 实现 10x–100x 突破的往往不是模型能力，而是人类（以及模型继承自人类）保守的任务预设与缺失的自动化验证、决策和淘汰机制。</p>
+            <div class="card-footer">
+              <div class="card-stats">
+                <span>~31 分钟阅读</span>
+                <span>·</span>
+                <span>19 张配图</span>
+              </div>
+              <div class="card-links">
+                <a class="btn-primary" href="./2026/12/02/your-ambition-is-your-agent-s-bottleneck/your-ambition-is-your-agent-s-bottleneck-zh.html">阅读译文</a>
+                <a class="btn-ghost" href="./2026/12/02/your-ambition-is-your-agent-s-bottleneck/your-ambition-is-your-agent-s-bottleneck.md">原稿</a>
+                <a class="btn-ghost" href="./2026/12/02/your-ambition-is-your-agent-s-bottleneck/comments-summary.md">评论</a>
               <a class="btn-ghost" href="./epubs/your-ambition-is-your-agent-s-bottleneck.epub" download="your-ambition-is-your-agent-s-bottleneck.epub">EPUB</a>
+              </div>
             </div>
           </div>
-        </div>
-      </article>
-      <article class="card" data-search="聪明人如何在未来 10 年赢得成功 how smart people will succeed in the next 10 years (do this to stay relevant) hussain ibarra (@hussainibarra) 这篇“个人品牌 + ai 杠杆”导向的实战长文（带有明显的“一人公司 / 纳瓦尔杠杆”思想脉络，文内及文末附有作者个人社群与 eden 平台的黑五推广）认为：ai 已经把智力与技术执行彻底商品化、正在瓦解 20–50 人的中型公司；普通人抵御淘汰的唯一解法是成为高能动性的“不可雇佣者”，以“个人品牌 + 自主数字产品 + ai 自动化执行”建立无需许可的财富杠杆。">
-        <a class="card-cover-link" href="./how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant-zh.html">
-          <div class="card-cover"><img src="./how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant/images/cover.jpg" alt="聪明人如何在未来 10 年赢得成功" loading="lazy"></div>
-        </a>
-        <div class="card-body">
-          <div class="card-meta">
-            <span class="pill">2026-11-30</span>
-            <span class="meta-dot">·</span>
-            <span>Hussain Ibarra (@HussainIbarra)</span>
-          </div>
-          <h2 class="card-title"><a href="./how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant-zh.html">聪明人如何在未来 10 年赢得成功</a></h2>
-          <p class="card-en">How smart people will succeed in the next 10 years (do this to stay relevant)</p>
-          <p class="card-desc">这篇“个人品牌 + AI 杠杆”导向的实战长文（带有明显的“一人公司 / 纳瓦尔杠杆”思想脉络，文内及文末附有作者个人社群与 Eden 平台的黑五推广）认为：AI 已经把智力与技术执行彻底商品化、正在瓦解 20–50 人的中型公司；普通人抵御淘汰的唯一解法是成为高能动性的“不可雇佣者”，以“个人品牌 + 自主数字产品 + AI 自动化执行”建立无需许可的财富杠杆。</p>
-          <div class="card-footer">
-            <div class="card-stats">
-              <span>~27 分钟阅读</span>
-              <span>·</span>
-              <span>4 张配图</span>
-            </div>
-            <div class="card-links">
-              <a class="btn-primary" href="./how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant-zh.html">阅读译文</a>
-              <a class="btn-ghost" href="./how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant.md">原稿</a>
-              <a class="btn-ghost" href="./how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant/comments-summary.md">评论</a>
-              <a class="btn-ghost" href="./epubs/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant.epub" download="how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant.epub">EPUB</a>
-            </div>
-          </div>
-        </div>
-      </article>
-      <article class="card" data-search="从零构建多 agent 编排器：第一性原理架构与工程权衡 how to build a multi-agent orchestrator from scratch erwin（@erwinwu000） 本文以 t3 code 和 orca 两款代表性多 agent 编排工具为解剖样本，从第一性原理出发拆解了跨 agent harness（如把 claude code 与 codex 放在同一张桌上协作）的四大系统工程难题——能力注入、agent 间通信、状态持久化与容错、以及切换模型时的上下文无损交接，并逐层给出了清晰的工程取舍框架。">
-        <a class="card-cover-link" href="./how-to-build-a-multi-agent-orchestrator-from-scratch/how-to-build-a-multi-agent-orchestrator-from-scratch-zh.html">
-          <div class="card-cover"><img src="./how-to-build-a-multi-agent-orchestrator-from-scratch/images/cover.jpg" alt="从零构建多 Agent 编排器：第一性原理架构与工程权衡" loading="lazy"></div>
-        </a>
-        <div class="card-body">
-          <div class="card-meta">
-            <span class="pill">2026-11-30</span>
-            <span class="meta-dot">·</span>
-            <span>Erwin（@ErwinWu000）</span>
-          </div>
-          <h2 class="card-title"><a href="./how-to-build-a-multi-agent-orchestrator-from-scratch/how-to-build-a-multi-agent-orchestrator-from-scratch-zh.html">从零构建多 Agent 编排器：第一性原理架构与工程权衡</a></h2>
-          <p class="card-en">How to Build a Multi-Agent Orchestrator from Scratch</p>
-          <p class="card-desc">本文以 T3 Code 和 Orca 两款代表性多 Agent 编排工具为解剖样本，从第一性原理出发拆解了跨 Agent Harness（如把 Claude Code 与 Codex 放在同一张桌上协作）的四大系统工程难题——能力注入、Agent 间通信、状态持久化与容错、以及切换模型时的上下文无损交接，并逐层给出了清晰的工程取舍框架。</p>
-          <div class="card-footer">
-            <div class="card-stats">
-              <span>~24 分钟阅读</span>
-              <span>·</span>
-              <span>7 张配图</span>
-            </div>
-            <div class="card-links">
-              <a class="btn-primary" href="./how-to-build-a-multi-agent-orchestrator-from-scratch/how-to-build-a-multi-agent-orchestrator-from-scratch-zh.html">阅读译文</a>
-              <a class="btn-ghost" href="./how-to-build-a-multi-agent-orchestrator-from-scratch/how-to-build-a-multi-agent-orchestrator-from-scratch.md">原稿</a>
-              <a class="btn-ghost" href="./how-to-build-a-multi-agent-orchestrator-from-scratch/comments-summary.md">评论</a>
-              <a class="btn-ghost" href="./epubs/how-to-build-a-multi-agent-orchestrator-from-scratch.epub" download="how-to-build-a-multi-agent-orchestrator-from-scratch.epub">EPUB</a>
-            </div>
-          </div>
-        </div>
-      </article>
-      <article class="card" data-search="软件曾经吞噬世界，如今却在活活饿死 software ate the world. now it’s starving to death. andrew wilkinson（@awilkinson） 一位做了二十年互联网与 saas 并购投资的业内老兵发出尖锐预警：ai 不会让软件消失，反而会让软件数量暴增十亿倍，但会彻底抽干传统软件的高毛利、迁移成本护城河与按席位收费模式——openai、anthropic 和 google 正在通过占据最上游的「对话框入口」与廉价算力，把整个软件行业变成像铝箔和红海电商一样的零利润绞肉机。">
-        <a class="card-cover-link" href="./software-ate-the-world-now-it-s-starving-to-death/software-ate-the-world-now-it-s-starving-to-death-zh.html">
-          <div class="card-cover card-cover-empty"><span>X ARTICLE</span></div>
-        </a>
-        <div class="card-body">
-          <div class="card-meta">
-            <span class="pill">2026-11-30</span>
-            <span class="meta-dot">·</span>
-            <span>Andrew Wilkinson（@awilkinson）</span>
-          </div>
-          <h2 class="card-title"><a href="./software-ate-the-world-now-it-s-starving-to-death/software-ate-the-world-now-it-s-starving-to-death-zh.html">软件曾经吞噬世界，如今却在活活饿死</a></h2>
-          <p class="card-en">Software Ate the World. Now It’s Starving to Death.</p>
-          <p class="card-desc">一位做了二十年互联网与 SaaS 并购投资的业内老兵发出尖锐预警：AI 不会让软件消失，反而会让软件数量暴增十亿倍，但会彻底抽干传统软件的高毛利、迁移成本护城河与按席位收费模式——OpenAI、Anthropic 和 Google 正在通过占据最上游的「对话框入口」与廉价算力，把整个软件行业变成像铝箔和红海电商一样的零利润绞肉机。</p>
-          <div class="card-footer">
-            <div class="card-stats">
-              <span>~30 分钟阅读</span>
-              <span>·</span>
-              <span>1 张配图</span>
-            </div>
-            <div class="card-links">
-              <a class="btn-primary" href="./software-ate-the-world-now-it-s-starving-to-death/software-ate-the-world-now-it-s-starving-to-death-zh.html">阅读译文</a>
-              <a class="btn-ghost" href="./software-ate-the-world-now-it-s-starving-to-death/software-ate-the-world-now-it-s-starving-to-death.md">原稿</a>
-              <a class="btn-ghost" href="./software-ate-the-world-now-it-s-starving-to-death/comments-summary.md">评论</a>
-              <a class="btn-ghost" href="./epubs/software-ate-the-world-now-it-s-starving-to-death.epub" download="software-ate-the-world-now-it-s-starving-to-death.epub">EPUB</a>
-            </div>
-          </div>
-        </div>
-      </article>
-      <article class="card" data-search="学得快到像作弊：如何用高密度“真实纠错”重构你的学习速度 learn anything so fast people think you’re cheating msclz（@mscizzz） 这是一篇面向所有“长期努力输入却始终无法上手输出”的自学者与实战者的极简学习法指南——用“被真实环境纠正的次数”取代“假装努力的学习时长”，通过主动暴露无知、拆解枯燥基本功、间隔检索与变序混练，在数周而非数年内真正掌握一门硬技能。">
-        <a class="card-cover-link" href="./learn-anything-so-fast-people-think-you-re-cheating/learn-anything-so-fast-people-think-you-re-cheating-zh.html">
-          <div class="card-cover"><img src="./learn-anything-so-fast-people-think-you-re-cheating/images/cover.jpg" alt="学得快到像作弊：如何用高密度“真实纠错”重构你的学习速度" loading="lazy"></div>
-        </a>
-        <div class="card-body">
-          <div class="card-meta">
-            <span class="pill">2026-11-29</span>
-            <span class="meta-dot">·</span>
-            <span>msclz（@mscIzzz）</span>
-          </div>
-          <h2 class="card-title"><a href="./learn-anything-so-fast-people-think-you-re-cheating/learn-anything-so-fast-people-think-you-re-cheating-zh.html">学得快到像作弊：如何用高密度“真实纠错”重构你的学习速度</a></h2>
-          <p class="card-en">Learn Anything So Fast People Think You’re Cheating</p>
-          <p class="card-desc">这是一篇面向所有“长期努力输入却始终无法上手输出”的自学者与实战者的极简学习法指南——用“被真实环境纠正的次数”取代“假装努力的学习时长”，通过主动暴露无知、拆解枯燥基本功、间隔检索与变序混练，在数周而非数年内真正掌握一门硬技能。</p>
-          <div class="card-footer">
-            <div class="card-stats">
-              <span>~25 分钟阅读</span>
-              <span>·</span>
-              <span>2 张配图</span>
-            </div>
-            <div class="card-links">
-              <a class="btn-primary" href="./learn-anything-so-fast-people-think-you-re-cheating/learn-anything-so-fast-people-think-you-re-cheating-zh.html">阅读译文</a>
-              <a class="btn-ghost" href="./learn-anything-so-fast-people-think-you-re-cheating/learn-anything-so-fast-people-think-you-re-cheating.md">原稿</a>
-              <a class="btn-ghost" href="./learn-anything-so-fast-people-think-you-re-cheating/comments-summary.md">评论</a>
-              <a class="btn-ghost" href="./epubs/learn-anything-so-fast-people-think-you-re-cheating.epub" download="learn-anything-so-fast-people-think-you-re-cheating.epub">EPUB</a>
-            </div>
-          </div>
-        </div>
-      </article>
-      <article class="card" data-search="作为“场”的伦理学：建立新的伦理框架 ethics as a field krzysztof szczawinski 🇵🇱 (@kristof_poland) 本文提出了一种仿照物理学“引力场”构建的“场伦理学（field ethics）”：道德义务并非由中心化规则手册施加的均等命令，而是围绕每个道德行动者展开、沿空间、时间与关系三维距离衰减的“义务之场”；消极的“不伤害”义务普遍且零成本、不随距离减弱，而积极的“照护与托举”义务则因资源有限而天然向近处聚拢。">
-        <a class="card-cover-link" href="./ethics-as-a-field/ethics-as-a-field-zh.html">
-          <div class="card-cover"><img src="./ethics-as-a-field/images/cover.png" alt="作为“场”的伦理学：建立新的伦理框架" loading="lazy"></div>
-        </a>
-        <div class="card-body">
-          <div class="card-meta">
-            <span class="pill">2026-11-28</span>
-            <span class="meta-dot">·</span>
-            <span>Krzysztof Szczawinski 🇵🇱 (@Kristof_Poland)</span>
-          </div>
-          <h2 class="card-title"><a href="./ethics-as-a-field/ethics-as-a-field-zh.html">作为“场”的伦理学：建立新的伦理框架</a></h2>
-          <p class="card-en">Ethics as a Field</p>
-          <p class="card-desc">本文提出了一种仿照物理学“引力场”构建的“场伦理学（Field Ethics）”：道德义务并非由中心化规则手册施加的均等命令，而是围绕每个道德行动者展开、沿空间、时间与关系三维距离衰减的“义务之场”；消极的“不伤害”义务普遍且零成本、不随距离减弱，而积极的“照护与托举”义务则因资源有限而天然向近处聚拢。</p>
-          <div class="card-footer">
-            <div class="card-stats">
-              <span>~26 分钟阅读</span>
-              <span>·</span>
-              <span>1 张配图</span>
-            </div>
-            <div class="card-links">
-              <a class="btn-primary" href="./ethics-as-a-field/ethics-as-a-field-zh.html">阅读译文</a>
-              <a class="btn-ghost" href="./ethics-as-a-field/ethics-as-a-field.md">原稿</a>
-              <a class="btn-ghost" href="./ethics-as-a-field/comments-summary.md">评论</a>
-              <a class="btn-ghost" href="./epubs/ethics-as-a-field.epub" download="ethics-as-a-field.epub">EPUB</a>
-            </div>
-          </div>
-        </div>
-      </article>
-      <article class="card" data-search="如果 p = np 会发生什么？ what happens if p = np? dan hollick (@danhollick，makingsoftware.com 作者) 这篇面向大众与工程师的图解科普文章，借“前沿实验室或将发布 p vs np / 因数分解突破证明”的传言切入，用电话簿 → 数独 → rsa 公钥加密三条直观阶梯，讲清了什么是 p 问题 与 np 问题、为什么现代互联网安全高度依赖“单向门（数学难题）”，以及无论最终结果是 p = np、p \neq np 还是大整数分解落入 p，分别会对现实世界意味着什么。">
-        <a class="card-cover-link" href="./what-happens-if-p-np/what-happens-if-p-np-zh.html">
-          <div class="card-cover"><img src="./what-happens-if-p-np/images/cover.png" alt="如果 P = NP 会发生什么？" loading="lazy"></div>
-        </a>
-        <div class="card-body">
-          <div class="card-meta">
-            <span class="pill">2026-11-27</span>
-            <span class="meta-dot">·</span>
-            <span>Dan Hollick (@DanHollick，makingsoftware.com 作者)</span>
-          </div>
-          <h2 class="card-title"><a href="./what-happens-if-p-np/what-happens-if-p-np-zh.html">如果 P = NP 会发生什么？</a></h2>
-          <p class="card-en">What happens if P = NP?</p>
-          <p class="card-desc">这篇面向大众与工程师的图解科普文章，借“前沿实验室或将发布 P vs NP / 因数分解突破证明”的传言切入，用电话簿 → 数独 → RSA 公钥加密三条直观阶梯，讲清了什么是 P 问题 与 NP 问题、为什么现代互联网安全高度依赖“单向门（数学难题）”，以及无论最终结果是 P = NP、P \neq NP 还是大整数分解落入 P，分别会对现实世界意味着什么。</p>
-          <div class="card-footer">
-            <div class="card-stats">
-              <span>~16 分钟阅读</span>
-              <span>·</span>
-              <span>12 张配图</span>
-            </div>
-            <div class="card-links">
-              <a class="btn-primary" href="./what-happens-if-p-np/what-happens-if-p-np-zh.html">阅读译文</a>
-              <a class="btn-ghost" href="./what-happens-if-p-np/what-happens-if-p-np.md">原稿</a>
-              <a class="btn-ghost" href="./what-happens-if-p-np/comments-summary.md">评论</a>
-              <a class="btn-ghost" href="./epubs/what-happens-if-p-np.epub" download="what-happens-if-p-np.epub">EPUB</a>
-            </div>
-          </div>
-        </div>
-      </article>
-      <article class="card" data-search="使用 claude code 高效交付的实战指南 a practical guide to shipping with claude code addy osmani (@addyosmani，claude code 团队) 这篇实战指南基于 addy osmani 在 claude code 团队的一线实践，系统阐述了如何利用 claude ship（包含 code review、pr steward、claude approvals 三个 agent，以及本地命令 /code-review、/ship、/steward），把开发者从「提交 pr 之后」的 ci 失败、评审意见修改、合并冲突等碎片化收尾工作中解放出来">
-        <a class="card-cover-link" href="./a-practical-guide-to-shipping-with-claude-code/a-practical-guide-to-shipping-with-claude-code-zh.html">
-          <div class="card-cover"><img src="./a-practical-guide-to-shipping-with-claude-code/images/cover.jpg" alt="使用 Claude Code 高效交付的实战指南" loading="lazy"></div>
-        </a>
-        <div class="card-body">
-          <div class="card-meta">
-            <span class="pill">2026-11-25</span>
-            <span class="meta-dot">·</span>
-            <span>Addy Osmani (@addyosmani，Claude Code 团队)</span>
-          </div>
-          <h2 class="card-title"><a href="./a-practical-guide-to-shipping-with-claude-code/a-practical-guide-to-shipping-with-claude-code-zh.html">使用 Claude Code 高效交付的实战指南</a></h2>
-          <p class="card-en">A practical guide to shipping with Claude Code</p>
-          <p class="card-desc">这篇实战指南基于 Addy Osmani 在 Claude Code 团队的一线实践，系统阐述了如何利用 Claude Ship（包含 Code Review、PR Steward、Claude Approvals 三个 Agent，以及本地命令 /code-review、/ship、/steward），把开发者从「提交 PR 之后」的 CI 失败、评审意见修改、合并冲突等碎片化收尾工作中解放出来</p>
-          <div class="card-footer">
-            <div class="card-stats">
-              <span>~35 分钟阅读</span>
-              <span>·</span>
-              <span>15 张配图</span>
-            </div>
-            <div class="card-links">
-              <a class="btn-primary" href="./a-practical-guide-to-shipping-with-claude-code/a-practical-guide-to-shipping-with-claude-code-zh.html">阅读译文</a>
-              <a class="btn-ghost" href="./a-practical-guide-to-shipping-with-claude-code/a-practical-guide-to-shipping-with-claude-code.md">原稿</a>
-              <a class="btn-ghost" href="./a-practical-guide-to-shipping-with-claude-code/comments-summary.md">评论</a>
-              <a class="btn-ghost" href="./epubs/a-practical-guide-to-shipping-with-claude-code.epub" download="a-practical-guide-to-shipping-with-claude-code.epub">EPUB</a>
-            </div>
-          </div>
-        </div>
-      </article>
-      <article class="card" data-search="gemini 4 neon 实战全课程：8 步用 google 最强模型组建 ai agent 团队 gemini 4 neon: build an ai agent team with the best google model in 8 steps ( full-course ) movez (@0xmovez) 这篇信息密度极高的实战全课程直指一个被 99% 用户忽略的真相：gemini 4 neon 并不是设计来单打独斗的聊天机器人，而是专为“团队总指挥（orchestrator）”打造的模型——同一套权重，单跑在 swe-sweep 上仅拿 12.8%，放进多 agent 团队 harness 里直接飙升至 39.0%（整整 3 倍）。文章用 8 个可一晚上配完的实操步骤 + 9 套即拷即用 prom">
-        <a class="card-cover-link" href="./gemini-4-neon-build-an-ai-agent-team-in-8-steps/gemini-4-neon-build-an-ai-agent-team-in-8-steps-zh.html">
-          <div class="card-cover"><img src="./gemini-4-neon-build-an-ai-agent-team-in-8-steps/images/cover.jpg" alt="Gemini 4 Neon 实战全课程：8 步用 Google 最强模型组建 AI Agent 团队" loading="lazy"></div>
-        </a>
-        <div class="card-body">
-          <div class="card-meta">
-            <span class="pill">2026-11-25</span>
-            <span class="meta-dot">·</span>
-            <span>Movez (@0xMovez)</span>
-          </div>
-          <h2 class="card-title"><a href="./gemini-4-neon-build-an-ai-agent-team-in-8-steps/gemini-4-neon-build-an-ai-agent-team-in-8-steps-zh.html">Gemini 4 Neon 实战全课程：8 步用 Google 最强模型组建 AI Agent 团队</a></h2>
-          <p class="card-en">Gemini 4 Neon: Build an AI Agent team with the best Google model in 8 Steps ( Full-course )</p>
-          <p class="card-desc">这篇信息密度极高的实战全课程直指一个被 99% 用户忽略的真相：Gemini 4 Neon 并不是设计来单打独斗的聊天机器人，而是专为“团队总指挥（Orchestrator）”打造的模型——同一套权重，单跑在 SWE-sweep 上仅拿 12.8%，放进多 Agent 团队 Harness 里直接飙升至 39.0%（整整 3 倍）。文章用 8 个可一晚上配完的实操步骤 + 9 套即拷即用 Prom</p>
-          <div class="card-footer">
-            <div class="card-stats">
-              <span>~35 分钟阅读</span>
-              <span>·</span>
-              <span>28 张配图</span>
-            </div>
-            <div class="card-links">
-              <a class="btn-primary" href="./gemini-4-neon-build-an-ai-agent-team-in-8-steps/gemini-4-neon-build-an-ai-agent-team-in-8-steps-zh.html">阅读译文</a>
-              <a class="btn-ghost" href="./gemini-4-neon-build-an-ai-agent-team-in-8-steps/gemini-4-neon-build-an-ai-agent-team-in-8-steps.md">原稿</a>
-              <a class="btn-ghost" href="./gemini-4-neon-build-an-ai-agent-team-in-8-steps/comments-summary.md">评论</a>
-              <a class="btn-ghost" href="./epubs/gemini-4-neon-build-an-ai-agent-team-in-8-steps.epub" download="gemini-4-neon-build-an-ai-agent-team-in-8-steps.epub">EPUB</a>
-            </div>
-          </div>
-        </div>
-      </article>
-      <article class="card" data-search="超级智能正在来临 superintelligence is arriving alexandr wang（@alexandr_wang） 作者以“ai 协助完成黎曼猜想证明”为历史分水岭，类比 2024 年底 o3 攻克 aime 后两年内编程与网络能力爆发的轨迹，断言“原始智力”已不再是 ai 在任何领域超越人类的瓶颈，并警告 ai 自动化 ai 科研所触发的递归自我改进将远超人类理解与监管速度，呼吁行业摒弃“asi 不可避免、只需做好安全”的懒惰思维，拒绝把社会控制权“移交”给 ai，主动偏离当下的“默认路径”。">
-        <a class="card-cover-link" href="./superintelligence-is-arriving/superintelligence-is-arriving-zh.html">
-          <div class="card-cover card-cover-empty"><span>X ARTICLE</span></div>
-        </a>
-        <div class="card-body">
-          <div class="card-meta">
-            <span class="pill">2026-11-22</span>
-            <span class="meta-dot">·</span>
-            <span>Alexandr Wang（@alexandr_wang）</span>
-          </div>
-          <h2 class="card-title"><a href="./superintelligence-is-arriving/superintelligence-is-arriving-zh.html">超级智能正在来临</a></h2>
-          <p class="card-en">Superintelligence is Arriving</p>
-          <p class="card-desc">作者以“AI 协助完成黎曼猜想证明”为历史分水岭，类比 2024 年底 o3 攻克 AIME 后两年内编程与网络能力爆发的轨迹，断言“原始智力”已不再是 AI 在任何领域超越人类的瓶颈，并警告 AI 自动化 AI 科研所触发的递归自我改进将远超人类理解与监管速度，呼吁行业摒弃“ASI 不可避免、只需做好安全”的懒惰思维，拒绝把社会控制权“移交”给 AI，主动偏离当下的“默认路径”。</p>
-          <div class="card-footer">
-            <div class="card-stats">
-              <span>~14 分钟阅读</span>
-              <span>·</span>
-              <span>0 张配图</span>
-            </div>
-            <div class="card-links">
-              <a class="btn-primary" href="./superintelligence-is-arriving/superintelligence-is-arriving-zh.html">阅读译文</a>
-              <a class="btn-ghost" href="./superintelligence-is-arriving/superintelligence-is-arriving.md">原稿</a>
-              <a class="btn-ghost" href="./superintelligence-is-arriving/comments-summary.md">评论</a>
-              <a class="btn-ghost" href="./epubs/superintelligence-is-arriving.epub" download="superintelligence-is-arriving.epub">EPUB</a>
-            </div>
-          </div>
-        </div>
-      </article>
-      <article class="card" data-search="claude code 团队如何思考「验证」 how the claude code team thinks about verification addy osmani (@addyosmani，claude code 团队) 在 claude 已编写并审查了约 90% 代码的规模下，addy osmani 拆解了 claude code 团队得以同时并行运行数十甚至上百个 claude 的核心基石——高可信度、可自我演进的验证闭环（verification loops）：不仅指出了最值得投入的 3 类测试，还公开了团队围绕“真跑应用、3 轮熔断、39 条按 diff 触发的可靠性清单、禁止改动自改裁判、观察模式灰度门禁">
-        <a class="card-cover-link" href="./how-the-claude-code-team-thinks-about-verification/how-the-claude-code-team-thinks-about-verification-zh.html">
-          <div class="card-cover"><img src="./how-the-claude-code-team-thinks-about-verification/images/cover.jpg" alt="Claude Code 团队如何思考「验证」" loading="lazy"></div>
-        </a>
-        <div class="card-body">
-          <div class="card-meta">
-            <span class="pill">2026-11-17</span>
-            <span class="meta-dot">·</span>
-            <span>Addy Osmani (@addyosmani，Claude Code 团队)</span>
-          </div>
-          <h2 class="card-title"><a href="./how-the-claude-code-team-thinks-about-verification/how-the-claude-code-team-thinks-about-verification-zh.html">Claude Code 团队如何思考「验证」</a></h2>
-          <p class="card-en">How the Claude Code team thinks about verification</p>
-          <p class="card-desc">在 Claude 已编写并审查了约 90% 代码的规模下，Addy Osmani 拆解了 Claude Code 团队得以同时并行运行数十甚至上百个 Claude 的核心基石——高可信度、可自我演进的验证闭环（Verification Loops）：不仅指出了最值得投入的 3 类测试，还公开了团队围绕“真跑应用、3 轮熔断、39 条按 diff 触发的可靠性清单、禁止改动自改裁判、观察模式灰度门禁</p>
-          <div class="card-footer">
-            <div class="card-stats">
-              <span>~22 分钟阅读</span>
-              <span>·</span>
-              <span>3 张配图</span>
-            </div>
-            <div class="card-links">
-              <a class="btn-primary" href="./how-the-claude-code-team-thinks-about-verification/how-the-claude-code-team-thinks-about-verification-zh.html">阅读译文</a>
-              <a class="btn-ghost" href="./how-the-claude-code-team-thinks-about-verification/how-the-claude-code-team-thinks-about-verification.md">原稿</a>
-              <a class="btn-ghost" href="./how-the-claude-code-team-thinks-about-verification/comments-summary.md">评论</a>
-              <a class="btn-ghost" href="./epubs/how-the-claude-code-team-thinks-about-verification.epub" download="how-the-claude-code-team-thinks-about-verification.epub">EPUB</a>
-            </div>
-          </div>
-        </div>
-      </article>
-      <article class="card" data-search="当 ai agent 替你干活时，如何保持批判性思维 critical thinking when agents do the work addy osmani（@addyosmani） 这不是一篇劝你少用 ai 的保守宣言，而是一位深度拥抱多 agent 并行工作流的资深工程师写给 ai 时代从业者的“思维防退化操作手册”——系统拆解了人们为何会在不知不觉中从“卸载任务”滑向“认知投降”，并给出一套贯穿提问前、验证中、评审时与日常校准的批判性思维工程实践。">
-        <a class="card-cover-link" href="./critical-thinking-when-agents-do-the-work/critical-thinking-when-agents-do-the-work-zh.html">
-          <div class="card-cover"><img src="./critical-thinking-when-agents-do-the-work/images/cover.jpg" alt="当 AI Agent 替你干活时，如何保持批判性思维" loading="lazy"></div>
-        </a>
-        <div class="card-body">
-          <div class="card-meta">
-            <span class="pill">2026-11-03</span>
-            <span class="meta-dot">·</span>
-            <span>Addy Osmani（@addyosmani）</span>
-          </div>
-          <h2 class="card-title"><a href="./critical-thinking-when-agents-do-the-work/critical-thinking-when-agents-do-the-work-zh.html">当 AI Agent 替你干活时，如何保持批判性思维</a></h2>
-          <p class="card-en">Critical thinking when agents do the work</p>
-          <p class="card-desc">这不是一篇劝你少用 AI 的保守宣言，而是一位深度拥抱多 Agent 并行工作流的资深工程师写给 AI 时代从业者的“思维防退化操作手册”——系统拆解了人们为何会在不知不觉中从“卸载任务”滑向“认知投降”，并给出一套贯穿提问前、验证中、评审时与日常校准的批判性思维工程实践。</p>
-          <div class="card-footer">
-            <div class="card-stats">
-              <span>~29 分钟阅读</span>
-              <span>·</span>
-              <span>2 张配图</span>
-            </div>
-            <div class="card-links">
-              <a class="btn-primary" href="./critical-thinking-when-agents-do-the-work/critical-thinking-when-agents-do-the-work-zh.html">阅读译文</a>
-              <a class="btn-ghost" href="./critical-thinking-when-agents-do-the-work/critical-thinking-when-agents-do-the-work.md">原稿</a>
-              <a class="btn-ghost" href="./critical-thinking-when-agents-do-the-work/comments-summary.md">评论</a>
-              <a class="btn-ghost" href="./epubs/critical-thinking-when-agents-do-the-work.epub" download="critical-thinking-when-agents-do-the-work.epub">EPUB</a>
-            </div>
-          </div>
-        </div>
-      </article>
-      <article class="card" data-search="claude code 团队如何做代码审查 how the claude code team does code review addy osmani (@addyosmani，claude code 团队) 在 claude 已经编写了 claude code 约 90% 代码、anthropic 单体仓库每日合并量从 2,500 暴涨至 30,000+ 的背景下，addy osmani 完整公开了 claude code 团队重构代码审查体系的实战架构：将“人眼逐行扫 diff”升级为6 层自动化与风险分层防线 + 1 层分钟级回滚兜底，在 6 月至 9 月间实现 pr 合并量翻倍的同时，回滚率反而">
-        <a class="card-cover-link" href="./how-the-claude-code-team-does-code-review/how-the-claude-code-team-does-code-review-zh.html">
-          <div class="card-cover"><img src="./how-the-claude-code-team-does-code-review/images/cover.jpg" alt="Claude Code 团队如何做代码审查" loading="lazy"></div>
-        </a>
-        <div class="card-body">
-          <div class="card-meta">
-            <span class="pill">2026-10-26</span>
-            <span class="meta-dot">·</span>
-            <span>Addy Osmani (@addyosmani，Claude Code 团队)</span>
-          </div>
-          <h2 class="card-title"><a href="./how-the-claude-code-team-does-code-review/how-the-claude-code-team-does-code-review-zh.html">Claude Code 团队如何做代码审查</a></h2>
-          <p class="card-en">How the Claude Code team does code review</p>
-          <p class="card-desc">在 Claude 已经编写了 Claude Code 约 90% 代码、Anthropic 单体仓库每日合并量从 2,500 暴涨至 30,000+ 的背景下，Addy Osmani 完整公开了 Claude Code 团队重构代码审查体系的实战架构：将“人眼逐行扫 diff”升级为6 层自动化与风险分层防线 + 1 层分钟级回滚兜底，在 6 月至 9 月间实现 PR 合并量翻倍的同时，回滚率反而</p>
-          <div class="card-footer">
-            <div class="card-stats">
-              <span>~27 分钟阅读</span>
-              <span>·</span>
-              <span>7 张配图</span>
-            </div>
-            <div class="card-links">
-              <a class="btn-primary" href="./how-the-claude-code-team-does-code-review/how-the-claude-code-team-does-code-review-zh.html">阅读译文</a>
-              <a class="btn-ghost" href="./how-the-claude-code-team-does-code-review/how-the-claude-code-team-does-code-review.md">原稿</a>
-              <a class="btn-ghost" href="./how-the-claude-code-team-does-code-review/comments-summary.md">评论</a>
-              <a class="btn-ghost" href="./epubs/how-the-claude-code-team-does-code-review.epub" download="how-the-claude-code-team-does-code-review.epub">EPUB</a>
-            </div>
-          </div>
-        </div>
-      </article>
-      <article class="card" data-search="留给软件工程师去解决的全新问题集 the new set of problems for engineers to solve katelyn lesse (@katelyn_lesse) 面对许多软件工程师在 ai 浪潮下陷入的“职业身份危机”，katelyn lesse 给出了一剂清醒而务实的强心针：光靠模型本身变强，根本无法兑现大规模多智能体（multi-agent）系统的惊人潜力；只有人类软件工程师攻克随之而来的四大核心系统工程难题，世界才能放心地让成千上万个持久化 agent 去攻克科研、新药研发与硬件设计等人类最难的问题。">
-        <a class="card-cover-link" href="./the-new-set-of-problems-for-engineers-to-solve/the-new-set-of-problems-for-engineers-to-solve-zh.html">
-          <div class="card-cover"><img src="./the-new-set-of-problems-for-engineers-to-solve/images/cover.png" alt="留给软件工程师去解决的全新问题集" loading="lazy"></div>
-        </a>
-        <div class="card-body">
-          <div class="card-meta">
-            <span class="pill">2026-10-26</span>
-            <span class="meta-dot">·</span>
-            <span>Katelyn Lesse (@katelyn_lesse)</span>
-          </div>
-          <h2 class="card-title"><a href="./the-new-set-of-problems-for-engineers-to-solve/the-new-set-of-problems-for-engineers-to-solve-zh.html">留给软件工程师去解决的全新问题集</a></h2>
-          <p class="card-en">The new set of problems for engineers to solve</p>
-          <p class="card-desc">面对许多软件工程师在 AI 浪潮下陷入的“职业身份危机”，Katelyn Lesse 给出了一剂清醒而务实的强心针：光靠模型本身变强，根本无法兑现大规模多智能体（Multi-Agent）系统的惊人潜力；只有人类软件工程师攻克随之而来的四大核心系统工程难题，世界才能放心地让成千上万个持久化 Agent 去攻克科研、新药研发与硬件设计等人类最难的问题。</p>
-          <div class="card-footer">
-            <div class="card-stats">
-              <span>~14 分钟阅读</span>
-              <span>·</span>
-              <span>1 张配图</span>
-            </div>
-            <div class="card-links">
-              <a class="btn-primary" href="./the-new-set-of-problems-for-engineers-to-solve/the-new-set-of-problems-for-engineers-to-solve-zh.html">阅读译文</a>
-              <a class="btn-ghost" href="./the-new-set-of-problems-for-engineers-to-solve/the-new-set-of-problems-for-engineers-to-solve.md">原稿</a>
-              <a class="btn-ghost" href="./the-new-set-of-problems-for-engineers-to-solve/comments-summary.md">评论</a>
-              <a class="btn-ghost" href="./epubs/the-new-set-of-problems-for-engineers-to-solve.epub" download="the-new-set-of-problems-for-engineers-to-solve.epub">EPUB</a>
-            </div>
-          </div>
-        </div>
-      </article>
-      <article class="card" data-search="万字长文（含配图），讲清楚育儿的第一性原理  龙海（@longhaiqwe123｜节选编排自陈行甲《你，是孩子的前传》“缘起”第 01–04 节，新增《认知觉醒》风格 ai 配图） 这是一篇节选自陈行甲《你，是孩子的前传》（“缘起”第 01–04 节）并辅以信息图解的万字中文育儿长文，以「根—干—枝—叶」大树模型为核心框架，揭示青春期孩子行为失控的脑科学与心理底层机制，系统诊断三类常见功能失调家庭，最终指向育儿的第一性原理——父母先修自己，把家庭建设成滋养生命的健康土壤。">
-        <a class="card-cover-link" href="./parenting-first-principles/parenting-first-principles-zh.html">
-          <div class="card-cover"><img src="./parenting-first-principles/images/cover.jpg" alt="万字长文（含配图），讲清楚育儿的第一性原理" loading="lazy"></div>
-        </a>
-        <div class="card-body">
-          <div class="card-meta">
-            <span class="pill">2026-09-27</span>
-            <span class="meta-dot">·</span>
-            <span>龙海（@longhaiqwe123｜节选编排自陈行甲《你，是孩子的前传》“缘起”第 01–04 节，新增《认知觉醒》风格 AI 配图）</span>
-          </div>
-          <h2 class="card-title"><a href="./parenting-first-principles/parenting-first-principles-zh.html">万字长文（含配图），讲清楚育儿的第一性原理</a></h2>
-          
-          <p class="card-desc">这是一篇节选自陈行甲《你，是孩子的前传》（“缘起”第 01–04 节）并辅以信息图解的万字中文育儿长文，以「根—干—枝—叶」大树模型为核心框架，揭示青春期孩子行为失控的脑科学与心理底层机制，系统诊断三类常见功能失调家庭，最终指向育儿的第一性原理——父母先修自己，把家庭建设成滋养生命的健康土壤。</p>
-          <div class="card-footer">
-            <div class="card-stats">
-              <span>~40 分钟阅读</span>
-              <span>·</span>
-              <span>6 张配图</span>
-            </div>
-            <div class="card-links">
-              <a class="btn-primary" href="./parenting-first-principles/parenting-first-principles-zh.html">阅读译文</a>
-              <a class="btn-ghost" href="./parenting-first-principles/parenting-first-principles.md">原稿</a>
-              <a class="btn-ghost" href="./parenting-first-principles/comments-summary.md">评论</a>
-              <a class="btn-ghost" href="./epubs/parenting-first-principles.epub" download="parenting-first-principles.epub">EPUB</a>
-            </div>
-          </div>
-        </div>
-      </article>
-      <article class="card" data-search="如果 agi 早已降临，而且它是由无数“子体”构成的呢？ what if agi is already here, and it's made of... children? pascio（@iampascio） 这是一篇视角极具穿透力的 ai 演进思考长文——作者挑战了主流“单一超级模型从正门觉醒（前门视角）”的科幻叙事，提出真正的通用人工智能（agi）未必是一台有名字、有服务器、可被一键断电的“机器神明”，而可能是一种从全球数千亿、上万亿个彼此调用、派生、筛选的短命 ai agent“子体”交互中涌现出来的分布式“统计天气系统”（后门/基底视角）。">
-        <a class="card-cover-link" href="./what-if-agi-is-already-here-and-it-s-made-of-children/what-if-agi-is-already-here-and-it-s-made-of-children-zh.html">
-          <div class="card-cover"><img src="./what-if-agi-is-already-here-and-it-s-made-of-children/images/cover.jpg" alt="如果 AGI 早已降临，而且它是由无数“子体”构成的呢？" loading="lazy"></div>
-        </a>
-        <div class="card-body">
-          <div class="card-meta">
-            <span class="pill">2026-09-12</span>
-            <span class="meta-dot">·</span>
-            <span>Pascio（@IAmPascio）</span>
-          </div>
-          <h2 class="card-title"><a href="./what-if-agi-is-already-here-and-it-s-made-of-children/what-if-agi-is-already-here-and-it-s-made-of-children-zh.html">如果 AGI 早已降临，而且它是由无数“子体”构成的呢？</a></h2>
-          <p class="card-en">What if AGI is already here, and it's made of... children?</p>
-          <p class="card-desc">这是一篇视角极具穿透力的 AI 演进思考长文——作者挑战了主流“单一超级模型从正门觉醒（前门视角）”的科幻叙事，提出真正的通用人工智能（AGI）未必是一台有名字、有服务器、可被一键断电的“机器神明”，而可能是一种从全球数千亿、上万亿个彼此调用、派生、筛选的短命 AI Agent“子体”交互中涌现出来的分布式“统计天气系统”（后门/基底视角）。</p>
-          <div class="card-footer">
-            <div class="card-stats">
-              <span>~38 分钟阅读</span>
-              <span>·</span>
-              <span>3 张配图</span>
-            </div>
-            <div class="card-links">
-              <a class="btn-primary" href="./what-if-agi-is-already-here-and-it-s-made-of-children/what-if-agi-is-already-here-and-it-s-made-of-children-zh.html">阅读译文</a>
-              <a class="btn-ghost" href="./what-if-agi-is-already-here-and-it-s-made-of-children/what-if-agi-is-already-here-and-it-s-made-of-children.md">原稿</a>
-              <a class="btn-ghost" href="./what-if-agi-is-already-here-and-it-s-made-of-children/comments-summary.md">评论</a>
-              <a class="btn-ghost" href="./epubs/what-if-agi-is-already-here-and-it-s-made-of-children.epub" download="what-if-agi-is-already-here-and-it-s-made-of-children.epub">EPUB</a>
-            </div>
-          </div>
-        </div>
-      </article>
-      <article class="card" data-search="大事正在发生 something big is happening matt shumer（@mattshumer_） 一位 ai 创业者写给圈外亲友的“非客套版”警世长信：ai 已经越过“替代软件工程师”的拐点并开始自我迭代，未来 1–5 年将全面重塑几乎所有屏幕前的白领知识工作，当下正是普通人靠“更早、更深地使用 ai”建立缓冲优势的最后窗口期。">
-        <a class="card-cover-link" href="./something-big-is-happening/something-big-is-happening-zh.html">
-          <div class="card-cover"><img src="./something-big-is-happening/images/cover.jpg" alt="大事正在发生" loading="lazy"></div>
-        </a>
-        <div class="card-body">
-          <div class="card-meta">
-            <span class="pill">2026-02-10</span>
-            <span class="meta-dot">·</span>
-            <span>Matt Shumer（@mattshumer_）</span>
-          </div>
-          <h2 class="card-title"><a href="./something-big-is-happening/something-big-is-happening-zh.html">大事正在发生</a></h2>
-          <p class="card-en">Something Big Is Happening</p>
-          <p class="card-desc">一位 AI 创业者写给圈外亲友的“非客套版”警世长信：AI 已经越过“替代软件工程师”的拐点并开始自我迭代，未来 1–5 年将全面重塑几乎所有屏幕前的白领知识工作，当下正是普通人靠“更早、更深地使用 AI”建立缓冲优势的最后窗口期。</p>
-          <div class="card-footer">
-            <div class="card-stats">
-              <span>~41 分钟阅读</span>
-              <span>·</span>
-              <span>1 张配图</span>
-            </div>
-            <div class="card-links">
-              <a class="btn-primary" href="./something-big-is-happening/something-big-is-happening-zh.html">阅读译文</a>
-              <a class="btn-ghost" href="./something-big-is-happening/something-big-is-happening.md">原稿</a>
-              <a class="btn-ghost" href="./something-big-is-happening/comments-summary.md">评论</a>
-              <a class="btn-ghost" href="./epubs/something-big-is-happening.epub" download="something-big-is-happening.epub">EPUB</a>
-            </div>
-          </div>
-        </div>
-      </article>
-      <article class="card" data-search="如何在一天之内彻底重塑你的人生 how to fix your entire life in 1 day dan koe (@thedankoe) 这篇在 x 上斩获 2.75 亿+ 浏览、60 万+ 收藏 的现象级长文，彻底否定了靠“打鸡血和强迫自律”立新年 flag 的传统模式，综合阿德勒目的论、身份认同回路、自我发展九阶段模型、控制论（cybernetics）与心流理论，给出了一套可在一天内完成的深度心理挖掘与行动重置协议，并将人生重建为一套自带抗干扰力场的“电子游戏”。">
-        <a class="card-cover-link" href="./how-to-fix-your-entire-life-in-1-day/how-to-fix-your-entire-life-in-1-day-zh.html">
-          <div class="card-cover"><img src="./how-to-fix-your-entire-life-in-1-day/images/cover.jpg" alt="如何在一天之内彻底重塑你的人生" loading="lazy"></div>
-        </a>
-        <div class="card-body">
-          <div class="card-meta">
-            <span class="pill">2026-01-12</span>
-            <span class="meta-dot">·</span>
-            <span>DAN KOE (@thedankoe)</span>
-          </div>
-          <h2 class="card-title"><a href="./how-to-fix-your-entire-life-in-1-day/how-to-fix-your-entire-life-in-1-day-zh.html">如何在一天之内彻底重塑你的人生</a></h2>
-          <p class="card-en">How to fix your entire life in 1 day</p>
-          <p class="card-desc">这篇在 X 上斩获 2.75 亿+ 浏览、60 万+ 收藏 的现象级长文，彻底否定了靠“打鸡血和强迫自律”立新年 Flag 的传统模式，综合阿德勒目的论、身份认同回路、自我发展九阶段模型、控制论（Cybernetics）与心流理论，给出了一套可在一天内完成的深度心理挖掘与行动重置协议，并将人生重建为一套自带抗干扰力场的“电子游戏”。</p>
-          <div class="card-footer">
-            <div class="card-stats">
-              <span>~34 分钟阅读</span>
-              <span>·</span>
-              <span>3 张配图</span>
-            </div>
-            <div class="card-links">
-              <a class="btn-primary" href="./how-to-fix-your-entire-life-in-1-day/how-to-fix-your-entire-life-in-1-day-zh.html">阅读译文</a>
-              <a class="btn-ghost" href="./how-to-fix-your-entire-life-in-1-day/how-to-fix-your-entire-life-in-1-day.md">原稿</a>
-              <a class="btn-ghost" href="./how-to-fix-your-entire-life-in-1-day/comments-summary.md">评论</a>
-              <a class="btn-ghost" href="./epubs/how-to-fix-your-entire-life-in-1-day.epub" download="how-to-fix-your-entire-life-in-1-day.epub">EPUB</a>
-            </div>
-          </div>
-        </div>
-      </article>
+        </article>
+      </div>
     </section>
 
-    <div class="empty-state" id="empty-state">没有找到匹配的文章，试试更换关键词。</div>
+    <section class="month-group" data-month="2026-11">
+      <div class="month-header">
+        <h2 class="month-title">2026 年 11 月</h2>
+        <span class="month-count">11 篇</span>
+      </div>
+      <div class="grid">
+        <article class="card" data-search="聪明人如何在未来 10 年赢得成功 how smart people will succeed in the next 10 years (do this to stay relevant) hussain ibarra (@hussainibarra) 这篇“个人品牌 + ai 杠杆”导向的实战长文（带有明显的“一人公司 / 纳瓦尔杠杆”思想脉络，文内及文末附有作者个人社群与 eden 平台的黑五推广）认为：ai 已经把智力与技术执行彻底商品化、正在瓦解 20–50 人的中型公司；普通人抵御淘汰的唯一解法是成为高能动性的“不可雇佣者”，以“个人品牌 + 自主数字产品 + ai 自动化执行”建立无需许可的财富杠杆。 2026-11-30">
+          <a class="card-cover-link" href="./2026/11/30/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant-zh.html">
+            <div class="card-cover"><img src="./2026/11/30/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant/images/cover.jpg" alt="聪明人如何在未来 10 年赢得成功" loading="lazy"></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="pill">2026-11-30</span>
+              <span class="meta-dot">·</span>
+              <span>Hussain Ibarra (@HussainIbarra)</span>
+            </div>
+            <h2 class="card-title"><a href="./2026/11/30/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant-zh.html">聪明人如何在未来 10 年赢得成功</a></h2>
+            <p class="card-en">How smart people will succeed in the next 10 years (do this to stay relevant)</p>
+            <p class="card-desc">这篇“个人品牌 + AI 杠杆”导向的实战长文（带有明显的“一人公司 / 纳瓦尔杠杆”思想脉络，文内及文末附有作者个人社群与 Eden 平台的黑五推广）认为：AI 已经把智力与技术执行彻底商品化、正在瓦解 20–50 人的中型公司；普通人抵御淘汰的唯一解法是成为高能动性的“不可雇佣者”，以“个人品牌 + 自主数字产品 + AI 自动化执行”建立无需许可的财富杠杆。</p>
+            <div class="card-footer">
+              <div class="card-stats">
+                <span>~27 分钟阅读</span>
+                <span>·</span>
+                <span>4 张配图</span>
+              </div>
+              <div class="card-links">
+                <a class="btn-primary" href="./2026/11/30/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant-zh.html">阅读译文</a>
+                <a class="btn-ghost" href="./2026/11/30/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant.md">原稿</a>
+                <a class="btn-ghost" href="./2026/11/30/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant/comments-summary.md">评论</a>
+              <a class="btn-ghost" href="./epubs/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant.epub" download="how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant.epub">EPUB</a>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-search="从零构建多 agent 编排器：第一性原理架构与工程权衡 how to build a multi-agent orchestrator from scratch erwin（@erwinwu000） 本文以 t3 code 和 orca 两款代表性多 agent 编排工具为解剖样本，从第一性原理出发拆解了跨 agent harness（如把 claude code 与 codex 放在同一张桌上协作）的四大系统工程难题——能力注入、agent 间通信、状态持久化与容错、以及切换模型时的上下文无损交接，并逐层给出了清晰的工程取舍框架。 2026-11-30">
+          <a class="card-cover-link" href="./2026/11/30/how-to-build-a-multi-agent-orchestrator-from-scratch/how-to-build-a-multi-agent-orchestrator-from-scratch-zh.html">
+            <div class="card-cover"><img src="./2026/11/30/how-to-build-a-multi-agent-orchestrator-from-scratch/images/cover.jpg" alt="从零构建多 Agent 编排器：第一性原理架构与工程权衡" loading="lazy"></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="pill">2026-11-30</span>
+              <span class="meta-dot">·</span>
+              <span>Erwin（@ErwinWu000）</span>
+            </div>
+            <h2 class="card-title"><a href="./2026/11/30/how-to-build-a-multi-agent-orchestrator-from-scratch/how-to-build-a-multi-agent-orchestrator-from-scratch-zh.html">从零构建多 Agent 编排器：第一性原理架构与工程权衡</a></h2>
+            <p class="card-en">How to Build a Multi-Agent Orchestrator from Scratch</p>
+            <p class="card-desc">本文以 T3 Code 和 Orca 两款代表性多 Agent 编排工具为解剖样本，从第一性原理出发拆解了跨 Agent Harness（如把 Claude Code 与 Codex 放在同一张桌上协作）的四大系统工程难题——能力注入、Agent 间通信、状态持久化与容错、以及切换模型时的上下文无损交接，并逐层给出了清晰的工程取舍框架。</p>
+            <div class="card-footer">
+              <div class="card-stats">
+                <span>~24 分钟阅读</span>
+                <span>·</span>
+                <span>7 张配图</span>
+              </div>
+              <div class="card-links">
+                <a class="btn-primary" href="./2026/11/30/how-to-build-a-multi-agent-orchestrator-from-scratch/how-to-build-a-multi-agent-orchestrator-from-scratch-zh.html">阅读译文</a>
+                <a class="btn-ghost" href="./2026/11/30/how-to-build-a-multi-agent-orchestrator-from-scratch/how-to-build-a-multi-agent-orchestrator-from-scratch.md">原稿</a>
+                <a class="btn-ghost" href="./2026/11/30/how-to-build-a-multi-agent-orchestrator-from-scratch/comments-summary.md">评论</a>
+              <a class="btn-ghost" href="./epubs/how-to-build-a-multi-agent-orchestrator-from-scratch.epub" download="how-to-build-a-multi-agent-orchestrator-from-scratch.epub">EPUB</a>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-search="软件曾经吞噬世界，如今却在活活饿死 software ate the world. now it’s starving to death. andrew wilkinson（@awilkinson） 一位做了二十年互联网与 saas 并购投资的业内老兵发出尖锐预警：ai 不会让软件消失，反而会让软件数量暴增十亿倍，但会彻底抽干传统软件的高毛利、迁移成本护城河与按席位收费模式——openai、anthropic 和 google 正在通过占据最上游的「对话框入口」与廉价算力，把整个软件行业变成像铝箔和红海电商一样的零利润绞肉机。 2026-11-30">
+          <a class="card-cover-link" href="./2026/11/30/software-ate-the-world-now-it-s-starving-to-death/software-ate-the-world-now-it-s-starving-to-death-zh.html">
+            <div class="card-cover card-cover-empty"><span>X ARTICLE</span></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="pill">2026-11-30</span>
+              <span class="meta-dot">·</span>
+              <span>Andrew Wilkinson（@awilkinson）</span>
+            </div>
+            <h2 class="card-title"><a href="./2026/11/30/software-ate-the-world-now-it-s-starving-to-death/software-ate-the-world-now-it-s-starving-to-death-zh.html">软件曾经吞噬世界，如今却在活活饿死</a></h2>
+            <p class="card-en">Software Ate the World. Now It’s Starving to Death.</p>
+            <p class="card-desc">一位做了二十年互联网与 SaaS 并购投资的业内老兵发出尖锐预警：AI 不会让软件消失，反而会让软件数量暴增十亿倍，但会彻底抽干传统软件的高毛利、迁移成本护城河与按席位收费模式——OpenAI、Anthropic 和 Google 正在通过占据最上游的「对话框入口」与廉价算力，把整个软件行业变成像铝箔和红海电商一样的零利润绞肉机。</p>
+            <div class="card-footer">
+              <div class="card-stats">
+                <span>~30 分钟阅读</span>
+                <span>·</span>
+                <span>1 张配图</span>
+              </div>
+              <div class="card-links">
+                <a class="btn-primary" href="./2026/11/30/software-ate-the-world-now-it-s-starving-to-death/software-ate-the-world-now-it-s-starving-to-death-zh.html">阅读译文</a>
+                <a class="btn-ghost" href="./2026/11/30/software-ate-the-world-now-it-s-starving-to-death/software-ate-the-world-now-it-s-starving-to-death.md">原稿</a>
+                <a class="btn-ghost" href="./2026/11/30/software-ate-the-world-now-it-s-starving-to-death/comments-summary.md">评论</a>
+              <a class="btn-ghost" href="./epubs/software-ate-the-world-now-it-s-starving-to-death.epub" download="software-ate-the-world-now-it-s-starving-to-death.epub">EPUB</a>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-search="学得快到像作弊：如何用高密度“真实纠错”重构你的学习速度 learn anything so fast people think you’re cheating msclz（@mscizzz） 这是一篇面向所有“长期努力输入却始终无法上手输出”的自学者与实战者的极简学习法指南——用“被真实环境纠正的次数”取代“假装努力的学习时长”，通过主动暴露无知、拆解枯燥基本功、间隔检索与变序混练，在数周而非数年内真正掌握一门硬技能。 2026-11-29">
+          <a class="card-cover-link" href="./2026/11/29/learn-anything-so-fast-people-think-you-re-cheating/learn-anything-so-fast-people-think-you-re-cheating-zh.html">
+            <div class="card-cover"><img src="./2026/11/29/learn-anything-so-fast-people-think-you-re-cheating/images/cover.jpg" alt="学得快到像作弊：如何用高密度“真实纠错”重构你的学习速度" loading="lazy"></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="pill">2026-11-29</span>
+              <span class="meta-dot">·</span>
+              <span>msclz（@mscIzzz）</span>
+            </div>
+            <h2 class="card-title"><a href="./2026/11/29/learn-anything-so-fast-people-think-you-re-cheating/learn-anything-so-fast-people-think-you-re-cheating-zh.html">学得快到像作弊：如何用高密度“真实纠错”重构你的学习速度</a></h2>
+            <p class="card-en">Learn Anything So Fast People Think You’re Cheating</p>
+            <p class="card-desc">这是一篇面向所有“长期努力输入却始终无法上手输出”的自学者与实战者的极简学习法指南——用“被真实环境纠正的次数”取代“假装努力的学习时长”，通过主动暴露无知、拆解枯燥基本功、间隔检索与变序混练，在数周而非数年内真正掌握一门硬技能。</p>
+            <div class="card-footer">
+              <div class="card-stats">
+                <span>~25 分钟阅读</span>
+                <span>·</span>
+                <span>2 张配图</span>
+              </div>
+              <div class="card-links">
+                <a class="btn-primary" href="./2026/11/29/learn-anything-so-fast-people-think-you-re-cheating/learn-anything-so-fast-people-think-you-re-cheating-zh.html">阅读译文</a>
+                <a class="btn-ghost" href="./2026/11/29/learn-anything-so-fast-people-think-you-re-cheating/learn-anything-so-fast-people-think-you-re-cheating.md">原稿</a>
+                <a class="btn-ghost" href="./2026/11/29/learn-anything-so-fast-people-think-you-re-cheating/comments-summary.md">评论</a>
+              <a class="btn-ghost" href="./epubs/learn-anything-so-fast-people-think-you-re-cheating.epub" download="learn-anything-so-fast-people-think-you-re-cheating.epub">EPUB</a>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-search="作为“场”的伦理学：建立新的伦理框架 ethics as a field krzysztof szczawinski 🇵🇱 (@kristof_poland) 本文提出了一种仿照物理学“引力场”构建的“场伦理学（field ethics）”：道德义务并非由中心化规则手册施加的均等命令，而是围绕每个道德行动者展开、沿空间、时间与关系三维距离衰减的“义务之场”；消极的“不伤害”义务普遍且零成本、不随距离减弱，而积极的“照护与托举”义务则因资源有限而天然向近处聚拢。 2026-11-28">
+          <a class="card-cover-link" href="./2026/11/28/ethics-as-a-field/ethics-as-a-field-zh.html">
+            <div class="card-cover"><img src="./2026/11/28/ethics-as-a-field/images/cover.png" alt="作为“场”的伦理学：建立新的伦理框架" loading="lazy"></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="pill">2026-11-28</span>
+              <span class="meta-dot">·</span>
+              <span>Krzysztof Szczawinski 🇵🇱 (@Kristof_Poland)</span>
+            </div>
+            <h2 class="card-title"><a href="./2026/11/28/ethics-as-a-field/ethics-as-a-field-zh.html">作为“场”的伦理学：建立新的伦理框架</a></h2>
+            <p class="card-en">Ethics as a Field</p>
+            <p class="card-desc">本文提出了一种仿照物理学“引力场”构建的“场伦理学（Field Ethics）”：道德义务并非由中心化规则手册施加的均等命令，而是围绕每个道德行动者展开、沿空间、时间与关系三维距离衰减的“义务之场”；消极的“不伤害”义务普遍且零成本、不随距离减弱，而积极的“照护与托举”义务则因资源有限而天然向近处聚拢。</p>
+            <div class="card-footer">
+              <div class="card-stats">
+                <span>~26 分钟阅读</span>
+                <span>·</span>
+                <span>1 张配图</span>
+              </div>
+              <div class="card-links">
+                <a class="btn-primary" href="./2026/11/28/ethics-as-a-field/ethics-as-a-field-zh.html">阅读译文</a>
+                <a class="btn-ghost" href="./2026/11/28/ethics-as-a-field/ethics-as-a-field.md">原稿</a>
+                <a class="btn-ghost" href="./2026/11/28/ethics-as-a-field/comments-summary.md">评论</a>
+              <a class="btn-ghost" href="./epubs/ethics-as-a-field.epub" download="ethics-as-a-field.epub">EPUB</a>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-search="如果 p = np 会发生什么？ what happens if p = np? dan hollick (@danhollick，makingsoftware.com 作者) 这篇面向大众与工程师的图解科普文章，借“前沿实验室或将发布 p vs np / 因数分解突破证明”的传言切入，用电话簿 → 数独 → rsa 公钥加密三条直观阶梯，讲清了什么是 p 问题 与 np 问题、为什么现代互联网安全高度依赖“单向门（数学难题）”，以及无论最终结果是 p = np、p \neq np 还是大整数分解落入 p，分别会对现实世界意味着什么。 2026-11-27">
+          <a class="card-cover-link" href="./2026/11/27/what-happens-if-p-np/what-happens-if-p-np-zh.html">
+            <div class="card-cover"><img src="./2026/11/27/what-happens-if-p-np/images/cover.png" alt="如果 P = NP 会发生什么？" loading="lazy"></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="pill">2026-11-27</span>
+              <span class="meta-dot">·</span>
+              <span>Dan Hollick (@DanHollick，makingsoftware.com 作者)</span>
+            </div>
+            <h2 class="card-title"><a href="./2026/11/27/what-happens-if-p-np/what-happens-if-p-np-zh.html">如果 P = NP 会发生什么？</a></h2>
+            <p class="card-en">What happens if P = NP?</p>
+            <p class="card-desc">这篇面向大众与工程师的图解科普文章，借“前沿实验室或将发布 P vs NP / 因数分解突破证明”的传言切入，用电话簿 → 数独 → RSA 公钥加密三条直观阶梯，讲清了什么是 P 问题 与 NP 问题、为什么现代互联网安全高度依赖“单向门（数学难题）”，以及无论最终结果是 P = NP、P \neq NP 还是大整数分解落入 P，分别会对现实世界意味着什么。</p>
+            <div class="card-footer">
+              <div class="card-stats">
+                <span>~16 分钟阅读</span>
+                <span>·</span>
+                <span>12 张配图</span>
+              </div>
+              <div class="card-links">
+                <a class="btn-primary" href="./2026/11/27/what-happens-if-p-np/what-happens-if-p-np-zh.html">阅读译文</a>
+                <a class="btn-ghost" href="./2026/11/27/what-happens-if-p-np/what-happens-if-p-np.md">原稿</a>
+                <a class="btn-ghost" href="./2026/11/27/what-happens-if-p-np/comments-summary.md">评论</a>
+              <a class="btn-ghost" href="./epubs/what-happens-if-p-np.epub" download="what-happens-if-p-np.epub">EPUB</a>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-search="使用 claude code 高效交付的实战指南 a practical guide to shipping with claude code addy osmani (@addyosmani，claude code 团队) 这篇实战指南基于 addy osmani 在 claude code 团队的一线实践，系统阐述了如何利用 claude ship（包含 code review、pr steward、claude approvals 三个 agent，以及本地命令 /code-review、/ship、/steward），把开发者从「提交 pr 之后」的 ci 失败、评审意见修改、合并冲突等碎片化收尾工作中解放出来 2026-11-25">
+          <a class="card-cover-link" href="./2026/11/25/a-practical-guide-to-shipping-with-claude-code/a-practical-guide-to-shipping-with-claude-code-zh.html">
+            <div class="card-cover"><img src="./2026/11/25/a-practical-guide-to-shipping-with-claude-code/images/cover.jpg" alt="使用 Claude Code 高效交付的实战指南" loading="lazy"></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="pill">2026-11-25</span>
+              <span class="meta-dot">·</span>
+              <span>Addy Osmani (@addyosmani，Claude Code 团队)</span>
+            </div>
+            <h2 class="card-title"><a href="./2026/11/25/a-practical-guide-to-shipping-with-claude-code/a-practical-guide-to-shipping-with-claude-code-zh.html">使用 Claude Code 高效交付的实战指南</a></h2>
+            <p class="card-en">A practical guide to shipping with Claude Code</p>
+            <p class="card-desc">这篇实战指南基于 Addy Osmani 在 Claude Code 团队的一线实践，系统阐述了如何利用 Claude Ship（包含 Code Review、PR Steward、Claude Approvals 三个 Agent，以及本地命令 /code-review、/ship、/steward），把开发者从「提交 PR 之后」的 CI 失败、评审意见修改、合并冲突等碎片化收尾工作中解放出来</p>
+            <div class="card-footer">
+              <div class="card-stats">
+                <span>~35 分钟阅读</span>
+                <span>·</span>
+                <span>15 张配图</span>
+              </div>
+              <div class="card-links">
+                <a class="btn-primary" href="./2026/11/25/a-practical-guide-to-shipping-with-claude-code/a-practical-guide-to-shipping-with-claude-code-zh.html">阅读译文</a>
+                <a class="btn-ghost" href="./2026/11/25/a-practical-guide-to-shipping-with-claude-code/a-practical-guide-to-shipping-with-claude-code.md">原稿</a>
+                <a class="btn-ghost" href="./2026/11/25/a-practical-guide-to-shipping-with-claude-code/comments-summary.md">评论</a>
+              <a class="btn-ghost" href="./epubs/a-practical-guide-to-shipping-with-claude-code.epub" download="a-practical-guide-to-shipping-with-claude-code.epub">EPUB</a>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-search="gemini 4 neon 实战全课程：8 步用 google 最强模型组建 ai agent 团队 gemini 4 neon: build an ai agent team with the best google model in 8 steps ( full-course ) movez (@0xmovez) 这篇信息密度极高的实战全课程直指一个被 99% 用户忽略的真相：gemini 4 neon 并不是设计来单打独斗的聊天机器人，而是专为“团队总指挥（orchestrator）”打造的模型——同一套权重，单跑在 swe-sweep 上仅拿 12.8%，放进多 agent 团队 harness 里直接飙升至 39.0%（整整 3 倍）。文章用 8 个可一晚上配完的实操步骤 + 9 套即拷即用 prom 2026-11-25">
+          <a class="card-cover-link" href="./2026/11/25/gemini-4-neon-build-an-ai-agent-team-in-8-steps/gemini-4-neon-build-an-ai-agent-team-in-8-steps-zh.html">
+            <div class="card-cover"><img src="./2026/11/25/gemini-4-neon-build-an-ai-agent-team-in-8-steps/images/cover.jpg" alt="Gemini 4 Neon 实战全课程：8 步用 Google 最强模型组建 AI Agent 团队" loading="lazy"></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="pill">2026-11-25</span>
+              <span class="meta-dot">·</span>
+              <span>Movez (@0xMovez)</span>
+            </div>
+            <h2 class="card-title"><a href="./2026/11/25/gemini-4-neon-build-an-ai-agent-team-in-8-steps/gemini-4-neon-build-an-ai-agent-team-in-8-steps-zh.html">Gemini 4 Neon 实战全课程：8 步用 Google 最强模型组建 AI Agent 团队</a></h2>
+            <p class="card-en">Gemini 4 Neon: Build an AI Agent team with the best Google model in 8 Steps ( Full-course )</p>
+            <p class="card-desc">这篇信息密度极高的实战全课程直指一个被 99% 用户忽略的真相：Gemini 4 Neon 并不是设计来单打独斗的聊天机器人，而是专为“团队总指挥（Orchestrator）”打造的模型——同一套权重，单跑在 SWE-sweep 上仅拿 12.8%，放进多 Agent 团队 Harness 里直接飙升至 39.0%（整整 3 倍）。文章用 8 个可一晚上配完的实操步骤 + 9 套即拷即用 Prom</p>
+            <div class="card-footer">
+              <div class="card-stats">
+                <span>~35 分钟阅读</span>
+                <span>·</span>
+                <span>28 张配图</span>
+              </div>
+              <div class="card-links">
+                <a class="btn-primary" href="./2026/11/25/gemini-4-neon-build-an-ai-agent-team-in-8-steps/gemini-4-neon-build-an-ai-agent-team-in-8-steps-zh.html">阅读译文</a>
+                <a class="btn-ghost" href="./2026/11/25/gemini-4-neon-build-an-ai-agent-team-in-8-steps/gemini-4-neon-build-an-ai-agent-team-in-8-steps.md">原稿</a>
+                <a class="btn-ghost" href="./2026/11/25/gemini-4-neon-build-an-ai-agent-team-in-8-steps/comments-summary.md">评论</a>
+              <a class="btn-ghost" href="./epubs/gemini-4-neon-build-an-ai-agent-team-in-8-steps.epub" download="gemini-4-neon-build-an-ai-agent-team-in-8-steps.epub">EPUB</a>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-search="超级智能正在来临 superintelligence is arriving alexandr wang（@alexandr_wang） 作者以“ai 协助完成黎曼猜想证明”为历史分水岭，类比 2024 年底 o3 攻克 aime 后两年内编程与网络能力爆发的轨迹，断言“原始智力”已不再是 ai 在任何领域超越人类的瓶颈，并警告 ai 自动化 ai 科研所触发的递归自我改进将远超人类理解与监管速度，呼吁行业摒弃“asi 不可避免、只需做好安全”的懒惰思维，拒绝把社会控制权“移交”给 ai，主动偏离当下的“默认路径”。 2026-11-22">
+          <a class="card-cover-link" href="./2026/11/22/superintelligence-is-arriving/superintelligence-is-arriving-zh.html">
+            <div class="card-cover card-cover-empty"><span>X ARTICLE</span></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="pill">2026-11-22</span>
+              <span class="meta-dot">·</span>
+              <span>Alexandr Wang（@alexandr_wang）</span>
+            </div>
+            <h2 class="card-title"><a href="./2026/11/22/superintelligence-is-arriving/superintelligence-is-arriving-zh.html">超级智能正在来临</a></h2>
+            <p class="card-en">Superintelligence is Arriving</p>
+            <p class="card-desc">作者以“AI 协助完成黎曼猜想证明”为历史分水岭，类比 2024 年底 o3 攻克 AIME 后两年内编程与网络能力爆发的轨迹，断言“原始智力”已不再是 AI 在任何领域超越人类的瓶颈，并警告 AI 自动化 AI 科研所触发的递归自我改进将远超人类理解与监管速度，呼吁行业摒弃“ASI 不可避免、只需做好安全”的懒惰思维，拒绝把社会控制权“移交”给 AI，主动偏离当下的“默认路径”。</p>
+            <div class="card-footer">
+              <div class="card-stats">
+                <span>~14 分钟阅读</span>
+                <span>·</span>
+                <span>0 张配图</span>
+              </div>
+              <div class="card-links">
+                <a class="btn-primary" href="./2026/11/22/superintelligence-is-arriving/superintelligence-is-arriving-zh.html">阅读译文</a>
+                <a class="btn-ghost" href="./2026/11/22/superintelligence-is-arriving/superintelligence-is-arriving.md">原稿</a>
+                <a class="btn-ghost" href="./2026/11/22/superintelligence-is-arriving/comments-summary.md">评论</a>
+              <a class="btn-ghost" href="./epubs/superintelligence-is-arriving.epub" download="superintelligence-is-arriving.epub">EPUB</a>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-search="claude code 团队如何思考「验证」 how the claude code team thinks about verification addy osmani (@addyosmani，claude code 团队) 在 claude 已编写并审查了约 90% 代码的规模下，addy osmani 拆解了 claude code 团队得以同时并行运行数十甚至上百个 claude 的核心基石——高可信度、可自我演进的验证闭环（verification loops）：不仅指出了最值得投入的 3 类测试，还公开了团队围绕“真跑应用、3 轮熔断、39 条按 diff 触发的可靠性清单、禁止改动自改裁判、观察模式灰度门禁 2026-11-17">
+          <a class="card-cover-link" href="./2026/11/17/how-the-claude-code-team-thinks-about-verification/how-the-claude-code-team-thinks-about-verification-zh.html">
+            <div class="card-cover"><img src="./2026/11/17/how-the-claude-code-team-thinks-about-verification/images/cover.jpg" alt="Claude Code 团队如何思考「验证」" loading="lazy"></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="pill">2026-11-17</span>
+              <span class="meta-dot">·</span>
+              <span>Addy Osmani (@addyosmani，Claude Code 团队)</span>
+            </div>
+            <h2 class="card-title"><a href="./2026/11/17/how-the-claude-code-team-thinks-about-verification/how-the-claude-code-team-thinks-about-verification-zh.html">Claude Code 团队如何思考「验证」</a></h2>
+            <p class="card-en">How the Claude Code team thinks about verification</p>
+            <p class="card-desc">在 Claude 已编写并审查了约 90% 代码的规模下，Addy Osmani 拆解了 Claude Code 团队得以同时并行运行数十甚至上百个 Claude 的核心基石——高可信度、可自我演进的验证闭环（Verification Loops）：不仅指出了最值得投入的 3 类测试，还公开了团队围绕“真跑应用、3 轮熔断、39 条按 diff 触发的可靠性清单、禁止改动自改裁判、观察模式灰度门禁</p>
+            <div class="card-footer">
+              <div class="card-stats">
+                <span>~22 分钟阅读</span>
+                <span>·</span>
+                <span>3 张配图</span>
+              </div>
+              <div class="card-links">
+                <a class="btn-primary" href="./2026/11/17/how-the-claude-code-team-thinks-about-verification/how-the-claude-code-team-thinks-about-verification-zh.html">阅读译文</a>
+                <a class="btn-ghost" href="./2026/11/17/how-the-claude-code-team-thinks-about-verification/how-the-claude-code-team-thinks-about-verification.md">原稿</a>
+                <a class="btn-ghost" href="./2026/11/17/how-the-claude-code-team-thinks-about-verification/comments-summary.md">评论</a>
+              <a class="btn-ghost" href="./epubs/how-the-claude-code-team-thinks-about-verification.epub" download="how-the-claude-code-team-thinks-about-verification.epub">EPUB</a>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-search="当 ai agent 替你干活时，如何保持批判性思维 critical thinking when agents do the work addy osmani（@addyosmani） 这不是一篇劝你少用 ai 的保守宣言，而是一位深度拥抱多 agent 并行工作流的资深工程师写给 ai 时代从业者的“思维防退化操作手册”——系统拆解了人们为何会在不知不觉中从“卸载任务”滑向“认知投降”，并给出一套贯穿提问前、验证中、评审时与日常校准的批判性思维工程实践。 2026-11-03">
+          <a class="card-cover-link" href="./2026/11/03/critical-thinking-when-agents-do-the-work/critical-thinking-when-agents-do-the-work-zh.html">
+            <div class="card-cover"><img src="./2026/11/03/critical-thinking-when-agents-do-the-work/images/cover.jpg" alt="当 AI Agent 替你干活时，如何保持批判性思维" loading="lazy"></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="pill">2026-11-03</span>
+              <span class="meta-dot">·</span>
+              <span>Addy Osmani（@addyosmani）</span>
+            </div>
+            <h2 class="card-title"><a href="./2026/11/03/critical-thinking-when-agents-do-the-work/critical-thinking-when-agents-do-the-work-zh.html">当 AI Agent 替你干活时，如何保持批判性思维</a></h2>
+            <p class="card-en">Critical thinking when agents do the work</p>
+            <p class="card-desc">这不是一篇劝你少用 AI 的保守宣言，而是一位深度拥抱多 Agent 并行工作流的资深工程师写给 AI 时代从业者的“思维防退化操作手册”——系统拆解了人们为何会在不知不觉中从“卸载任务”滑向“认知投降”，并给出一套贯穿提问前、验证中、评审时与日常校准的批判性思维工程实践。</p>
+            <div class="card-footer">
+              <div class="card-stats">
+                <span>~29 分钟阅读</span>
+                <span>·</span>
+                <span>2 张配图</span>
+              </div>
+              <div class="card-links">
+                <a class="btn-primary" href="./2026/11/03/critical-thinking-when-agents-do-the-work/critical-thinking-when-agents-do-the-work-zh.html">阅读译文</a>
+                <a class="btn-ghost" href="./2026/11/03/critical-thinking-when-agents-do-the-work/critical-thinking-when-agents-do-the-work.md">原稿</a>
+                <a class="btn-ghost" href="./2026/11/03/critical-thinking-when-agents-do-the-work/comments-summary.md">评论</a>
+              <a class="btn-ghost" href="./epubs/critical-thinking-when-agents-do-the-work.epub" download="critical-thinking-when-agents-do-the-work.epub">EPUB</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="month-group" data-month="2026-10">
+      <div class="month-header">
+        <h2 class="month-title">2026 年 10 月</h2>
+        <span class="month-count">2 篇</span>
+      </div>
+      <div class="grid">
+        <article class="card" data-search="claude code 团队如何做代码审查 how the claude code team does code review addy osmani (@addyosmani，claude code 团队) 在 claude 已经编写了 claude code 约 90% 代码、anthropic 单体仓库每日合并量从 2,500 暴涨至 30,000+ 的背景下，addy osmani 完整公开了 claude code 团队重构代码审查体系的实战架构：将“人眼逐行扫 diff”升级为6 层自动化与风险分层防线 + 1 层分钟级回滚兜底，在 6 月至 9 月间实现 pr 合并量翻倍的同时，回滚率反而 2026-10-26">
+          <a class="card-cover-link" href="./2026/10/26/how-the-claude-code-team-does-code-review/how-the-claude-code-team-does-code-review-zh.html">
+            <div class="card-cover"><img src="./2026/10/26/how-the-claude-code-team-does-code-review/images/cover.jpg" alt="Claude Code 团队如何做代码审查" loading="lazy"></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="pill">2026-10-26</span>
+              <span class="meta-dot">·</span>
+              <span>Addy Osmani (@addyosmani，Claude Code 团队)</span>
+            </div>
+            <h2 class="card-title"><a href="./2026/10/26/how-the-claude-code-team-does-code-review/how-the-claude-code-team-does-code-review-zh.html">Claude Code 团队如何做代码审查</a></h2>
+            <p class="card-en">How the Claude Code team does code review</p>
+            <p class="card-desc">在 Claude 已经编写了 Claude Code 约 90% 代码、Anthropic 单体仓库每日合并量从 2,500 暴涨至 30,000+ 的背景下，Addy Osmani 完整公开了 Claude Code 团队重构代码审查体系的实战架构：将“人眼逐行扫 diff”升级为6 层自动化与风险分层防线 + 1 层分钟级回滚兜底，在 6 月至 9 月间实现 PR 合并量翻倍的同时，回滚率反而</p>
+            <div class="card-footer">
+              <div class="card-stats">
+                <span>~27 分钟阅读</span>
+                <span>·</span>
+                <span>7 张配图</span>
+              </div>
+              <div class="card-links">
+                <a class="btn-primary" href="./2026/10/26/how-the-claude-code-team-does-code-review/how-the-claude-code-team-does-code-review-zh.html">阅读译文</a>
+                <a class="btn-ghost" href="./2026/10/26/how-the-claude-code-team-does-code-review/how-the-claude-code-team-does-code-review.md">原稿</a>
+                <a class="btn-ghost" href="./2026/10/26/how-the-claude-code-team-does-code-review/comments-summary.md">评论</a>
+              <a class="btn-ghost" href="./epubs/how-the-claude-code-team-does-code-review.epub" download="how-the-claude-code-team-does-code-review.epub">EPUB</a>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-search="留给软件工程师去解决的全新问题集 the new set of problems for engineers to solve katelyn lesse (@katelyn_lesse) 面对许多软件工程师在 ai 浪潮下陷入的“职业身份危机”，katelyn lesse 给出了一剂清醒而务实的强心针：光靠模型本身变强，根本无法兑现大规模多智能体（multi-agent）系统的惊人潜力；只有人类软件工程师攻克随之而来的四大核心系统工程难题，世界才能放心地让成千上万个持久化 agent 去攻克科研、新药研发与硬件设计等人类最难的问题。 2026-10-26">
+          <a class="card-cover-link" href="./2026/10/26/the-new-set-of-problems-for-engineers-to-solve/the-new-set-of-problems-for-engineers-to-solve-zh.html">
+            <div class="card-cover"><img src="./2026/10/26/the-new-set-of-problems-for-engineers-to-solve/images/cover.png" alt="留给软件工程师去解决的全新问题集" loading="lazy"></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="pill">2026-10-26</span>
+              <span class="meta-dot">·</span>
+              <span>Katelyn Lesse (@katelyn_lesse)</span>
+            </div>
+            <h2 class="card-title"><a href="./2026/10/26/the-new-set-of-problems-for-engineers-to-solve/the-new-set-of-problems-for-engineers-to-solve-zh.html">留给软件工程师去解决的全新问题集</a></h2>
+            <p class="card-en">The new set of problems for engineers to solve</p>
+            <p class="card-desc">面对许多软件工程师在 AI 浪潮下陷入的“职业身份危机”，Katelyn Lesse 给出了一剂清醒而务实的强心针：光靠模型本身变强，根本无法兑现大规模多智能体（Multi-Agent）系统的惊人潜力；只有人类软件工程师攻克随之而来的四大核心系统工程难题，世界才能放心地让成千上万个持久化 Agent 去攻克科研、新药研发与硬件设计等人类最难的问题。</p>
+            <div class="card-footer">
+              <div class="card-stats">
+                <span>~14 分钟阅读</span>
+                <span>·</span>
+                <span>1 张配图</span>
+              </div>
+              <div class="card-links">
+                <a class="btn-primary" href="./2026/10/26/the-new-set-of-problems-for-engineers-to-solve/the-new-set-of-problems-for-engineers-to-solve-zh.html">阅读译文</a>
+                <a class="btn-ghost" href="./2026/10/26/the-new-set-of-problems-for-engineers-to-solve/the-new-set-of-problems-for-engineers-to-solve.md">原稿</a>
+                <a class="btn-ghost" href="./2026/10/26/the-new-set-of-problems-for-engineers-to-solve/comments-summary.md">评论</a>
+              <a class="btn-ghost" href="./epubs/the-new-set-of-problems-for-engineers-to-solve.epub" download="the-new-set-of-problems-for-engineers-to-solve.epub">EPUB</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="month-group" data-month="2026-09">
+      <div class="month-header">
+        <h2 class="month-title">2026 年 9 月</h2>
+        <span class="month-count">2 篇</span>
+      </div>
+      <div class="grid">
+        <article class="card" data-search="万字长文（含配图），讲清楚育儿的第一性原理  龙海（@longhaiqwe123｜节选编排自陈行甲《你，是孩子的前传》“缘起”第 01–04 节，新增《认知觉醒》风格 ai 配图） 这是一篇节选自陈行甲《你，是孩子的前传》（“缘起”第 01–04 节）并辅以信息图解的万字中文育儿长文，以「根—干—枝—叶」大树模型为核心框架，揭示青春期孩子行为失控的脑科学与心理底层机制，系统诊断三类常见功能失调家庭，最终指向育儿的第一性原理——父母先修自己，把家庭建设成滋养生命的健康土壤。 2026-09-27">
+          <a class="card-cover-link" href="./2026/09/27/parenting-first-principles/parenting-first-principles-zh.html">
+            <div class="card-cover"><img src="./2026/09/27/parenting-first-principles/images/cover.jpg" alt="万字长文（含配图），讲清楚育儿的第一性原理" loading="lazy"></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="pill">2026-09-27</span>
+              <span class="meta-dot">·</span>
+              <span>龙海（@longhaiqwe123｜节选编排自陈行甲《你，是孩子的前传》“缘起”第 01–04 节，新增《认知觉醒》风格 AI 配图）</span>
+            </div>
+            <h2 class="card-title"><a href="./2026/09/27/parenting-first-principles/parenting-first-principles-zh.html">万字长文（含配图），讲清楚育儿的第一性原理</a></h2>
+            
+            <p class="card-desc">这是一篇节选自陈行甲《你，是孩子的前传》（“缘起”第 01–04 节）并辅以信息图解的万字中文育儿长文，以「根—干—枝—叶」大树模型为核心框架，揭示青春期孩子行为失控的脑科学与心理底层机制，系统诊断三类常见功能失调家庭，最终指向育儿的第一性原理——父母先修自己，把家庭建设成滋养生命的健康土壤。</p>
+            <div class="card-footer">
+              <div class="card-stats">
+                <span>~40 分钟阅读</span>
+                <span>·</span>
+                <span>6 张配图</span>
+              </div>
+              <div class="card-links">
+                <a class="btn-primary" href="./2026/09/27/parenting-first-principles/parenting-first-principles-zh.html">阅读译文</a>
+                <a class="btn-ghost" href="./2026/09/27/parenting-first-principles/parenting-first-principles.md">原稿</a>
+                <a class="btn-ghost" href="./2026/09/27/parenting-first-principles/comments-summary.md">评论</a>
+              <a class="btn-ghost" href="./epubs/parenting-first-principles.epub" download="parenting-first-principles.epub">EPUB</a>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card" data-search="如果 agi 早已降临，而且它是由无数“子体”构成的呢？ what if agi is already here, and it's made of... children? pascio（@iampascio） 这是一篇视角极具穿透力的 ai 演进思考长文——作者挑战了主流“单一超级模型从正门觉醒（前门视角）”的科幻叙事，提出真正的通用人工智能（agi）未必是一台有名字、有服务器、可被一键断电的“机器神明”，而可能是一种从全球数千亿、上万亿个彼此调用、派生、筛选的短命 ai agent“子体”交互中涌现出来的分布式“统计天气系统”（后门/基底视角）。 2026-09-12">
+          <a class="card-cover-link" href="./2026/09/12/what-if-agi-is-already-here-and-it-s-made-of-children/what-if-agi-is-already-here-and-it-s-made-of-children-zh.html">
+            <div class="card-cover"><img src="./2026/09/12/what-if-agi-is-already-here-and-it-s-made-of-children/images/cover.jpg" alt="如果 AGI 早已降临，而且它是由无数“子体”构成的呢？" loading="lazy"></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="pill">2026-09-12</span>
+              <span class="meta-dot">·</span>
+              <span>Pascio（@IAmPascio）</span>
+            </div>
+            <h2 class="card-title"><a href="./2026/09/12/what-if-agi-is-already-here-and-it-s-made-of-children/what-if-agi-is-already-here-and-it-s-made-of-children-zh.html">如果 AGI 早已降临，而且它是由无数“子体”构成的呢？</a></h2>
+            <p class="card-en">What if AGI is already here, and it's made of... children?</p>
+            <p class="card-desc">这是一篇视角极具穿透力的 AI 演进思考长文——作者挑战了主流“单一超级模型从正门觉醒（前门视角）”的科幻叙事，提出真正的通用人工智能（AGI）未必是一台有名字、有服务器、可被一键断电的“机器神明”，而可能是一种从全球数千亿、上万亿个彼此调用、派生、筛选的短命 AI Agent“子体”交互中涌现出来的分布式“统计天气系统”（后门/基底视角）。</p>
+            <div class="card-footer">
+              <div class="card-stats">
+                <span>~38 分钟阅读</span>
+                <span>·</span>
+                <span>3 张配图</span>
+              </div>
+              <div class="card-links">
+                <a class="btn-primary" href="./2026/09/12/what-if-agi-is-already-here-and-it-s-made-of-children/what-if-agi-is-already-here-and-it-s-made-of-children-zh.html">阅读译文</a>
+                <a class="btn-ghost" href="./2026/09/12/what-if-agi-is-already-here-and-it-s-made-of-children/what-if-agi-is-already-here-and-it-s-made-of-children.md">原稿</a>
+                <a class="btn-ghost" href="./2026/09/12/what-if-agi-is-already-here-and-it-s-made-of-children/comments-summary.md">评论</a>
+              <a class="btn-ghost" href="./epubs/what-if-agi-is-already-here-and-it-s-made-of-children.epub" download="what-if-agi-is-already-here-and-it-s-made-of-children.epub">EPUB</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="month-group" data-month="2026-02">
+      <div class="month-header">
+        <h2 class="month-title">2026 年 2 月</h2>
+        <span class="month-count">1 篇</span>
+      </div>
+      <div class="grid">
+        <article class="card" data-search="大事正在发生 something big is happening matt shumer（@mattshumer_） 一位 ai 创业者写给圈外亲友的“非客套版”警世长信：ai 已经越过“替代软件工程师”的拐点并开始自我迭代，未来 1–5 年将全面重塑几乎所有屏幕前的白领知识工作，当下正是普通人靠“更早、更深地使用 ai”建立缓冲优势的最后窗口期。 2026-02-10">
+          <a class="card-cover-link" href="./2026/02/10/something-big-is-happening/something-big-is-happening-zh.html">
+            <div class="card-cover"><img src="./2026/02/10/something-big-is-happening/images/cover.jpg" alt="大事正在发生" loading="lazy"></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="pill">2026-02-10</span>
+              <span class="meta-dot">·</span>
+              <span>Matt Shumer（@mattshumer_）</span>
+            </div>
+            <h2 class="card-title"><a href="./2026/02/10/something-big-is-happening/something-big-is-happening-zh.html">大事正在发生</a></h2>
+            <p class="card-en">Something Big Is Happening</p>
+            <p class="card-desc">一位 AI 创业者写给圈外亲友的“非客套版”警世长信：AI 已经越过“替代软件工程师”的拐点并开始自我迭代，未来 1–5 年将全面重塑几乎所有屏幕前的白领知识工作，当下正是普通人靠“更早、更深地使用 AI”建立缓冲优势的最后窗口期。</p>
+            <div class="card-footer">
+              <div class="card-stats">
+                <span>~41 分钟阅读</span>
+                <span>·</span>
+                <span>1 张配图</span>
+              </div>
+              <div class="card-links">
+                <a class="btn-primary" href="./2026/02/10/something-big-is-happening/something-big-is-happening-zh.html">阅读译文</a>
+                <a class="btn-ghost" href="./2026/02/10/something-big-is-happening/something-big-is-happening.md">原稿</a>
+                <a class="btn-ghost" href="./2026/02/10/something-big-is-happening/comments-summary.md">评论</a>
+              <a class="btn-ghost" href="./epubs/something-big-is-happening.epub" download="something-big-is-happening.epub">EPUB</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="month-group" data-month="2026-01">
+      <div class="month-header">
+        <h2 class="month-title">2026 年 1 月</h2>
+        <span class="month-count">1 篇</span>
+      </div>
+      <div class="grid">
+        <article class="card" data-search="如何在一天之内彻底重塑你的人生 how to fix your entire life in 1 day dan koe (@thedankoe) 这篇在 x 上斩获 2.75 亿+ 浏览、60 万+ 收藏 的现象级长文，彻底否定了靠“打鸡血和强迫自律”立新年 flag 的传统模式，综合阿德勒目的论、身份认同回路、自我发展九阶段模型、控制论（cybernetics）与心流理论，给出了一套可在一天内完成的深度心理挖掘与行动重置协议，并将人生重建为一套自带抗干扰力场的“电子游戏”。 2026-01-12">
+          <a class="card-cover-link" href="./2026/01/12/how-to-fix-your-entire-life-in-1-day/how-to-fix-your-entire-life-in-1-day-zh.html">
+            <div class="card-cover"><img src="./2026/01/12/how-to-fix-your-entire-life-in-1-day/images/cover.jpg" alt="如何在一天之内彻底重塑你的人生" loading="lazy"></div>
+          </a>
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="pill">2026-01-12</span>
+              <span class="meta-dot">·</span>
+              <span>DAN KOE (@thedankoe)</span>
+            </div>
+            <h2 class="card-title"><a href="./2026/01/12/how-to-fix-your-entire-life-in-1-day/how-to-fix-your-entire-life-in-1-day-zh.html">如何在一天之内彻底重塑你的人生</a></h2>
+            <p class="card-en">How to fix your entire life in 1 day</p>
+            <p class="card-desc">这篇在 X 上斩获 2.75 亿+ 浏览、60 万+ 收藏 的现象级长文，彻底否定了靠“打鸡血和强迫自律”立新年 Flag 的传统模式，综合阿德勒目的论、身份认同回路、自我发展九阶段模型、控制论（Cybernetics）与心流理论，给出了一套可在一天内完成的深度心理挖掘与行动重置协议，并将人生重建为一套自带抗干扰力场的“电子游戏”。</p>
+            <div class="card-footer">
+              <div class="card-stats">
+                <span>~34 分钟阅读</span>
+                <span>·</span>
+                <span>3 张配图</span>
+              </div>
+              <div class="card-links">
+                <a class="btn-primary" href="./2026/01/12/how-to-fix-your-entire-life-in-1-day/how-to-fix-your-entire-life-in-1-day-zh.html">阅读译文</a>
+                <a class="btn-ghost" href="./2026/01/12/how-to-fix-your-entire-life-in-1-day/how-to-fix-your-entire-life-in-1-day.md">原稿</a>
+                <a class="btn-ghost" href="./2026/01/12/how-to-fix-your-entire-life-in-1-day/comments-summary.md">评论</a>
+              <a class="btn-ghost" href="./epubs/how-to-fix-your-entire-life-in-1-day.epub" download="how-to-fix-your-entire-life-in-1-day.epub">EPUB</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+    </div>
+
+    <div class="empty-state" id="empty-state">没有找到匹配的文章，试试更换关键词或切换月份。</div>
 
     <footer class="footer">
       <span>Powered by <strong>david-x-article-translate</strong> &amp; <strong>md2html</strong></span>
@@ -795,17 +890,36 @@
     document.addEventListener("DOMContentLoaded", () => {
       applyThemeIcon();
       const input = document.getElementById("search-input");
-      const cards = Array.from(document.querySelectorAll("#article-grid .card"));
+      const groups = Array.from(document.querySelectorAll("#article-grid .month-group"));
+      const pills = Array.from(document.querySelectorAll("#month-bar .month-pill"));
       const empty = document.getElementById("empty-state");
-      input.addEventListener("input", () => {
+      let activeMonth = "all";
+
+      function applyFilters() {
         const q = input.value.trim().toLowerCase();
-        let visible = 0;
-        cards.forEach((c) => {
-          const match = !q || (c.dataset.search || "").includes(q);
-          c.style.display = match ? "" : "none";
-          if (match) visible++;
+        let totalVisible = 0;
+        groups.forEach((group) => {
+          const monthMatch = activeMonth === "all" || group.dataset.month === activeMonth;
+          const cards = Array.from(group.querySelectorAll(".card"));
+          let groupVisible = 0;
+          cards.forEach((c) => {
+            const match = monthMatch && (!q || (c.dataset.search || "").includes(q));
+            c.style.display = match ? "" : "none";
+            if (match) groupVisible++;
+          });
+          group.style.display = groupVisible > 0 ? "" : "none";
+          totalVisible += groupVisible;
         });
-        empty.style.display = visible === 0 ? "block" : "none";
+        empty.style.display = totalVisible === 0 ? "block" : "none";
+      }
+
+      input.addEventListener("input", applyFilters);
+      pills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          activeMonth = pill.dataset.month || "all";
+          pills.forEach((p) => p.classList.toggle("active", p === pill));
+          applyFilters();
+        });
       });
     });
   </script>

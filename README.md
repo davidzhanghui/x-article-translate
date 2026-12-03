@@ -2,40 +2,67 @@
 
 X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三段式中文全文翻译归档库。
 
-直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、Mermaid 图表与关键词搜索）。
+直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
 ## 已收录文章（19 篇）
 
+### 2026 年 12 月（2 篇）
+
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
-| 2026-12-02 | 从零构建多 Agent 编排器（下篇）：驱动协议、并发隔离与外层沙盒 | Erwin（@ErwinWu000） | [打开 HTML](./how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2-zh.html) |
-| 2026-12-02 | 你的野心才是 Agent 的瓶颈 | Addy Osmani（@addyosmani） | [打开 HTML](./your-ambition-is-your-agent-s-bottleneck/your-ambition-is-your-agent-s-bottleneck-zh.html) |
-| 2026-11-30 | 聪明人如何在未来 10 年赢得成功 | Hussain Ibarra (@HussainIbarra) | [打开 HTML](./how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant-zh.html) |
-| 2026-11-30 | 从零构建多 Agent 编排器：第一性原理架构与工程权衡 | Erwin（@ErwinWu000） | [打开 HTML](./how-to-build-a-multi-agent-orchestrator-from-scratch/how-to-build-a-multi-agent-orchestrator-from-scratch-zh.html) |
-| 2026-11-30 | 软件曾经吞噬世界，如今却在活活饿死 | Andrew Wilkinson（@awilkinson） | [打开 HTML](./software-ate-the-world-now-it-s-starving-to-death/software-ate-the-world-now-it-s-starving-to-death-zh.html) |
-| 2026-11-29 | 学得快到像作弊：如何用高密度“真实纠错”重构你的学习速度 | msclz（@mscIzzz） | [打开 HTML](./learn-anything-so-fast-people-think-you-re-cheating/learn-anything-so-fast-people-think-you-re-cheating-zh.html) |
-| 2026-11-28 | 作为“场”的伦理学：建立新的伦理框架 | Krzysztof Szczawinski 🇵🇱 (@Kristof_Poland) | [打开 HTML](./ethics-as-a-field/ethics-as-a-field-zh.html) |
-| 2026-11-27 | 如果 P = NP 会发生什么？ | Dan Hollick (@DanHollick，makingsoftware.com 作者) | [打开 HTML](./what-happens-if-p-np/what-happens-if-p-np-zh.html) |
-| 2026-11-25 | 使用 Claude Code 高效交付的实战指南 | Addy Osmani (@addyosmani，Claude Code 团队) | [打开 HTML](./a-practical-guide-to-shipping-with-claude-code/a-practical-guide-to-shipping-with-claude-code-zh.html) |
-| 2026-11-25 | Gemini 4 Neon 实战全课程：8 步用 Google 最强模型组建 AI Agent 团队 | Movez (@0xMovez) | [打开 HTML](./gemini-4-neon-build-an-ai-agent-team-in-8-steps/gemini-4-neon-build-an-ai-agent-team-in-8-steps-zh.html) |
-| 2026-11-22 | 超级智能正在来临 | Alexandr Wang（@alexandr_wang） | [打开 HTML](./superintelligence-is-arriving/superintelligence-is-arriving-zh.html) |
-| 2026-11-17 | Claude Code 团队如何思考「验证」 | Addy Osmani (@addyosmani，Claude Code 团队) | [打开 HTML](./how-the-claude-code-team-thinks-about-verification/how-the-claude-code-team-thinks-about-verification-zh.html) |
-| 2026-11-03 | 当 AI Agent 替你干活时，如何保持批判性思维 | Addy Osmani（@addyosmani） | [打开 HTML](./critical-thinking-when-agents-do-the-work/critical-thinking-when-agents-do-the-work-zh.html) |
-| 2026-10-26 | Claude Code 团队如何做代码审查 | Addy Osmani (@addyosmani，Claude Code 团队) | [打开 HTML](./how-the-claude-code-team-does-code-review/how-the-claude-code-team-does-code-review-zh.html) |
-| 2026-10-26 | 留给软件工程师去解决的全新问题集 | Katelyn Lesse (@katelyn_lesse) | [打开 HTML](./the-new-set-of-problems-for-engineers-to-solve/the-new-set-of-problems-for-engineers-to-solve-zh.html) |
-| 2026-09-27 | 万字长文（含配图），讲清楚育儿的第一性原理 | 龙海（@longhaiqwe123｜节选编排自陈行甲《你，是孩子的前传》“缘起”第 01–04 节，新增《认知觉醒》风格 AI 配图） | [打开 HTML](./parenting-first-principles/parenting-first-principles-zh.html) |
-| 2026-09-12 | 如果 AGI 早已降临，而且它是由无数“子体”构成的呢？ | Pascio（@IAmPascio） | [打开 HTML](./what-if-agi-is-already-here-and-it-s-made-of-children/what-if-agi-is-already-here-and-it-s-made-of-children-zh.html) |
-| 2026-02-10 | 大事正在发生 | Matt Shumer（@mattshumer_） | [打开 HTML](./something-big-is-happening/something-big-is-happening-zh.html) |
-| 2026-01-12 | 如何在一天之内彻底重塑你的人生 | DAN KOE (@thedankoe) | [打开 HTML](./how-to-fix-your-entire-life-in-1-day/how-to-fix-your-entire-life-in-1-day-zh.html) |
+| 2026-12-02 | 从零构建多 Agent 编排器（下篇）：驱动协议、并发隔离与外层沙盒 | Erwin（@ErwinWu000） | [打开 HTML](./2026/12/02/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2-zh.html) |
+| 2026-12-02 | 你的野心才是 Agent 的瓶颈 | Addy Osmani（@addyosmani） | [打开 HTML](./2026/12/02/your-ambition-is-your-agent-s-bottleneck/your-ambition-is-your-agent-s-bottleneck-zh.html) |
+
+### 2026 年 11 月（11 篇）
+
+| 发布日期 | 中文标题 | 作者 | 网页阅读 |
+| :--- | :--- | :--- | :--- |
+| 2026-11-30 | 聪明人如何在未来 10 年赢得成功 | Hussain Ibarra (@HussainIbarra) | [打开 HTML](./2026/11/30/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant-zh.html) |
+| 2026-11-30 | 从零构建多 Agent 编排器：第一性原理架构与工程权衡 | Erwin（@ErwinWu000） | [打开 HTML](./2026/11/30/how-to-build-a-multi-agent-orchestrator-from-scratch/how-to-build-a-multi-agent-orchestrator-from-scratch-zh.html) |
+| 2026-11-30 | 软件曾经吞噬世界，如今却在活活饿死 | Andrew Wilkinson（@awilkinson） | [打开 HTML](./2026/11/30/software-ate-the-world-now-it-s-starving-to-death/software-ate-the-world-now-it-s-starving-to-death-zh.html) |
+| 2026-11-29 | 学得快到像作弊：如何用高密度“真实纠错”重构你的学习速度 | msclz（@mscIzzz） | [打开 HTML](./2026/11/29/learn-anything-so-fast-people-think-you-re-cheating/learn-anything-so-fast-people-think-you-re-cheating-zh.html) |
+| 2026-11-28 | 作为“场”的伦理学：建立新的伦理框架 | Krzysztof Szczawinski 🇵🇱 (@Kristof_Poland) | [打开 HTML](./2026/11/28/ethics-as-a-field/ethics-as-a-field-zh.html) |
+| 2026-11-27 | 如果 P = NP 会发生什么？ | Dan Hollick (@DanHollick，makingsoftware.com 作者) | [打开 HTML](./2026/11/27/what-happens-if-p-np/what-happens-if-p-np-zh.html) |
+| 2026-11-25 | 使用 Claude Code 高效交付的实战指南 | Addy Osmani (@addyosmani，Claude Code 团队) | [打开 HTML](./2026/11/25/a-practical-guide-to-shipping-with-claude-code/a-practical-guide-to-shipping-with-claude-code-zh.html) |
+| 2026-11-25 | Gemini 4 Neon 实战全课程：8 步用 Google 最强模型组建 AI Agent 团队 | Movez (@0xMovez) | [打开 HTML](./2026/11/25/gemini-4-neon-build-an-ai-agent-team-in-8-steps/gemini-4-neon-build-an-ai-agent-team-in-8-steps-zh.html) |
+| 2026-11-22 | 超级智能正在来临 | Alexandr Wang（@alexandr_wang） | [打开 HTML](./2026/11/22/superintelligence-is-arriving/superintelligence-is-arriving-zh.html) |
+| 2026-11-17 | Claude Code 团队如何思考「验证」 | Addy Osmani (@addyosmani，Claude Code 团队) | [打开 HTML](./2026/11/17/how-the-claude-code-team-thinks-about-verification/how-the-claude-code-team-thinks-about-verification-zh.html) |
+| 2026-11-03 | 当 AI Agent 替你干活时，如何保持批判性思维 | Addy Osmani（@addyosmani） | [打开 HTML](./2026/11/03/critical-thinking-when-agents-do-the-work/critical-thinking-when-agents-do-the-work-zh.html) |
+
+### 2026 年 10 月（2 篇）
+
+| 发布日期 | 中文标题 | 作者 | 网页阅读 |
+| :--- | :--- | :--- | :--- |
+| 2026-10-26 | Claude Code 团队如何做代码审查 | Addy Osmani (@addyosmani，Claude Code 团队) | [打开 HTML](./2026/10/26/how-the-claude-code-team-does-code-review/how-the-claude-code-team-does-code-review-zh.html) |
+| 2026-10-26 | 留给软件工程师去解决的全新问题集 | Katelyn Lesse (@katelyn_lesse) | [打开 HTML](./2026/10/26/the-new-set-of-problems-for-engineers-to-solve/the-new-set-of-problems-for-engineers-to-solve-zh.html) |
+
+### 2026 年 9 月（2 篇）
+
+| 发布日期 | 中文标题 | 作者 | 网页阅读 |
+| :--- | :--- | :--- | :--- |
+| 2026-09-27 | 万字长文（含配图），讲清楚育儿的第一性原理 | 龙海（@longhaiqwe123｜节选编排自陈行甲《你，是孩子的前传》“缘起”第 01–04 节，新增《认知觉醒》风格 AI 配图） | [打开 HTML](./2026/09/27/parenting-first-principles/parenting-first-principles-zh.html) |
+| 2026-09-12 | 如果 AGI 早已降临，而且它是由无数“子体”构成的呢？ | Pascio（@IAmPascio） | [打开 HTML](./2026/09/12/what-if-agi-is-already-here-and-it-s-made-of-children/what-if-agi-is-already-here-and-it-s-made-of-children-zh.html) |
+
+### 2026 年 2 月（1 篇）
+
+| 发布日期 | 中文标题 | 作者 | 网页阅读 |
+| :--- | :--- | :--- | :--- |
+| 2026-02-10 | 大事正在发生 | Matt Shumer（@mattshumer_） | [打开 HTML](./2026/02/10/something-big-is-happening/something-big-is-happening-zh.html) |
+
+### 2026 年 1 月（1 篇）
+
+| 发布日期 | 中文标题 | 作者 | 网页阅读 |
+| :--- | :--- | :--- | :--- |
+| 2026-01-12 | 如何在一天之内彻底重塑你的人生 | DAN KOE (@thedankoe) | [打开 HTML](./2026/01/12/how-to-fix-your-entire-life-in-1-day/how-to-fix-your-entire-life-in-1-day-zh.html) |
 
 ## 目录结构
 
-每篇文章目录包含完整四件套 + 本地高清原图：
+文档按发布时间归类为 **年 / 月 / 日** 三级目录，每篇文章目录包含完整四件套 + 本地高清原图：
 
 ```text
-<article-slug>/
-├── <article-slug>.md          # 英文完整原稿（本地图片引用）
-├── <article-slug>-zh.md       # 三段式中文研读文档（概要总结 + 全文翻译 + 评论总结）
+<YYYY>/<MM>/<DD>/<article-slug>/
+├── <article-slug>.md          # 原语种完整原稿（本地图片引用）
+├── <article-slug>-zh.md       # 三段式中文研读文档（概要总结 + 全文翻译/原文 + 评论总结）
 ├── <article-slug>-zh.html     # 基于 md2html 渲染的离线可读网页版
 ├── comments-summary.md        # 独立评论区洞察报告
 └── images/                    # 本地高清原图

@@ -9,6 +9,7 @@ Usage:
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import html
 import json
@@ -34,6 +35,7 @@ INDEX_HTML_PATH = ROOT / "index.html"
 
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 SKIP_DIRS = {".git", ".github", ".venv", ".vercel", ".wrangler", "epubs", "scripts", "node_modules"}
+MMDC_BIN = shutil.which("mmdc")
 
 EPUB_CSS = """\
 @charset "UTF-8";
@@ -244,6 +246,7 @@ class ChapterDoc:
 @dataclass
 class ArticleMeta:
     slug: str
+    rel_dir: str  # relative to repo root, e.g. 2026/12/02/<slug>
     dir_path: Path
     md_path: Path
     title: str
@@ -257,6 +260,24 @@ class ArticleMeta:
     cover_rel: Optional[str]  # relative to repo root
     cover_local: Optional[Path]
     web_rel: Optional[str]
+
+
+def discover_article_dirs(root: Path) -> List[Path]:
+    """Recursively discover article directories containing <slug>/<slug>-zh.md (supports YYYY/MM/DD/<slug>/ and flat layouts)."""
+    found: List[Path] = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(
+            d for d in dirnames
+            if d not in SKIP_DIRS and not d.startswith(".") and d != "images"
+        )
+        cur = Path(dirpath)
+        if cur == root:
+            continue
+        slug = cur.name
+        if f"{slug}-zh.md" in filenames:
+            found.append(cur)
+            dirnames[:] = []  # Do not descend inside an article directory
+    return sorted(found)
 
 
 def strip_markdown_inline(text: str) -> str:
@@ -362,9 +383,11 @@ def parse_article_meta(article_dir: Path) -> Optional[ArticleMeta]:
     cover_rel = cover_local.relative_to(ROOT).as_posix() if cover_local else None
     web_html = article_dir / f"{slug}-zh.html"
     web_rel = web_html.relative_to(ROOT).as_posix() if web_html.is_file() else None
+    rel_dir = article_dir.relative_to(ROOT).as_posix()
 
     return ArticleMeta(
         slug=slug,
+        rel_dir=rel_dir,
         dir_path=article_dir,
         md_path=md_path,
         title=title,
@@ -383,7 +406,7 @@ def parse_article_meta(article_dir: Path) -> Optional[ArticleMeta]:
 
 def render_mermaid_to_xhtml(code: str) -> str:
     """Render Mermaid block to inline SVG if mmdc is installed, else structured XHTML diagram card."""
-    mmdc = shutil.which("mmdc")
+    mmdc = MMDC_BIN
     if mmdc:
         with tempfile.TemporaryDirectory() as tmpdir:
             in_file = Path(tmpdir) / "diagram.mmd"
@@ -833,7 +856,7 @@ def build_epub_for_article(meta: ArticleMeta, out_epub: Path) -> Tuple[str, int]
     return sha256_hex, file_size
 
 
-def inject_epub_links_into_index(slugs: List[str]) -> bool:
+def inject_epub_links_into_index(metas: List[ArticleMeta]) -> bool:
     """Idempotently add EPUB download button to each article card in index.html."""
     if not INDEX_HTML_PATH.is_file():
         return False
@@ -841,16 +864,20 @@ def inject_epub_links_into_index(slugs: List[str]) -> bool:
     original = INDEX_HTML_PATH.read_text(encoding="utf-8")
     updated = original
 
-    for slug in slugs:
+    for meta in metas:
+        slug = meta.slug
         epub_href = f"./epubs/{slug}.epub"
         if epub_href in updated:
             continue
-        target = f'<a class="btn-ghost" href="./{slug}/comments-summary.md">评论</a>'
-        replacement = (
-            f'{target}\n'
-            f'              <a class="btn-ghost" href="{epub_href}" download="{slug}.epub">EPUB</a>'
-        )
-        updated = updated.replace(target, replacement, 1)
+        for candidate_rel in (meta.rel_dir, slug):
+            target = f'<a class="btn-ghost" href="./{candidate_rel}/comments-summary.md">评论</a>'
+            if target in updated:
+                replacement = (
+                    f'{target}\n'
+                    f'              <a class="btn-ghost" href="{epub_href}" download="{slug}.epub">EPUB</a>'
+                )
+                updated = updated.replace(target, replacement, 1)
+                break
 
     if updated != original:
         INDEX_HTML_PATH.write_text(updated, encoding="utf-8")
@@ -858,11 +885,38 @@ def inject_epub_links_into_index(slugs: List[str]) -> bool:
     return False
 
 
-def main() -> None:
-    article_dirs = sorted(
-        p for p in ROOT.iterdir()
-        if p.is_dir() and p.name not in SKIP_DIRS and not p.name.startswith(".")
+def parse_cli_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Build EPUB 3 packages and catalog.json")
+    parser.add_argument(
+        "--slug",
+        action="append",
+        default=[],
+        help="Incrementally rebuild only specified article slug(s) plus any missing/modified EPUBs.",
     )
+    return parser.parse_args()
+
+
+def load_previous_catalog_items() -> Dict[str, dict]:
+    if not CATALOG_PATH.is_file():
+        return {}
+    try:
+        prev = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+        return {
+            item["id"]: item
+            for item in prev.get("items", [])
+            if isinstance(item, dict) and item.get("id")
+        }
+    except Exception:
+        return {}
+
+
+def main() -> None:
+    args = parse_cli_args()
+    target_slugs = set(args.slug or [])
+    incremental = bool(target_slugs)
+    prev_items_by_id = load_previous_catalog_items() if incremental else {}
+
+    article_dirs = discover_article_dirs(ROOT)
 
     metas: List[ArticleMeta] = []
     for d in article_dirs:
@@ -879,9 +933,33 @@ def main() -> None:
             stale.unlink()
 
     catalog_items = []
+    rebuilt_count = 0
+    reused_count = 0
+
     for meta in metas:
         epub_path = EPUBS_DIR / f"{meta.slug}.epub"
-        sha256_hex, file_size = build_epub_for_article(meta, epub_path)
+        prev_item = prev_items_by_id.get(meta.slug)
+
+        can_reuse = (
+            incremental
+            and meta.slug not in target_slugs
+            and prev_item is not None
+            and epub_path.is_file()
+            and prev_item.get("sha256")
+            and isinstance(prev_item.get("fileSize"), int)
+            and epub_path.stat().st_size == prev_item["fileSize"]
+            and epub_path.stat().st_mtime >= meta.md_path.stat().st_mtime
+        )
+
+        if can_reuse:
+            sha256_hex = prev_item["sha256"]
+            file_size = prev_item["fileSize"]
+            reused_count += 1
+        else:
+            sha256_hex, file_size = build_epub_for_article(meta, epub_path)
+            rebuilt_count += 1
+            print(f"  [EPUB] {meta.slug}.epub ({file_size / 1024:.1f} KB, sha256={sha256_hex[:12]})")
+
         catalog_items.append(
             {
                 "id": meta.slug,
@@ -900,7 +978,6 @@ def main() -> None:
                 "fileSize": file_size,
             }
         )
-        print(f"  [EPUB] {meta.slug}.epub ({file_size / 1024:.1f} KB, sha256={sha256_hex[:12]})")
 
     # Only bump generatedAt when items change so git diff stays clean on no-op runs
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -927,8 +1004,9 @@ def main() -> None:
     if not CATALOG_PATH.is_file() or CATALOG_PATH.read_text(encoding="utf-8") != catalog_text:
         CATALOG_PATH.write_text(catalog_text, encoding="utf-8")
 
-    index_changed = inject_epub_links_into_index([m.slug for m in metas])
-    print(f"\nBuilt {len(catalog_items)} EPUBs -> {CATALOG_PATH.name} (index.html updated: {index_changed})")
+    index_changed = inject_epub_links_into_index(metas)
+    mode_tag = f"rebuilt={rebuilt_count}, reused={reused_count}" if incremental else f"full={rebuilt_count}"
+    print(f"\nBuilt {len(catalog_items)} EPUBs ({mode_tag}) -> {CATALOG_PATH.name} (index.html updated: {index_changed})")
 
 
 if __name__ == "__main__":
