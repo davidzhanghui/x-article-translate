@@ -4,7 +4,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（19 篇）
+## 已收录文章（20 篇）
 
 ### 2026 年 12 月（2 篇）
 
@@ -13,7 +13,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-02 | 从零构建多 Agent 编排器（下篇）：驱动协议、并发隔离与外层沙盒 | Erwin（@ErwinWu000） | [打开 HTML](./2026/12/02/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2-zh.html) |
 | 2026-12-02 | 你的野心才是 Agent 的瓶颈 | Addy Osmani（@addyosmani） | [打开 HTML](./2026/12/02/your-ambition-is-your-agent-s-bottleneck/your-ambition-is-your-agent-s-bottleneck-zh.html) |
 
-### 2026 年 11 月（11 篇）
+### 2026 年 11 月（12 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
@@ -25,6 +25,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-11-27 | 如果 P = NP 会发生什么？ | Dan Hollick (@DanHollick，makingsoftware.com 作者) | [打开 HTML](./2026/11/27/what-happens-if-p-np/what-happens-if-p-np-zh.html) |
 | 2026-11-25 | 使用 Claude Code 高效交付的实战指南 | Addy Osmani (@addyosmani，Claude Code 团队) | [打开 HTML](./2026/11/25/a-practical-guide-to-shipping-with-claude-code/a-practical-guide-to-shipping-with-claude-code-zh.html) |
 | 2026-11-25 | Gemini 4 Neon 实战全课程：8 步用 Google 最强模型组建 AI Agent 团队 | Movez (@0xMovez) | [打开 HTML](./2026/11/25/gemini-4-neon-build-an-ai-agent-team-in-8-steps/gemini-4-neon-build-an-ai-agent-team-in-8-steps-zh.html) |
+| 2026-11-23 | 假设熵增：生活与事业的本质是持续对抗衰退 | JA Westenberg（@jawestenberg） | [打开 HTML](./2026/11/23/assume-entropy/assume-entropy-zh.html) |
 | 2026-11-22 | 超级智能正在来临 | Alexandr Wang（@alexandr_wang） | [打开 HTML](./2026/11/22/superintelligence-is-arriving/superintelligence-is-arriving-zh.html) |
 | 2026-11-17 | Claude Code 团队如何思考「验证」 | Addy Osmani (@addyosmani，Claude Code 团队) | [打开 HTML](./2026/11/17/how-the-claude-code-team-thinks-about-verification/how-the-claude-code-team-thinks-about-verification-zh.html) |
 | 2026-11-03 | 当 AI Agent 替你干活时，如何保持批判性思维 | Addy Osmani（@addyosmani） | [打开 HTML](./2026/11/03/critical-thinking-when-agents-do-the-work/critical-thinking-when-agents-do-the-work-zh.html) |
