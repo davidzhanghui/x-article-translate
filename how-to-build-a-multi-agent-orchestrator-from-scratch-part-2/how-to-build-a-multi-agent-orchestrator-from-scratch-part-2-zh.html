@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
-  <title>如何从零构建多 Agent 编排器（下篇）：生产级驱动、并发隔离与外层沙箱</title>
+  <title>从零构建多 Agent 编排器（下篇）：从 Demo 迈向生产级架构的工程实战</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -964,29 +964,28 @@
         <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
         <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
         <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
-        <a href="#1-3-方法论-生产级多-agent-编排器四层架构" class="lvl-3">1.3 方法论：生产级多 Agent 编排器四层架构</a>
+        <a href="#1-3-方法论-生产级多-agent-编排四层工程体系" class="lvl-3">1.3 方法论：生产级多 Agent 编排四层工程体系</a>
         <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
         <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
-        <a href="#如何从零构建多-agent-编排器-下篇" class="lvl-2">如何从零构建多 Agent 编排器（下篇）</a>
-        <a href="#mcp-acp-到底如何驱动一个-harness" class="lvl-2">MCP？ACP？到底如何驱动一个 Harness？</a>
+        <a href="#从零构建多-agent-编排器-下篇" class="lvl-2">从零构建多 Agent 编排器（下篇）</a>
+        <a href="#mcp-还是-acp-如何驱动底层-harness" class="lvl-2">MCP 还是 ACP？如何驱动底层 Harness？</a>
         <a href="#核心难题-管理多-agent-并发" class="lvl-2">核心难题：管理多 Agent 并发</a>
-        <a href="#仅靠隔离就够了吗" class="lvl-2">仅靠隔离就够了吗？</a>
+        <a href="#单靠隔离就够了吗" class="lvl-2">单靠隔离就够了吗？</a>
         <a href="#自动化哲学-确定性与自主性之间的权衡" class="lvl-2">自动化哲学：确定性与自主性之间的权衡</a>
-        <a href="#编排层的沙箱" class="lvl-2">编排层的沙箱</a>
+        <a href="#编排层的沙盒边界" class="lvl-2">编排层的沙盒边界</a>
         <a href="#结语" class="lvl-2">结语</a>
         <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
-        <a href="#3-1-元信息与采样说明" class="lvl-3">3.1 元信息与采样说明</a>
-        <a href="#3-2-原作者补充观点-erwinwu000" class="lvl-3">3.2 原作者补充观点（@ErwinWu000）</a>
-        <a href="#3-3-社区核心讨论归类" class="lvl-3">3.3 社区核心讨论归类</a>
-        <a href="#3-4-社区实操共识" class="lvl-3">3.4 社区实操共识</a>
+        <a href="#3-1-采样概览与情绪分布" class="lvl-3">3.1 采样概览与情绪分布</a>
+        <a href="#3-2-原作者重点补充-erwinwu000" class="lvl-3">3.2 原作者重点补充（@ErwinWu000）</a>
+        <a href="#3-3-高价值读者洞见与实战共鸣" class="lvl-3">3.3 高价值读者洞见与实战共鸣</a>
       </nav>
     </aside>
 
     <main class="content" id="main">
       <header class="doc-header">
         <span class="doc-eyebrow">X ARTICLE DIGEST</span>
-        <h1 class="doc-title">如何从零构建多 Agent 编排器（下篇）：生产级驱动、并发隔离与外层沙箱</h1>
-        <p class="doc-subtitle">本文承接 Part 1 的基础模块拆解，系统剖析多 Agent 编排器从“Demo 玩具”迈向“生产可用”必须跨越的四大核心工程关卡：底层 Harness 驱动协议（MCP vs ACP）、物理与逻辑并发冲突治理、工作流确定性与自主性的权衡、以及编排层外层统一沙箱。</p>
+        <h1 class="doc-title">从零构建多 Agent 编排器（下篇）：从 Demo 迈向生产级架构的工程实战</h1>
+        <p class="doc-subtitle">作为上篇的延续，本文聚焦多 Agent 编排器从“Demo 玩具”迈向真实生产环境必须跨越的四道工程关口——底层 Harness 驱动协议（MCP vs. ACP）、多 Agent 并发与逻辑冲突治理、确定性与自主性的工作流权衡，以及编排层统一外层沙盒，给出了经得起生产检验的架构选型矩阵。</p>
         <div class="doc-meta">
           <span class="doc-meta-item">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
@@ -998,7 +997,7 @@
           </span>
           <span class="doc-meta-item">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
-            ~22 分钟阅读
+            ~23 分钟阅读
           </span>
         </div>
       </header>
@@ -1010,8 +1009,8 @@
   <div class="callout-body">
     <p class="callout-title">文章档案与来源</p>
     <p><strong>英文原标题</strong>：How to Build a Multi-Agent Orchestrator from Scratch (Part 2)</p>
-    <p><strong>作者</strong>：Erwin（@ErwinWu000）</p>
-    <p><strong>发布时间</strong>：2026-12-02T14:25:42.000Z</p>
+    <p><strong>作者</strong>：Erwin（<a href="https://x.com/ErwinWu000" target="_blank" rel="noopener noreferrer">@ErwinWu000</a>）</p>
+    <p><strong>发布时间</strong>：2026-12-02 14:25:42 UTC</p>
     <p><strong>原文链接</strong>：https://x.com/ErwinWu000/status/2128133510900883789</p>
     <p><strong>本地档案：</strong><a href="../index.html">← 返回文章目录首页</a> ｜ <a href="./how-to-build-a-multi-agent-orchestrator-from-scratch-part-2.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
   </div>
@@ -1025,59 +1024,40 @@
 
 <h3 id="1-1-一句话定位">1.1 一句话定位</h3>
 
-<p>本文承接 Part 1 的基础模块拆解，系统剖析多 Agent 编排器从“Demo 玩具”迈向“生产可用”必须跨越的四大核心工程关卡：<strong>底层 Harness 驱动协议（MCP vs ACP）、物理与逻辑并发冲突治理、工作流确定性与自主性的权衡、以及编排层外层统一沙箱</strong>。</p>
+<p>作为上篇的延续，本文聚焦多 Agent 编排器从“Demo 玩具”迈向真实生产环境必须跨越的四道工程关口——<strong>底层 Harness 驱动协议（MCP vs. ACP）、多 Agent 并发与逻辑冲突治理、确定性与自主性的工作流权衡，以及编排层统一外层沙盒</strong>，给出了经得起生产检验的架构选型矩阵。</p>
 
 <h3 id="1-2-核心观点">1.2 核心观点</h3>
 
 <ol>
-  <li><strong>驱动方向决定协议选型（MCP 向上暴露 vs ACP 向下控制）</strong>：MCP 是编排器作为 Server 向模型暴露协作工具的“向外协议”；而编排器控制底层 Claude Code、Codex 等原生 Harness 需要的是“向下控制协议”。工程演进经历了 <strong>Headless CLI → 原生 SDK → ACP（Agent Client Protocol）</strong> 三代。成熟编排器当前采用务实折中：旗舰级 Harness 走私有协议保功能完整，其余 Harness 走 ACP 降维护成本。</li>
-  <li><strong>文件隔离只是底线，工程规范才能消除逻辑冲突</strong>：从文件锁、Git Worktree 到“Docker 容器 + Worktree”，物理隔离只能隔开磁盘、端口与环境变量，却防不住语义/逻辑冲突（如后端改了接口字段、前端仍按旧字段编写，各自通过编译却在合并时炸掉）。因此必须引入人类工程团队验证过的三大规范：<strong>契约先行（Contract First，可消除约 80% 集成冲突）、目录所有权白名单（CODEOWNERS 思想）、串行化合并队列（Merge Queue）</strong>。</li>
-  <li><strong>混合编排（外层确定性骨架 + 内层自主执行）是当前最优解</strong>：纯 DAG 硬编码（LangGraph 等）难以穷举代码探索的分支；纯 Prompt/Skill 软引导上限高但下限漂移。当前编程编排器的甜蜜点在于：<strong>由确定性代码掌管阶段门禁（Plan → Implement → Test → Review → Merge）、依赖与成本上限，将具体实现自由度交给节点内的原生 Harness</strong>。</li>
-  <li><strong>编排层必须构建统一的“外层沙箱”</strong>：不能只指望各 CLI 自带的原生沙箱，原因有三——不同工具沙箱成熟度参差不齐（木桶效应）、单 Agent 沙箱看不到多 Agent 共享缓存与资源冲突、不同角色（Builder 读写 vs Reviewer 只读）需差异化权限。外层沙箱承担三项核心职责：<strong>凭证外置与代理注入、OS/容器层强制角色权限隔离、统一拦截并路由底层审批回调</strong>。</li>
+  <li><strong>先分清协议方向：MCP 向外供能，ACP 向下控场</strong>： - <strong>MCP</strong> 是向外暴露工具的协议（编排器作 <strong>Server</strong>，模型调用编排器提供的协作能力）； - <strong>ACP（Agent Client Protocol）</strong> 是向下控制底层原生 Harness 的协议（编排器作 <strong>Client</strong>，主动驱动/打断 Claude Code 等原生 Agent，接管会话流、文件 IO、终端执行与权限审批回调）。 - 现实落地上，成熟编排器普遍采用<strong>务实双轨制</strong>：Claude Code、Codex 等旗舰 Harness 走原生私有协议以保证完整特性，其余 Harness 通过 ACP 统一接入以降低维护成本。</li>
+  <li><strong>物理隔离防不住逻辑冲突，必须引入人类团队协作规范</strong>： - 文件锁摧毁并发度；Git Worktree 只隔磁盘源码而不隔端口/全局缓存/凭证；Worktree + Docker 虽实现彻底隔离却带来较高内存开销——但<strong>即便每个 Agent 都在独立容器里，前后端改出“各自编译通过、一合并就炸”的逻辑冲突依然会发生</strong>。 - 真正高性价比的解法是把人类大型研发团队的规则写进调度逻辑：<strong>契约先行（Contract First，先锁接口/类型文件只读再并发，消除约 80% 集成冲突）</strong>、<strong>目录所有权白名单（CODEOWNERS 式约束，拦截 <code>package.json</code> 等公共文件越权修改）</strong>、以及<strong>合并队列（Merge Queue，逐个 Rebase 最新 <code>main</code> 并跑 CI，冲突则打回原 Worker 修复）</strong>。</li>
+  <li><strong>自动化哲学：把约束交给确定性代码，把执行自由留给模型</strong>： - 纯确定性 DAG（LangGraph、Conductor）在探索型编程中维护成本极高；纯提示词软引导（Agent Teams、Paseo）上限高但下限不稳。 - 当前编码编排器的黄金甜点区是<strong>混合编排（外层确定性状态机 + 内层自主循环）</strong>：由外层代码锁死阶段流转与硬门禁（规划 → 实现 → 测试 → 独立审查 → 合并）并卡死成本上限，节点内部交由原生 Harness 自主求解。</li>
+  <li><strong>原生沙盒护不住多 Agent 协同，必须在项目级加一层“外层沙盒”</strong>： - 各家 Harness 沙盒成熟度参差不齐（木桶短板效应）、单 Agent 沙盒彼此看不见共享缓存与资源竞争、且编码 Worker 与只读 Reviewer 不该拥有相同权限。 - 编排层外层沙盒承担三大职责：<strong>凭证外置与代理注入</strong>、<strong>基于角色的容器挂载与工具/IO 权限隔离</strong>、以及<strong>集中拦截并统一所有底层 Harness 冒泡上来的审批流</strong>。</li>
 </ol>
 
-<h3 id="1-3-方法论-生产级多-agent-编排器四层架构">1.3 方法论：生产级多 Agent 编排器四层架构</h3>
+<h3 id="1-3-方法论-生产级多-agent-编排四层工程体系">1.3 方法论：生产级多 Agent 编排四层工程体系</h3>
 
 <figure class="diagram">
   <pre class="mermaid">
 flowchart TB
-    subgraph L1[&quot;1. 混合工作流编排层（确定性骨架 + 自主内核）&quot;]
-        W1[&quot;外层确定性状态机: Contract First → 并行开发 → CI/独立审查 → Merge Queue&quot;]
-        W2[&quot;内层自主执行: 节点内由 AI 自主探索实现，代码守住依赖/门禁/成本上限&quot;]
-        W1 --&gt; W2
-    end
+    S4[&quot;4. 编排层外层沙盒（Outer Sandbox）&lt;br/&gt;凭证外置代理注入 ｜ 按角色最小化挂载读写权限 ｜ 统一拦截审批流&quot;]
+    S3[&quot;3. 工作流编排哲学（Hybrid Orchestration）&lt;br/&gt;确定性外层门禁（依赖/质量/成本上限） + 自主性内层执行（原生 Harness 求解）&quot;]
+    S2[&quot;2. 并发与冲突治理（Concurrency &amp; Norms）&lt;br/&gt;物理层：Worktree（+容器） ｜ 逻辑层：契约先行 + 目录白名单 + Merge Queue&quot;]
+    S1[&quot;1. 底层 Harness 驱动层（Driver Layer）&lt;br/&gt;旗舰 Harness 走原生私有协议（Claude Code / Codex） ｜ 其他走 ACP 统一协议&quot;]
 
-    subgraph L2[&quot;2. 并发与逻辑冲突治理层&quot;]
-        C1[&quot;物理隔离: Worktree（源码） / Container+Worktree（源码+端口+Env）&quot;]
-        C2[&quot;逻辑协同: 共享契约只读锁 + 目录可写白名单 + 串行 Rebase Merge Queue&quot;]
-        C1 --&gt; C2
-    end
-
-    subgraph L3[&quot;3. 编排层外层统一沙箱（Outer Sandbox）&quot;]
-        S1[&quot;凭证外置: API Key/Git Token 托管于代理层按策略注入&quot;]
-        S2[&quot;角色最小权限: Builder 读写 / Reviewer 只读（OS/容器级挂载强制执行）&quot;]
-        S3[&quot;统一审批流: 拦截底层权限回调并汇总至编排器集中审批 UI&quot;]
-    end
-
-    subgraph L4[&quot;4. 向下 Harness 驱动层&quot;]
-        D1[&quot;旗舰 Harness（Claude Code / Codex）→ 原生私有协议（全功能覆盖）&quot;]
-        D2[&quot;其他 Harness → ACP 标准协议（统一消息、文件 I/O、终端与审批回调）&quot;]
-    end
-
-    L1 --&gt; L2 --&gt; L3 --&gt; L4
+    S4 --&gt; S3 --&gt; S2 --&gt; S1
   </pre>
   <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
 </figure>
 
 <div class="table-wrap">
 <table>
-<thead><tr><th>架构维度</th><th>初阶 Demo 做法</th><th>生产级推荐做法</th><th>核心解决的问题</th></tr></thead>
+<thead><tr><th>工程维度</th><th>常见初级方案（易踩坑）</th><th>生产级推荐方案</th><th>核心收益</th></tr></thead>
 <tbody>
-  <tr><td><strong>Harness 驱动</strong></td><td>一次性 Headless CLI 管道</td><td>旗舰原生协议 + 通用 ACP 双轨</td><td>双向实时转向、统一权限回调、控制维护成本</td></tr>
-  <tr><td><strong>并发隔离</strong></td><td>同目录直写或简单文件锁</td><td>Container + Git Worktree</td><td>消除磁盘源码、端口与全局缓存/环境变量踩踏</td></tr>
-  <tr><td><strong>逻辑防冲突</strong></td><td>合并时听天由命解冲突</td><td>Contract First + 目录白名单 + Merge Queue</td><td>解决各自通过测试但合并即崩的跨模块逻辑冲突</td></tr>
-  <tr><td><strong>工作流哲学</strong></td><td>全硬编码 DAG 或全靠 Prompt</td><td>外层确定性门禁 + 内层模型自主</td><td>兼顾工程质量底线（下限）与复杂问题探索力（上限）</td></tr>
-  <tr><td><strong>安全沙箱</strong></td><td>依赖各 CLI 自带沙箱</td><td>编排层统一外层沙箱 + 代理注密</td><td>消除弱沙箱木桶短板、实现 Builder/Reviewer 权限分层</td></tr>
+  <tr><td><strong>驱动底层 Harness</strong></td><td>Headless CLI 单向管道 / 全写私有 SDK 适配器</td><td><strong>旗舰走原生协议 + 其他走 ACP</strong></td><td>兼顾旗舰完整特性（转向/打断/权限回调）与长尾生态低维护成本</td></tr>
+  <tr><td><strong>并发隔离与防冲突</strong></td><td>目录文件锁 / 裸 Worktree 直接各自合并 <code>main</code></td><td><strong>Worktree（按需配容器）+ 契约先行 + 目录所有权 + Merge Queue</strong></td><td>消除约 80% 逻辑集成冲突，杜绝并行改坏 <code>package.json</code> 等公共文件</td></tr>
+  <tr><td><strong>工作流控制哲学</strong></td><td>纯硬编码 DAG 或纯 Prompt 自由发挥</td><td><strong>混合编排（确定性外层框架 + 自主内层循环）</strong></td><td>守住工程护栏与质量门禁，同时保留模型解决复杂问题的弹性</td></tr>
+  <tr><td><strong>安全与权限边界</strong></td><td>直接复用各 CLI 自带单机沙盒 + 环境变量传 Key</td><td><strong>项目级统一外层沙盒（凭证外置 + 角色隔离 + 审批聚合）</strong></td><td>消除弱沙盒短板，防止越权改码与敏感密钥泄露</td></tr>
 </tbody>
 </table>
 </div>
@@ -1085,232 +1065,215 @@ flowchart TB
 <h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
 
 <ul>
-  <li><strong>MVP 起步不必一步到位重造所有轮子</strong>：作者明确建议轻量级自研优先跑通 <strong>“ACP 驱动 + Worktree 隔离 + 混合工作流门禁”</strong> 三件套，即可覆盖绝大多数日常研发场景；随着团队规模与自动化深度增长，再逐步叠加外层容器沙箱与集中审批流。</li>
-  <li><strong>把 <code>package.json</code> 等共享锁文件交给协调者集中处理</strong>：通过目录写白名单直接拦截 Worker 对共享配置/锁文件的修改，能省去大量无效并行冲突。</li>
-  <li><strong>架构权衡永远需要人类把关</strong>：AI 可以接管具体实现代码，但协议边界、隔离粒度与自动化控制权之间的系统级 Trade-off 仍必须由人类工程师做出决策。</li>
+  <li><strong>MVP 起步切勿过度设计</strong>：第一天没必要把所有重型模块一次搭齐。先把 <strong>ACP Harness 驱动 + Git Worktree 隔离 + 混合工作流门禁</strong>跑顺，就能覆盖绝大多数日常工程场景；随着团队规模和自动化深度提升，再逐步补齐外层容器沙盒与集中审批 UI。</li>
+  <li><strong>把 Agent 当成分布式系统节点来约束</strong>：靠系统提示词“求模型别改某文件”远不如在操作系统/容器挂载层直接设只读权限可靠百倍；关键共享文件（如锁文件、全局配置）必须收归协调者统一处理。</li>
+  <li><strong>架构权衡永远无法外包给 AI</strong>：今天可以放心地把具体实现代码交给 AI 编写，但<strong>每一层的架构取舍（延迟 vs. 隔离强度、确定性 vs. 自由度）依然必须由人类工程师亲自思考拍板</strong>。</li>
 </ul>
 
 <hr>
 
 <h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
 
-<h2 id="如何从零构建多-agent-编排器-下篇">如何从零构建多 Agent 编排器（下篇）</h2>
+<h2 id="从零构建多-agent-编排器-下篇">从零构建多 Agent 编排器（下篇）</h2>
 
-<ul>
-  <li><strong>作者：</strong> Erwin（@ErwinWu000）</li>
-  <li><strong>发布时间：</strong> 2026-12-02T14:25:42.000Z</li>
-  <li><strong>原文链接：</strong> <a href="https://x.com/ErwinWu000/status/2128133510900883789" target="_blank" rel="noopener noreferrer">https://x.com/ErwinWu000/status/2128133510900883789</a></li>
-</ul>
+<p>在上篇中，我拆解了多 Agent 编排工具的基础核心模块。你可以点击下方链接回顾上篇内容：</p>
 
-<figure>
-  <img src="./images/cover.jpg" alt="Cover" loading="lazy">
-</figure>
+<p><a href="https://x.com/ErwinWu000/status/2127418399672463751" target="_blank" rel="noopener noreferrer">https://x.com/ErwinWu000/status/2127418399672463751</a></p>
 
-<hr>
-
-<p>在<a href="https://x.com/ErwinWu000/status/2127418399672463751" target="_blank" rel="noopener noreferrer">上篇（Part 1）</a>中，我拆解了一款多 Agent 编排工具的基础模块。你可以通过上方链接回顾上篇内容。</p>
-
-<p>当这些基础模块跑通之后，你手里的东西<strong>依然只是一个 Demo 玩具</strong>。一旦你把来自不同厂商的编程 Agent 放进同一个代码仓库并行干活，就会立刻撞上一系列棘手得多的生产级工程难题。</p>
+<p>一旦那些基础模块跑通，你手头得到的<strong>仍然只是一个 Demo 玩具</strong>。当你真正把来自不同厂商的编程 Agent 放进同一个代码仓库里并行干活时，立刻就会撞上一系列棘手得多的生产级工程难题。</p>
 
 <blockquote>
-  <p><strong>编排器究竟如何驱动不同的原生 Harness？在多 Agent 并发状态下，又该如何隔离文件并控制工作流？</strong></p>
+  <p><strong>编排器究竟如何真正驱动不同的原生 Harness？在多 Agent 并发环境下，又该如何隔离文件并控制工作流？</strong></p>
 </blockquote>
 
-<p>本文将带你走完“从零构建编排层”的下半程，聚焦那些真正决定它能否<strong>在真实生产环境中存活下来</strong>的关键拼图。</p>
+<p>本文将带你走完从零构建编排层的下半程，覆盖那些决定它能否<strong>在真实生产环境中活下来</strong>的关键组件。</p>
 
-<h2 id="mcp-acp-到底如何驱动一个-harness">MCP？ACP？到底如何驱动一个 Harness？</h2>
+<h2 id="mcp-还是-acp-如何驱动底层-harness">MCP 还是 ACP？如何驱动底层 Harness？</h2>
 
-<p>首先，我们先厘清一个容易让人混淆的概念。Part 1 讲的是编排器如何让模型调用编排器自身提供的能力；而这里我们要谈的是完全相反的方向——编排器如何向下控制底层的原生 Harness（例如 Claude Code）。</p>
+<p>首先，让我们澄清一个容易让人混淆的点。上篇讲的是编排器如何让模型调用编排器自身暴露的能力；而在这里，我们要讨论的是完全相反的方向——编排器如何向下控制诸如 Claude Code 之类的底层原生 Harness。</p>
 
 <figure>
   <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
 </figure>
 
-<p>映射到协议层面，MCP 是一种向外的工具协议，编排工具在其中<strong>充当服务端（Server）</strong>，将协作能力暴露给模型去调用。</p>
+<p>映射到具体协议上，MCP 是一种向外的工具协议，在其中编排工具<strong>充当服务端（Server）</strong>，将协作能力暴露给模型去调用。</p>
 
-<p>而 ACP 是一种向下的控制协议，编排工具在其中<strong>充当客户端（Client）</strong>，用于驱动和中断底层 Harness，同时接管它的会话流（session stream）与权限回调（permission callbacks）。上面的示意图清晰展示了这种方向上的差异。</p>
+<p>而 ACP 是一种向下的控制协议，在其中编排工具<strong>充当客户端（Client）</strong>，去驱动和打断底层 Harness，同时接管它的会话输出流与权限审批回调。上图清晰地展示了这种方向上的差异。</p>
 
-<p>在编排器如何驱动 Harness 这件事上，工程实践已经走过了三个阶段。</p>
+<p>在编排器如何驱动 Harness 这件事上，工程实践大致经历了三个演进阶段。</p>
 
-<p><strong>阶段一：Headless CLI（无头命令行）</strong></p>
+<p><strong>阶段一：无头 CLI（Headless CLI）</strong></p>
 
-<p>最早可落地的方案是调用各家提供的 <strong>headless CLI</strong> 来获取结构化输出。编排器下发一条命令，底层 Agent 则通过标准输出（stdout）把推理过程、工具调用和最终回复流式吐回来。</p>
+<p>最早落地实用的方案，是直接调用各个厂商提供的 <strong>无头 CLI（Headless CLI）</strong> 来获取结构化输出。编排器发出一条命令，底层 Agent 则通过标准输出（stdout）流式返回它的推理过程、工具调用和最终回复。</p>
 
-<p>这种方式接起来很简单，但它本质上仍然是一个围绕离散命令和回合搭建的<strong>单向管道</strong>。任何需要动态注入输入或阻塞式权限审批的场景，都很容易把这条管道堵死。早期把编程 Agent 接入 Telegram 或 Slack 的桥接工具大多采用这种模式，用过的人都知道那体验有多糟糕。</p>
+<p>这种方式接起来非常简单，但本质上它依然是一条围绕离散命令和单轮交互搭建起来的<strong>单向管道（one-way pipeline）</strong>。任何需要动态注入输入，或者需要阻塞等待权限审批的场景，都很容易把整条管道堵死。早期把编程 Agent 接入 Telegram 或 Slack 的桥接工具大多采用这种模式，用过的人都知道那体验有多糟心。</p>
 
 <figure>
   <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
 </figure>
 
-<p><strong>阶段二：原生 SDK（Native SDKs）</strong></p>
+<p><strong>阶段二：原生 SDK（native SDKs）</strong></p>
 
-<p>随后，各家厂商开始陆续推出<strong>原生 SDK 与本地服务协议</strong>。双向交互终于能顺畅跑通，中途干预转向（steering）和动态传参也成为可能。但编排工具很快又撞上了另一堵墙：每家厂商的 SDK 长得都截然不同，这意味着你想支持五六个主流 Agent，就得编写并维护五六套彼此独立的适配层。</p>
+<p>随后，各家厂商陆续推出了<strong>原生 SDK 与本地服务端协议（local server protocols）</strong>。双向交互终于能够顺畅运转，实时纠偏引导（steering）和动态参数传递也成为可能。但编排工具很快撞上了另一堵墙：每家厂商的 SDK 长得都完全不一样，意味着每支持五六个主流 Agent，你就得手写并长期维护五六套完全独立的适配层。</p>
 
-<p><strong>阶段三：ACP</strong></p>
+<p><strong>阶段三：ACP（Agent Client Protocol）</strong></p>
 
-<p>最新的演进方向是正在社区中快速普及的 <strong>ACP（Agent Client Protocol）</strong>。你可以把它理解成面向编程 Agent 的 LSP（语言服务器协议），把各厂商特有的 SDK 能力封装在一套统一接口之后。更值得关注的是，ACP 并不止步于消息收发与回复，它还把文件 I/O、终端执行以及权限审批请求等周边能力一并收拢进了同一套标准协议。</p>
+<p>最新的演进方向是 <strong>ACP（Agent Client Protocol，智能体客户端协议）</strong>，目前正在社区迅速获得关注。你可以把它理解成编程 Agent 领域的 LSP（语言服务器协议），把各家厂商特有的 SDK 能力封装在一套统一的接口后面。更让人兴奋的是，ACP 并不仅仅停留在消息收发和回复层面，它还把文件 IO、终端执行以及权限审批请求等周边能力一并纳入了同一套标准协议之中。</p>
 
 <blockquote>
-  <p>现实地看，ACP 在各类 Agent 中的普及度还远谈不上完整。正因如此，成熟的编排工具往往会收敛出一种务实的分流策略：对 Claude Code 和 Codex 这类头部<strong>旗舰 Harness</strong>，继续沿用其原生私有协议以确保功能 100% 完整覆盖；而对<strong>其他 Harness</strong>，则统一经由 ACP 接入，以此大幅压低适配层的维护成本。</p>
+  <p>实事求是地说，目前各家 Agent 对 ACP 的支持度还远未达到全面普及的程度。正因如此，成熟的编排工具已经收敛出了一套务实的拆分策略：对于 Claude Code 和 Codex 这类第一梯队的<strong>旗舰级 Harness</strong>，继续保留对其原生私有协议的对接，以确保完整的功能覆盖；而对<strong>其他 Harness</strong>，则统一通过 ACP 路由接入，从而大幅削减适配层的维护负担。</p>
 </blockquote>
 
 <h2 id="核心难题-管理多-agent-并发">核心难题：管理多 Agent 并发</h2>
 
-<p>一旦让多个 Agent 同时跑起来，下一个问题立刻摆在眼前：它们都在改同一个仓库，怎么防止它们互相踩踏？</p>
+<p>一旦你同时跑起多个 Agent，紧接着冒出来的第一个问题显而易见：它们都在修改同一个代码仓库，怎么防止它们互相踩踏、彼此覆盖？</p>
 
-<p>按隔离粒度从窄到宽排列，技术方案分为三个层级。</p>
+<p>按隔离粒度从窄到宽排序，业界主要有三个层级的技术方案。</p>
 
 <figure>
   <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
 </figure>
 
 <ul>
-  <li><strong>目录锁与文件锁</strong>是计算机科学里最朴素的思路。编排器维护一份账本，某个 Agent 一旦认领了 <code>auth/</code> 目录就立刻加锁，保证同一时间不会有两个实体并发读写同一文件或文件夹。它实现起来毫不费力，但却会彻底摧毁并行度（尤其是 Agent 的运行耗时远高于普通程序），而且依然无法阻止 Git 暂存区和构建产物在共享模块之间发生碰撞。</li>
-  <li><strong>Git worktree</strong> 是如今最主流的隔离层。仓库被拆分成多个独立的工作副本，每个 Agent 在各自的 worktree 里放手修改，完成后再合回 <code>main</code> 分支，并将冲突收敛回单一代码库。然而，worktree <strong>只隔离了磁盘上的源码文件，对共享运行时资源毫无办法</strong>。两个 Agent 依然可能去抢占同一个 <code>8088</code> 端口、互相覆盖全局缓存，或者共用同一份本地 API 凭证。</li>
-  <li><strong>Docker 容器内的 Worktree</strong> 将隔离又往前推进了一步，把每个工作副本塞进独立容器里。到了这一步，源码文件、网络端口和环境变量才算真正实现彻底隔离，代价则是明显更重的内存开销。</li>
+  <li><strong>目录锁与文件锁（Directory locks and file locks）</strong> 是计算机科学里最朴素的思路。编排器维护一张账本，某个 Agent 一认领 <code>auth/</code> 目录就立刻上锁，保证同一时刻不会有并发修改同一个文件或文件夹。这套方案实现起来毫不费力，但它会彻底摧毁并行度（尤其是当 Agent 单次运行耗时远超普通程序时），而且依然无法阻止多个 Agent 在共享模块的 Git 暂存区和构建产物上发生碰撞。</li>
+  <li><strong>Git Worktree</strong> 是当下最主流的隔离层方案。整个仓库被拆成多个相互独立的工作副本，每个 Agent 在自己的 worktree 里自由修改，完成后再合回 <code>main</code> 分支，将冲突收敛到统一的代码库中解决。然而，worktree <strong>仅仅隔离了磁盘上的源码文件，对共享的运行时资源毫无办法</strong>——两个 Agent 仍然可能抢占同一个 <code>8088</code> 端口、互相覆盖全局缓存，或者共用同一套本地 API 凭证。</li>
+  <li><strong>Docker 容器内的 Worktree（Worktrees in Docker containers）</strong> 则把隔离又往前推进了一步，将每个工作副本直接装进各自独立的容器里。到了这一层，源码文件、网络端口和环境变量才算真正实现彻底分离，当然代价也是显而易见的内存开销大幅攀升。</li>
 </ul>
 
-<h2 id="仅靠隔离就够了吗">仅靠隔离就够了吗？</h2>
+<h2 id="单靠隔离就够了吗">单靠隔离就够了吗？</h2>
 
-<p>这类工具用得足够久之后，你会意识到一件让人不得不谦卑的事实：<strong>哪怕把每个 Agent 都关进各自独立的容器里，逻辑冲突依然会发生。</strong></p>
+<p>把这些工具用得足够久之后，你会意识到一个发人深省的现实：<strong>哪怕每个 Agent 都被锁死在各自独立的容器里，逻辑冲突依然会发生</strong>。</p>
 
-<p>一个负责后端的 Agent 在自己的分支里重构了某个响应字段，而另一个负责前端的 Agent 在另一条分支上还在按旧字段写调用逻辑。两条分支在各自的隔离环境里看起来都干干净净，可一旦合并，构建瞬间崩溃。</p>
+<p>比如后端 Agent 在自己的分支上重构了一个接口返回字段，而前端 Agent 在另一个分支上仍旧按旧字段编写调用代码。两条分支各自独立看都干干净净，可一旦合并，整个构建瞬间就会崩溃。</p>
 
-<p>试图发明某种“聪明机制”去自动捕捉每一种逻辑冲突，属于<strong>高投入、低回报</strong>的做法。更聪明的做法，是直接借鉴经验丰富的人类工程团队如何在大型仓库里让几十名开发者井然有序、互不碰撞。人类团队多年前就已经解决了这个问题，编排工具只需要把这些工程规范写进自己的调度逻辑里即可。</p>
+<p>试图发明什么巧妙机制去提前捕捉每一种逻辑冲突，属于<strong>投入极高、回报极低</strong>的苦差事。更聪明的做法，是直接借鉴经验丰富的人类工程团队如何在大型代码库中让几十名开发者井然有序、互不碰撞地协作。人类团队早在多年以前就已经把这个问题解透了，编排工具只需要把这些工程规范直接写进自己的调度逻辑里即可。</p>
 
 <figure>
   <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
 </figure>
 
 <ul>
-  <li><strong>契约先行（CONTRACT FIRST）。</strong> 在派发并行任务之前，先增加一个前置步骤，把共享的接口定义或类型文件敲定并锁定。下游的 Worker 在这些接口文件保持只读的前提下，对照同一份契约并行开发。<strong>仅凭这一条规则，就能消除大约 80% 的集成冲突。</strong></li>
-  <li><strong>目录所有权边界（Directory ownership boundaries）。</strong> 就像大型团队里的 <em>CODEOWNERS</em> 一样，为每个 Worker 明确划定可写路径白名单。如果某个 Worker 试图触碰像 <em>package.json</em> 这样的共享文件，系统会直接拦截这次编辑，并将其转交由协调者（Coordinator）集中处理。</li>
-  <li><strong>合并队列（Merge Queue）。</strong> Worker 永远不能直接向 <code>main</code> 合并代码。每个已完成的分支都必须进入合并队列，由编排器按顺序逐个将其 rebase 到最新的 <code>main</code> 分支上并运行 CI。如果排在后面的某个分支出现冲突，编排器就把冲突上下文直接打回给对应的 Worker 进行定向修复。</li>
+  <li><strong>契约先行（CONTRACT FIRST）。</strong> 在派发并行任务之前，先增加一个前置步骤，把共享的接口定义或类型文件锁定下来。下游的各个 Worker 基于同一份契约并行开发，同时这些接口文件保持只读状态。<strong>仅这一条规则，就能消除大约 80% 的集成冲突。</strong></li>
+  <li><strong>目录所有权边界（Directory ownership boundaries）。</strong> 就像大型团队里的 <em>CODEOWNERS</em> 机制一样，为每个 Worker 明确划定可写路径白名单。如果某个 Worker 试图触碰像 <em>package.json</em> 这样的共享文件，系统直接拦截这次修改，并将其路由给协调者（coordinator）进行集中统一处理。</li>
+  <li><strong>合并队列（Merge Queue）。</strong> Worker 永远不能直接把代码合入 <code>main</code> 分支。每一个完成的分支都必须进入合并队列，由编排器按顺序逐个将其 Rebase 到最新的 <code>main</code> 分支上并运行 CI 检查。如果后面排队的某个分支出现冲突，编排器就把冲突上下文直接退回给对应 Worker 做定向修复。</li>
 </ul>
 
 <h2 id="自动化哲学-确定性与自主性之间的权衡">自动化哲学：确定性与自主性之间的权衡</h2>
 
-<p>当生产环境的并发问题得到控制、软件开始顺畅运转后，你会立刻撞上整个系统设计中最核心的张力：<strong>工作流到底应该框得多死，又该给 AI 留出多少自由度？</strong></p>
+<p>当生产环境的并发问题得到控制、你的编排软件跑得越来越顺手时，很快就会撞上整个系统设计中最核心的张力：<strong>工作流到底该有多刚性，又该给 AI 留出多少自由度？</strong></p>
 
-<p>这是一个经典的自动化两难困境。把每一步都锁死，一旦出现意料之外的报错或需求微调，Agent 就束手无策；把全部控制权交还给模型，它又会跳过工程规范、忘记做审查，甚至让两个 Agent 陷入毫无意义的死循环。</p>
+<p>这是一个经典的自动化两难困境。把每一步都锁死，一旦出现意料之外的报错或需求变更，Agent 就会僵在原地无法应变；把控制权完全交给模型，它又可能跳过规范、忘记做代码审查，或者让两个 Agent 陷入无休止的无效死循环。</p>
 
-<p>把主流工具沿“确定性—自主性”光谱排开，大致会浮现出三大流派。</p>
+<p>如果把主流编排工具画在一条从“确定性”到“自主性”的光谱上，会清晰浮现出三大阵营。</p>
 
-<p><strong>1. 确定性图编排（节点、边与 DAG）。</strong></p>
+<p><strong>1. 确定性图编排（节点、边与有向无环图 DAG）。</strong></p>
 
-<p>这一脉络从 LangGraph 等先行者起步，一直延伸到像 Microsoft Conductor 这样通过声明式配置来定义 DAG（有向无环图）的工具。开发者将状态 Schema、执行节点以及状态流转条件全部硬编码进一张显式图里。它的执行高度可预测、易于审计与回放，而且路由过程不额外消耗任何 token。</p>
+<p>这一派以 LangGraph 等先驱为代表，并延伸到像 Microsoft Conductor 这样通过声明式配置定义 DAG（有向无环图）的工具。开发者把状态 Schema、执行节点和流转条件全部硬编码进一张显式图里。执行过程高度可预测，极易审计和重放，而且路由流转本身不额外消耗任何 Token。</p>
 
-<p>这种模式在边界清晰的企业业务状态机里大放异彩；但软件开发属于高探索性工作，你根本不可能在事前穷举出所有分支。把探索性流程硬编码下来，很快就会让维护成本超过它省下来的成本。</p>
+<p>这种模式在边界清晰、规则固定的业务状态机里大放异彩；但编程是一项高探索性的工作，你永远无法在事前穷举出所有分支。把一个探索性过程硬编码死，很快就会发现维护成本远远高于它省下的开销。</p>
 
 <figure>
   <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
 </figure>
 
-<p><strong>2. 混合编排（外层确定性框架 + 内层自主循环）。</strong></p>
+<p><strong>2. 混合编排（确定性外层框架 + 自主内层循环）。</strong></p>
 
-<p>这是目前编程编排器最理想的甜蜜点，像 <em>Orca</em> 的 DAG 调度以及 <em>T3 Code</em> 的工作流都在朝这个方向演进。外层采用确定性状态机来<strong>锁死核心阶段与硬性门禁</strong>（规划 → 实现 → 运行测试 → 独立审查 → 合并），而每个节点内部则交棒给原生 Harness，让 <strong>AI 自行决定在该阶段内具体如何把活干完</strong>。这样既守住了刚性的工程护栏，又没有剥夺模型解决复杂棘手问题的能力。</p>
+<p>这正是目前编程类编排器的黄金甜点区，像 <em>Orca</em> 的 DAG 调度与 <em>T3 Code</em> 的工作流都在朝这个方向演进。外层采用一套确定性的状态机，<strong>把核心阶段与硬门禁锁死</strong>（规划 → 实现 → 运行测试 → 独立审查 → 合并）；而在每一个节点内部，则交接给原生 Harness，让 <strong>AI 自己决定在这一阶段里具体该如何把活干完</strong>。这样既守住了硬核的工程护栏，又没有剥夺模型解决复杂棘手问题的灵活性。</p>
 
-<p><strong>3. 高自主性软引导（Prompts 与 Skills）。</strong></p>
+<p><strong>3. 高自主性软引导（Prompts 与 Skills）</strong>。</p>
 
-<p>不再硬编码任何状态图，而是利用系统提示词（System Prompts）与预置技能（Skills）去教导一个协调者如何拆解任务、何时向队友求助——就像 Claude Code 的 <em>Agent Teams</em> 或 <em>Paseo</em> 内部的协作 Skills 那样。</p>
+<p>与硬编码状态图截然相反，这一派通过系统提示词（System Prompts）和预置技能（Skills）来教导协调者该如何拆分任务、何时去请教队友，典型代表如 Claude Code 的 <em>Agent Teams</em> 或 <em>Paseo</em> 内部的协作 Skills。</p>
 
-<p>这种路线在面对模糊、开放式任务时拥有最高的能力上限，而且改几行提示词就能重塑整套工作流；代价则是下限更加飘忽，高度依赖模型遵循指令的稳定程度。</p>
+<p>这套路子在目标模糊、高度开放的任务上拥有最高的能力上限，而且只需改几行提示词就能重塑整套工作流。它的代价则是下限相对脆弱，极度依赖底层模型遵循指令的稳定程度。</p>
 
 <blockquote>
-  <p>三大流派之间没有放之四海而皆准的标准答案，但指导原则十分直白：<strong>把依赖关系、质量门禁和成本上限交给确定性代码来把关，把具体执行的自由度留给模型。</strong></p>
+  <p>三大阵营之间没有放之四海而皆准的标准答案，但背后的指导原则却十分直白：<strong>把依赖关系、质量门禁和成本上限交给确定性代码来管，把执行层面的自由度留给模型。</strong></p>
 </blockquote>
 
-<h2 id="编排层的沙箱">编排层的沙箱</h2>
+<h2 id="编排层的沙盒边界">编排层的沙盒边界</h2>
 
-<p>像 Codex 和 Claude Code 这样的旗舰 Harness 本身就已经内置了操作系统级沙箱，那为什么不直接复用它们自带的沙箱，还要在编排器里另起炉灶再包一层呢？</p>
+<p>既然 Codex 和 Claude Code 这样的旗舰 Harness 本身就已经自带操作系统级别的沙盒了，为什么不直接复用它们的沙盒，非要在编排器里再多建一层呢？</p>
 
-<p>只要你在真实项目里把多个 Harness 混编到一起，很快就会发现原生沙箱根本守不住防线。</p>
+<p>只要把多个 Harness 凑在一起跑一个真实项目，你很快就会发现单靠原生沙盒根本守不住防线。</p>
 
 <ul>
-  <li>首先，<strong>不同 Harness 的沙箱成熟度天差地别</strong>。头部厂商的 CLI 或许能执行严密的边界隔离，但只要你的配置里混入了一个沙箱极弱甚至毫无沙箱的轻量开源 CLI，整道安全闸门就会在最薄弱的那一环被击穿。</li>
-  <li>其次，<strong>原生沙箱只保护宿主机，完全不管多个 Agent 之间的相互干扰</strong>。单 Agent 沙箱的设计初衷是防止某个 Agent 删光宿主机上的关键文件；但在跨 Harness 并发环境下，它们对共享缓存或本地系统资源根本没有全局视野。</li>
-  <li>第三，<strong>团队中不同角色的 Agent 不应拥有相同的权限</strong>。负责写代码的 Builder 需要读写权限，而负责代码审查的 Reviewer 只需要只读权限。对所有 Worker 一视同仁，只会暴露出过大的风险攻击面。</li>
+  <li>第一，<strong>不同 Harness 的沙盒成熟度天差地别</strong>。头部厂商的 CLI 也许能执行严密的边界隔离，但只要你的编排体系里接入了一个沙盒简陋甚至根本没有沙盒的轻量级开源 CLI，整个系统的安全防线就会在最薄弱的那一环被击穿。</li>
+  <li>第二，<strong>原生沙盒只负责保护宿主机，对防止多个 Agent 之间互相干扰无能为力</strong>。单 Agent 沙盒存在的意义是防止 Agent 误删宿主机关键文件，但在跨 Harness 并发的场景下，它们对彼此之间的共享缓存或本地系统资源完全没有感知。</li>
+  <li>第三，<strong>团队里不同角色的 Agent 不应该拥有相同的权限</strong>。负责写代码的构建者（builder）需要读写权限，而负责做 Code Review 的审查者（reviewer）只需要只读权限。对每个 Worker 一视同仁，只会把攻击面和风险敞口不必要地放得太大。</li>
 </ul>
 
-<p>既然你在跨多个 Harness 进行编排，你就必须在<strong>项目层面建立一道统一的外层沙箱边界</strong>，把不同厂商、不同角色的组件全都裹进同一个可控外壳之内。</p>
+<p>正因为你在做的是跨 Harness 编排，你需要在<strong>项目级别构建一套统一的外层沙盒边界（outer sandbox boundary）</strong>，把不同厂商的模型工具和不同分工的角色统一包裹进一个集中可控的外壳里。</p>
 
 <figure>
   <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
 </figure>
 
-<p>在实战中，这个外层沙箱承担着三项核心职责，并且与前文提到的文件隔离层严丝合缝地咬合在一起。</p>
+<p>在工程实践中，这层外层沙盒承担着三项核心职责，而且正好与前文提到的文件隔离层无缝衔接。</p>
 
 <ul>
-  <li><strong>将凭证留在沙箱之外。</strong> API 密钥、Git Token 与云端机密统一存放在外层沙箱或代理层中，绝不以明文形式注入 Worker 环境。当某个 Worker 通过代理发起对外请求时，再由代理依据策略按需注入凭证。如今许多个人助手 Bot 也都采用了同样的架构模式。</li>
-  <li><strong>强制执行基于角色的权限与工具/文件隔离。</strong> 这一步直接与“容器 + worktree 挂载”联动。编排器拉起一个容器槽位时，会根据该 Worker 的角色决定挂载哪些目录、赋予怎样的 I/O 权限以及暴露哪些工具。在操作系统与容器层面强制划定边界，比在 Prompt 里苦口婆心求模型“别改代码”要可靠一百倍。😆</li>
-  <li><strong>拦截并统一审批流。</strong> 外层沙箱负责捕获从各个底层 Harness 向上冒泡的权限请求（例如前文提到的 ACP 权限回调），并将它们统一路由到编排器自身的集中审批界面中。</li>
+  <li><strong>将凭证留在沙盒之外（Keep credentials outside）。</strong> API 密钥、Git Token 以及云端密钥全都保留在外层沙盒或代理层中，绝不以明文形式塞进 Worker 的运行环境里。当 Worker 通过代理发起出站请求时，再由代理按策略动态注入凭证。如今许多个人助理机器人（personal assistant bots）也都采用了这一套安全模式。</li>
+  <li><strong>强制执行基于角色的权限控制与工具/文件隔离。</strong> 这一点直接与“容器 + Worktree 挂载”机制打通。当编排器拉起一个容器槽位时，它会根据当前 Worker 的角色决定具体挂载哪些目录、赋予怎样的 IO 权限以及暴露哪些工具。在操作系统与容器层直接把边界卡死，比在提示词里苦口婆心求模型别乱改代码要可靠一百倍。😆</li>
+  <li><strong>拦截并统一审批流。</strong> 外层沙盒会截获所有底层 Harness 向上冒泡发出的权限请求（例如前文提到的 ACP 权限审批回调），并将它们统一路由到编排器自己的集中式审批界面中。</li>
 </ul>
 
 <h2 id="结语">结语</h2>
 
-<p>至此，Part 1 与 Part 2 已经把一款多 Agent 编排工具的全部核心拼图摆上了桌面。Part 1 聚焦于如何让编排器的内部运转机制工作起来，而本篇则正面应对了 Agent 触及真实代码库后那些绝不能回避的生产级工程难题。</p>
+<p>至此，上、下两篇已经把一个多 Agent 编排工具的全部核心拼图悉数摆上了桌面。上篇聚焦于如何让编排器的内部运转机制跑起来，而本篇则直面一旦 Agent 真正触碰真实代码库后你绝对无法绕开的各类生产级工程难题。</p>
 
-<p>如果你打算自己动手搭一套轻量级的多 Agent 编排层，完全没必要在第一天就把所有模块过度设计到位。先把 <strong>ACP Harness 驱动、Worktree 隔离以及混合工作流门禁</strong> 这三件事稳稳跑通，就已经足以覆盖绝大多数日常工程场景；随着团队规模扩大或自动化深度提升，再逐步补齐外层沙箱与统一审批流即可。</p>
+<p>如果你打算自己动手搭建一套轻量级的多 Agent 编排层，完全没必要在第一天就把所有模块都过度工程化。先把 <strong>ACP Harness 驱动、Worktree 隔离以及混合工作流门禁</strong>这三件套顺畅跑起来，就已经足以覆盖绝大多数日常工程开发需求；等到团队规模扩大或自动化深度继续提升时，再逐步叠加外层沙盒与统一审批流即可。</p>
 
-<p>今天，你大可以放心地把具体实现代码交给 AI 去写，但是：</p>
+<p>在今天，你可以非常放心地把具体的实现代码交给 AI 去写，但是：</p>
 
 <blockquote>
-  <p><strong>⚠️ 架构层面的权衡取舍，依然必须由人类来思考。</strong></p>
+  <p><strong>⚠️ 架构权衡依然必须由人类来思考</strong></p>
 </blockquote>
 
-<p>这篇文章的目的<strong>并不是</strong>给你开出一张僵化的标准蓝图，而是带你走一遍每一层设计背后真实的工程权衡，好让你能挑出最契合自身产品目标的架构方案。</p>
+<p>我写这组文章的目的，<strong>绝不是</strong>要给你颁布一份僵化的标准蓝图，而是希望带你走一遍每一层背后的真实工程取舍，好让你能够选出最契合自己产品目标的架构设计。</p>
 
 <hr>
 
 <h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
 
-<h3 id="3-1-元信息与采样说明">3.1 元信息与采样说明</h3>
+<h3 id="3-1-采样概览与情绪分布">3.1 采样概览与情绪分布</h3>
+
+<p>本次评论区采集共合并「最近（Recency）」（21 条）与「相关（Relevance）」（20 条）双视图数据，按评论 ID 去重并按时间倒序整理后，共获得 <strong>21 条有效公开评论</strong>（时间跨度：<code>2026-12-02T14:46:04Z</code> 至 <code>2026-12-02T20:34:06Z</code> UTC，无广告或垃圾信息）。</p>
 
 <ul>
-  <li><strong>采样方式</strong>：合并 X 原帖「最近（Recency，22 条）」与「相关（Relevance，21 条）」双视图。</li>
-  <li><strong>有效评论总量</strong>：去重后共 <strong>22 条</strong>（未触达 100 条上限，剔除垃圾/广告 0 条），时间跨度为 <code>2026-12-02T14:46:04.000Z</code> ～ <code>2026-12-03T02:39:46.000Z</code>（UTC）。</li>
+  <li><strong>实质性技术讨论与工程共鸣</strong>：10 条（47.6%）</li>
+  <li><strong>原作者互动答疑（<code>@ErwinWu000</code>）</strong>：8 条（38.1%）</li>
+  <li><strong>支持、打卡与催更</strong>：3 条（14.3%）</li>
+  <li><strong>AI Bot 召唤指令 / 伪装引流广告</strong>：0 条</li>
 </ul>
 
 <figure class="diagram">
   <pre class="mermaid">
 flowchart LR
-    A[&quot;有效公开评论总量: 22 条&quot;] --&gt; B[&quot;原作者答疑与互动: 9 条 (40.9%)&quot;]
-    A --&gt; C[&quot;实质性工程技术讨论: 9 条 (40.9%)&quot;]
-    A --&gt; D[&quot;中文读者支持与催更: 4 条 (18.2%)&quot;]
-    A --&gt; E[&quot;AI Bot 召唤 / 广告剔除: 0 条 (0%)&quot;]
+    Total[&quot;有效评论总计：21 条&lt;br/&gt;（Recency + Relevance 去重）&quot;] --&gt; Tech[&quot;实质性技术讨论&lt;br/&gt;10 条（47.6%）&quot;]
+    Total --&gt; Author[&quot;原作者回复&lt;br/&gt;8 条（38.1%）&quot;]
+    Total --&gt; Support[&quot;支持与催更&lt;br/&gt;3 条（14.3%）&quot;]
+    Total --&gt; Spam[&quot;Bot 指令 / 广告&lt;br/&gt;0 条&quot;]
   </pre>
   <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
 </figure>
 
-<h3 id="3-2-原作者补充观点-erwinwu000">3.2 原作者补充观点（<code>@ErwinWu000</code>）</h3>
+<p><strong>一句话核心结论</strong>：社区高度共鸣文章直面“Demo 与生产之间鸿沟”的务实视角，讨论焦点集中在文件隔离与锁文件冲突、状态跃迁下的故障处理、传统分布式 SOP 复用，以及“外层沙盒 vs. 容器”的术语边界上。</p>
 
-<p>作者在评论区高频回应了 9 条互动，核心补充观点如下：</p>
+<h3 id="3-2-原作者重点补充-erwinwu000">3.2 原作者重点补充（@ErwinWu000）</h3>
 
 <ul>
-  <li><strong>Agent 问题本质上是分布式系统问题</strong>：赞同工程 SOP 的决定性作用，指出“在绝大多数情况下，Agent 问题只是数据库与分布式系统问题的新形态”（<a href="https://x.com/ErwinWu000/status/2128172664770662648" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
-  <li><strong>状态切换瞬间是故障高发区</strong>：“大多数故障都发生在从一个状态切换到另一个状态的时候”（<a href="https://x.com/ErwinWu000/status/2128172273689596064" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
-  <li><strong>“Sandbox”命名原因</strong>：回应术语质疑时表示这是 Agent 工程圈的通用叫法，突出“Agent 运行在一个受限制的环境中”（<a href="https://x.com/ErwinWu000/status/2128318243031187639" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
-  <li><strong>Demo vs 生产定位澄清</strong>：回应“50 万阅读的 Part 1 被称作 demo toy”的调侃，解释 Part 1 只是演示如何搭出原型，距生产级稳健运行仍有大量工作要做（<a href="https://x.com/ErwinWu000/status/2128181889559330972" target="_blank" rel="noopener noreferrer">原评 1</a>｜<a href="https://x.com/ErwinWu000/status/2128182331366429050" target="_blank" rel="noopener noreferrer">原评 2</a>）。</li>
-  <li><strong>Part 3/4 动向</strong>：对读者催更后续系列回应“看看有没有灵感吧哈哈”（<a href="https://x.com/ErwinWu000/status/2128172733192380916" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>Multi-Agent 的工程本质</strong>：回应 <a href="https://x.com/dkolosovs/status/2128152656136777946" target="_blank" rel="noopener noreferrer">@dkolosovs</a> 时直言，“在大多数情况下，Agent 问题只是数据库与分布式系统问题的新形态”（<a href="https://x.com/ErwinWu000/status/2128172664770662648" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>故障集中于状态跃迁</strong>：回应 <a href="https://x.com/TheTradeIQ/status/2128144292631781612" target="_blank" rel="noopener noreferrer">@TheTradeIQ</a> 时点出，“绝大多数故障发生在从一个状态切换到另一个状态之时”（<a href="https://x.com/ErwinWu000/status/2128172273689596064" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>关于 Part 1“Demo Toy”的定性</strong>：回应 <a href="https://x.com/ReneChavez_wooo/status/2128177460445626456" target="_blank" rel="noopener noreferrer">@ReneChavez_wooo</a> 调侃“50 万浏览量的 Part 1 被称作 demo toy”时笑称，Part 1 只是教大家怎么搭出一个原型，远谈不上稳健生产系统（<a href="https://x.com/ErwinWu000/status/2128181889559330972" target="_blank" rel="noopener noreferrer">原评</a>）；至于后续是否会有 Part 3/4，作者回复 <a href="https://x.com/dolphin1682/status/2128144804630482959" target="_blank" rel="noopener noreferrer">@dolphin1682</a> 表示“看看有没有灵感吧哈哈”（<a href="https://x.com/ErwinWu000/status/2128172733192380916" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
 </ul>
 
-<h3 id="3-3-社区核心讨论归类">3.3 社区核心讨论归类</h3>
+<h3 id="3-3-高价值读者洞见与实战共鸣">3.3 高价值读者洞见与实战共鸣</h3>
 
 <ol>
-  <li><strong>文件隔离与锁文件冲突痛点</strong>：<code>@damir_maham</code> 直呼“文件隔离才是真正的 Boss 战，两个 Agent 并行修 <code>package-lock.json</code> 是我最‘喜欢’的合并冲突”（<a href="https://x.com/damir_maham/status/2128167044906402136" target="_blank" rel="noopener noreferrer">原评</a>），作者幽默回应“你的 Agent 确实需要一些限制”（<a href="https://x.com/ErwinWu000/status/2128172447870628141" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@mcf0310</code> 也点赞“worktree 隔离真香”（<a href="https://x.com/mcf0310/status/2128156430758973677" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
-  <li><strong>从 Demo 到生产的鸿沟与 AI 面试标准</strong>：<code>@dkolosovs</code> 认为让多 Agent 跑通一次很容易，真正决定生产存活率的是重试、清晰交接与超时控制等“枯燥工程 SOP”（<a href="https://x.com/dkolosovs/status/2128152656136777946" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@EmanuelAtAAP</code> 指出这正是 AI 工程师面试的分水岭——会做 Demo 的人很多，能讲清重试、Eval 与生产故障处置的人才能拿到 Offer（<a href="https://x.com/EmanuelAtAAP/status/2128172368711561576" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@federicodonaton</code>（<a href="https://x.com/federicodonaton/status/2128178965109989869" target="_blank" rel="noopener noreferrer">原评</a>）与 <code>@vexor4i</code>（<a href="https://x.com/vexor4i/status/2128223409154949126" target="_blank" rel="noopener noreferrer">原评</a>）均认可外层沙箱是 Demo 与生产的分界线。</li>
-  <li><strong>高并发冷拉取风暴与状态推流实战</strong>：<code>@TheTradeIQ</code> 分享多 Agent 交易编排踩坑经验——通过精简 MCP 工具 Schema、引入<strong>共享 Redis TTL + 单 Worker <code>asyncio</code> 信号量</strong>解决并发冷拉取风暴（<a href="https://x.com/TheTradeIQ/status/2128144292631781612" target="_blank" rel="noopener noreferrer">原评</a>）；在作者提到“状态切换易故障”后，<code>@TheTradeIQ</code> 补充期权市场中标的穿过 Zero-Gamma Flip 时，无状态 Prompt 会瞬间失效，必须靠 <strong>SSE 实时推送状态跃迁</strong> 而非依赖 5 分钟旧快照（<a href="https://x.com/TheTradeIQ/status/2128210071326769167" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
-  <li><strong>术语争议与读者反馈</strong>：<code>@GuyShp33079</code> 质疑“sandbox”一词是否被过度泛化以取代 container/micro-service（<a href="https://x.com/GuyShp33079/status/2128226223130132977" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@ReneChavez_wooo</code>（<a href="https://x.com/ReneChavez_wooo/status/2128177460445626456" target="_blank" rel="noopener noreferrer">原评</a>）、<code>@Edison_aware</code>（<a href="https://x.com/Edison_aware/status/2128138636793372674" target="_blank" rel="noopener noreferrer">原评</a>）、<code>@meow2149</code>（<a href="https://x.com/meow2149/status/2128147384471519504" target="_blank" rel="noopener noreferrer">原评</a>）与 <code>@dolphin1682</code>（<a href="https://x.com/dolphin1682/status/2128144804630482959" target="_blank" rel="noopener noreferrer">原评</a>）围绕系列人气与后续章节展开了热络互动。</li>
+  <li><strong>生产级兜底能力才是 AI 工程师的分水岭</strong>：<a href="https://x.com/EmanuelAtAAP/status/2128172368711561576" target="_blank" rel="noopener noreferrer">@EmanuelAtAAP</a> 指出，AI 工程师面试中所有人都能做出 Demo，但极少有人能讲清重试（retries）、评估（evals）与生产失败兜底机制，这才是拿 Offer 的关键；<a href="https://x.com/dkolosovs/status/2128152656136777946" target="_blank" rel="noopener noreferrer">@dkolosovs</a> 与 <a href="https://x.com/vexor4i/status/2128223409154949126" target="_blank" rel="noopener noreferrer">@vexor4i</a> 同样强调，真正让多 Agent 在生产活下来的是重试、明确交接与超时控制等“枯燥但扎实”的工程 SOP。</li>
+  <li><strong>文件隔离与锁文件冲突的一线惨痛教训</strong>：<a href="https://x.com/damir_maham/status/2128167044906402136" target="_blank" rel="noopener noreferrer">@damir_maham</a> 调侃“文件隔离才是真正的 Boss 战，两个 Agent 并行修 <code>package-lock.json</code> 是我最‘喜欢’的合并冲突”，恰好印证了正文“目录所有权边界”的必要性；<a href="https://x.com/mcf0310/status/2128156430758973677" target="_blank" rel="noopener noreferrer">@mcf0310</a> 也赞叹“看着就稳，worktree 隔离真香”。</li>
+  <li><strong>高并发冷启动风暴与实时状态推送</strong>：<a href="https://x.com/TheTradeIQ/status/2128144292631781612" target="_blank" rel="noopener noreferrer">@TheTradeIQ</a> 分享了金融交易多 Agent 编排的实战解法——用<strong>共享 Redis TTL 缓存 + 每 Worker 的 <code>asyncio</code> 信号量</strong>压平并发冷启动风暴延迟；并在追评中指出（<a href="https://x.com/TheTradeIQ/status/2128210071326769167" target="_blank" rel="noopener noreferrer">原评</a>），面对期权市场 Zero-Gamma Flip 等体制切换（regime shifts），Agent 必须靠 <strong>SSE 实时推送状态迁移</strong>而非陈旧的 5 分钟快照。</li>
+  <li><strong>“沙盒”术语边界的理性探讨</strong>：<a href="https://x.com/federicodonaton/status/2128178965109989869" target="_blank" rel="noopener noreferrer">@federicodonaton</a> 高度认可 Part 2 从外层沙盒破题，而 <a href="https://x.com/GuyShp33079/status/2128226223130132977" target="_blank" rel="noopener noreferrer">@GuyShp33079</a> 则提出术语商榷：为什么不直接称其为容器（container）或微服务（micro-service），认为近期业界有滥用“sandbox”一词的趋势。</li>
 </ol>
-
-<h3 id="3-4-社区实操共识">3.4 社区实操共识</h3>
-
-<ul>
-  <li>用分布式系统思维做多 Agent 编排：落地重试退避、超时熔断、状态交接与合并队列。</li>
-  <li>对共享资源（锁文件、缓存、限流信号量）做集中控制，避免并行风暴。</li>
-  <li>对实时状态跃迁敏感的业务，优先采用 SSE 等事件流推送而非静态快照轮询。</li>
-  <li>在跨 Harness 编排中尽早规划外层沙箱，将凭证外置与角色权限分层落到系统层。</li>
-</ul>
 
       <!-- CONTENT_END -->
 
