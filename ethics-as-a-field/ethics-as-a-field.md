@@ -9,7 +9,7 @@
 ---
 *For a new ethical framework*
 
-Nov 28, 2026  Krzysztof Szczawinski
+Nov 28, 2026  [@Krzysztof](https://x.com/@Krzysztof) Szczawinski
 
 Ethics is still in the Middle Ages
 
