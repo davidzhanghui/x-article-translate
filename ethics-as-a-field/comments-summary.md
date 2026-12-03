@@ -38,7 +38,7 @@ flowchart LR
 
 作者 Krzysztof Szczawinski 在评论区非常活跃，集中补充了数学表达式、经济学类比及对主流批评的回应：
 
-1. **给出明确的道德权重数学函数**：在回复 `@VadimLebedev1` 的数值建模尝试（[#20](https://x.com/Kristof_Poland/status/2128090856402137384)）以及后续单独补充（[#19](https://x.com/Kristof_Poland/status/2128191356899795359) → [原评](https://x.com/Kristof_Poland/status/2128091356899795359)）中，作者指出自己多年前就在构思该理论，并明确写出核心权重函数应为 **`1 / (1 + distance^2)`**（在距离为 0 处对称且平缓，避免距离趋近于 0 时出现奇点发散）。
+1. **给出明确的道德权重数学函数**：在回复 `@VadimLebedev1` 的数值建模尝试（[#20](https://x.com/Kristof_Poland/status/2128090856402137384)）以及后续单独补充（[#19](https://x.com/Kristof_Poland/status/2128091356899795359)）中，作者指出自己多年前就在构思该理论，并明确写出核心权重函数应为 **`1 / (1 + distance^2)`**（在距离为 0 处对称且平缓，避免距离趋近于 0 时出现奇点发散）。
 2. **正面批判「有效利他主义（Effective Altruism, EA）」**：在 [#17](https://x.com/Kristof_Poland/status/2128091518472995232) 与 [#18](https://x.com/Kristof_Poland/status/2128091452034965920) 中，作者直指 EA 的根本错误在于「把时间与空间折现率设为零」，导致「不把工资寄去非洲救人就等同于杀人」的荒谬道德算术。
 3. **哈耶克知识分散问题（Knowledge Problem）的类比延伸**：在 [#2](https://x.com/Kristof_Poland/status/2128267839576404312) 与 [#7](https://x.com/Kristof_Poland/status/2128155060194443472) 中，作者进一步强调「哈耶克在经济学上做到了，我们也该在伦理学上做到」——道德施予所需的局部知识分散在千千万万个体手中，任何中央官僚账本都无法替代本地场域。
 4. **对《十诫》与模型边界的澄清**：在 [#24](https://x.com/Kristof_Poland/status/2127878079561269692) 中回复 `@tone_hall57`，指出古代小部落戒律并未解决大规模社会中的「差异化义务分配」问题；同时在 [#5](https://x.com/Kristof_Poland/status/2128198732433011143) 中强调任何模型都有其适用域（domain of applicability）。
