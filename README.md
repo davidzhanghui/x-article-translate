@@ -4,7 +4,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（20 篇）
+## 已收录文章（21 篇）
 
 ### 2026 年 12 月（2 篇）
 
@@ -37,10 +37,11 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-10-26 | Claude Code 团队如何做代码审查 | Addy Osmani (@addyosmani，Claude Code 团队) | [打开 HTML](./2026/10/26/how-the-claude-code-team-does-code-review/how-the-claude-code-team-does-code-review-zh.html) |
 | 2026-10-26 | 留给软件工程师去解决的全新问题集 | Katelyn Lesse (@katelyn_lesse) | [打开 HTML](./2026/10/26/the-new-set-of-problems-for-engineers-to-solve/the-new-set-of-problems-for-engineers-to-solve-zh.html) |
 
-### 2026 年 9 月（2 篇）
+### 2026 年 9 月（3 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-09-30 | 当你意识到“变富有”只是技能问题时，你的人生会彻底改变 | Devon Canup (@devoncnp) | [打开 HTML](./2026/09/30/your-entire-life-changes-when-you-realize-getting-rich-is-a-skill-issue/your-entire-life-changes-when-you-realize-getting-rich-is-a-skill-issue-zh.html) |
 | 2026-09-27 | 万字长文（含配图），讲清楚育儿的第一性原理 | 龙海（@longhaiqwe123｜节选编排自陈行甲《你，是孩子的前传》“缘起”第 01–04 节，新增《认知觉醒》风格 AI 配图） | [打开 HTML](./2026/09/27/parenting-first-principles/parenting-first-principles-zh.html) |
 | 2026-09-12 | 如果 AGI 早已降临，而且它是由无数“子体”构成的呢？ | Pascio（@IAmPascio） | [打开 HTML](./2026/09/12/what-if-agi-is-already-here-and-it-s-made-of-children/what-if-agi-is-already-here-and-it-s-made-of-children-zh.html) |
 
