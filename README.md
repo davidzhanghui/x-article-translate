@@ -4,10 +4,11 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（17 篇）
+## 已收录文章（18 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-02 | 如何从零构建多 Agent 编排器（下篇） | Erwin（@ErwinWu000） | [打开 HTML](./how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2-zh.html) |
 | 2026-12-02 | 你的野心才是 Agent 的瓶颈 | Addy Osmani（@addyosmani） | [打开 HTML](./your-ambition-is-your-agent-s-bottleneck/your-ambition-is-your-agent-s-bottleneck-zh.html) |
 | 2026-11-30 | 聪明人如何在未来 10 年赢得成功 | Hussain Ibarra (@HussainIbarra) | [打开 HTML](./how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant/how-smart-people-will-succeed-in-the-next-10-years-do-this-to-stay-relevant-zh.html) |
 | 2026-11-30 | 从零构建多 Agent 编排器：第一性原理架构与工程权衡 | Erwin（@ErwinWu000） | [打开 HTML](./how-to-build-a-multi-agent-orchestrator-from-scratch/how-to-build-a-multi-agent-orchestrator-from-scratch-zh.html) |
