@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Claude Code 团队如何做代码审查</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-七层纵深防御架构-6-层检查-1-层回滚" class="lvl-3">1.3 方法论：七层纵深防御架构（6 层检查 + 1 层回滚）</a>
+        <a href="#1-4-深度启发" class="lvl-3">1.4 深度启发</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#claude-code-团队如何做代码审查" class="lvl-2">Claude Code 团队如何做代码审查</a>
+        <a href="#重新思考代码审查的目标" class="lvl-2">重新思考代码审查的目标</a>
+        <a href="#人类的时间与注意力" class="lvl-2">人类的时间与注意力</a>
+        <a href="#一次代码变更的完整旅程" class="lvl-2">一次代码变更的完整旅程</a>
+        <a href="#我们如何让审查器越来越强" class="lvl-2">我们如何让审查器越来越强</a>
+        <a href="#环路中的人类-humans-in-the-loop" class="lvl-2">环路中的人类（Humans in the loop）</a>
+        <a href="#团队上下文与代码库认知" class="lvl-2">团队上下文与代码库认知</a>
+        <a href="#你合入-你负责-you-land-it-you-own-it" class="lvl-2">“你合入，你负责”（&quot;You land it, you own it&quot;）</a>
+        <a href="#及时掉头-changing-course" class="lvl-2">及时掉头（Changing course）</a>
+        <a href="#你的团队该如何落地" class="lvl-2">你的团队该如何落地</a>
+        <a href="#未来走向何方" class="lvl-2">未来走向何方</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#3-1-总体构成与核心结论" class="lvl-3">3.1 总体构成与核心结论</a>
+        <a href="#3-2-五大核心讨论亮点" class="lvl-3">3.2 五大核心讨论亮点</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">Claude Code 团队如何做代码审查</h1>
+        <p class="doc-subtitle">在 Claude 已经编写了 Claude Code 约 90% 代码、Anthropic 单体仓库每日合并量从 2,500 暴涨至 30,000+ 的背景下，Addy Osmani 完整公开了 Claude Code 团队重构代码审查体系的实战架构：将“人眼逐行扫 diff”升级为6 层自动化与风险分层防线 + 1 层分钟级回滚兜底，在 6 月至 9 月间实现 PR 合并量翻倍的同时，回滚率反而</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            how-the-claude-code-team-does-code-review-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-10-26
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~27 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：How the Claude Code team does code review</p>
+    <p><strong>作者</strong>：Addy Osmani (<code>@addyosmani</code>，Claude Code 团队)</p>
+    <p><strong>发布时间</strong>：2026-10-26 (<code>2026-10-26T06:27:53.000Z</code>)</p>
+    <p><strong>原文链接</strong>：https://x.com/addyosmani/status/2114604912520921136 （官方博客原版：https://claude.dev/blog/solving-code-review-at-anthropic/）</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./how-the-claude-code-team-does-code-review.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>在 Claude 已经编写了 Claude Code 约 <strong>90%</strong> 代码、Anthropic 单体仓库每日合并量从 2,500 暴涨至 <strong>30,000+</strong> 的背景下，Addy Osmani 完整公开了 Claude Code 团队重构代码审查体系的实战架构：将“人眼逐行扫 diff”升级为<strong>6 层自动化与风险分层防线 + 1 层分钟级回滚兜底</strong>，在 6 月至 9 月间实现 <strong>PR 合并量翻倍的同时，回滚率反而下降超 40%</strong>。</p>
+
+<hr>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>重构代码审查的衡量标准</strong>：不再问“有没有人读过这段代码？”，而是问“<strong>这次改动可能出什么错？哪一层检查（自动化或人工）最适合抓出它？</strong>”。同时把审查前移并融入编写全过程——像实时拼写检查一样，在人工介入前先让 Claude 自审自修。</li>
+  <li><strong>用“双面人类成本”衡量效能</strong>：人类时间 = 审查耗时 + 修复漏网 Bug 的救火耗时。团队目标是让大多数 PR 最多只需 <strong>1 人参与</strong>（可以是发起人本人），同时把<strong>回滚率（revert rate）与事故率（incident rate）</strong>作为硬性护栏——如果这两项上升，说明只是把审查成本转移成了救火成本。</li>
+  <li><strong>审查必须收敛（防 Agent 死循环）</strong>：团队曾目睹一个 CLI PR 在作者 Agent 和审查 Agent 之间<strong>一夜来回拉扯超 50 轮</strong>，且 <code>git blame</code> 显示约 59% 被挑出的代码从第一轮就在那里。为此团队引入收敛规则：<strong>3 轮后强制反思方案、后续仅审增量 diff、按“Bug 类别”报告而非逐行报、禁止重复报旧问题</strong>。</li>
+  <li><strong>用真实事故做 Eval，持续校准 AI 审查器</strong>：把每次引发线上事故的 PR 及其修复/回滚沉淀为评估集，每日跑回归评估召回率；同时通过统计人类对评论的处理行为（修复/拒绝/澄清/忽略）及在干净 PR 上测误报，严格压低噪音。</li>
+  <li><strong>用“按需生成代码讲解”取代“读别人 diff 学代码库”</strong>：不再指望任何人脑子里装着完整代码库心智模型；需要改哪块模块时，让 Claude 花几分钟生成该切片的最新讲解文档或可视化小制品，比每天读一堆无关的一行文案 diff 高效得多。</li>
+  <li><strong>“谁合入、谁负责”与低沉没成本转向</strong>：依托小步提交、特性开关（feature flags）、灰度通道与开放 Slack 频道透明协作，把出问题时的修补权留在上下文最全的人手里；且因为 Agent 写代码极便宜，一旦讨论发现方向不对，直接关掉 PR 转向毫无心理负担。</li>
+</ol>
+
+<hr>
+
+<h3 id="1-3-方法论-七层纵深防御架构-6-层检查-1-层回滚">1.3 方法论：七层纵深防御架构（6 层检查 + 1 层回滚）</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart TD
+    L1[&quot;第 1 层 · PR 前本地验证&lt;br/&gt;可执行验证（测试/构建/截图）+ 新上下文子 Agent 审 diff&lt;br/&gt;CLAUDE.md &amp; REVIEW.md 源头防错&quot;] --&gt; L2[&quot;第 2 层 · 全量 AI 审查&lt;br/&gt;多 Agent 并行找 Bug + 独立投票过滤误报&lt;br/&gt;按 Important / Nit / Pre-existing 分级，最多 3 轮收敛&quot;]
+    L2 --&gt; L3[&quot;第 3 层 · 阻断式安全审查&lt;br/&gt;未关闭的代码/安全问题一律阻止合并&lt;br/&gt;（可用 /security-review 或 GitHub Action）&quot;]
+    L3 --&gt; L4[&quot;第 4 层 · 阻断式自动化 CI&lt;br/&gt;Lint、类型检查、全平台测试、构建&lt;br/&gt;PR 模板强制填测试与回滚方案&quot;]
+    L4 --&gt; L5[&quot;第 5 层 · 按风险分级的人工审批&lt;br/&gt;按改动风险（而非作者）分层；敏感路径/CI 必经双人&lt;br/&gt;Bot 审批永不计入人工审批；新提交自动作废旧审批&quot;]
+    L5 --&gt; L6[&quot;第 6 层 · 合并队列 + 特性开关 + 灰度发布&lt;br/&gt;Merge Queue 防双绿合红；内部员工先用 → latest → stable&quot;]
+    L6 --&gt; L7[&quot;第 7 层 · 快速反馈与分钟级回滚&lt;br/&gt;特性开关秒关 + 每周 On-call 复盘&lt;br/&gt;将每次线上事故沉淀为审查器 Eval 评估集&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<h3 id="1-4-深度启发">1.4 深度启发</h3>
+
+<ol>
+  <li><strong>“给 Agent 配验证闭环”是最高杠杆</strong>：Claude Code 创始人 Boris Cherny 估计，为 Agent 配备可运行的验证流程（命令行、测试套、浏览器/模拟器实测）可将输出质量提升 <strong>2–3 倍</strong>。</li>
+  <li><strong>Nit 评论对 Agent 的成本远高于对人</strong>：人类一秒就能点掉一条代码风格小建议（Nit），但交给 Agent 处理就会触发一次新提交和一整轮重审。<strong>严控 AI 审查器噪音</strong>比盲目拉高召回率更关键。</li>
+  <li><strong>人类的不可替代区域极其清晰</strong>：① 要不要做（愿景与品味）；② 高危代码审计（计费、自动更新器、CI 工作流）；③ 架构约定；④ 查验证据（拿不出“检查可能漏掉什么”的说明就别给 👍）；⑤ 最终担责。</li>
+</ol>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="claude-code-团队如何做代码审查">Claude Code 团队如何做代码审查</h2>
+
+<p>我们之前提到过，Claude 编写了 Claude Code 大约 90% 的代码。那么在这样的规模下，我们究竟是怎么做代码审查的？到底是谁在读代码？如果代码出了问题又该怎么办？</p>
+
+<p>这篇文章介绍了 Claude Code 团队的代码审查流程，以及我们是如何不断改进它的。在 6 月到 9 月期间，合入 Claude Code 代码库的 Pull Request（PR）数量增长了一倍以上，而需要回滚（revert）的 PR 占比却<strong>下降了超过 40%</strong>。</p>
+
+<p>我们并没有停止做代码审查。相反，我们将绝大多数“读代码”的工作自动化，并对其不断调优，以最大限度地节省人类的时间和精力。同时，我们也在“让回滚错误变得更快、更轻松”这件事上投入了大量资源。</p>
+
+<h2 id="重新思考代码审查的目标">重新思考代码审查的目标</h2>
+
+<p>随着 Agent 开始编写代码，代码变更的体量急剧飙升。在我们公司的单体仓库（monorepo）中，每天合入的变更数从今年 5 月的约 2,500 次，暴涨到了 9 月的超过 <a href="https://www.anthropic.com/engineering/redesigning-source-control" target="_blank" rel="noopener noreferrer">30,000 次</a>。</p>
+
+<p>虽然 Claude Code 并不在这个单体仓库里，但它同样承受着巨大的研发速率压力。当你以这种速度推进时，继续靠人工逐行审阅代码会变得越来越困难，甚至根本不可能做到。</p>
+
+<p><strong>代码审查服务于两个目的：</strong></p>
+
+<ol>
+  <li>在代码上线前发现并修正 Bug</li>
+  <li>在团队内建立对代码库的共同理解</li>
+</ol>
+
+<p>本文主要聚焦于第一个目标，第二个目标我们会在文章后半部分探讨。</p>
+
+<p>在我们看来，“有没有人读过这段代码？”其实是一个相当粗糙的指标，它真正想问的是：<strong>“这次改动可能会出什么错？哪一种检查——自动化的还是人工的——才是最适合抓住它的手段？”</strong></p>
+
+<p>这个追问也改变了代码审查的发生时机。传统上，代码审查是一种事后把关：代码写完了、PR 提上去了，然后作者干等着别人来抽空看一眼。而我们现在把代码审查无缝嵌入了日常开发流中——它更像写作时实时运行的拼写检查。</p>
+
+<p>绝大多数改动在请人类介入查看之前，都已经至少被 Claude 审查并修正过一轮了。通过这种方式，我们提前拦下了大部分常规 Bug，把人类宝贵的注意力留给了更高层次的判断。</p>
+
+<h2 id="人类的时间与注意力">人类的时间与注意力</h2>
+
+<p>我们希望把人类的时间和注意力留给<strong>只有人类能处理的事情</strong>，同时确保自动化防线足以兜住其余部分。即便在我们当前的研发节奏下，依然有海量工作需要人类亲自操刀，我们团队几乎每天都在遇到前所未有的新挑战。</p>
+
+<p>正因如此，人类时间是一种<strong>双面成本</strong>：我们不仅要算大家花在代码审查上的时间，还要算他们花在修复劣质代码所引入 Bug 上的时间。如果只压缩了前者、却没压低后者，我们其实根本没有节省人类时间。</p>
+
+<p>因此，我们的目标是：让 Claude Code 各个仓库（CLI、桌面端与网页端应用、移动端应用）中的大多数 PR，在<strong>不增加回滚率或线上事故率</strong>的前提下，最多只需<strong>一个人</strong>介入即可合并（这个人也可以是 PR 作者本人）。</p>
+
+<p>我们通过几个指标追踪人类时间消耗：每个 PR 的人工审批次数中位数（以及 P95）、人工评论数、以及 PR 等待人工响应的时长；同时，把<strong>回滚率和事故率</strong>作为护栏指标：只要这两个指标抬头，就说明我们并没有减少人类时间消耗，只是把它挪了个地方。</p>
+
+<h2 id="一次代码变更的完整旅程">一次代码变更的完整旅程</h2>
+
+<p>一次典型的代码变更——无论源自工程师的笔记本电脑，还是 Slack 里的一个 Claude 会话——都会穿越多层审查防线。</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+  <figcaption>图 A：一次变更的生命周期</figcaption>
+</figure>
+
+<p>上图展示了一次典型 Claude Code 变更从作者本地环境到生产环境的全过程。其中大部分环节都是自动化的，人类注意力只精准聚焦在高风险区域。</p>
+
+<p>我们共部署了<strong>六层检查防线</strong>，外加一套<strong>回滚机制</strong>来兜底任何漏网之鱼。</p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+  <figcaption>图 B：多层防线，而非单一关卡</figcaption>
+</figure>
+
+<p>每一层都会抓出一些 Bug，也难免漏掉另一些。很少有 Bug 能一路穿透所有防线；即便真有漏网的，我们也有回滚机制随时兜底。</p>
+
+<p><strong>1. PR 之前的本地验证（Pre-PR verification）</strong></p>
+
+<p>我们大部分的审查其实在创建 PR <strong>之前</strong>就已经完成了。我们会让 Claude 执行一些可运行的验证动作，比如跑测试、跑构建，或者把页面截图拿去和设计稿比对。我们不让它口头汇报“任务已完成”，而是要求它直接展示运行结果。接着，再派一个拥有全新上下文的子 Agent 来审阅这份 diff。这两条策略都收录在我们的<a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener noreferrer">最佳实践指南</a>中。</p>
+
+<p>在打开 PR 之前，我们团队许多人还会顺手跑一组内部 Skill——包括找 Bug、精简 diff、端到端验证，以及对照设计规范检查 UI 改动。</p>
+
+<p>Claude Code 的创造者 Boris Cherny 认为，为 Claude 配备一套<a href="https://x.com/bcherny/status/2007179861115511237" target="_blank" rel="noopener noreferrer">验证流程</a>，很可能是产出高质量结果最核心的关键。</p>
+
+<p>他估计，一套良好的验证流程能让 Claude 的输出质量提升 <strong>2 到 3 倍</strong>。</p>
+
+<p>不同领域的验证流程形态各异：有时简单到跑一条 bash 命令，有时是跑完整测试套，有时则是在浏览器或手机模拟器里实际操作应用。</p>
+
+<p>如果自动审查器反复标出同一类问题，我们会从源头解决它——通过修改 Skill 本身、新增一条 lint 规则，或者更新如下文档文件：</p>
+
+<ul>
+  <li><strong><code>CLAUDE.md</code></strong>——项目说明文件，用于为 Claude 提供项目上下文（技术栈、编码约定、目标与非目标）。Claude Code 每次审查都会加载这个文件，因此在大型代码库中我们会保持它足够精炼，并在其中索引其他文档。当代码违背了该文件中的约定，或某次改动导致文档内容过时时，审查器就会立刻标出。</li>
+  <li><strong><code>REVIEW.md</code></strong>——代码所有者用来告诉审查器“在这块代码里什么才是重点”的文件。我们还会单独验证审查器是否真的遵守了这些指令。一份优秀的 <code>REVIEW.md</code> 应当简短，并聚焦于：</li>
+  <li>定义什么算真正的项目故障（例如文档绝不能撒谎、配置绝不能错配路由）</li>
+  <li>限制吹毛求疵（nitpicking）</li>
+  <li>明确忽略路径</li>
+  <li>要求必须给出精确的“文件 + 行号”引用，禁止瞎猜文件名</li>
+  <li>要求提供顶层总结，包含问题总数，无问题时明确写明“no issues”</li>
+</ul>
+
+<p><strong>2. 每个 PR 的全量 AI 审查</strong></p>
+
+<p>每一个 PR 在进入人工审查前，都会先接受一轮 Claude 审查。</p>
+
+<p>系统会结合整个代码库以及 PR 作者声明的改动意图来分析这份 diff，核查以下三点：</p>
+
+<ul>
+  <li>这次改动是否真的解决了对应问题</li>
+  <li>改动是否契合更大的系统架构</li>
+  <li>改动是否会破坏代码库的其他部分</li>
+</ul>
+
+<p>审查 Bug 修复时，机器人还会尝试追查根本原因（root cause）。</p>
+
+<p>我们面向公众推出的产品 <a href="https://code.claude.com/docs/en/code-review" target="_blank" rel="noopener noreferrer">Code Review for Claude Code</a> 现已对所有 Team 和 Enterprise 客户开放，同时也有更轻量的本地命令版本——<code>/code-review</code>。</p>
+
+<p>自发布研究预览版以来，我们内部 PR 收到实质性审查评论的比例已从 <strong>16% 跃升至 54%</strong>。Code Review 能在大多数超过 1,000 行的 PR 上抓出问题，而在绝大多数小型 PR 上返回干净无误报的结果。管理员可以为仓库配置 <code>Quick</code>（快速）、<code>Standard</code>（标准）或 <code>Deep</code>（深度）模式；在“漏掉一个 Bug 的代价高于审查耗时”的场景下，<code>Deep</code> 模式尤为实用。</p>
+
+<p>所有审查发现都会在呈给人类之前，先经由多个其他 Agent 复核把关：</p>
+
+<ul>
+  <li>多个 Agent 并行运作，分头搜寻 Bug</li>
+  <li>由独立的投票环节判定每条发现是真问题还是误报，只有票数达标的才会被确认</li>
+  <li>过滤掉纯粹属于风格、诊断或清理性质的琐碎建议（这些过滤器在全量上线前都在我们自己的 PR 上做过 A/B 测试）</li>
+</ul>
+
+<p>留下的问题会以行内评论的形式呈现，按严重程度排序并打上标签：</p>
+
+<ul>
+  <li><strong>Important</strong>（重要）</li>
+  <li><strong>Nit</strong>（细节建议）</li>
+  <li><strong>Pre-existing</strong>（既有旧问题——避免让作者背锅，不公平地把原本就存在的 Bug 算在当前 PR 头上）</li>
+</ul>
+
+<p>所有提出的问题都必须得到处理——要么修复，要么说明理由后关闭讨论串。很多时候，Agent 会在夜间自动修好这些问题，等作者第二天回来时，PR 已经完成新一轮复审了。</p>
+
+<p><strong>3. 可阻断合并的安全审查</strong></p>
+
+<p>我们还会运行自动化安全审查。只要还有任何未关闭的问题（无论是来自代码审查还是安全审查），PR 都无法合并。作者可以选择修复该问题，或写明简短理由关闭该讨论串（这也是我们处理误报的方式）。</p>
+
+<p>如果后续提交解决了问题，对应的审查条目会自动关闭。你可以通过开源的 security review GitHub Action 或 <code>/security-review</code> 命令搭建同样的机制（详见 Claude Code 自动化安全审查指南）。</p>
+
+<p><strong>4. 可阻断合并的自动化 CI 检查</strong></p>
+
+<p>标准检查项包括：lint、类型检查、全平台测试以及构建（我们在另一篇文章中详细写过如何扩展 CI）。一个典型的 CLI PR 在任何人看一眼之前，往往就已经跑完了几十项检查。PR 模板中包含关于“如何测试该改动”以及“如何回滚”的必填问题——Claude 可以帮你起草回答，但作者必须负责审核把关。</p>
+
+<p><strong>5. 按风险分级的人工审批</strong></p>
+
+<p>不同改动的风险截然不同（比如改一行文档 vs 改动自动更新器），因此需要不同级别的审查力度。</p>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+  <figcaption>图 C</figcaption>
+</figure>
+
+<p>风险层级由<strong>改动本身</strong>决定，而不是由作者身份决定。一个分类器会根据改动内容判定风险等级；另一个分类器则进一步判断某项特定改动是否需要额外审批（即便其基础层级没作要求）。某些路径永远强制要求额外审批——任何被负责人标记为敏感的区域，以及所有 CI 工作流文件。</p>
+
+<p>只有在仓库信任名单上的作者（通常是维护该仓库的团队成员）才能享受放宽后的审查流程；其余所有人都必须经由第二个人审批。<strong>Agent 的审批永远不计入人工审批。</strong> 自动化审查可以放行低风险改动，但在需要人类把关的地方，它绝不能顶替人类。</p>
+
+<p>变更的作者要对代码负责——因此如果是一个 Agent 发起了 PR，操作该 Agent 的人类必然计入必需审查人之一。一次 PR 审批只对<strong>当前这一个 commit</strong> 有效：只要新推送了不可信提交（例如 Agent 又推了代码，或有人手动解了合并冲突），PR 就必须重新审批。</p>
+
+<p><strong>6. 合并队列、特性开关与分阶段灰度发布</strong></p>
+
+<p>合并队列（Merge Queue）确保所有检查都是在将改动应用到最新 <code>main</code> 分支之后通过的，从而防止两个各自绿灯的 PR 合在一起把主干弄崩。通常，新功能会藏在特性开关（feature flag）后面上线，由 Anthropic 内部员工最先用上。由于我们自己极重度地使用这款产品，往往能在外部用户遇到之前就提前踩出回归问题。</p>
+
+<p>对外公开发布时，变更会先进入 <code>latest</code> 通道，<code>stable</code> 稳定通道则会滞后跟进。</p>
+
+<p><strong>7. 快速反馈与回滚</strong></p>
+
+<p>总会有个别坏提交不可避免地穿透所有防线。这是我们的最后一道防线，核心目标是<strong>尽快发现、尽快撤回</strong>。藏在特性开关后面的改动甚至无需重新发版就能直接关停。</p>
+
+<p>Claude Code 团队实行每周值班（on-call）轮换制，每一次事故复盘都会回溯追问：“哪一层防线本该拦住它？”目前除了监控回滚与事故仪表盘之外，及时察觉坏提交依然依赖作者本人和值班工程师。我们目前还没有“根据事故率自动收紧审批门槛”的熔断器机制，但随着我们朝着减少人工干预合并的方向演进，这正是我们正在探索的方向。</p>
+
+<p>有位团队成员指出，放慢节奏、减少产出确实能提高准确率，但这多半只是因为整体工作量变少了。我们真正的优先级，在于提升<strong>快速定位并修正问题的能力</strong>。</p>
+
+<h2 id="我们如何让审查器越来越强">我们如何让审查器越来越强</h2>
+
+<p>我们的代码审查体系是一个持续迭代的闭环：</p>
+
+<p><strong>我们直接拿真实事故当评估集（Eval）。</strong> 团队收集了所有引发过事故的 PR、它们的前向修复提交以及回滚记录，并请熟悉代码库的工程师逐一核实每个 Bug 的准确位置和定性。审查系统每天都会在这套真实事故集上跑评测。</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+  <figcaption>图 D：我们的真实事故就是评估集</figcaption>
+</figure>
+
+<p>此后每发生一次新事故，都会被收录进评估集；而对审查系统的每一次改动，都必须在这整套评估集上跑完验证。</p>
+
+<p>为了衡量噪音水平，我们持续观察人类如何处置每一条审查评论。如果不管误报、疯狂把非 Bug 报出来，想拉高召回率太容易了，所以必须严加节制。我们将每条评论按 PR 负责人采取的实际行动归类：修复了问题、直接拒绝、澄清是有意为之、或者判定无伤大雅。此外，我们还会把审查系统跑在已知完全干净的 PR 上，观测它有多大概率给出实际上会造成破坏的错误建议。</p>
+
+<p>我们明确设定的优先级是：<strong>第一，抓出真正的 Bug；第二，减少审查来回轮次。</strong></p>
+
+<p>当 PR 作者本身也是 Agent 时，处理一条审查评论的成本反而更高。人类花一秒就能随手关掉一条吹毛求疵的 Nit 建议，但 Agent 为了回应它，往往会新增一次 commit，进而触发一整轮新的审查循环。</p>
+
+<p><strong>审查流程必须能够收敛。</strong> 如果不加约束，作者 Agent 和审查 Agent 完全可能永无止境地循环下去。我们曾在 CLI 项目中亲眼目睹一个 PR 在夜间被作者 Agent 和审查 Agent 来回拉扯了<strong>五十多轮</strong>——最后是人工强行叫停的，否则它还会无限循环下去。</p>
+
+<p>当我们对审查系统反复挑出的问题跑 <code>git blame</code> 时，发现其中约 <strong>59%</strong> 的代码其实从第一轮审查起就一直躺在那里。换句话说，审查系统并不是每轮都发现了新引入的 Bug，而是在每一轮里一点点挤牙膏式地挑出几个原本就存在的老问题。</p>
+
+<p>而我们之前的习惯更让情况雪上加霜：我们一度默认跑多轮审查，觉得每多跑一轮都能再多抓出点别的 Bug。对于高风险改动，多跑几轮或许值得，但绝没必要套在每一个 PR 上。于是团队除了召回率之外，开始重点追踪“通过所需轮次（cycles-to-pass）”，并对复审机制做了如下改造：</p>
+
+<ul>
+  <li><strong>限制最大轮次</strong>：连续三轮仍未通过时，审查系统会要求作者退一步重新审视整体实现方案。</li>
+  <li><strong>首轮之后仅审增量 diff</strong>：避免反复翻旧账。</li>
+  <li><strong>按“Bug 类别”报告</strong>：让作者一次性把同类问题全部修完，而不是一次只修一行。</li>
+  <li><strong>避免重复报告已经指出过的问题</strong>。此外，审查 Agent 也会在夜间扫描当前代码库，在历史 Bug 蔓延扩散前提前把它们挖出来。</li>
+</ul>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
+  <figcaption>图 E：能够收敛的审查</figcaption>
+</figure>
+
+<p>引入收敛机制后，内部每个 PR 的平均审查轮次显著下降。</p>
+
+<h2 id="环路中的人类-humans-in-the-loop">环路中的人类（Humans in the loop）</h2>
+
+<p>相比把常规查错自动化，让一位资深工程师停下手头工作去盯基础低级错误，成本实在太高了。但对于以下几类任务，人类审查者依然无可替代：</p>
+
+<ul>
+  <li><strong>“这件事到底值不值得做？”</strong> 决定要不要构建某个功能，把控产品愿景、品味和方向目标。</li>
+</ul>
+
+<p>（有一支号称已经解决代码审查瓶颈的团队，对于来自团队外部的改动依然坚持人工审查，就是为了确保大家在做“正确的事”。）</p>
+
+<ul>
+  <li><strong>审计高危代码</strong>（计费系统、自动更新器、CI 工作流）。</li>
+  <li><strong>架构评审</strong>，因为架构决策会定下所有人后续都要遵循的惯例。</li>
+  <li><strong>查验证据</strong>（测试输出、运行过的命令、界面截图、审查评论）。如果你连“现有检查可能会漏掉什么”都说不清楚，就别急着要一个 👍，你需要的是一场真正的人工审查！</li>
+  <li><strong>承担责任</strong>。无论代码是谁敲出来的，最终都要由一个具体的人为每一次上线负责。</li>
+</ul>
+
+<h2 id="团队上下文与代码库认知">团队上下文与代码库认知</h2>
+
+<p>代码审查历来还承担着第二个职责：在团队间传递代码变更信息。阅读同事的 diff，一直是工程师理解“哪里变了”以及“代码库怎么运作”的传统方式。如果如今绝大部分读代码的工作都交给了机器，那大家该怎么学习代码库呢？</p>
+
+<p>我们并没有为此设立什么正式流程。团队里没有任何人脑子里装着整个 Claude Code 的完整心智模型，我们也不觉得谁需要这样。相反，当任何人想搞懂代码库的某一部分时，直接让 Claude 针对那一小块切片生成一份专属讲解即可——只需几分钟，而且拿到的永远是最新状态。</p>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
+  <figcaption>图 F：如果机器承担了绝大部分阅读，人类该如何学习代码？</figcaption>
+</figure>
+
+<p>我们当中有些人还会更进一步，让 Claude 生成一个微型可视化制品（mini artifact），按自己最习惯的风格把这块模块讲透。</p>
+
+<p>比起逐行翻阅一堆没什么信息量的琐碎 diff（比如改了一行文案），这是一种高效得多地分配人类注意力的方式。为你即将动手修改的模块生成一份专属讲解，能让你收获巨大。</p>
+
+<p>再加上我们整体崇尚“默认公开”的文化——在公开的 Slack 频道里协作，大家在别人构建功能的过程中就能实时看到彼此在做什么。</p>
+
+<h2 id="你合入-你负责-you-land-it-you-own-it">“你合入，你负责”（&quot;You land it, you own it&quot;）</h2>
+
+<p>如果你合并了一个中小规模改动，结果还是出了岔子，团队的普遍预期是通常由你自己来修。这套机制之所以不会失控，背后有几个关键支撑：</p>
+
+<ul>
+  <li><strong>小步变更</strong>：小改动本身就更容易审查、调试和回滚。</li>
+  <li><strong>一切皆可回滚</strong>：特性开关、一键回滚和分阶段灰度能在几分钟内撤回绝大多数失误。</li>
+  <li><strong>爆炸半径决定准入门槛</strong>：出事代价越高的代码，获得的关注和验证越严格。</li>
+  <li><strong>遥测监控与内部重度自用</strong>能让回归问题极快浮出水面。</li>
+  <li><strong>不搞甩锅追责</strong>：由合入者来修，仅仅是因为他对上下文最了解；事故复盘聚焦的是改进系统本身。</li>
+  <li>此外，团队通过公开频道共享了大量上下文。任何人都能看到别人在做什么、随时插话讨论，或者让 Claude 帮忙找找遗漏。反馈并不只来自代码所有者——这种开放透明，正是我们在不逐行设卡的情况下依然保持高质量的重要原因。</li>
+</ul>
+
+<h2 id="及时掉头-changing-course">及时掉头（Changing course）</h2>
+
+<p>有了 Agent，开启一项新工作的成本极低，但有时候你其实<strong>不该继续做下去</strong>。常见场景是：有人在频道里指出当前提议的方案走偏了（比如引用了早先的架构决策，或给出了更好的路径），于是作者干脆直接关掉 PR，或者彻底换一种实现。</p>
+
+<p>正因为最初写这些代码没花多少力气，关掉 PR 时也不会觉得有多可惜。关键在于在讨论串早期就果断转向，而不是等到最后代码都定型了，才在 PR 上扔下一条阻断合并的评论。</p>
+
+<h2 id="你的团队该如何落地">你的团队该如何落地</h2>
+
+<p>这套方法中的大多数模块，你的团队现在就可以直接用起来。</p>
+
+<p><strong>提交 PR 之前</strong></p>
+
+<ul>
+  <li>在一份简短的 <code>CLAUDE.md</code> 文件里，为 Agent 列出它可以执行的验证检查清单</li>
+  <li>通过 hooks 配置 Agent 自动调用格式化工具和 linter</li>
+  <li>在本地运行 <code>/code-review</code> 和 <code>/security-review</code>，或派一个新上下文的子 Agent 审阅变更</li>
+  <li>创建 <code>REVIEW.md</code>，用于沉淀反复出现的审查问题</li>
+</ul>
+
+<p><strong>在每个 PR 上</strong></p>
+
+<ul>
+  <li>强制执行 CI 检查</li>
+  <li>在 PR 模板中加入“测试方式（Testing）”、“风险评估（Risk）”和“如何回滚（How to revert）”</li>
+  <li>先在一个试点仓库接入 AI 审查器（Code Review for Claude Code 或 Claude Code GitHub Action），花几周时间打磨 <code>REVIEW.md</code>，再推广到更多仓库</li>
+  <li>接入自动化安全审查</li>
+  <li>要求合并前必须解决所有审查讨论串</li>
+  <li>根据风险匹配审查深度：常规改动快速过一遍，高风险区域（出 Bug 代价极高）深度审查（Code Review 提供 <code>Quick</code>、<code>Standard</code>、<code>Deep</code> 三档）</li>
+  <li>限制审查轮次，几轮之后仅审阅新增 diff</li>
+</ul>
+
+<p><strong>审批策略</strong></p>
+
+<ul>
+  <li>定义清晰的风险等级，按<strong>改动内容</strong>而非作者划定；起步先从严，看到数据证据后再逐步放宽</li>
+  <li>只对受信任的作者开放较宽松的审批路径</li>
+  <li>机器人审批绝不能用来满足必需的人工审批；只要有新提交推送，自动作废旧审批</li>
+  <li>为认证（auth）、计费（billing）、CI、发布工作流及安装程序相关的代码和策略指定人类审批人，并用 <code>CODEOWNERS</code> 和分支保护强制落死</li>
+</ul>
+
+<p><strong>合并与合并后</strong></p>
+
+<ul>
+  <li>启用合并队列（merge queue）</li>
+  <li>善用特性开关（feature flags）</li>
+  <li>先面向内部员工灰度上线</li>
+  <li>分阶段逐步放量</li>
+  <li>打造一键回滚机制</li>
+  <li>持续记录线上事故与回滚，沉淀为审查评估集（evals）</li>
+  <li>每次调整审查器的提示词、工具或底层模型时，重新跑一遍评测打分</li>
+  <li>追踪人类时间投入，并以回滚率和事故率作为护栏指标</li>
+</ul>
+
+<h2 id="未来走向何方">未来走向何方</h2>
+
+<p>Code Review 最初发布时的定位，是把最终审批决策完全留给人类，产品本身只负责发表审查意见。但在我们自己的内部仓库里，我们已经走得更远：代码所有者正在界定“哪些低风险改动只要通过所有自动化检查，就可以直接自动合并”，而且这条边界还会持续演进。</p>
+
+<p>每当审查器漏掉一个问题，我们都会反问自己：“当时模型的上下文里缺了什么？”然后把答案转化为一条 <code>CLAUDE.md</code> 规范、一个 Skill，或一项新的自动检查。而我们的核心目标从未改变：<strong>持续降低每次变更消耗的人类精力，同时确保回滚率绝不高于现在。</strong></p>
+
+<p>如果你所在的团队也允许 Agent 创建 Pull Request，非常欢迎告诉我们：你们自动化了哪些检查、哪些环节依然坚持人工把关，以及我们这套做法还有哪些地方考虑错了。</p>
+
+<p><em>本文改编自我们的原始<a href="https://claude.dev/blog/solving-code-review-at-anthropic/" target="_blank" rel="noopener noreferrer">博客文章</a>，并经 Pangram 检测。</em></p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<ul>
+  <li><strong>采样说明</strong>：原帖总回复数为 <strong>472 条</strong>。通过 <code>browse</code> MCP 合并采集「最近（82 条）」与「相关（130 条）」双视图并去重（共 170 条），严格按时间倒序截取<strong>最近 100 条</strong>有效公开评论（<code>2026-10-26 22:18 UTC</code> 至 <code>2026-12-01 07:05 UTC</code>）。</li>
+</ul>
+
+<h3 id="3-1-总体构成与核心结论">3.1 总体构成与核心结论</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    Total[&quot;最近 100 条公开评论&quot;] --&gt; Bot[&quot;AI Bot 翻译/总结/存知识库指令&lt;br/&gt;55 条 (55%)&quot;]
+    Total --&gt; Dev[&quot;实质性工程讨论、实测与质疑&lt;br/&gt;42 条 (42%)&quot;]
+    Total --&gt; Noise[&quot;无关灌水/纯表情/纯 mark&lt;br/&gt;3 条 (3%)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<p><strong>一句话总结</strong>：社区高度认同「AI 写代码后稀缺的是人类注意力而非打字速度，多层防线 + 分钟级回滚才是解法」，并有实测验证了风险分档的有效性；但同时也尖锐指出<strong>同模型自审盲区、小团队 CI 与推理成本负担、以及“每日 3 万提交/桌面端内存问题”引发的务实反思</strong>。</p>
+
+<h3 id="3-2-五大核心讨论亮点">3.2 五大核心讨论亮点</h3>
+
+<ol>
+  <li><strong>硬核量化实测</strong>： - 中文博主 <code>@celezaishuo</code>（测了再说）在埋入 4 个 Bug 的 PR 上跑了 20 次实验：本地 <code>/code-review high</code> 5 次全中 4/4，<code>low</code> 稳抓 diff 内 2 个但漏掉 diff 外 2 个，干净 PR 零误报，实测佐证按风险分档有效（<a href="https://x.com/celezaishuo/status/2117668797029155008" target="_blank" rel="noopener noreferrer">原评</a>）。 - <code>@ari_wilson</code> 指出作者 Agent 的 effort 会显著放大 diff 长度（high 比 low 长 2.2 倍，max 改 664 行反而只解出 1/3，high 改 140 行 3/3 全过）。</li>
+  <li><strong>范式共鸣与同行趋同</strong>： - <code>@0xcg2100</code>（浏览 4,177）、<code>@libiuyr</code>、<code>@xiaoyaoshowmore</code> 高度肯定“稀缺的是人注意力”“机器可验证 vs 人工判断分层”以及“回滚能力胜过谁写代码”。 - <code>@FredipusRex</code> 感叹自家流程几乎如出一辙；<code>@rsnodgrass</code> 分享 82% PR 附带 AI 会话链接实现“Why 随 Diff 一同交付”；<code>@teddyusuke</code> 指出设计侧的 Design System 终于有了最忠实的读者（Agents）；<code>@itayglick</code> 已在插件 <code>Productizer</code> 中落地 5 项机制。</li>
+  <li><strong>对“同模型自审”的警惕</strong>： - <code>@aventarion</code> 主张高风险改动应采用<strong>跨模型交叉审查</strong>以规避共同盲区；<code>@rowihm</code> 指出 AI 容易迎合 prompt 硬挑刺增加无谓复杂度；<code>@anup_x_dev</code> 调侃“Claude 写、Claude 审，PR 正满意地向自己点头”。</li>
+  <li><strong>成本、小团队门槛与产品反讽</strong>： - <code>@blakegger</code> 批评流程对小团队偏重、CI 易排队；<code>@eddywm0</code> 与 <code>@Mediocre_SWE</code> 呼吁公开真实单 PR 推理成本。 - <code>@etareduction</code> 拿桌面端每标签页永久占 200MB 内存且无法 swap 反讽质量；<code>@jef</code> 吐槽“每天 3 万次提交更像忏悔而非成就”；<code>@xxwsxsx</code> 觉得原博客更流畅。</li>
+  <li><strong>风险分级追问 &amp; 55% AI Bot 召唤潮</strong>： - <code>@vaNlabs</code> 强调风险必须按触及面（auth/secrets/CI/依赖）评分；<code>@asuka_omen</code> 追问是否考量仓库外副作用；<code>@arjunqie</code> 追问无人审/单人审/双人审的真实比例。 - 11 月底受新文带动引发大规模二次回流，55% 评论为 <code>@grok</code> / <code>@bot</code> 召唤（以中文翻译、要点总结、生成 Claude Skill 和解说视频为主）。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: how-the-claude-code-team-does-code-review-zh.md ｜ Addy Osmani (@addyosmani，Claude Code 团队)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>

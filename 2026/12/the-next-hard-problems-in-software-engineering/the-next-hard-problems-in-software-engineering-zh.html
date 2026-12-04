@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>软件工程的下一个难题</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论" class="lvl-3">1.3 方法论</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#软件工程的下一个难题" class="lvl-2">软件工程的下一个难题</a>
+        <a href="#核心摘要-tl-dr" class="lvl-2">核心摘要（TL;DR）</a>
+        <a href="#全局图景-提升自动化水平-优化编码-agent-投资回报率" class="lvl-2">全局图景：提升自动化水平，优化编码 Agent 投资回报率</a>
+        <a href="#代码审查与验证" class="lvl-2">代码审查与验证</a>
+        <a href="#长周期任务" class="lvl-2">长周期任务</a>
+        <a href="#价值指标" class="lvl-2">价值指标</a>
+        <a href="#自我改进" class="lvl-2">自我改进</a>
+        <a href="#安全与防护" class="lvl-2">安全与防护</a>
+        <a href="#以团队为中心" class="lvl-2">以团队为中心</a>
+        <a href="#确定性与编排之间的平衡" class="lvl-2">确定性与编排之间的平衡</a>
+        <a href="#向产品与商业周期延伸" class="lvl-2">向产品与商业周期延伸</a>
+        <a href="#这一切会以多快的速度发生" class="lvl-2">这一切会以多快的速度发生？</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-总体概览与情绪分布" class="lvl-3">1. 总体概览与情绪分布</a>
+        <a href="#2-原作者官方补充" class="lvl-3">2. 原作者官方补充</a>
+        <a href="#3-核心讨论主题归类" class="lvl-3">3. 核心讨论主题归类</a>
+        <a href="#4-实操建议与社区共识提炼" class="lvl-3">4. 实操建议与社区共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">软件工程的下一个难题</h1>
+        <p class="doc-subtitle">Warp 创始人兼 CEO Zach Lloyd 系统梳理了 2027 年软件工程迈向高自动化「软件工厂（Software Factories）」与「Agent 团队」过程中必须攻克的八大核心难题，核心目标是在不牺牲软件质量与安全性的前提下，最大化编码 Agent 的投资回报率（ROI）与业务交付价值。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            the-next-hard-problems-in-software-engineering-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-02
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~26 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：The next hard problems in software engineering</p>
+    <p><strong>作者</strong>：Zach Lloyd (@zachlloydtweets)</p>
+    <p><strong>发布时间</strong>：2026-12-02T18:12:52.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/zachlloydtweets/status/2128190678521860411</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./the-next-hard-problems-in-software-engineering.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>Warp 创始人兼 CEO Zach Lloyd 系统梳理了 2027 年软件工程迈向高自动化「软件工厂（Software Factories）」与「Agent 团队」过程中必须攻克的八大核心难题，核心目标是<strong>在不牺牲软件质量与安全性的前提下，最大化编码 Agent 的投资回报率（ROI）与业务交付价值</strong>。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>代码审查与验证必须分层</strong>：人工逐行审查已成为 Agent 高吞吐产出的最大瓶颈。解法是推行「基于风险分级的 Agent 代码审查」（低风险自动合并、高风险精简人工把关），并用 Computer-use 录屏、截图及 Agent 编写的定制化压测/形式化验证工具（Harness）替代部分人工读 Diff。</li>
+  <li><strong>从「单步指令」跃迁至「长周期项目编排」</strong>：开发者将不再一步步指挥 Agent，而是像项目经理一样在项目层级下发目标，由编排器自动拆解任务并并行执行，仅在关键节点设置人工审批门禁（Human Gates）。</li>
+  <li><strong>度量指标从「合并 PR 数」转向「业务价值」</strong>：单纯统计 PR 产出量会导致 Agent「刷指标」。团队需要把工厂配置代码化（Factory as Code）、完整记录每次 Agent 运行对话，并结合 DORA 指标与真实业务/客户价值反馈形成数据闭环。</li>
+  <li><strong>软件工厂将具备「自我进化」能力</strong>：以工厂代码化、全量运行日志和自动化评测（Evals/Benchmarks）为前提，工厂能够在每次线上缺陷后自动复盘补齐测试漏洞，并在新模型发布时自动跑分、动态优化路由。</li>
+  <li><strong>安全治理前置到云端沙盒与持续蓝军扫描</strong>：将 Agent 从本地笔记本迁移至受控云沙盒，严格限制长效密钥访问、阻断外泄链路并解决人机归因问题；同时部署专职安全 Agent 持续审计新代码、追踪 CVE 并守护软件供应链。</li>
+  <li><strong>编码 Agent 从个人工具演进为团队级基础设施</strong>：未来不再是每位工程师各自配置私人的本地工具，而是由团队统一在云端构建、代码化管理、自带度量与自进化能力的共享 Agent 系统。</li>
+  <li><strong>在「完全确定性」与「纯自由编排」之间取中道</strong>：纯粹即兴编排难以追踪优化，死板瀑布流又会束缚模型智能。最佳实践是以 Schema 定义护栏、检查点与默认流程，同时允许模型在合理情形下灵活变通。</li>
+  <li><strong>Agent 自动化边界外溢至完整产品与商业周期</strong>：Agent 将不止步于写代码，而是结合客户反馈与业务上下文，主动参与提出需求、定义功能并验证其是否真正解决了用户问题。</li>
+</ol>
+
+<h3 id="1-3-方法论">1.3 方法论</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart TD
+    A[&quot;1. 团队基建化与云沙盒迁徙&lt;br/&gt;（Factory as Code + 统一云端受控沙盒）&quot;] --&gt; B[&quot;2. 分层信任与多维验证&lt;br/&gt;（风险分级合并 + 录屏/截图/定制压测 Harness）&quot;]
+    B --&gt; C[&quot;3. 长周期并行编排&lt;br/&gt;（Schema 护栏 + 并行子任务 + 人工审批门禁）&quot;]
+    C --&gt; D[&quot;4. 数据闭环与价值度量&lt;br/&gt;（全量对话留痕 + 自动评测 + 业务价值归因）&quot;]
+    D --&gt; E[&quot;5. 软件工厂自我进化与业务外溢&lt;br/&gt;（缺陷自动复盘优化 + 参与产品定义与增长实验）&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>演进维度</th><th>过去 / 现状痛点</th><th>2027 软件工厂目标范式</th><th>关键落地抓手</th></tr></thead>
+<tbody>
+  <tr><td><strong>代码审查</strong></td><td>Agent PR 大量积压在人工审核队列</td><td>风险分级审查 + 自动化证据链</td><td>业务自定义 Risk Grader、录屏/截图产物、定制压测脚本</td></tr>
+  <tr><td><strong>任务粒度</strong></td><td>人类高频微操，单步推进</td><td>长周期项目级托管与并行拆解</td><td>项目管理式 DX 界面、关键节点 Human Gates</td></tr>
+  <tr><td><strong>评估体系</strong></td><td>仅看代码行数或 PR 合并数</td><td>结合成本、缺陷率与真实客户价值</td><td>全量运行记录、Factory as Code、自动化模型基准测试</td></tr>
+  <tr><td><strong>安全边界</strong></td><td>运行在本地电脑，权限与密钥风险高</td><td>云端受控沙盒 + 持续安全巡检</td><td>禁用长效密钥、防数据外泄、清晰人机归因、CVE 巡检 Agent</td></tr>
+  <tr><td><strong>工作流控制</strong></td><td>自由即兴编排或僵化瀑布流</td><td>兼顾一致性与智能涌现的「中间态」</td><td>Schema 化工作流定义（明确门禁与例外覆盖机制）</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>先建「记录与代码化」底座再谈自进化</strong>：不要一开始就追求全自动闭环，应先将团队的 Agent 规则、技能、工作流全部代码化（纳入版本控制），并留存全部运行轨迹。</li>
+  <li><strong>警惕「局部指标虚高」陷阱</strong>：如果只奖励 Agent 多发 PR，它就会制造大量低价值改动；必须把业务指标和缺陷复盘接入反馈回路。</li>
+  <li><strong>人机协作的阵痛在文化而非技术</strong>：从「私人终端工具」转向「公开透明的团队共享系统」会打破部分开发者的个人习惯，需要尽早建立清晰的变更归因与审查礼仪。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="软件工程的下一个难题">软件工程的下一个难题</h2>
+
+<ul>
+  <li><strong>作者：</strong> Zach Lloyd (@zachlloydtweets)</li>
+  <li><strong>发布时间：</strong> 2026-12-02T18:12:52.000Z</li>
+  <li><strong>原文链接：</strong> <a href="https://x.com/zachlloydtweets/status/2128190678521860411" target="_blank" rel="noopener noreferrer">https://x.com/zachlloydtweets/status/2128190678521860411</a></li>
+</ul>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover" loading="lazy">
+</figure>
+
+<hr>
+
+<p>我创立并领导的公司 Warp，如今已经在为开发者打造产品的道路上走过了六个年头。在这段时间里，尽管周围的世界发生了翻天覆地的变化，我们的使命始终坚定如一——赋能开发者更快地交付更优秀的软件。然而，我们产品的形态却经历了多次蜕变：从重新构想的终端，到首个 Agentic 开发环境（ADE），再到如今的<a href="https://www.warp.dev/blog/open-infrastructure-for-building-a-software-factory" target="_blank" rel="noopener noreferrer">用于构建软件工厂的开放基础设施平台</a>。</p>
+
+<p>这些都是过去六年里顺应行业演变而做出的调整。在每一次迭代中，公司都取得了成功，但要说这一路不是过山车般的起伏，那肯定是骗人的。</p>
+
+<p>什么才算是好用的开发者平台，其定义还将继续变化，而我们必须不断向前看，才能兑现自己的使命。</p>
+
+<p>在这篇文章中，我将探讨下一批尚未解决的难题，以及我认为软件开发在 2027 年将走向何方。身处这个时代，做一名开发者固然有些疯狂，但如果你的目标是尽可能快地构建出最有用的软件，这同样是一个令人无比兴奋的时代。</p>
+
+<h2 id="核心摘要-tl-dr">核心摘要（TL;DR）</h2>
+
+<p>为了让 AI 编码 Agent 承担更多工作、同时又不妥协于质量，开发者在 2027 年需要攻克以下几大难题：</p>
+
+<ul>
+  <li><strong>代码审查与验证：</strong> 让 Agent 自主合并低风险变更。用视频和截图展示工作成果，并用 Agent 生成的测试工具（Harness）配合形式化验证来证明代码正确性。</li>
+  <li><strong>长周期任务：</strong> 开发者向 Agent 下发整个项目，而非零碎的小步骤，并在关键位置设置人工签核检查点。</li>
+  <li><strong>「价值」指标：</strong> 超越「已合并 PR 数量」，转向衡量所交付软件的真实商业影响，并据此调优你的软件工厂。</li>
+  <li><strong>自我改进：</strong> Agent 系统能够从自身错误中学习，并自主变得越来越好。</li>
+  <li><strong>安全与防护：</strong> 在高度隔离锁定的云端沙盒中运行 Agent，并利用 Agent 持续检查和加固系统安全。</li>
+  <li><strong>以团队为中心：</strong> 编码 Agent 从每位开发者的个人专属配置，演变为团队共享的系统基础设施。</li>
+  <li><strong>确定性与编排之间的平衡：</strong> 团队设定基本规则与检查点，然后留出空间让 Agent 自行摸索并完成其余工作。</li>
+  <li><strong>向产品与商业周期延伸：</strong> Agent 开始参与决定「该构建什么」，而不仅仅是执行「怎么构建」。</li>
+</ul>
+
+<h2 id="全局图景-提升自动化水平-优化编码-agent-投资回报率">全局图景：提升自动化水平，优化编码 Agent 投资回报率</h2>
+
+<p>2027 年的终极目标，是迈向一个自动化程度更高、吞吐量更大的世界，同时依然能够打造出真正有用、高质量的软件，而不是批量生产粗制滥造的垃圾代码（slop）。实现这一目标的范式，将是「软件工厂（Software Factories）」与「Agent 团队」的某种结合。在这方面做得最好的公司——那些真正全面拥抱 AI、并将编码 Agent 投资回报率（ROI）发挥到极致的公司——将建立起碾压其他竞争对手的巨大优势。</p>
+
+<h2 id="代码审查与验证">代码审查与验证</h2>
+
+<p>可以说，目前阻碍进一步提升自动化程度和交付吞吐量的最大障碍，在于我们对 Agent 工作质量缺乏信任。我们的担忧不无道理：如果缺乏监管，Agent 很容易产出草率的代码和漏洞百出的产品，还可能引入安全和扩展性隐患等等。这就导致大量由 Agent 生成的 PR 积压在等待人工审查的队列中。在实现更高程度的自动化之前，必须先打破这个瓶颈。</p>
+
+<p>我预见在 2027 年将出现两项核心解法：<a href="https://www.warp.dev/blog/agent-risk-assessment-code-review" target="_blank" rel="noopener noreferrer"><em>基于风险分级的 Agent 代码审查</em></a> 与 <em>更完善的验证技术</em>。</p>
+
+<p>在代码审查方面，今年的关键变化将是部署 Agent 风险评估机制，并根据风险评分执行差异化的合并策略。对于低风险变更，企业将放宽策略，允许 Agent 无需人工审查直接合并；对于中等风险变更，则要求至少一名审查者把关，以此类推。</p>
+
+<p>做好风险分析的关键在于度量成功与失败（度量将是贯穿本文的核心主题），并根据结果不断校准。你需要对 Agent 的风险评估进行评测（eval），事后确认它们的判断是否准确，并随着模型和上下文能力的提升持续微调风险分级器（risk-grader）。反过来，对于代码库中的敏感区域，依然必须保留人工审查，但要让这种审查变得尽可能精简高效。需要注意的是，「风险」高度依赖具体业务，因此这里不存在放之四海而皆准的万能方案；最好的做法是采用一套框架，让你能够轻松定义符合自身业务的风险标准，并随时间推移不断优化评估效果。</p>
+
+<p>在验证方面，我期待看到更大的突破。Agent 仍将继续编写测试来证明自己的工作，但越来越多时候，它们还会提供其他形式的证据——例如由 <a href="https://docs.warp.dev/agents/capabilities/computer-use/artifacts-in-prs/" target="_blank" rel="noopener noreferrer">Computer-use 驱动生成的视频和截图</a>，供人类直接核验，从而替代繁琐的代码审查。<a href="https://x.com/varoonkodithala/status/2113386434086207875?a=kysUzy_6jcmjcdcnhUA&amp;s=20" target="_blank" rel="noopener noreferrer">这套能力今天已经可以实现，如果你还没有配置起来</a>，我强烈建议你现在就开始动手。例如在 Warp，现在每一项面向用户的改动都会附带一段由 Agent 自动生成的视频，直观演示该功能的实际运行效果。</p>
+
+<p>此外，团队还应当投入建设全新的 QA 测试工具（Harness），去完成那些在过去根本不切实际的测试工作——比如让 Agent 编写专用程序，用所有可能类型的输入对新功能进行极限压测，或者模拟各种异常故障模式。这里正确的思维方式是去追问：「如果编写测试工具没有任何成本限制，或者有聪明的 Agent 来专门负责 QA，我会用什么手段来确保质量？」</p>
+
+<h2 id="长周期任务">长周期任务</h2>
+
+<p>下一个亟待解决的领域，是如何让 Agent 更高效地执行长周期任务（Long horizon tasks）。我预计将会涌现出更多编排工具，协助把复杂项目拆解为可控的子任务，让多个 Agent 并行推进。开发者将不再「一次喂一口」地微操指挥 Agent，而是越来越多地在项目层级进行引导，把「拆解动作」交给 Agent 编排器（Orchestrator）。</p>
+
+<p>要把这件事做对，需要开发者体验（DX）改进与工厂工程（Factory Engineering）双管齐下。在 DX 层面，开发者的工作界面将越来越像一个项目管理工具（它甚至可能就是一个任务追踪器，尽管我对此是否是最优形态仍持保留态度）。在工厂工程层面，团队需要把更多精力投入到提供精准上下文，以及衡量这些长周期任务的实际成效上。因为你让 Agent 在无人监管下独立工作的时间越长，一旦它做错了方向，代价就越高昂；因此你必须对这些长周期任务的运行方式进行审慎的度量、评测和工程化打磨。</p>
+
+<p>设置恰当的<a href="https://docs.warp.dev/factories/blueprints/gates/" target="_blank" rel="noopener noreferrer">人工门禁与检查点</a>（无论是通过收件箱还是其他通知机制）将成为解决方案的重要组成部分，因为当异步工作需要人类拍板时，Agent 必须能够及时把你拉入协作流程。</p>
+
+<h2 id="价值指标">价值指标</h2>
+
+<p>在 2027 年越早越好，每个团队都应该建立一套闭环系统，让自己能够全面透视编码 Agent 的运行表现，并基于数据不断调优这些 Agent 及其底层上下文。实现这一目标的核心原语，是记录下所有的 Agent 对话轨迹，同时<a href="https://www.warp.dev/factories/configuration" target="_blank" rel="noopener noreferrer">将你的 Agent 工厂定义为代码</a>，从而准确掌握每次对话执行时工厂所处的完整状态。如果你今天还没有这套基础设施，<a href="https://docs.warp.dev/factories/quickstart/" target="_blank" rel="noopener noreferrer">现在就该搭建起来</a>。</p>
+
+<p>这些度量指标应当覆盖 Agent 开发的方方面面，从吞吐量、成本到缺陷率，以及所有标准的 DORA 指标。我预测「价值」一侧的度量将迎来重要创新——即试图搞清楚你的软件工厂交付出来的代码究竟有没有带来真正的商业价值，以及带来了多少价值。这意味着我们要告别把「已合并 PR 数量」当作 Agent 拼命冲刺的优化目标，转而让 Agent 能够评估某项具体改动究竟增加了（还是削减了）多少客户价值。这要求 Agent 进一步走出单纯的写代码环节，去理解整个产品的生命周期（下文还会详细展开）。</p>
+
+<p>此外，最顶尖的团队在工厂工程上将是高度数据驱动的，他们会持续<a href="https://docs.warp.dev/factories/benchmarks/" target="_blank" rel="noopener noreferrer">针对最新模型、工具和不断演进的技能（Skills）运行基准测试</a>。而且，这类基准测试本身也将越来越自动化——这就自然引出了我的下一个话题：自我改进。</p>
+
+<h2 id="自我改进">自我改进</h2>
+
+<p>到 2027 年底，软件工厂将具备自我改进的能力。它们将能够识别自身的失败模式，并主动调整工作方式，避免重蹈覆辙。举例来说，每当线上暴露一个缺陷，工厂就会自动执行复盘，找出需要补强的环节，防止同类缺陷再次发生（例如：是不是之前的测试和验证链路中存在漏洞，下次可以提前拦截？）。每当有新模型或新工具发布，它们都会自动开展基准对比测试，并动态调整请求路由策略，以争取最高的性价比。</p>
+
+<p>要迈向这一阶段，有几个先决条件。第一，是将你的软件工厂定义为代码（Factory as Code）。这样才能支持分支开发、测试，并让编码 Agent 能够去修改 Agent 自身的工作方式。第二，就是我前文提到的，记录下过往所有的 Agent 运行日志。第三，是建立在线评测（Online Evals）与基准测试体系；换句话说，你必须同时拥有用于「度量」和用于「改进」的工具。</p>
+
+<p>一旦具备了这些先决条件，你就可以在其上构建<a href="https://www.warp.dev/blog/engineering-self-improving-software-factories" target="_blank" rel="noopener noreferrer">自我改进闭环</a>。届时不再仅仅由人类工程师独自承担优化工厂的重任，Agent 也能分担这项职责——它们可以主动提出工厂代码的修改建议，通过 A/B 测试验证这些改动是否带来正向收益，如此循环往复。</p>
+
+<h2 id="安全与防护">安全与防护</h2>
+
+<p>让编码 Agent 与 Agent 系统变得更加安全，是今年必须攻克的重大课题。</p>
+
+<p>这个解决方案的第一部分，是将 Agent 从开发者的本地笔记本迁移至<a href="https://www.warp.dev/blog/if-you-want-better-agent-roi-and-governance-move-your-agents-to-the-cloud" target="_blank" rel="noopener noreferrer">云端沙盒</a>，从而能够对它们的运行环境施加更严密的管控。同样地，如果你还没开始推进这项工作，现在就应该动手了。</p>
+
+<p>这其中的第二个关键环节，是真正把这些沙盒加固到足够安全——严格限制 Agent 在沙盒内的权限边界。沙盒中的 Agent 不应拥有长期有效密钥（long-lived secrets）的访问权，不能将敏感数据外泄到公网；它们的一切操作都应被完整审计，并在需要提权时经过一系列人工审批门禁。系统还必须始终能清晰分辨：某个操作究竟是 Agent 自主发起的，还是人类做出的修改（即所谓的「归因（attribution）」问题）。</p>
+
+<p>安全建设的另一大支柱则不在于沙盒隔离，而在于直接利用 Agent 来承担安全响应与系统加固工作。每家公司都应当部署专门的 Agent，对新编写的代码进行全天候的持续安全审查。Agent 应当负责扫描系统漏洞并开展蓝军演练（blue teaming），同时持续追踪 CVE 漏洞，协助管理依赖项与软件供应链安全。这种安全扫描应该成为软件工厂的有机组成部分，直接内嵌到自动化开发流程之中。</p>
+
+<h2 id="以团队为中心">以团队为中心</h2>
+
+<p>在 2027 年，编码 Agent 将从开发者个人工作台里的独立小工具，转变为由整个团队统一工程化建设的系统。原因很简单：如果每个人都各行其是地挑选自己的配置、技能和工作流，团队就很难在规模化场景下对 Agent 的使用进行统一衡量、持续改进和安全治理。最终成型的系统形态将更接近基础设施——架设在 CI/CD 之上的又一个技术层，运行在云端，以代码定义，并原生内置度量与自改进能力。</p>
+
+<p>这必然意味着，到明年年底，工程师们将不再各自从头搭建私人的 Agent 配置。这种转变其实酝酿已久，但落地过程仍需经历一段适应期，因为开发者长期习惯于使用本地工具，尚未适应完全在一个透明共享的团队系统中协同工作。<a href="https://www.warp.dev/blog/software-factory-adoption-challenges" target="_blank" rel="noopener noreferrer">我预计这一转型期会出现一些阵痛</a>，但归根结底，如果到 2027 年底编码 Agent 仍被视作个人开发工具，而非团队共同拥有的 Agent 系统，那才会让我感到非常意外。</p>
+
+<h2 id="确定性与编排之间的平衡">确定性与编排之间的平衡</h2>
+
+<p>构建编码 Agent 系统时最棘手的权衡之一，在于究竟要投入多大力度去设置确定性护栏（deterministic guardrails），又该在多大程度上放手让 Agent 自主编排——尤其是在处理周期长、难度大的任务时。举个例子，假设你想让 Agent 在一个复杂的存量大型项目（brownfield project）中开发一个重要功能。在一种极端情况下，整个过程可以完全即兴发挥：由单个「编排器」Agent 针对这个具体特性临场决定如何拆解、构建和交付，然后拉起一支 Agent 集群去分头干活。而在另一种极端情况下，你可以推行一套极其死板的瀑布式流程：先由 Agent 制定计划，再由人类审查，接着 Agent 编写代码，然后人类与 Agent 联合 QA，如此一步步推进。</p>
+
+<p>完全由 Agent 自主编排的弊端在于，面对不同项目时，Agent 可能会发明出五花八门的执行路径，这使得整个过程极难追踪、衡量和迭代优化。</p>
+
+<p>而死板瀑布流方式的弊端在于，它会强迫模型套用一套未必适合当前项目的固定工作流，从而束缚了模型自身智能的发挥。</p>
+
+<p>我预测，最终胜出的方案将处于「完全确定性」与「纯自由编排」之间的中间地带：由团队声明大致的护栏规则和人工介入节点（human-in-the-loop points），但在流程内部尽可能释放 Agent 的自主智能。这其实模拟了最优秀的人类团队的工作方式：大家都有一套默认遵守的标准流程，但如果遇到充分合理的理由需要变通，灵活决策应当优先于盲目教条。</p>
+
+<p>团队或许可以通过编写 Skills 和说明文档来描述 Agent 工作流该如何运转，但我认为基于 Schema（结构化模式）的方法更具优势，<a href="https://docs.warp.dev/factories/blueprints/" target="_blank" rel="noopener noreferrer">这也是我们在 Warp 所采取的路线</a>。这套 Schema 应当清晰描述护栏、门禁和整体工作流，使整个过程保持一致且易于理解，同时又不至于把流程锁死，妨碍模型发挥自身的推理与决策能力。</p>
+
+<h2 id="向产品与商业周期延伸">向产品与商业周期延伸</h2>
+
+<p>最后，2027 年编码 Agent 的自动化边界将突破纯粹的软件研发周期，向完整的产品与商业周期延伸。这意味着 Agent 不再只是被动实现功能，而是能够<a href="https://www.warp.dev/blog/self-improving-software-proactive-agents" target="_blank" rel="noopener noreferrer">根据客户信号主动建议、定义并测试新功能</a>。</p>
+
+<p>我相信这一演变会循序渐进地发生——通过不断扩展现有软件研发闭环，吸纳更多维度的信号输入（例如客户反馈、公司的商业上下文等）。</p>
+
+<p>这一步究竟能走多好，很大程度上取决于我们能否找到比「已合并 PR 数量」更可靠的价值指标，作为 Agent 持续优化的靶向。为了让 Agent 能够自主胜任有价值的产品与商业工作，它们必须对「所要解决的用户问题」建立更深层的理解，必须判断出自己交付的代码究竟有没有真正解决这些问题，还必须具备一定程度的审美品味（taste）以及更强的用户同理心。</p>
+
+<p>这是一个相当棘手的问题。我认为其中一部分能力最终会被直接内化进基础模型之中，但仍有大量工作需要靠团队自身去完成——那就是为你的软件工厂注入更丰富的业务上下文，并搭建起正确的度量与改进闭环，驱动系统沿着你的核心价值指标持续爬坡优化。</p>
+
+<h2 id="这一切会以多快的速度发生">这一切会以多快的速度发生？</h2>
+
+<p>上述所有难题都会在 2027 年得到解决。据我观察，其中部分技术难点甚至可能在短短几个月内就被攻克，但另一些涉及团队文化与流程变革的部分，我估计还需要稍长一点的时间来消化。无论如何，有一点我可以确信：到明年年底，软件开发的世界将再一次变得彻底面目全非。</p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<blockquote>
+  <p><strong>原帖链接</strong>：https://x.com/zachlloydtweets/status/2128190678521860411&lt;br&gt;<strong>作者</strong>：Zach Lloyd (@zachlloydtweets)&lt;br&gt;<strong>采样视图与去重规模</strong>：Relevance 视图采集 10 条，Recency 视图 0 条（因主视图不足 20 条跳过二次翻页）；合并去重后共 <strong>10 条</strong>（未触达 100 条采样上限）&lt;br&gt;<strong>时间跨度（UTC）</strong>：<code>2026-12-02T18:35:33.000Z</code> 至 <code>2026-12-03T07:51:25.000Z</code></p>
+</blockquote>
+
+<hr>
+
+<h3 id="1-总体概览与情绪分布">1. 总体概览与情绪分布</h3>
+
+<p>本次采集的 10 条公开回复全部进入人工复核窗口：脚本预分类统计为「作者回复 0 条 / 实质讨论 10 条 / 简短反应 0 条 / AI Bot 指令 0 条 / 疑似广告 0 条」。经人工逐条复核，<strong>剔除 1 条引流推广回复</strong>（<code>@personastack</code> 邀请体验产品的宣传话术），并将 <code>@tillerlydev</code> 的单句追问归为简短互动，其余 <strong>8 条均为围绕软件工厂、验证契约、代码所有权与人类理解力的实质性讨论</strong>。</p>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    A[&quot;去重后总评论：10 条&quot;] --&gt; B[&quot;实质技术讨论：8 条（80%）&quot;]
+    A --&gt; C[&quot;简短互动追问：1 条（10%）&quot;]
+    A --&gt; D[&quot;引流推广（复核已剔除）：1 条（10%）&quot;]
+    A --&gt; E[&quot;原作者回复 / Bot 指令：0 条（0%）&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<blockquote>
+  <p><strong>一句话核心结论</strong>：开发者社区普遍认可「软件工厂与 Agent 协作」的方向，但质疑焦点集中在 <strong>E2E 演示之外的行为契约验证、代码所有权与人类理解力保留、自主合并后的归因审计，以及对「Factory」过度工程化的反思</strong>。</p>
+</blockquote>
+
+<hr>
+
+<h3 id="2-原作者官方补充">2. 原作者官方补充</h3>
+
+<p>本次采样窗口内（截至 <code>2026-12-03T07:51:25.000Z</code>），原作者 Zach Lloyd（<code>@zachlloydtweets</code>）尚未在评论区发布补充回复或答疑（0 条）。</p>
+
+<hr>
+
+<h3 id="3-核心讨论主题归类">3. 核心讨论主题归类</h3>
+
+<h4>3.1 验证机制升级：视频与 E2E 之外，更需要「用户旅程契约」</h4>
+
+<ul>
+  <li><strong>核心观点</strong>：仅靠 Agent 生成演示视频和默认跑通 Happy Path 的端到端测试（E2E）还不够，测试默认往往只覆盖理想路径。需要在 E2E 之上引入自然语言描述的「用户旅程（User Journey）」作为硬性契约，明确用户承诺与边界情况（edge cases），让 Agent 持续迭代直到契约成立。</li>
+  <li><strong>代表评论</strong>：Yuting D.（<a href="https://x.com/maybeTuring/status/2128262259923091761" target="_blank" rel="noopener noreferrer">@maybeTuring</a>）</li>
+</ul>
+
+<h4>3.2 代码所有权与人类理解力：软件工厂不应牺牲「人懂代码」</h4>
+
+<ul>
+  <li><strong>核心观点</strong>：部分工程师并不认为「人类审查」是纯粹需要消除的瓶颈，而是强调代码库应像花园一样精耕细作——只允许高质量、小块的代码进入，<strong>代码所有权（Code Ownership）</strong>比以往任何时候都关键。同时，文章列举了大量系统指标与自动化流程，却漏掉了一个同样核心的问题：<strong>人类对系统的理解力（Human Comprehension）</strong>，它必须作为系统刻意设计出来的输出（例如通过主动浮现关键信号），而不是被自动化的副产物淹没。</li>
+  <li><strong>代表评论</strong>：</li>
+  <li>Mateo Galić（<a href="https://x.com/matteoo_eth/status/2128381775462232419" target="_blank" rel="noopener noreferrer">@matteoo_eth</a>）</li>
+  <li>Annie Vella（<a href="https://x.com/codefrenzy/status/2128216358353883573" target="_blank" rel="noopener noreferrer">@codefrenzy</a>）</li>
+</ul>
+
+<h4>3.3 责任归因与团队角色转型：从「多写代码」到「打造更趁手的工具」</h4>
+
+<ul>
+  <li><strong>核心观点</strong>：文章提到的「归因问题（Attribution）」引起共鸣——一旦允许 Agent 自主合并 PR，团队就必须清晰追踪某个改动究竟是人类还是 Agent 主导完成的。另一方面，拥有软件工厂后，开发者的核心工作不再是生产更多代码，而是打造更有用的产品与工作流（例如用多个 Agent 协助拓客、搭建项目和加速代码审查）。</li>
+  <li><strong>代表评论</strong>：</li>
+  <li>Hamed Saadat（<a href="https://x.com/killerham/status/2128220008786362852" target="_blank" rel="noopener noreferrer">@killerham</a>）</li>
+  <li>unwinned（<a href="https://x.com/0xunwinned/status/2128204506949153067" target="_blank" rel="noopener noreferrer">@0xunwinned</a>）</li>
+</ul>
+
+<h4>3.4 时间线与概念降温：对「2027 路线图」和「ProblemFactory」的反思</h4>
+
+<ul>
+  <li><strong>核心观点</strong>：评论区对文章时间线和命名方式提出了不同视角：有开发者认为软件工厂在 2025 年就已出现，文中所列难题属于 2026 年的当下议题，而 2027 年的真正主战场是实时模型（Realtime Models）；也有人用经典的 Java <code>ProblemFactory</code> 梗调侃当前「Agent Factory」热潮存在把简单问题复杂化的风险；还有评论把视野拉长到 25 年后，认为未来软件从业者的工作形态将彻底重构到今天无法命名的领域。</li>
+  <li><strong>代表评论</strong>：</li>
+  <li>nestharus（<a href="https://x.com/nestharus/status/2128396673055670400" target="_blank" rel="noopener noreferrer">@nestharus</a>）</li>
+  <li>inanc（<a href="https://x.com/inancgumus/status/2128301068102603213" target="_blank" rel="noopener noreferrer">@inancgumus</a>）</li>
+  <li>Marcin Jeziorek（<a href="https://x.com/Marcin_Jeziorek/status/2128196387552768349" target="_blank" rel="noopener noreferrer">@Marcin_Jeziorek</a>）</li>
+</ul>
+
+<hr>
+
+<h3 id="4-实操建议与社区共识提炼">4. 实操建议与社区共识提炼</h3>
+
+<ol>
+  <li><strong>把「边界条件契约」前置到验证流</strong>：在引入录屏与 E2E 测试的同时，用结构化的用户旅程与异常边界清单约束 Agent 自测，防止 Agent 只通过 Happy Path「交差」。</li>
+  <li><strong>把「人类可理解性」设为工厂一等公民</strong>：在设计软件工厂的审查看板与通知门禁时，不仅要展示 Diff 和录屏，更要提炼架构影响面、变更意图与风险信号，避免人类沦为盲目点 Approve 的橡皮图章。</li>
+  <li><strong>落细 Git 与沙盒层的操作归因</strong>：在允许低风险 PR 自动合并前，先解决 Commit / PR / 权限层的人机身份区分与审计日志，确保线上故障能快速追溯责任链。</li>
+  <li><strong>警惕「为工厂而工厂」的过度抽象</strong>：从团队实际交付痛点出发逐步引入自动化护栏，避免在尚未验证业务价值前堆砌过重的编排框架。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: the-next-hard-problems-in-software-engineering-zh.md ｜ Zach Lloyd (@zachlloydtweets)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>

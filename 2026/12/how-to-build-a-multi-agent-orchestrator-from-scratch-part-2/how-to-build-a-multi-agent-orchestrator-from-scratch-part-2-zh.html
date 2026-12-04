@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>从零构建多 Agent 编排器（下篇）：驱动协议、并发隔离与外层沙盒</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-生产级多-agent-编排四维全景与路线对照" class="lvl-3">1.3 方法论：生产级多 Agent 编排四维全景与路线对照</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#从零构建多-agent-编排器-下篇" class="lvl-2">从零构建多 Agent 编排器（下篇）</a>
+        <a href="#mcp-acp-如何驱动底层-harness" class="lvl-2">MCP？ACP？如何驱动底层 Harness？</a>
+        <a href="#核心难题-管理多-agent-并发" class="lvl-2">核心难题：管理多 Agent 并发</a>
+        <a href="#隔离就万事大吉了吗" class="lvl-2">隔离就万事大吉了吗？</a>
+        <a href="#自动化哲学-确定性与自主性之间的权衡" class="lvl-2">自动化哲学：确定性与自主性之间的权衡</a>
+        <a href="#编排层的沙盒设计" class="lvl-2">编排层的沙盒设计</a>
+        <a href="#结语" class="lvl-2">结语</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#3-1-采样范围与总体构成" class="lvl-3">3.1 采样范围与总体构成</a>
+        <a href="#3-2-原作者补充与高价值互动" class="lvl-3">3.2 原作者补充与高价值互动</a>
+        <a href="#3-3-评论区核心议题提炼" class="lvl-3">3.3 评论区核心议题提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">从零构建多 Agent 编排器（下篇）：驱动协议、并发隔离与外层沙盒</h1>
+        <p class="doc-subtitle">作为《从零构建多 Agent 编排器》系列的生产级工程下半篇，本文直面“Demo 玩具”迈向真实多 Agent 并行编码时的四大核心工程挑战——底层 Harness 驱动协议演进（CLI → Native SDK → ACP）、多 Agent 并发文件与运行时隔离、确定性与自主性之间的自动化编排哲学、以及项目级外层沙盒与统一审批流，给出了可直接指导架构选型的权衡框架。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            how-to-build-a-multi-agent-orchestrator-from-scratch-part-2-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-02
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~22 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：How to Build a Multi-Agent Orchestrator from Scratch (Part 2)</p>
+    <p><strong>作者</strong>：Erwin（<a href="https://x.com/ErwinWu000" target="_blank" rel="noopener noreferrer">@ErwinWu000</a>）</p>
+    <p><strong>发布时间</strong>：2026-12-02 14:25:42 UTC</p>
+    <p><strong>原文链接</strong>：https://x.com/ErwinWu000/status/2128133510900883789</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./how-to-build-a-multi-agent-orchestrator-from-scratch-part-2.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>作为《从零构建多 Agent 编排器》系列的生产级工程下半篇，本文直面“Demo 玩具”迈向真实多 Agent 并行编码时的四大核心工程挑战——<strong>底层 Harness 驱动协议演进（CLI → Native SDK → ACP）、多 Agent 并发文件与运行时隔离、确定性与自主性之间的自动化编排哲学、以及项目级外层沙盒与统一审批流</strong>，给出了可直接指导架构选型的权衡框架。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>分清双向协议——MCP 向外提供工具，ACP 向下驱动 Harness</strong>： - <strong>MCP</strong> 是编排工具作为 Server 向模型暴露协作能力；<strong>ACP（Agent Client Protocol）</strong> 则是编排工具作为 Client 向下控制与中断底层原生 Harness、接管会话流与权限回调的控制协议。 - 驱动协议经历了 <strong>Headless CLI（单向管道易阻塞）→ Native SDK（双向顺畅但适配器维护爆炸）→ ACP（编码 Agent 界的 LSP）</strong> 三代演进；现实中最务实的做法是<strong>旗舰 Harness（Claude Code、Codex）保留原生私有协议保特性，其他 Harness 走 ACP 降维护成本</strong>。</li>
+  <li><strong>物理隔离只是基础，逻辑冲突必须靠「工程规范内建」</strong>： - 文件/目录锁会扼杀并行度，单纯的 Git Worktree 只能隔离磁盘源码却隔离不了端口 <code>8088</code>、全局缓存和本地凭证，因此需要 <strong>Worktree + Docker 容器</strong> 实现真正全资源隔离。 - 但即便全容器隔离，后端改字段、前端用旧字段的<strong>逻辑冲突</strong>依然会在合并时炸掉。最有效的解法不是发明花哨的检测机制，而是将人类大型研发团队的规则直接写入调度逻辑：<strong>契约先行（Contract First，消灭约 80% 集成冲突）+ 目录所有权白名单（CODEOWNERS 拦截共享文件写入）+ 合并队列（Merge Queue 逐个 rebase + CI 并在冲突时打回修复）</strong>。</li>
+  <li><strong>编排自由度的「黄金甜蜜点」——外紧内松的混合编排</strong>： - 纯确定性 DAG 图（LangGraph / Microsoft Conductor）可审计但维护成本高，难以穷举探索性编码分支；纯 Prompt/Skill 软引导（Agent Teams / Paseo）上限高但下限不稳。 - 当前编码编排器的甜蜜点是<strong>混合编排（Orca、T3 Code 等）</strong>：外层用确定性状态机锁死主阶段与硬门禁（规划 → 实现 → 跑测试 → 独立审查 → 合并），内层把具体执行权交给原生 Harness 自主发挥。<strong>把依赖、质量门禁与成本上限交给确定性代码，把执行自由度留给模型。</strong></li>
+  <li><strong>编排层不能复用单个 Harness 的原生沙盒，必须加一层「项目级外层沙盒」</strong>： - 原生沙盒存在三大短板：各家成熟度参差不齐（遵循木桶效应）、只保宿主机而不管 Agent 间串扰、且无法按团队角色（Builder 读写 vs. Reviewer 只读）精细授权。 - 外层沙盒承担三大核心职责：<strong>凭证外置（代理层按策略注入密钥，不落进 Worker 明文环境）、按角色挂载容器/目录与工具权限（OS/容器强约束远胜于 Prompt 哀求）、统一拦截并汇总底层权限审批流</strong>。</li>
+</ol>
+
+<h3 id="1-3-方法论-生产级多-agent-编排四维全景与路线对照">1.3 方法论：生产级多 Agent 编排四维全景与路线对照</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart TB
+    W[&quot;工作流控制层（确定性与自主性权衡）&lt;br/&gt;外层确定性状态机硬门禁（Plan→Impl→Test→Review→Merge） + 内层 Harness 自主求解&quot;]
+    S[&quot;项目级外层沙盒（Outer Sandbox）&lt;br/&gt;凭证代理注入 ｜ 按角色（Builder/Reviewer）挂载容器权限 ｜ 统一拦截 ACP 审批回调&quot;]
+    C[&quot;并发隔离与合并秩序（Concurrency &amp; Merge）&lt;br/&gt;物理层：Git Worktree + Docker 容器&lt;br/&gt;逻辑层：Contract First + 目录所有权白名单 + Merge Queue（逐个 Rebase + CI）&quot;]
+    D[&quot;Harness 驱动层（Driver Layer）&lt;br/&gt;旗舰 Harness（Claude Code / Codex）走原生私有协议 ｜ 长尾 Harness 走 ACP 标准协议&quot;]
+
+    W --&gt; S --&gt; C --&gt; D
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>工程维度</th><th>初级 / Demo 方案</th><th>典型瓶颈或失效模式</th><th>生产级工程权衡 / 最佳实践</th></tr></thead>
+<tbody>
+  <tr><td><strong>1. 驱动协议</strong></td><td>Headless CLI（单向 stdout）或全量 Native SDK</td><td>CLI 阻塞动态输入与审批；多厂商 SDK 适配成本高</td><td><strong>混合双轨</strong>：旗舰 Harness 走原生私有协议，其余统一走 <strong>ACP</strong></td></tr>
+  <tr><td><strong>2. 并发隔离</strong></td><td>目录/文件锁 或 裸 Git Worktree</td><td>锁扼杀并发；裸 Worktree 抢端口 <code>8088</code>/共享缓存/凭证</td><td><strong>Worktree + Docker 容器</strong>隔离运行时 + <strong>Contract First + 所有权边界 + Merge Queue</strong> 消解逻辑冲突</td></tr>
+  <tr><td><strong>3. 流程编排</strong></td><td>纯硬编码 DAG 图 或 纯 Prompt 自由发挥</td><td>纯 DAG 难适应探索性编码；纯 Prompt 下限波动大</td><td><strong>混合编排（Hybrid）</strong>：确定性代码管依赖/门禁/成本，模型管节点内执行</td></tr>
+  <tr><td><strong>4. 安全沙盒</strong></td><td>直接依赖各 CLI 自带 OS 沙盒</td><td>安全短板取决于最弱 CLI；无角色分级与跨 Agent 隔离</td><td><strong>统一外层沙盒</strong>：凭证外置代理注入 + OS/容器按角色挂载 + 集中式审批 UI</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>启示一：渐进式演进，切忌第一天就过度设计</strong>：正如作者在结语中强调，轻量落地时只要把 <strong>ACP 驱动、Worktree 隔离、混合工作流门禁</strong> 三件套跑顺，就已能覆盖绝大多数日常工程场景；外层沙盒和统一审批流可以随着团队规模与自动化深度逐步叠加。</li>
+  <li><strong>启示二：多 Agent 故障本质上是分布式系统与状态切换问题</strong>：结合评论区作者与一线工程师（<code>@dkolosovs</code>、<code>@TheTradeIQ</code>、<code>@EmanuelAtAAP</code>）的共识，真正决定编排器能否上生产的，是<strong>状态切换瞬间的容错、重试（retries）、超时（timeouts）、清晰交接（handoffs）、共享依赖锁文件（如 <code>package-lock.json</code>）写入拦截，以及突发请求下的缓存与信号量限流</strong>。</li>
+  <li><strong>实操建议：按场景选型，勿为编排而编排</strong>：如果是产品或个人开发者在单一工作流中按阶段调用不同 CLI（例如 UI 用一个模型、Review 用另一个模型），直接通过自定义 Skill 让主 Agent 手动调度即可（作者本人日常也这样用）；只有在多角色高频并发写入同一代码库时，才需要引入重型容器沙盒与 Merge Queue。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="从零构建多-agent-编排器-下篇">从零构建多 Agent 编排器（下篇）</h2>
+
+<ul>
+  <li><strong>作者：</strong> Erwin（@ErwinWu000）</li>
+  <li><strong>发布时间：</strong> 2026-12-02T14:25:42.000Z</li>
+  <li><strong>原文来源：</strong> <a href="https://x.com/ErwinWu000/status/2128133510900883789" target="_blank" rel="noopener noreferrer">https://x.com/ErwinWu000/status/2128133510900883789</a></li>
+</ul>
+
+<hr>
+
+<p>在<a href="https://x.com/ErwinWu000/status/2127418399672463751" target="_blank" rel="noopener noreferrer">上篇（Part 1）</a>中，我拆解了一个多 Agent 编排工具的基础模块。你可以点击下方链接回顾上篇内容：</p>
+
+<p><a href="https://x.com/ErwinWu000/status/2127418399672463751" target="_blank" rel="noopener noreferrer">https://x.com/ErwinWu000/status/2127418399672463751</a></p>
+
+<p>可一旦把这些基础模块跑通，你手里的东西<strong>仍然只是一个 Demo 玩具</strong>。只要你把来自不同厂商的编程 Agent 丢进同一个代码仓库并行干活，就会立刻撞上硬核得多的生产工程难题。</p>
+
+<blockquote>
+  <p><strong>编排器究竟该如何真正驱动不同的原生 Harness？在多 Agent 并发场景下，又该如何做文件隔离与工作流控制？</strong></p>
+</blockquote>
+
+<p>本文将带你走完从零构建编排层的下半程，重点剖析那些真正决定系统能否<strong>扛住真实生产环境考验</strong>的关键模块。</p>
+
+<h2 id="mcp-acp-如何驱动底层-harness">MCP？ACP？如何驱动底层 Harness？</h2>
+
+<p>首先，让我们澄清一个容易让人混淆的点。Part 1 讲的是编排器如何让模型调用<strong>编排器自身的能力</strong>；而这里讨论的则是完全相反的方向——编排器如何控制底层像 Claude Code 这样的原生 Harness。</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+</figure>
+
+<p>映射到协议层面：<strong>MCP</strong> 是一种向外的工具协议，编排工具在其中<strong>充当 Server（服务端）</strong>，将协作能力暴露出来供模型调用。</p>
+
+<p>而 <strong>ACP</strong> 则是一种向下的控制协议，编排工具在其中<strong>充当 Client（客户端）</strong>，用来驱动和中断底层 Harness，同时接管其会话流（session stream）和权限回调（permission callbacks）。上面这张图清晰展示了两者的方向差异。</p>
+
+<p>具体到编排器如何驱动 Harness，工程实践大致经历了三个演进阶段。</p>
+
+<p><strong>阶段 1：无头命令行（Headless CLI）</strong></p>
+
+<p>最早可行的做法是直接调用各家提供的 <strong>Headless CLI</strong> 获取结构化输出。编排器下发一条指令，底层 Agent 则通过标准输出（stdout）流式返回自己的推理过程、工具调用和最终回复。</p>
+
+<p>这种方式接起来非常简单，但本质上依然是一条围绕离散命令和轮次构建的<strong>单向管道</strong>。任何需要动态注入输入或阻塞等待权限审批的操作，都很容易把整条管道堵死。早期把编程 Agent 接入 Telegram 或 Slack 的桥接工具大多采用这种模式，用过的人都知道那体验有多糟糕。</p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+</figure>
+
+<p><strong>阶段 2：原生 SDK（Native SDKs）</strong></p>
+
+<p>紧接着，各家厂商开始陆续推出<strong>原生 SDK 与本地服务端协议</strong>。双向交互终于跑顺了，中途纠偏（steering）与动态传参成为可能。不过编排工具很快撞上了另一堵墙：每一家的 SDK 长得都完全不一样，想要支持五六款主流 Agent，就意味着你得编写并长期维护五六套各自独立的适配层。</p>
+
+<p><strong>阶段 3：ACP</strong></p>
+
+<p>最新的路径是在社区中逐渐起势的 <strong>ACP（Agent Client Protocol，Agent 客户端协议）</strong>。你可以把它理解为编程 Agent 领域的 LSP（语言服务器协议），把各厂商私有 SDK 的能力封装在一套统一接口背后。更值得关注的是，ACP 并不止步于消息收发，它还把文件 I/O、终端执行、权限审批请求等周边能力一并纳入了同一套标准协议之中。</p>
+
+<blockquote>
+  <p>不过说句实在话，ACP 在各家 Agent 之间的普及度目前还远谈不上完整。正因如此，成熟的编排工具往往已经收敛出一种务实的拆分策略：把 Claude Code、Codex 这类最头部的<strong>旗舰 Harness</strong> 继续留在它们的原生私有协议上，以确保 100% 的特性覆盖度；而把<strong>其他 Harness</strong> 统一接入 ACP，从而大幅削减适配器的维护负担。</p>
+</blockquote>
+
+<h2 id="核心难题-管理多-agent-并发">核心难题：管理多 Agent 并发</h2>
+
+<p>一旦同时跑起多个 Agent，下一个问题立刻就会摆在面前：它们全在改同一个代码仓库，怎么防止它们互相踩踏、彼此覆盖？</p>
+
+<p>按照隔离粒度从窄到宽排列，业内主要有三层技术方案。</p>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+</figure>
+
+<ul>
+  <li><strong>目录锁与文件锁</strong>是计算机科学里最朴素的思路。编排器维护一张账本，某个 Agent 一旦认领 <code>auth/</code> 目录就立刻上锁，保证同一文件或文件夹绝不并发写入。这实现起来极简单，却会彻底毁掉并行效率（尤其是 Agent 的单次运行耗时比普通程序长得多），而且共享模块上的 Git 暂存区（staging area）和构建产物（build artifacts）依然会发生碰撞。</li>
+  <li><strong>Git Worktree</strong> 是当今最主流的隔离层方案。它把代码库拆分成多个独立的工作副本，让每个 Agent 在自己的 Worktree 里放手编辑，最后再合并回主分支（main），把冲突收敛进同一份代码库中统一解决。然而，Worktree <strong>只隔离了磁盘上的源码文件，对共享运行时资源完全无能为力</strong>：两个 Agent 依然可能抢占同一个 <code>8088</code> 端口、互相覆盖全局缓存，或者共用同一套本地 API 凭证。</li>
+  <li><strong>Docker 容器中的 Worktree</strong> 则更进一步，把每个工作副本塞进各自独立的容器里。到了这一步，源码文件、网络端口和环境变量才算实现真正意义上的隔离，当然代价也是显而易见更高的内存开销。</li>
+</ul>
+
+<h2 id="隔离就万事大吉了吗">隔离就万事大吉了吗？</h2>
+
+<p>把这些工具用得足够久之后，你会发现一个令人清醒的现实：<strong>哪怕每个 Agent 都被关在各自独立的容器里，逻辑冲突（logical conflicts）依然照常发生</strong>。</p>
+
+<p>比如后端 Agent 在自己的分支里重构了某个响应字段，而前端 Agent 在另一个分支里正对着旧字段写调用代码。两个分支在各自隔离的环境里跑起来都干干净净，可一旦合并，构建瞬间就挂了。</p>
+
+<p>试图发明什么巧妙的自动机制去捕获所有逻辑冲突，往往是<strong>投入巨大而收益极低</strong>。更聪明的做法，是直接向经验丰富的人类工程团队取经——看看他们是如何让几十名开发者在同一个大型仓库里并行开发而不撞车的。人类团队早在多年前就已经把这套解法摸透了，编排工具只需要把这些工程规范直接写进调度逻辑里即可。</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+</figure>
+
+<ul>
+  <li><strong>契约先行（CONTRACT FIRST）。</strong> 在派发并行任务之前，先增加一个前置步骤，把共享的接口定义或类型文件敲定并锁定。下游的各个 Worker 基于同一份契约并行开发，同时这些接口文件本身保持只读状态。<strong>单靠这一条规则，就能消灭大约 80% 的集成冲突。</strong></li>
+  <li><strong>目录所有权边界（Directory ownership boundaries）。</strong> 就像大型团队里的 <em>CODEOWNERS</em> 机制一样，为每个 Worker 定义明确的<strong>可写路径白名单</strong>。一旦某个 Worker 试图去碰像 <em>package.json</em> 这样的共享文件，系统直接拦截该编辑操作，并将其转交给协调者（coordinator）集中处理。</li>
+  <li><strong>合并队列（Merge Queue）。</strong> 绝不允许 Worker 直接往 <code>main</code> 分支合并代码。每个已完成的分支都要先进入合并队列，由编排器按顺序逐个将其 rebase 到最新的 <code>main</code> 上并运行 CI。如果排在后面的某个分支出现冲突，编排器就把完整的冲突上下文直接退回给对应 Worker，让其做针对性修复。</li>
+</ul>
+
+<h2 id="自动化哲学-确定性与自主性之间的权衡">自动化哲学：确定性与自主性之间的权衡</h2>
+
+<p>当生产并发被驯服、你的软件也跑得颇为顺手时，你会撞上系统设计中最核心的一对张力：<strong>工作流究竟应该卡得多死，又该把多少自由度留给 AI？</strong></p>
+
+<p>这是一个经典的自动化两难问题：把每一步都锁死，遇到意料之外的报错或需求微调时，Agent 就会寸步难行；可如果把控制权全交给模型，它又会跳过规范、忘记做审查，或者让两个 Agent 陷入毫无意义的死循环。</p>
+
+<p>如果把主流工具沿着「确定性 → 自主性」的光谱画出来，可以看到三大阵营。</p>
+
+<p><strong>1. 确定性图编排（节点、边与有向无环图 DAG）。</strong></p>
+
+<p>这一路线由 LangGraph 等先驱开启，一直延伸到像 Microsoft Conductor 这样通过声明式配置来定义 DAG（有向无环图）的工具。开发者需要把状态 Schema、执行节点以及状态流转条件硬编码成一张显式的图。它的执行完全可预测，极易审计和重放，而且路由跳转本身不消耗任何额外的 Token。</p>
+
+<p>这套模式在边界清晰、状态明确的业务状态机里表现极为出色；但软件开发属于高探索性的工作，你永远不可能在事前把所有分支情况穷举出来。硬编码一个充满探索性质的研发过程，很快就会让维护成本超过它节省下来的成本。</p>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
+</figure>
+
+<p><strong>2. 混合编排（外层确定性框架 + 内层自主循环）。</strong></p>
+
+<p>这是当前编程编排器公认的甜蜜点（sweet spot），像 <em>Orca</em> 的 DAG 调度和 <em>T3 Code</em> 的工作流都在朝这个方向演进。外层使用一个确定性状态机来<strong>锁死核心大阶段与硬性门禁</strong>（规划 plan → 实现 implement → 运行测试 run tests → 独立审查 independent review → 合并 merge），而每个节点内部则移交给原生 Harness，由 <strong>AI 自主决定在这一阶段具体如何把活干完</strong>。这样既守住了硬性的工程护栏，又没有剥夺模型解决棘手复杂问题的能动性。</p>
+
+<p><strong>3. 高自主性软引导（Prompts 与 Skills）。</strong></p>
+
+<p>不再硬编码状态图，而是通过系统提示词（system prompts）和预置技能（prebuilt skills）去教导协调者如何拆解任务、何时向队友求助——Claude Code 的 <em>Agent Teams</em> 以及 <em>Paseo</em> 内部的协作 Skills 就属于这一路数。</p>
+
+<p>这种方式在面对模糊、开放式任务时拥有最高的上限，而且只需改几行 Prompt 就能重塑整套工作流；代价则是下限不够稳定，高度依赖底层模型对指令的遵循可靠度。</p>
+
+<blockquote>
+  <p>在这三大阵营之间并没有放之四海而皆准的唯一正确答案，但有一条指导原则非常清晰：<strong>把依赖关系、质量门禁和成本上限交给确定性代码，把执行层面的自由度留给模型。</strong></p>
+</blockquote>
+
+<h2 id="编排层的沙盒设计">编排层的沙盒设计</h2>
+
+<p>像 Codex 和 Claude Code 这样的旗舰 Harness 本身就已经自带操作系统级沙盒了，那为什么不直接复用它们现成的沙盒，非要在编排器里再搭一层沙盒呢？</p>
+
+<p>只要把多个不同的 Harness 放到同一个真实项目里跑一跑，你很快就会发现：单靠原生沙盒根本守不住防线。</p>
+
+<ul>
+  <li>首先，<strong>不同 Harness 的沙盒成熟度天差地别</strong>。头部厂商的 CLI 也许能强制执行非常严密的边界，但只要你的组合里混入了一个沙盒很弱、甚至压根没有沙盒的轻量开源 CLI，整条安全防线就会在最薄弱的那一环瞬间失守。</li>
+  <li>其次，<strong>原生沙盒只保护宿主机，完全不管多个 Agent 之间的互相干扰</strong>。单 Agent 沙盒存在的初衷，是防止模型把宿主机上的关键文件删库跑路；但在跨 Harness 并发运行时，它们对共享缓存或本地系统资源毫无全局视野。</li>
+  <li>第三，<strong>团队中不同角色的 Agent 本就不该拥有相同的权限</strong>。负责写代码的 Builder 需要读写权限，而负责做 Code Review 的 Reviewer 只需要只读权限。对所有 Worker 一视同仁，只会把过多不必要的攻击面暴露在外。</li>
+</ul>
+
+<p>正因为你在做的是跨 Harness 编排，你才需要<strong>在项目级别建立一层统一的外层沙盒边界</strong>，把不同厂商、不同角色的 Agent 统统包裹进同一个可控的外壳之中。</p>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
+</figure>
+
+<p>在工程实践中，这层外层沙盒承担着三项核心职责，并与前文提到的文件隔离层严丝合缝地咬合在一起。</p>
+
+<ul>
+  <li><strong>将敏感凭证留在沙盒之外。</strong> API Key、Git Token 以及云端密钥都保存在外层沙盒或代理层中，绝不以明文形式传进 Worker 的运行环境里。当 Worker 通过代理发起出站请求时，再由代理按策略动态注入凭证。如今许多个人助手 Bot 也都在采用这一安全模式。</li>
+  <li><strong>强制实施基于角色的权限与工具/文件隔离。</strong> 这一步直接与「容器 + Worktree 挂载」打通。每当编排器拉起一个容器槽位（container slot），都会根据该 Worker 的角色来决定挂载哪些目录、赋予何种 I/O 权限以及暴露哪些工具。在操作系统与容器层把边界钉死，比在 Prompt 里苦苦哀求模型“千万别改代码”要可靠一百倍。😆</li>
+  <li><strong>统一拦截并接管审批流。</strong> 外层沙盒会截获所有从底层各个 Harness 向上冒泡的权限请求（例如前文提到的 ACP 权限回调），并将它们统一路由进编排器自己的集中式审批 UI 中处理。</li>
+</ul>
+
+<h2 id="结语">结语</h2>
+
+<p>至此，上下两篇已经把构建一个多 Agent 编排工具所需的全部核心拼图摆上了桌面。Part 1 聚焦于把编排器的内部运行机制搭通，而本篇则直面了当 Agent 真正触碰真实代码库后那些无法回避的生产工程难题。</p>
+
+<p>如果你打算自己动手搭建一个轻量级的多 Agent 编排层，完全没必要在第一天就把所有模块都过度工程化。先把 <strong>ACP 驱动、Worktree 隔离以及混合工作流门禁</strong> 这三件事跑顺，就已经足以覆盖绝大多数日常工程任务；之后再随着团队规模扩大或自动化程度加深，逐步叠加上外层沙盒与统一审批流即可。</p>
+
+<p>今天，你完全可以放心地把具体实现代码交给 AI 去写，但是</p>
+
+<blockquote>
+  <p><strong>⚠️ 架构层面的权衡与取舍，依然必须由人类来思考</strong></p>
+</blockquote>
+
+<p>我写这系列文章的目的，<strong>并不是</strong>要给你一份刻板僵化的标准蓝图，而是带你理清每一层背后的真实工程权衡，好让你做出真正契合自己产品目标的架构选择。</p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="3-1-采样范围与总体构成">3.1 采样范围与总体构成</h3>
+
+<p>本次评论采集自原文 X 帖子（<a href="https://x.com/ErwinWu000/status/2128133510900883789" target="_blank" rel="noopener noreferrer">https://x.com/ErwinWu000/status/2128133510900883789</a> ），原帖显示共 25 条回复；通过「最近（Recency）」与「相关（Relevance）」双视图合并去重后，完整收录全部可见有效公开评论 <strong>23 条</strong>（时间跨度：<code>2026-12-02T14:46:04Z</code> 至 <code>2026-12-03T05:52:57Z</code>，无垃圾广告或机器人指令）：</p>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    Total[&quot;有效公开评论: 23 条&quot;] --&gt; Author[&quot;原作者 @ErwinWu000 回复&lt;br/&gt;10 条 (43.5%)&quot;]
+    Total --&gt; Tech[&quot;实质性技术讨论与实战痛点&lt;br/&gt;7 条 (30.4%)&quot;]
+    Total --&gt; Praise[&quot;正向反馈 / 催更 / 趣味互动&lt;br/&gt;6 条 (26.1%)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<blockquote>
+  <p><strong>核心结论</strong>：读者与一线面试官高度共鸣「Demo 易做、生产难活」的痛点，并与作者共同印证：多 Agent 编排的核心难点本质上是分布式系统、状态切换与并发隔离问题。</p>
+</blockquote>
+
+<h3 id="3-2-原作者补充与高价值互动">3.2 原作者补充与高价值互动</h3>
+
+<ul>
+  <li><strong>肯定轻量 Skill 手动编排路径</strong>：针对产品背景读者 <code>@Albertzhou888</code> 询问是否能用自建 Skill 让 Antigravity 在不同阶段手动调用不同 CLI（而不用 Orca/T3 客户端），作者 <code>@ErwinWu000</code> 明确认可：<em>「这样做就是让 AI 手动去编排，是没有问题的。我自己平时也是这样的。」</em></li>
+  <li><strong>两句工程本质金句</strong>：作者在回复 <code>@dkolosovs</code> 时点出 <em>「绝大多数情况下，Agent 问题只是数据库和分布式系统问题的新版本」</em>；在回复 <code>@TheTradeIQ</code> 时进一步总结 <em>「绝大多数故障都发生在状态切换（state shift）的瞬间」</em>。</li>
+  <li><strong>术语偏好解释</strong>：回应 <code>@GuyShp33079</code> 关于为何不用 Container/Micro-service 而用 Sandbox 的质疑时，作者解释这是 Agent 工程圈习惯叫法，能更直观体现「Agent 生活在受限环境中」。</li>
+  <li><strong>关于 Part 3/4</strong>：面对 <code>@dolphin1682</code> 催更，作者笑称「看看有没有灵感吧哈哈」。</li>
+</ul>
+
+<h3 id="3-3-评论区核心议题提炼">3.3 评论区核心议题提炼</h3>
+
+<ol>
+  <li><strong>面试与生产的真实分水岭</strong>：AI 面试官 <code>@EmanuelAtAAP</code> 指出，大多数候选人都能做出 Demo，但真正能拿到 Offer 的，是能讲透<strong>重试（retries）、评估（evals）以及生产故障兜底</strong>的人；<code>@dkolosovs</code> 也强调，让多 Agent 活在生产环境靠的是超时控制、清晰交接与重试这些「枯燥的工程 SOP」。</li>
+  <li><strong>文件并发与冷拉取风暴实战痛点</strong>：<code>@damir_maham</code> 吐槽并行 Agent 同时修改 <code>package-lock.json</code> 是最让人崩溃的新型合并冲突（与正文 <code>CODEOWNERS</code> 白名单拦截不谋而合）；<code>@TheTradeIQ</code> 则分享了多 Agent 交易编排器的解法——在精简 MCP Schema 后方叠加<strong>共享 Redis TTL 缓存 + 按 Worker 分配的 <code>asyncio</code> 信号量</strong>，彻底治住了并行冷拉取风暴。</li>
+  <li><strong>社区肯定与 Worktree 口碑</strong>：<code>@federicodonaton</code> 认为 Part 2 从外层沙盒切入直击 Demo 盲区；<code>@mcf0310</code> 点赞「worktree 隔离真香」；<code>@vexor4i</code> 与 <code>@ReneChavez_wooo</code> 也对 Part 1 收获 50 万浏览后作者仍能冷静剖析生产痛点表示认可。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: how-to-build-a-multi-agent-orchestrator-from-scratch-part-2-zh.md ｜ Erwin（@ErwinWu000）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>

@@ -246,7 +246,7 @@ class ChapterDoc:
 @dataclass
 class ArticleMeta:
     slug: str
-    rel_dir: str  # relative to repo root, e.g. 2026/12/02/<slug>
+    rel_dir: str  # relative to repo root, e.g. 2026/12/<slug>
     dir_path: Path
     md_path: Path
     title: str
@@ -263,7 +263,7 @@ class ArticleMeta:
 
 
 def discover_article_dirs(root: Path) -> List[Path]:
-    """Recursively discover article directories containing <slug>/<slug>-zh.md (supports YYYY/MM/DD/<slug>/ and flat layouts)."""
+    """Recursively discover article directories containing <slug>/<slug>-zh.md (supports YYYY/MM/<slug>/ and other layouts)."""
     found: List[Path] = []
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = sorted(
