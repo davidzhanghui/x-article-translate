@@ -4,6 +4,14 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
+## KOL 日报
+
+`x-kol-daily/` 收录 22 位 X KOL 的每日推文简报（逐条翻译、作者总结、全局总结），每天生成一个网页与 EPUB。
+
+- 网页入口：[x-kol-daily/index.html](./x-kol-daily/index.html)
+- 订阅源：[x-kol-daily/catalog.json](./x-kol-daily/catalog.json)
+- 在轻阅 EasyLib「文库」中添加订阅源：`https://x-article-translate.zkf15138.workers.dev/x-kol-daily/catalog.json`
+
 ## 已收录文章（23 篇）
 
 ### 2026 年 12 月（4 篇）
