@@ -4,12 +4,13 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（28 篇）
+## 已收录文章（29 篇）
 
-### 2026 年 12 月（7 篇）
+### 2026 年 12 月（8 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-04 | Personal Agent 生态笔记：现状、产品、技术、商业化与风险 | Cloris 🌱 (@ClorisSignal) | [打开 HTML](./2026/12/personal-agent/personal-agent-zh.html) |
 | 2026-12-03 | 比特币周期低点已至：7 张图表与导火索 | Plan C（@TheRealPlanC） | [打开 HTML](./2026/12/bitcoin-s-cycle-low-is-here-7-charts-and-the-trigger/bitcoin-s-cycle-low-is-here-7-charts-and-the-trigger-zh.html) |
 | 2026-12-03 | 如何把 AI 智能体用到出神入化（Claude、Grok Bot、Gemini 等） | GREG ISENBERG（@gregisenberg） | [打开 HTML](./2026/12/how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc/how-to-get-dangerously-good-with-ai-agents-claude-grok-bot-gemini-etc-zh.html) |
 | 2026-12-02 | 从零构建多 Agent 编排器（下篇）：驱动协议、并发隔离与外层沙盒 | Erwin（@ErwinWu000） | [打开 HTML](./2026/12/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2-zh.html) |
