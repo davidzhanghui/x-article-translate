@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # Commit and push only x-kol-daily changes.
-# Usage: publish.sh [YYYY-MM-DD] [--dry-run]
+# Usage: publish.sh [YYYY-MM-DD] [--dry-run] [--no-deploy]
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 DATE="${1:-$(TZ=Asia/Shanghai date +%F)}"
 DRY_RUN=0
+NO_DEPLOY=0
 for arg in "$@"; do
   [ "$arg" = "--dry-run" ] && DRY_RUN=1
+  [ "$arg" = "--no-deploy" ] && NO_DEPLOY=1
 done
 case "$DATE" in
   --*) DATE="$(TZ=Asia/Shanghai date +%F)" ;;
@@ -50,16 +52,45 @@ if [ "$AHEAD" -eq 0 ]; then
   exit 0
 fi
 
+PUSHED=0
 for attempt in 1 2 3; do
   echo "publish: push attempt $attempt ($AHEAD commit(s) ahead of $UPSTREAM)"
   if git push; then
+    PUSHED=1
     echo "publish: pushed to $UPSTREAM"
-    exit 0
+    break
   fi
   if [ "$attempt" -lt 3 ]; then
     sleep $((attempt * 10))
   fi
 done
 
-echo "publish: push failed after 3 attempts; local commit kept for next run" >&2
+if [ "$PUSHED" -eq 0 ]; then
+  echo "publish: push failed after 3 attempts; local commit kept for next run" >&2
+  exit 1
+fi
+
+if [ "$NO_DEPLOY" -eq 1 ]; then
+  echo "publish: deploy skipped (--no-deploy)"
+  exit 0
+fi
+if [ ! -f wrangler.jsonc ]; then
+  echo "publish: wrangler.jsonc not found, skip deploy"
+  exit 0
+fi
+if ! npx --no-install wrangler --version >/dev/null 2>&1; then
+  echo "publish: wrangler not available, skip deploy" >&2
+  exit 0
+fi
+
+for attempt in 1 2; do
+  echo "publish: wrangler deploy attempt $attempt"
+  if CI=1 npx --no-install wrangler deploy; then
+    echo "publish: Cloudflare Worker deployed"
+    exit 0
+  fi
+  [ "$attempt" -lt 2 ] && sleep 10
+done
+
+echo "publish: wrangler deploy failed after 2 attempts" >&2
 exit 1
