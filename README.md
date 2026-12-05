@@ -4,9 +4,9 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（25 篇）
+## 已收录文章（26 篇）
 
-### 2026 年 12 月（6 篇）
+### 2026 年 12 月（7 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
@@ -15,6 +15,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-02 | 从零构建多 Agent 编排器（下篇）：驱动协议、并发隔离与外层沙盒 | Erwin（@ErwinWu000） | [打开 HTML](./2026/12/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2/how-to-build-a-multi-agent-orchestrator-from-scratch-part-2-zh.html) |
 | 2026-12-02 | Prompt和Skill之后，我们可能都得学一点「AI管理学」。 | 数字生命卡兹克 (@Khazix0918) | [打开 HTML](./2026/12/prompt-skill-ai/prompt-skill-ai-zh.html) |
 | 2026-12-02 | 软件工程的下一个难题 | Zach Lloyd (@zachlloydtweets) | [打开 HTML](./2026/12/the-next-hard-problems-in-software-engineering/the-next-hard-problems-in-software-engineering-zh.html) |
+| 2026-12-02 | 倒置招聘：顶级创业公司如何“先找人、再定岗” | Erik Torenberg (@eriktorenberg)（与 Sarah Wang @sarahdingwang 合著） | [打开 HTML](./2026/12/upside-down-hiring/upside-down-hiring-zh.html) |
 | 2026-12-02 | 你的野心才是 Agent 的瓶颈 | Addy Osmani（@addyosmani） | [打开 HTML](./2026/12/your-ambition-is-your-agent-s-bottleneck/your-ambition-is-your-agent-s-bottleneck-zh.html) |
 
 ### 2026 年 11 月（12 篇）
