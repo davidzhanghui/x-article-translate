@@ -4,7 +4,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（27 篇）
+## 已收录文章（28 篇）
 
 ### 2026 年 12 月（7 篇）
 
@@ -57,10 +57,11 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | :--- | :--- | :--- | :--- |
 | 2026-02-10 | 大事正在发生 | Matt Shumer（@mattshumer_） | [打开 HTML](./2026/02/something-big-is-happening/something-big-is-happening-zh.html) |
 
-### 2026 年 1 月（1 篇）
+### 2026 年 1 月（2 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-01-15 | 如何有条理、有智慧地表达自己 | DAN KOE（@thedankoe） | [打开 HTML](./2026/01/how-to-articulate-yourself-intelligently/how-to-articulate-yourself-intelligently-zh.html) |
 | 2026-01-12 | 如何在一天之内彻底重塑你的人生 | DAN KOE (@thedankoe) | [打开 HTML](./2026/01/how-to-fix-your-entire-life-in-1-day/how-to-fix-your-entire-life-in-1-day-zh.html) |
 
 ## 目录结构
