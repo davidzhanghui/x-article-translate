@@ -78,14 +78,20 @@ if [ ! -f wrangler.jsonc ]; then
   echo "publish: wrangler.jsonc not found, skip deploy"
   exit 0
 fi
-if ! npx --no-install wrangler --version >/dev/null 2>&1; then
-  echo "publish: wrangler not available, skip deploy" >&2
+if npx --no-install wrangler --version >/dev/null 2>&1; then
+  WRANGLER=(npx --no-install wrangler)
+else
+  echo "publish: local wrangler not found, using npx auto-install" >&2
+  WRANGLER=(npx --yes wrangler)
+fi
+if ! "${WRANGLER[@]}" --version >/dev/null 2>&1; then
+  echo "publish: wrangler unavailable after auto-install, skip deploy" >&2
   exit 0
 fi
 
 for attempt in 1 2; do
   echo "publish: wrangler deploy attempt $attempt"
-  if CI=1 npx --no-install wrangler deploy; then
+  if CI=1 "${WRANGLER[@]}" deploy; then
     echo "publish: Cloudflare Worker deployed"
     exit 0
   fi
