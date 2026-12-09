@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>人类协调能力是下一个模型能力前沿</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-三类扩散难题与-模型驱动扩散-闭环" class="lvl-3">1.3 方法论（三类扩散难题与“模型驱动扩散”闭环）</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#人类协调能力是下一个模型能力前沿" class="lvl-2">人类协调能力是下一个模型能力前沿</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+        <a href="#3-原作者官方补充" class="lvl-3">3. 原作者官方补充</a>
+        <a href="#4-核心讨论主题归类" class="lvl-3">4. 核心讨论主题归类</a>
+        <a href="#5-实操建议与共识提炼" class="lvl-3">5. 实操建议与共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">人类协调能力是下一个模型能力前沿</h1>
+        <p class="doc-subtitle">本文由 a16z 合伙人 Anish Acharya 撰写，围绕 2027 年 AI 商业化扩散的最大瓶颈展开论述，提出一个“模型极简主义/最大化”核心论断：前沿模型在多数企业岗位上已跨过智能门槛，接下来决定 AI 能否从编程走向全行业爆发的关键，是把“人类协调（Human Coordination）”本身训练成一项可迭代攀升的模型能力。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            human-coordination-is-the-next-model-capability-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-07
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~26 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：Human coordination is the next model capability</p>
+    <p><strong>作者</strong>：Anish Acharya（<code>@illscience</code>）</p>
+    <p><strong>发布时间</strong>：2026-12-07T15:50:27.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/illscience/status/2129966778709418122</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./human-coordination-is-the-next-model-capability.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>本文由 a16z 合伙人 Anish Acharya 撰写，围绕 2027 年 AI 商业化扩散的最大瓶颈展开论述，提出一个“模型极简主义/最大化”核心论断：<strong>前沿模型在多数企业岗位上已跨过智能门槛，接下来决定 AI 能否从编程走向全行业爆发的关键，是把“人类协调（Human Coordination）”本身训练成一项可迭代攀升的模型能力。</strong></p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>2027 年 AI 增长的看空理由在于“非编程领域扩散缓慢”</strong>：编程领域年化收入已达约 900 亿美元，因其团队产出近似等于个体产出之和；而在销售等绝大多数职能中，个体效率受制于区域划分、线索分配、薪酬方案等大系统，<strong>整个部门才是 AI 扩散的最小原子单位</strong>。</li>
+  <li><strong>借力 SALP 观点并进一步推进：模型应当驱动自身扩散</strong>：Leopold Aschenbrenner（Situational Awareness LP 公开信）认为扩散摩擦本质上是模型能力缺口。作者更进一步提出：与其把“人的阻力”视为外部常量，不如把<strong>推动企业内部变革管理（change management）的人类协调能力</strong>当作模型可以直接爬坡优化的能力维度。</li>
+  <li><strong>跨过智能阈值后，模型竞争力转向与“智力正交”的人格与长程执行特质</strong>：借用大五人格（OCEAN）框架，不同岗位需要不同特质组合；推动组织变革尤其需要<strong>说服力（persuasiveness）</strong>（当前后训练往往出于安全理由刻意削弱它）、适度的低宜人性（不因“毁灭性同理心”而向所有反对妥协），以及跨越数月乃至数年的测试时计算与<strong>自我修改 Harness / 记忆 / 风险偏好</strong>的能力。</li>
+  <li><strong>“主从反转（The Inversion）”将重塑企业运作</strong>：我们将从“人类调用模型工具”转变为“模型为达成人类设定的长期目标而调用人类”。例如智能体在重构销售体系一个月后主动致电 CEO，因为只有 CEO 有权拍板修改引发销售与客户成功僵持的薪酬方案。</li>
+  <li><strong>三类扩散难题的分层框架</strong>：将企业与经济中的 AI 落地问题区分为智力受限（可验证领域，按季度逼近解决）、人类协调受限（涉及隐性知识与多部门博弈，是 2027 年主战场）以及熵受限（寻找正确方向与 PMF，需“生产性熵”与多智能体蜂群探索）。</li>
+</ol>
+
+<h3 id="1-3-方法论-三类扩散难题与-模型驱动扩散-闭环">1.3 方法论（三类扩散难题与“模型驱动扩散”闭环）</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart TD
+    A[&quot;企业 AI 扩散的三大问题类型&quot;] --&gt; B[&quot;1. 智力受限问题&lt;br/&gt;(如编程等可验证领域)&quot;]
+    A --&gt; C[&quot;2. 人类协调受限问题&lt;br/&gt;(销售/财务/法务等部门级重构)&quot;]
+    A --&gt; D[&quot;3. 熵受限问题&lt;br/&gt;(科研/PMF/新流派创造)&quot;]
+
+    B --&gt; B1[&quot;按季度快速逼近解决&lt;br/&gt;个体提效直接转化为组织产出&quot;]
+    C --&gt; C1[&quot;将“人类协调”视为可爬坡模型能力&quot;]
+    C1 --&gt; C2[&quot;人格与特质调优&lt;br/&gt;说服力 / 尽责性 / 风险偏好&quot;]
+    C1 --&gt; C3[&quot;长程自主执行&lt;br/&gt;访谈员工 / 挖掘隐性知识 / 调整自身 Harness&quot;]
+    C2 &amp; C3 --&gt; C4[&quot;主从反转 (The Inversion)&lt;br/&gt;智能体按需致电决策者解决薪酬与权责卡点&quot;]
+    D --&gt; D1[&quot;多智能体蜂群 (Swarms)&lt;br/&gt;以分工、风险偏好与耐心差异释放生产性熵&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>扩散问题类型</th><th>典型场景</th><th>核心瓶颈</th><th>突破路径</th></tr></thead>
+<tbody>
+  <tr><td><strong>智力受限（Intelligence-bound）</strong></td><td>软件编程、高规范可验证任务</td><td>纯推理与专业知识上限</td><td>持续扩增推理与编码能力，个体增益直接叠加为组织收益</td></tr>
+  <tr><td><strong>人类协调受限（Human coordination-bound）</strong></td><td>销售、客户成功、财务、法务、大厂跨部门重组</td><td>隐性知识分散、否决政治、跨部门激励错位、客户“人类溢价”</td><td>训练具备说服力、长周期记忆与自适应 Harness 的变革管理智能体，实现并行化自我部署</td></tr>
+  <tr><td><strong>熵受限（Entropy-bound）</strong></td><td>科学探索、寻找 PMF、艺术流派创新</td><td>没有固定成功流程，必须押中正确方向</td><td>依托 CEO 战略判断 + 差异化多智能体蜂群探索“生产性熵”</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>别把单点工具当部门重构</strong>：给非研发员工塞入再多个人效率 AI，若不重构部门流程与激励机制（如提成和续约归属），组织产出仍可能原地踏步。</li>
+  <li><strong>警惕模型“过度迎合（宜人性过高）”</strong>：变革管理中，对每一条反对意见都顺从的智能体只会维持旧体制；构建企业落地型 Agent 需在对齐安全与有效说服、果断推进间重新校准。</li>
+  <li><strong>重视隐性知识与关键升级机制</strong>：CRM 里的结构化数据往往不如一段持续三年的跨部门恩怨史有价值；高阶 Agent 必须知道何时需要挖掘人类隐性知识、何时必须直接向最高决策者升级上报。</li>
+  <li><strong>警惕“高效执行错误方向”</strong>：解决人类协调不等于解决战略选择，CEO 仍需为“做正确的事”负最终责任。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="人类协调能力是下一个模型能力前沿">人类协调能力是下一个模型能力前沿</h2>
+
+<p><strong>2027 年的看空逻辑</strong></p>
+
+<p>如果要为 2027 年 AI 增长的看空观点做最强有力的辩护（steelman），核心论点大概是：如今绝大部分收入都集中在编程以及与编程相邻的领域，而关于模型何时能扩散到其他工作职能，我们目前掌握的证据还非常有限。近期 Situational Awareness LP（SALP）的公开信指出，编程相关用例贡献了约 900 亿美元的年化收入，令其他应用领域相形见绌。</p>
+
+<p><a href="https://x.com/illscience/status/2112208169976164544" target="_blank" rel="noopener noreferrer">我此前分享过我的理论</a>来解释原因。编程是为数不多“团队生产力大致等于个体生产力之和”的工种，因此单个工程师层面的效率提升，可以相当直接地转化为整个组织的收益。但在销售岗位上，单个销售代表的生产力取决于一个庞大得多的系统（区域划分、线索分配、薪酬方案等）。个人效率提升 10 倍，可能只是让人多了去健身房的时间，而整个团队的产出纹丝不动。对于编程之外的许多工作职能来说，<strong>整个部门才是技术扩散的最小原子单位。</strong></p>
+
+<p><strong>模型应当驱动自身的扩散</strong></p>
+
+<p><a href="https://x.com/leopoldasch" target="_blank" rel="noopener noreferrer">@leopoldasch</a> 在他的 SALP 公开信中站在了另一侧。他的论点是，我们口中所谓的“扩散摩擦”，很大程度上其实只是模型能力缺口。模型在工程部门之外还不够好用。随着它们不断进步，它们将越来越有能力承担与技术落地相关的人类工作，包括访谈员工、梳理工作流文档，以及与公司现有系统进行集成。这一观点的强形式就是：<strong>模型应当驱动自身的扩散。</strong></p>
+
+<p>向编程之外的领域扩散，很可能是 2027 年最重要的话题，因为它将决定企业、经济体乃至整个社会能以多快的速度捕获这项奇迹般新技术的红利。哪怕是 <a href="https://x.com/DarioAmodei/status/2015833046327402527" target="_blank" rel="noopener noreferrer">Dario 提出的 10%–20% GDP 增长情景</a>的下限，也隐含着技术在经济大部头中的快速普及。</p>
+
+<p>我的看法是，我们高估了<a href="https://x.com/illscience/status/2056079341331546561" target="_blank" rel="noopener noreferrer">受限于智力而非受限于人类协调</a>的问题比例。在<a href="https://x.com/DarioAmodei/status/1844830404064288934" target="_blank" rel="noopener noreferrer">《爱的恩典机器》（<em>Machines of Loving Grace</em>）</a>一文中，Dario 将“来自人类的约束”归为“与智力互补、且在智力极高时会成为限制性瓶颈”的因素之一。模型可能已经具备在金融领域做出富有成效工作的智力，但兑现这一价值的过程却被复杂的人类协调难题卡住了脖子。<strong>但假如“人类协调”本身就是一种我们可以持续爬坡（hill climb）优化的模型能力呢？</strong></p>
+
+<p><strong>人类协调是下一个能力地平线</strong></p>
+
+<p>我在这里所主张的，是在 CEO 已经拍板决定推动变革之后，<strong>由智能体（agents）来主导企业内部的变革管理</strong>。至于说服 CEO 从零开始拥抱 AI，那听起来是一个更复杂的问题，而且谢天谢地，在大多数情况下我们并不需要去解决它。剩下的是一种更轻量、却更令人抓狂的内部销售与营销工作——任何曾试图说服同事去执行一件“大家嘴上都赞成是个好主意”的事情的人，对此都再熟悉不过。</p>
+
+<p>随着模型跨过大多数人类工作的智力门槛，决定它们在特定岗位上表现好坏的特质，将越来越像我们在招聘人类时看重的那些素质。<a href="https://en.wikipedia.org/wiki/Big_Five_personality_traits" target="_blank" rel="noopener noreferrer">大五人格（OCEAN）框架</a>是思考这一点的实用工具。<a href="https://x.com/illscience/status/2110082977351021039" target="_blank" rel="noopener noreferrer">设计岗位奖励开放性（openness），会计岗位奖励尽责性（conscientiousness），外加或许一点点神经质（neuroticism）</a>；而任何与优秀产品经理共事过的人都明白，既对新想法保持开放、又能确保周五准时上线有多宝贵。在变革管理中，过度的宜人性（agreeableness）看上去就会非常像“毁灭性同理心（ruinous empathy）”；一个对重组过程中的每一条反对意见都百依百顺的智能体，最终大概率会让整个组织原封不动。</p>
+
+<p>说服力（persuasiveness）似乎是智能体推动变革管理时最重要的特质之一，但我们在训练中大概很少刻意去强化它。我甚至敢打赌，我们走得更远——<a href="https://x.com/illscience/status/1919842777342607668" target="_blank" rel="noopener noreferrer">在后训练阶段刻意削弱了它</a>，而所依据的安全理由在我看来是值得怀疑的。在断定说服力属于能力缺口之前，我很想看到一份消融实验（ablation study）。无论如何，这都是一个很好的例子：在通用横向模型中被我们主动筛选剔除的某种特质，恰恰是成功推进变革管理所必需的。</p>
+
+<p>另一块拼图是测试时计算（test-time compute），以及在长达数月乃至数年的周期内，顶着沿途大量的假阳性与假阴性反馈信号持续追逐目标的能力。如果你曾试图在大型科技公司（Big Tech）——或者更糟，在传统大企业（BigCo）——里推动一个项目上线，你就会明白在“否决政治（vetocracy）”中对齐各方利益相关者的难度，简直能逼近纳维-斯托克斯方程（Navier–Stokes）的复杂度。你可能连续六个月都收到无比积极鼓励的反馈，而项目永远不会上线。在这种时间尺度上运作的智能体，需要对自身所处的“容器”具备一定觉察力。随着它逐渐摸清公司的运作方式，它应当能够修改自身的运行框架（harness）、决定哪些信息该存入记忆、重新审视原有假设，并动态调整自身的风险偏好。</p>
+
+<p>你可以想象这样一幅画面：在企业内部署模型，就像把纳米机器人投放到一颗行星上，让它们自行开展行星地球化改造（terraform）。智能体会主动给人打电话、安排会议、申请文档与系统权限，并最终对自身的集成落地负全责。一旦变革管理转化为一个模型能力问题，你就可以想象某种指数级进展——因为整场转型将被一支不知疲倦、斗志昂扬的智能体蜂群（swarm）最大限度地并行推进。</p>
+
+<p><strong>三类扩散问题</strong></p>
+
+<p><strong>1. 智力受限问题（Intelligence-bound problems）。</strong> 最容易实现扩散的是<a href="https://x.com/illscience/status/2125264135399370786" target="_blank" rel="noopener noreferrer">可验证领域（verifiable domain）中的工作</a>，即便这项工作本身在智力上要求极高。对于这些领域中定义清晰的工作，我们正以“季度”为单位渐近地解决几乎所有难题。与此同时，这些能力也在平淡无奇的日常工作里释放出惊人的红利，这也是编程领域依然蕴藏巨大增长空间的原因之一。</p>
+
+<p><strong>2. 人类协调问题（Human coordination problems）。</strong> 组织重组的典型特征是：所有预期受益的人都会支持它，而所有觉得自身受损的人都会抵制它。一个模型完全可能合情合理地得出结论：销售团队和客户成功（customer success）团队应该共用同一个智能体——结果却发现自己刚刚重新揭开了一场持续三年的陈年争论：续约业绩究竟算谁的？这段争论的历史，对负责集成的智能体来说，可能比 CRM 系统里的任何数据都更有价值。让一次重组成功落地所需的要素中，有惊人比例属于隐性知识（tacit knowledge），模型必须变得极其擅长识别谁掌握着这些知识，并说服那些有时不情愿甚至精于算计的人类把它们分享出来。</p>
+
+<p>部门级推广的棘手之处还在于，每当一个部门完成重组，都会改变周边相关部门的激励结构。企业级扩散由此开始演变成一连串相互依赖的连锁重组。其中一些约束甚至来自公司外部。在关系型销售（relationship sale）中，无论你的新组织从内部看起来效率高出多少，买家可能依然心甘情愿地<a href="https://x.com/illscience/status/2127191150008422873" target="_blank" rel="noopener noreferrer">为人类服务支付溢价</a>。</p>
+
+<p><strong>3. 熵受限问题（Entropy-bound problems）。</strong> 你完全可能彻底解决了所有人类协调问题，结果却只是把一家公司无比漂亮地围绕着一个错误的方向完成了重组。正如 Marc 所言，CEO 必须在听到正确想法的那一刻就认出它，并把整个公司押注上去。这是一个令人抓狂却无比正确的洞察，因为成功并没有现成的流程可循。你只能<a href="https://x.com/illscience/status/1435683354653835264" target="_blank" rel="noopener noreferrer">知道该做什么（Know What To Do）</a>，并且判断正确。</p>
+
+<p>大量的科学研究、寻找产品市场契合度（PMF）以及开创全新的音乐流派，似乎都需要一种我称之为<em>生产性熵（productive entropy）</em>的东西。而这正是<a href="https://x.com/illscience/status/2122367199625290028" target="_blank" rel="noopener noreferrer">多智能体蜂群（swarms）</a>变得格外迷人的地方。<a href="https://x.com/illscience/status/2126874968558637233" target="_blank" rel="noopener noreferrer">在专业分工、风险偏好与耐心上的差异</a>，能够促使一支智能体团队去探索那些即便是最耀眼的前沿单体模型也会错过的想法。关于这一点，我之后再另文详述。</p>
+
+<p><strong>这对 2027 年意味着什么</strong></p>
+
+<p>我怀疑是否真的需要为企业里的每一项职能都单独跑一轮特定领域的能力爬坡。<a href="https://x.com/illscience/status/2041976828026614012" target="_blank" rel="noopener noreferrer">代码其实早已处在许多反直觉领域的上游</a>，包括视频与创意媒体；我很难相信今天的 SOTA（最先进）模型还缺乏在销售、法务或金融领域产出有效工作的通用智能。然而，如果所有的人类协调工作都还得靠人类自己去做，那么应用层 AI 在短期内的进展就会被企业自我重组的速度严重拖慢。</p>
+
+<p><a href="https://x.com/illscience/status/2090462366962250189" target="_blank" rel="noopener noreferrer">“主从反转（The inversion）”</a>是 AI 领域最重要的思想之一。我们正从“模型是被我们调用的工具”，转向“人类成为模型在追逐我们设定的长期目标时所调用的工具”。在企业场景中，你可以交给智能体一个目标：围绕模型如今已具备的能力重构销售部门；一个月后，它给你打来电话，因为销售团队和客户成功团队仍然无法就续约业绩归属达成一致。你可能是全公司唯一有权修改薪酬方案的人——而这正是模型给你打电话的绝佳理由。</p>
+
+<p>我如今愈发认同的“模型最大化（maximalist）”观点是：人类协调是一种模型能力，也是 2027 年应用 AI 最重要的一次能力爬坡。在企业里绝大多数真正重要的工作上，我们已经跨过了智力门槛。模型能否自主推动自身向新环境扩散，将越来越取决于“模型心智（model mind）”中那些与智力正交的品质：说服力、尽责性、开放性、风险偏好。这些正是我们传统上在一位高管或一位开创者（builder）身上寻找的特质。</p>
+
+<p>令人震撼的是：如果模型能够像学会写代码一样学会驱动自身的扩散，那么经济层面的技术扩散进展同样可能呈现非线性爆发。GPT-7 或 Fable 6 或许会在 2027 年登场，一经发布就能在数百万家企业内部同时完成自我部署。再想想我们这个社会中有多少重大难题本质上都受制于人类协调——包括建造更多住房供给这类议题——模型在这个方向上能力的跃升，其意义将是极其深远的。</p>
+
+<p>无论如何，我都很感谢 Situational Awareness 团队写下这封公开信，帮我理清了关于经济扩散“模型最大化版本”的思考。祝 2027 年精彩非凡！🥂</p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/illscience/status/2129966778709418122</li>
+  <li><strong>原作者</strong>：Anish Acharya（<code>@illscience</code>）</li>
+  <li><strong>采样来源</strong>：<code>relevance</code>（39 条）+ <code>recency</code>（42 条）双视图合并去重</li>
+  <li><strong>有效样本量</strong>：共去重获得 <strong>42 条</strong> 有效公开回复，全部纳入分析窗口（未触达 100 条上限）</li>
+  <li><strong>时间跨度（UTC）</strong>：<code>2026-12-07T16:12:25Z</code> 至 <code>2026-12-08T22:21:52Z</code></li>
+</ul>
+
+<hr>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<p>按脚本规则预分类的精确统计如下：</p>
+
+<ul>
+  <li><strong>原作者回复（Author Replies）</strong>：5 条（11.9%）</li>
+  <li><strong>实质人类讨论（Substantive Human Discussions）</strong>：34 条（81.0%，注：人工复核发现其中约 10 条集中于 <code>2026-12-08T04:10–05:04Z</code> 的极短模板化回复，如“overfitting risk”“may increase latency issues”等，疑似通用刷评号；另有 4 条偏向简短称赞，真正高质量观点讨论约 20 条）</li>
+  <li><strong>简短互动 / 表情 / 打卡（Short Reactions）</strong>：2 条（4.8%）</li>
+  <li><strong>AI Bot / 工具召唤（Bot Commands）</strong>：1 条（2.4%，<code>@grok</code> 1 条）</li>
+  <li><strong>疑似引流广告（Likely Spam / Promo）</strong>：0 条（0.0%，已复核无明显卖号或币圈引流）</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    Total[&quot;有效去重评论 42 条&quot;] --&gt; Human[&quot;实质人类讨论 34 条 (81.0%)&quot;]
+    Total --&gt; Author[&quot;原作者回复 5 条 (11.9%)&quot;]
+    Total --&gt; Short[&quot;简短互动 2 条 (4.8%)&quot;]
+    Total --&gt; Bot[&quot;AI Bot 召唤 1 条 (2.4%)&quot;]
+    Total --&gt; Spam[&quot;疑似引流广告 0 条 (0.0%)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<blockquote>
+  <p><strong>一句话核心结论</strong>：评论区高度认可“企业内部隐性知识与组织政治才是 AI 扩散的真正瓶颈”，但在<strong>落地路径</strong>上分歧明显——一方看好模型通过更优的 Harness、长程后训练与“AI FDE”形态接管组织变革，另一方则质疑当前模型通用智能尚未过关、担心“AI 驱动人类”走向反乌托邦，或认为仍需人类“变革推动者”来打破僵局。</p>
+</blockquote>
+
+<hr>
+
+<h3 id="3-原作者官方补充">3. 原作者官方补充</h3>
+
+<p>Anish Acharya（<code>@illscience</code>）在评论区共发出 5 条回复，其中 3 条补充了核心理论边界：</p>
+
+<ol>
+  <li><strong>隐性知识（Tacit Knowledge）是数据的“暗物质”</strong>：在回复 <code>@rohanxparmar</code> 关于“部落知识（tribal knowledge）”的讨论时，作者明确表示，隐性知识就是企业数据的“暗物质”，但他所主张的不只是采集这些数据，更是<strong>反转人类与智能体的主从关系</strong>——让智能体去组织和驱动人类，从而为人类创造更大价值（<a href="https://x.com/illscience/status/2129988225922216096" target="_blank" rel="noopener noreferrer"> P1 </a>）。</li>
+  <li><strong>为何模型必须协调人类而非只在智能体之间互连</strong>：针对“为何不把目标数字化让智能体彼此协作”的追问，作者指出模型在实现目标的过程中终究必须与人类世界接轨——你不可能绕开销售副总裁、交易台（deal desk）、首席营收官（CRO）和 CEO 就完成销售部门重组（<a href="https://x.com/illscience/status/2130033033252426148" target="_blank" rel="noopener noreferrer"> P0 </a>）。</li>
+  <li><strong>回应集体行动问题的定义</strong>：在回应讨论时补充称，其理解 <code>@deanwball</code> 关于“计算可解性”的观点，但本文聚焦的是模型如何通过<strong>影响、引导与按需升级上报（escalating）</strong>来解决现实中的集体行动难题（<a href="https://x.com/illscience/status/2129982054800806297" target="_blank" rel="noopener noreferrer"> P1 </a>）。</li>
+</ol>
+
+<hr>
+
+<h3 id="4-核心讨论主题归类">4. 核心讨论主题归类</h3>
+
+<h4>4.1 组织政治、部落知识与“雇员 vs 顾问”的身份差异</h4>
+
+<p>多位一线从业者结合大厂与传统行业经验，印证了“人际协调比纯智力更难”的判断：</p>
+
+<ul>
+  <li><strong>大厂否决政治（Vetocracy）的真实写照</strong>：Alon Michael（<a href="https://x.com/SpiceP0dcast/status/2130001465926095131" target="_blank" rel="noopener noreferrer"> P0 </a>）强烈共鸣文中“纳维-斯托克斯方程级复杂度”的比喻，直言大厂本质上是政治大师班而非净产出比拼。</li>
+  <li><strong>隐性/部落知识阻碍重构</strong>：Rohan Parmar（<a href="https://x.com/rohanxparmar/status/2129984490269491279" target="_blank" rel="noopener noreferrer"> P0 </a>）援引 <code>@JayaGup10</code> 此前文章，指出制造业等行业高度依赖“部落知识”，将流程智能体化必然遭遇强烈变革阻力。</li>
+  <li><strong>AI 当前仍像“外部顾问”而非“内部利益相关者”</strong>：Jesse Charlie（<a href="https://x.com/JesseNaser/status/2129972307401839048" target="_blank" rel="noopener noreferrer"> P0 </a>）提出精辟对比：同一套 AI 部署在 A 公司和 B 公司时底子完全一致，现有 Harness 并不会改变基础模型的适配姿态；而人类员工是利益相关者（stakeholder），会在环境中持续演化，顾问则不是。</li>
+</ul>
+
+<h4>4.2 落地范式：AI 自主接管整合 vs 人类变革者统筹</h4>
+
+<p>评论区对“企业 AI 集成究竟由谁主导”展开了务实探讨：</p>
+
+<ul>
+  <li><strong>“AI FDE（前沿部署工程师）”与自我集成</strong>：illiquid（<a href="https://x.com/lefttailguy/status/2129975703940776369" target="_blank" rel="noopener noreferrer"> P0 </a>）将这种能力概括为“部署元学习者 / AI FDE”；heyaspect（<a href="https://x.com/heyaspect68549/status/2130070103702008114" target="_blank" rel="noopener noreferrer"> P1 </a>）甚至预测到 2027 年，企业级 AI 集成工作将被模型自身吞并——Claude 自行完成系统整合后，直接向 CEO 汇报可裁撤哪些部门。</li>
+  <li><strong>Harness 与后训练是解锁存量智能的关键</strong>：Alex ◯ ZazenCodes（<a href="https://x.com/ZazenCodes/status/2130041057719066660" target="_blank" rel="noopener noreferrer"> P0 </a>）认为仅靠现有模型智能就能释放巨大价值，但前提是重构外围运行框架（harness）并针对新 harness 进行后训练。</li>
+  <li><strong>人机协同基底与人类“破局者”</strong>：Michael Chen（<a href="https://x.com/grokdimension/status/2130288708385734815" target="_blank" rel="noopener noreferrer"> P0 </a>）主张构建持续演化的人机协作基底；Calvin Zeng（<a href="https://x.com/calvinzeng/status/2130376056058372364" target="_blank" rel="noopener noreferrer"> P1 </a>）则认为由人类核心推进者（champion/leader）统筹智能体团队、亲自扫清繁文缛节，比让智能体全自主协调人类更现实且更近在眼前。</li>
+  <li><strong>创业者实测痛点</strong>：Alon Michael（<a href="https://x.com/SpiceP0dcast/status/2129982155375738968" target="_blank" rel="noopener noreferrer"> P0 </a>）分享其受 Ramp 的 Glass 启发并访谈了 Dust、Town、Tasklet、Glean 等平台用户后，发现现有工具恰恰漏掉了组织协调这一环，已着手创业解决。</li>
+</ul>
+
+<h4>4.3 反方质疑：通用能力仍未达标与“拟人化”批评</h4>
+
+<p>并非所有读者都认同“智能阈值已跨过、瓶颈已转向人格与协调”：</p>
+
+<ul>
+  <li><strong>对标 SALP 的批评</strong>：Vishwajeet Agrawal（<a href="https://x.com/vishwagra/status/2130097212021690537" target="_blank" rel="noopener noreferrer"> P0 </a>）认为 Situational Awareness LP（SALP）把扩散慢归因于模型能力不足的判断更清晰，批评本文引入拟人化人格特质（OCEAN）略显混乱——当前模型在通用智能、细节关注度和捕捉关键信息上远未达标。</li>
+  <li><strong>软件工程本身也可能率先撞墙</strong>：针对“编程是例外、最容易扩散”的前提，Josh English（<a href="https://x.com/JoshSeriesAI/status/2130427671180132390" target="_blank" rel="noopener noreferrer"> P0 </a>）反驳称工程部门或许会是第一个撞上协调天花板的领域；Lakshmi Balasubramani（<a href="https://x.com/LakshmiBlsbrmni/status/2130093688470839355" target="_blank" rel="noopener noreferrer"> P1 </a>）则追问：AI 在工程领域的成功是否主要归功于工程师本身具备准确评估 AI 产出质量的能力，而金融与法务的协调机制是否相对静态？</li>
+</ul>
+
+<h4>4.4 社会伦理担忧与替代视角</h4>
+
+<ul>
+  <li><strong>反乌托邦焦虑</strong>：Jason（<a href="https://x.com/80jillion/status/2130372347932901663" target="_blank" rel="noopener noreferrer"> P0 </a>）直言文章听起来高度反乌托邦，仿佛在急切寻找消除人类价值、让模型按金钱与权力接管物理世界的新路径。</li>
+  <li><strong>框架重构与物理 AI 路径</strong>：Osman Baytaroğlu（<a href="https://x.com/osmanbaytaroglu/status/2129992532935217261" target="_blank" rel="noopener noreferrer"> P0 </a>）认为“人类协调”过于以 AI 为中心，主张换作“AI 的下一个前沿是人类能力”；Furnuwees（<a href="https://x.com/furnuwees/status/2130300629541097639" target="_blank" rel="noopener noreferrer"> P1 </a>）提出不同推演，认为人类不会主动协调，最终是少数创业者驱动的物理 AI 倒逼数字 AI 扩散。</li>
+  <li><strong>就业与现实冷思考</strong>：SeanGlan（<a href="https://x.com/gGL_sn1/status/2130338493327081860" target="_blank" rel="noopener noreferrer"> P0 </a>）担忧计算机专业应届生就业率是否还能止跌回升；另有部分读者拿 2013 年 IBM AI 项目失败作冷嘲（<a href="https://x.com/andscral/status/2130157380872892645" target="_blank" rel="noopener noreferrer"> P1 </a>）或讽刺“又一个拿来吵架的聊天机器人”（<a href="https://x.com/RoraEmpress/status/2130165690275606536" target="_blank" rel="noopener noreferrer"> P2 </a>）。</li>
+</ul>
+
+<hr>
+
+<h3 id="5-实操建议与共识提炼">5. 实操建议与共识提炼</h3>
+
+<ol>
+  <li><strong>部署企业 AI 须先打通“隐性知识 + 利益分配”</strong>：仅提供单点效率工具（类似“外部顾问”）难以撼动部门级产出，必须盘点跨部门权责边界（如销售与客户成功的续约归属）与未写入文档的部落知识。</li>
+  <li><strong>短期走“人类破局者 + Agent 团队”，中期演进到“自适应 Harness”</strong>：当前阶段由掌握决策权与激励调整权的人类负责人统筹 AI 团队落地更快；但面向 2027 年，围绕长周期记忆、跨系统接入和内部推进流打造的“AI FDE / 自适应 Harness”将成为重要产品机会。</li>
+  <li><strong>评估非编程领域扩散时，先看“验证门槛”</strong>：AI 在编程领域爆发不仅因个体可叠加，还因工程师可快速验收质量；推广到金融、法务、销售时，需同步建设可信的质量验收与升级上报（escalation）机制。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: human-coordination-is-the-next-model-capability-zh.md ｜ Anish Acharya（@illscience）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
