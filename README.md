@@ -4,13 +4,14 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（33 篇）
+## 已收录文章（34 篇）
 
-### 2026 年 12 月（11 篇）
+### 2026 年 12 月（12 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
 | 2026-12-08 | 设计师的色彩指南 | Isaac（@isaacdsign） | [打开 HTML](./2026/12/color-for-designers/color-for-designers-zh.html) |
+| 2026-12-08 | 如何精通智能体蜂群工程：构建者实战指南 | Avid（@Av1dlive） | [打开 HTML](./2026/12/how-to-master-swarm-engineering-builder-s-guide/how-to-master-swarm-engineering-builder-s-guide-zh.html) |
 | 2026-12-08 | 波动率调整跌幅：比较比特币熊市的更佳标尺 | Plan C（@TheRealPlanC） | [打开 HTML](./2026/12/the-volatility-adjusted-drop-a-better-way-to-compare-bitcoin-s-bear-markets/the-volatility-adjusted-drop-a-better-way-to-compare-bitcoin-s-bear-markets-zh.html) |
 | 2026-12-07 | 人类协调能力是下一个模型能力前沿 | Anish Acharya（@illscience） | [打开 HTML](./2026/12/human-coordination-is-the-next-model-capability/human-coordination-is-the-next-model-capability-zh.html) |
 | 2026-12-04 | Personal Agent 生态笔记：现状、产品、技术、商业化与风险 | Cloris 🌱 (@ClorisSignal) | [打开 HTML](./2026/12/personal-agent/personal-agent-zh.html) |
