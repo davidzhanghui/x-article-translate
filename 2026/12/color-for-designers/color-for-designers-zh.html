@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>写给设计师的色彩指南</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论" class="lvl-3">1.3 方法论</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#写给设计师的色彩指南" class="lvl-2">写给设计师的色彩指南</a>
+        <a href="#01-基础原则" class="lvl-2">01. 基础原则</a>
+        <a href="#02-构建色板" class="lvl-2">02. 构建色板</a>
+        <a href="#03-界面中的色彩" class="lvl-2">03. 界面中的色彩</a>
+        <a href="#04-对比度与无障碍设计" class="lvl-2">04. 对比度与无障碍设计</a>
+        <a href="#05-精细打磨的细节" class="lvl-2">05. 精细打磨的细节</a>
+        <a href="#速查清单-cheatsheet" class="lvl-2">速查清单（Cheatsheet）</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+        <a href="#3-原作者官方补充" class="lvl-3">3. 原作者官方补充</a>
+        <a href="#4-核心讨论主题归类" class="lvl-3">4. 核心讨论主题归类</a>
+        <a href="#5-实操建议与共识提炼" class="lvl-3">5. 实操建议与共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">写给设计师的色彩指南</h1>
+        <p class="doc-subtitle">这是一篇面向 UI/产品设计师与前端开发者的实战色彩速查手册：作者避开枯燥的色彩理论公式，用 5 个模块、13 组直观对比配图，提炼出一套让界面既专业克制又具备高可读性的色彩工程习惯。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            color-for-designers-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-08
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~17 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：Color for Designers</p>
+    <p><strong>作者</strong>：Isaac（<code>@isaacdsign</code>）</p>
+    <p><strong>发布时间</strong>：2026-12-08T18:50:03.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/isaacdsign/status/2130374365435060500</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./color-for-designers.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>这是一篇面向 UI/产品设计师与前端开发者的实战色彩速查手册：作者避开枯燥的色彩理论公式，用 5 个模块、13 组直观对比配图，提炼出一套让界面既专业克制又具备高可读性的色彩工程习惯。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>克制优先于炫技</strong>：绝大多数界面区域应使用低饱和度颜色与中性色（白、灰、近黑），只把高饱和度的亮色留给最需要用户注意的主按钮与关键交互点。</li>
+  <li><strong>体系化取代凭感觉选色</strong>：以「1 个主品牌色 + 大量中性色 + 60-30-10 比例」搭建骨架，提前为颜色构建 50–900 完整色阶，彻底杜绝临时随手挑色。</li>
+  <li><strong>颜色在界面中首先是语义与交互语言</strong>：按职责（如 <code>text-secondary</code>、<code>error</code>）而非外观命名颜色；将某一种交互色专用于可点击元素；完整覆盖默认、悬停、按下、聚焦、禁用五种状态；深色模式绝非简单的颜色反转。</li>
+  <li><strong>可访问性是硬底线</strong>：正文文本对比度至少满足 WCAG 标准的 <code>4.5:1</code>，且永远不要只靠颜色传递错误或数据差异（必须辅以图标、文案或标签）。</li>
+  <li><strong>质感藏在人眼感知细节里</strong>：不同色相在相同亮度数值下观感迥异，不能盲信参数而要相信肉眼；给中性灰和阴影混入微量品牌/背景色相，并在真实页面语境中评估配色，才能让界面自然融合。</li>
+</ol>
+
+<h3 id="1-3-方法论">1.3 方法论</h3>
+
+<p>整篇文章可串联为一条从“搭建色板”到“细节打磨”的五步色彩工作流：</p>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    S1[&quot;01 基础习惯&lt;br/&gt;降低大面积饱和度&lt;br/&gt;+ 灰度测试检验层级&quot;] --&gt; S2[&quot;02 构建色板&lt;br/&gt;1 品牌色 + 大量中性色&lt;br/&gt;60-30-10 + 50~900 色阶&quot;]
+    S2 --&gt; S3[&quot;03 界面语义&lt;br/&gt;按角色命名 Token&lt;br/&gt;专属可点击色 + 全交互状态&lt;br/&gt;+ 独立深色模式&quot;]
+    S3 --&gt; S4[&quot;04 对比与无障碍&lt;br/&gt;正文对比度 &gt;= 4.5:1&lt;br/&gt;不单靠颜色传递信息&quot;]
+    S4 --&gt; S5[&quot;05 质感微调&lt;br/&gt;按人眼校正明度&lt;br/&gt;灰度染色 + 阴影染色&lt;br/&gt;实景语境验收&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>维度</th><th>常见误区</th><th>推荐做法</th></tr></thead>
+<tbody>
+  <tr><td><strong>饱和度与层级</strong></td><td>整屏铺满高饱和亮色，靠颜色区分主次</td><td>大面积低饱和/中性色，亮色仅给主操作；转灰度图检验对比度</td></tr>
+  <tr><td><strong>色板结构</strong></td><td>随手新建颜色，配色扁平或杂乱</td><td>1 个品牌色 + 大量中性色；遵循 60/30/10 分配；预生成 50–900 色阶</td></tr>
+  <tr><td><strong>命名与交互</strong></td><td>命名为 <code>grey-500</code> / <code>red</code>；装饰元素乱用交互蓝</td><td>语义化命名（<code>text-secondary</code> / <code>error</code>）；可点击色专色专用；覆盖 5 种交互态</td></tr>
+  <tr><td><strong>深色模式</strong></td><td>直接把浅色稿反色，用纯黑 <code>#000</code> 配高饱和亮色</td><td>用深灰做底色、稍浅的灰色表面拉出层次，并降低亮色饱和度</td></tr>
+  <tr><td><strong>对比与无障碍</strong></td><td>仅在 Figma 里看浅灰字觉得“高级”，只用红框报错</td><td>正文对比度 ≥ 4.5:1（借助插件检测）；错误态和图表必须叠加图标或文字标签</td></tr>
+  <tr><td><strong>高级视觉微调</strong></td><td>纯中性灰、纯黑 25% 透明阴影、孤立看色块</td><td>给灰色和阴影注入微量品牌/环境色相；以人眼而非亮度数值校准色阶；放进实景评估</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>最快落地的一招（灰度测试）</strong>：把设计稿一键去色，如果按钮、标题和正文糊成一片灰，说明层级过度依赖色相而非明度对比，必须先修对比度再谈配色。</li>
+  <li><strong>最省时的色阶技巧</strong>：在 Figma 中把主色图层叠在纯黑底框上，按 20% 步长（80%、60%、40%……）递减透明度吸色，就能快速得到观感一致的暗部色阶。</li>
+  <li><strong>消除“生硬感/AI 味”的秘诀</strong>：避免纯黑阴影与死板的纯中性灰。给暖色品牌配暖灰、冷色品牌配冷灰，并让阴影带上一点背景色相，界面会立刻变得像真实世界一样自然通透。</li>
+  <li><strong>警惕“色块陷阱”</strong>：同一个颜色在白底、黑底或相邻补色旁看起来完全不同，绝不能只盯着调色盘里的独立小方块拍板，必须在真实组件与页面布局中最终定稿。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="写给设计师的色彩指南">写给设计师的色彩指南</h2>
+
+<p>我上一篇文章写的是排版（typography）。这一篇来聊聊色彩：关于如何选择色彩、使用色彩，以及把那些微妙细节做到位，我所积累的一些心得。</p>
+
+<h2 id="01-基础原则">01. 基础原则</h2>
+
+<p>养成两个简单的习惯，就能避开一大半色彩问题。</p>
+
+<p><strong>让绝大多数颜色保持克制（降低饱和度）</strong></p>
+
+<p>鲜艳明亮的颜色放在小色块里很好看，但如果铺满整个屏幕，眼睛很快就会觉得疲劳。我倾向于让色板中的大部分颜色保持柔和克制，只把更鲜亮的颜色留给真正需要吸引注意力的地方，比如主操作按钮。</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+</figure>
+
+<p><strong>做一次灰度测试</strong></p>
+
+<p>把你的设计稿转成黑白，看看你是否依然能一眼分辨出重点所在。如果所有元素都糊成了同一种灰，说明你过度依赖颜色本身，而明度对比做得远远不够。</p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+</figure>
+
+<h2 id="02-构建色板">02. 构建色板</h2>
+
+<p>一套好色板绝不只是把好看的色块凑在一起。每一种颜色的出现，都应该有它的理由。</p>
+
+<p><strong>一个品牌色，配大量中性色</strong></p>
+
+<p>挑选一种让用户一看到就能联想到你品牌的颜色，然后围绕中性色（白色、灰色以及接近黑色的深灰）去搭建其余所有部分。去观察几乎任何一款设计精良的界面，你都会发现它实际用到的彩色其实少得惊人。</p>
+
+<p><strong>使用 60-30-10 比例法则</strong></p>
+
+<p>大致分配 60% 给主导色（通常是中性色）、30% 给次级色、10% 给强调色。当你觉得一个设计显得太平淡，或者稍微有点杂乱时，从这个比例入手调整准没错。</p>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+</figure>
+
+<p><strong>建立色阶，而不是临时发明新颜色</strong></p>
+
+<p>以你的主色为基准，从极浅到极深做出 10 个梯度（业界通常按 50、100、200 一直命名到 900）。下次你需要一个更浅的蓝色做背景，或者一个更深的蓝色做悬停态（hover）时，直接从色阶里挑一档，而不要凭空再造一个新颜色。</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+</figure>
+
+<p><strong>小技巧：</strong> 把两个画框叠放在一起。底下的画框设为纯黑，上面的画框设为你的主色。然后以 20% 为步长依次降低上层画框的不透明度（80%、60%、40% 等），再用吸管工具取色，就能轻松获得协调一致的深浅色阶。</p>
+
+<h2 id="03-界面中的色彩">03. 界面中的色彩</h2>
+
+<p>在界面设计中，色彩的作用远不止让画面好看。它还能帮助用户理解当前发生了什么，以及哪里可以进行交互。</p>
+
+<p><strong>按职责命名颜色</strong></p>
+
+<p>把颜色命名为 <code>&quot;text-secondary&quot;</code> 或 <code>&quot;error&quot;</code>，而不是 <code>&quot;grey-500&quot;</code> 或 <code>&quot;red&quot;</code>。听起来像个不起眼的小细节，但它会让深色模式适配、品牌换肤（rebrand）以及研发交接（handoff）轻松得多。把红色留给错误提示，把绿色留给成功状态，不要把它们拿去做无关紧要的装饰。</p>
+
+<p><strong>用同一种颜色标识所有可点击元素</strong></p>
+
+<p>如果你用蓝色来告诉用户“这里可以点击”，那就始终如一地坚持下去。不要把同一种蓝色顺手拿去涂装饰性标题或随机图标。保持这种界限清晰，会让界面变得好懂得多。</p>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
+</figure>
+
+<p><strong>为每一种交互状态做好设计</strong></p>
+
+<p>按钮和输入框不能只有一种外观，它们需要覆盖：默认（default）、悬停（hover）、按下（pressed）、聚焦（focused）和禁用（disabled）。通常来说，这只需要在你的色阶里往浅或往深挪动一档就能搞定。</p>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
+</figure>
+
+<p><strong>深色模式不只是把颜色反过来</strong></p>
+
+<p>深色模式并不是把浅色设计稿直接反色。应该使用深灰而不是纯黑作为底色，用稍微浅一点的灰阶表面来拉出层级纵深，同时把那些最鲜艳的强调色换成饱和度更低的版本。</p>
+
+<h2 id="04-对比度与无障碍设计">04. 对比度与无障碍设计</h2>
+
+<p><strong>检查你的对比度</strong></p>
+
+<p>对比度衡量的是文字与背景之间的区分程度。白底上的浅灰字在 Figma 里看起来确实清爽，但等你走到户外打开手机，几乎根本看不清。对于正文文本，目标对比度至少要达到 <code>4.5:1</code>。市面上有不少专门检测这一点的插件可以用。</p>
+
+<figure>
+  <img src="./images/figure-07.jpg" alt="Figure 7" loading="lazy">
+</figure>
+
+<p><strong>永远不要只靠颜色传递信息</strong></p>
+
+<p>仅仅加一圈红色边框，往往不足以清晰传达错误状态。有些人可能会忽略它，还有些人可能根本无法分辨这种颜色差异。加上一个图标或一小段提示文案，就能一目了然。图表同样如此：直接给数据加上清晰标签，不要指望读者光靠看颜色就能读懂一切。</p>
+
+<figure>
+  <img src="./images/figure-08.jpg" alt="Figure 8" loading="lazy">
+</figure>
+
+<h2 id="05-精细打磨的细节">05. 精细打磨的细节</h2>
+
+<p>以下是我学到的几个小细节，它们带来的质感提升往往远超你的预期。</p>
+
+<p><strong>有些颜色看起来比数值上更亮</strong></p>
+
+<p>把黄色和蓝色设成完全相同的明度（lightness）数值，它们在视觉上依然相差甚远。黄色往往显得更明亮，而蓝色则显得暗得多。人眼对不同色相的感知并不是均等的。所以你在搭建色阶时，别盲信参数数值，要相信你的眼睛。</p>
+
+<figure>
+  <img src="./images/figure-09.jpg" alt="Figure 9" loading="lazy">
+</figure>
+
+<p><strong>给你的灰色注入一点色调</strong></p>
+
+<p>纯中性灰放在强势的品牌色旁边，有时会显得格格不入。试着往中性色里掺入一丁点你的品牌色相：暖色系品牌配暖灰很舒服，冷色系色板则配冷灰更协调。改动极其微妙，却能让整个界面瞬间浑然一体。</p>
+
+<figure>
+  <img src="./images/figure-10.jpg" alt="Figure 10" loading="lazy">
+</figure>
+
+<p><strong>把颜色放进实际场景里判断</strong></p>
+
+<p>同一个灰色方块，放在黑底上会比放在白底上显得更浅；橙色紧挨着蓝色时，看起来也和挨着黄色时截然不同。环境上下文会改变我们对颜色的感知。因此永远不要把颜色当作调色盘里孤零零的色块来评判，一定要把它放进真实设计中，结合周围其他颜色一起观察。</p>
+
+<figure>
+  <img src="./images/figure-11.jpg" alt="Figure 11" loading="lazy">
+</figure>
+
+<p><strong>给阴影也带点颜色</strong></p>
+
+<p>现实世界里的阴影从来不是纯黑的，它们会吸收周围环境的色彩，界面设计同样可以借鉴这一原理。举个例子，在蓝色背景上，带有一点蓝调的阴影通常比 25% 不透明度的纯黑阴影看起来自然得多。</p>
+
+<figure>
+  <img src="./images/figure-12.jpg" alt="Figure 12" loading="lazy">
+</figure>
+
+<h2 id="速查清单-cheatsheet">速查清单（Cheatsheet）</h2>
+
+<p><strong>如果别的都忘了，请记住这几条：</strong></p>
+
+<ul>
+  <li>一个品牌色，搭配大量中性色</li>
+  <li>60% 主导色、30% 次级色、10% 强调色</li>
+  <li>建立色阶，不要随手发明新深浅</li>
+  <li>按颜色的职责命名，而不是按它的外观命名</li>
+  <li>所有可点击元素统一使用一种专属颜色</li>
+  <li>凡是给人阅读的内容，务必检查对比度</li>
+  <li>永远不要单靠颜色传递信息</li>
+  <li>在实际设计语境中评判颜色，而不是孤立地看色块</li>
+</ul>
+
+<figure>
+  <img src="./images/figure-13.jpg" alt="Figure 13" loading="lazy">
+</figure>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/isaacdsign/status/2130374365435060500</li>
+  <li><strong>作者</strong>：Isaac（<code>@isaacdsign</code>）</li>
+  <li><strong>采样视图与去重条数</strong>：<code>relevance</code> 视图采集 18 条（总回复数低于 20 条阈值，自动跳过 <code>recency</code> 二次加载），去重后共 <strong>18 条</strong>有效公开评论（未触达 100 条上限）。</li>
+  <li><strong>评论时间跨度（UTC）</strong>：<code>2026-12-08T21:46:11.000Z</code> 至 <code>2026-12-09T15:09:28.000Z</code>（约 17.4 小时）。</li>
+  <li><strong>过滤说明</strong>：已自动排除广告与底部低质量折叠区；本次样本中疑似引流广告为 0 条。</li>
+</ul>
+
+<hr>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<p><strong>一句话核心结论</strong>：评论区呈现一边倒的正向认可与高收藏意愿——超过 60% 的互动直接表现为召唤 AI Bot 将文章转成 Prompt、Agent Skill、PDF 或 HTML 存档复用，同时读者敏锐指出文中这套克制、带倾向性的色彩法则正是破解“千篇一律 AI 味配色”的关键解药。</p>
+
+<p>按脚本预分类规则统计（共 18 条）：</p>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>评论分类</th><th>数量</th><th>占比</th><th>说明</th></tr></thead>
+<tbody>
+  <tr><td>AI Bot / 工具召唤指令</td><td>11</td><td>61.1%</td><td><code>@bot</code> 7 条、<code>@grok</code> 3 条、<code>@threadreaderapp</code> 1 条（含 1 条向 <code>@grok</code> 提出的设计原则追问）</td></tr>
+  <tr><td>实质人类讨论 / 反馈</td><td>6</td><td>33.3%</td><td>含对配色去 AI 味的共鸣、图文转 Claude Prompt 工作流诉求及明确正面评价</td></tr>
+  <tr><td>简短感谢 / 打卡</td><td>1</td><td>5.6%</td><td>极简致谢</td></tr>
+  <tr><td>原作者官方回复</td><td>0</td><td>0.0%</td><td>截至采集时作者尚未下场回复</td></tr>
+  <tr><td>疑似引流广告（已剔除）</td><td>0</td><td>0.0%</td><td>样本内无明显垃圾推广</td></tr>
+</tbody>
+</table>
+</div>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    Total[&quot;有效采样评论 18 条&quot;] --&gt; Bot[&quot;AI Bot / 工具召唤 11 条 (61.1%)&quot;]
+    Total --&gt; Human[&quot;实质人类反馈 6 条 (33.3%)&quot;]
+    Total --&gt; Short[&quot;简短致谢 1 条 (5.6%)&quot;]
+    Total --&gt; Author[&quot;原作者回复 0 条 (0%)&quot;]
+    Total --&gt; Spam[&quot;引流广告 0 条 (0%)&quot;]
+
+    Bot --&gt; B1[&quot;@bot 保存/转 Skill/转 HTML (7)&quot;]
+    Bot --&gt; B2[&quot;@grok 转 PDF/配色追问 (3)&quot;]
+    Bot --&gt; B3[&quot;@threadreaderapp 整理 (1)&quot;]
+
+    Human --&gt; H1[&quot;去 AI 味配色共鸣 (1)&quot;]
+    Human --&gt; H2[&quot;转 Claude Prompt 工作流 (1)&quot;]
+    Human --&gt; H3[&quot;整体赞誉与致谢 (4)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<hr>
+
+<h3 id="3-原作者官方补充">3. 原作者官方补充</h3>
+
+<p>截至采集时间（<code>2026-12-09T15:09:28.000Z</code>），原作者 Isaac（<code>@isaacdsign</code>）尚未在评论区发布额外补充、勘误或外链回复。不过他在推文引言中明确标注本文是其爆款排版指南之后的系列第二篇（<em>“My typography article did way better than I expected, so here's part two: Colors”</em>）。</p>
+
+<hr>
+
+<h3 id="4-核心讨论主题归类">4. 核心讨论主题归类</h3>
+
+<h4>4.1 痛点共鸣：这套配色法则直击“AI 生成界面色彩廉价感”</h4>
+
+<ul>
+  <li>评论区曝光最高（1.3 万浏览、2 赞）的讨论来自 Emin Vojnikovic（<code>@eminvkc</code>，<a href="https://x.com/eminvkc/status/2130418687878320600" target="_blank" rel="noopener noreferrer">原评链接</a>）：他称赞这是一篇极佳的色彩文章，并精准点出核心价值——文中讲透了<strong>如何让配色看起来不像大多数 AI 输出那样生硬违和</strong>（<em>“Great article about colors and how they dont look like most AI outputs produce them :)”</em>）。</li>
+  <li>这反映出当下开发者与设计师的普遍痛点：大模型生成的 UI 往往滥用高饱和度色块、纯黑阴影与缺乏语义约束的配色，而作者强调的“降低饱和度、60-30-10、给灰度和阴影染色、按角色命名”恰好是消除“AI 味”的实操配方。</li>
+</ul>
+
+<h4>4.2 工作流演进：读者迫切想把视觉设计指南封装进 Claude / Agent Skill</h4>
+
+<ul>
+  <li>评论区最显著的行为特征是大量读者试图将这篇结构化图文教程直接“工程化”为 AI 编码助手的上下文规范：</li>
+  <li>Sinan Akdag（<code>@S_AAK10</code>，<a href="https://x.com/S_AAK10/status/2130649240414404632" target="_blank" rel="noopener noreferrer">原评链接</a>）明确要求工具<strong>同时读取文字与全部示例配图，提炼出一套可以直接发给 Claude 的填充规范与 Prompt</strong>（<em>“read it, and take the images and make a fill and a prompt i can send to claude after”</em>）。</li>
+  <li><code>@tavaresbrn</code> 在 Bot 指令中用葡萄牙语提出<strong>能否将这篇文章直接改造成一个可复用的 Agent Skill</strong>（<em>“pode transformar esse artigo numa skill?”</em>）。</li>
+  <li>这说明高质量设计文章的受众正在从传统 UI 设计师扩散至“用 AI 写前端的独立开发者 / Vibe Coders”，他们希望把色彩规则沉淀为系统提示词或 Skill。</li>
+</ul>
+
+<h4>4.3 原则辨析：双色极简法则与 60-30-10 比例的疑问</h4>
+
+<ul>
+  <li>在 <code>@grok</code> 交互中，<code>@lattemapai</code> 提出了一个常见的配色认知冲突：<em>“难道不是常说一个界面应该只用两种颜色吗？（but isnt said that we should only use two colors?）”</em></li>
+  <li>结合原文来看，这其实是把“品牌强调色数量”与“界面色阶层次”混淆了：作者建议<strong>只选 1 个核心品牌色</strong>，再配合大量中性色（白、灰、近黑）构成 60% 主导中性背景 + 30% 次级表面/文字 + 10% 强调色的比例，两者在“克制用色”的底层精神上其实完全一致。</li>
+</ul>
+
+<h4>4.4 高收藏与多格式离线归档诉求</h4>
+
+<ul>
+  <li>除上述 Prompt/Skill 需求外，大量读者通过工具请求离线保存与格式转换，例如 <code>@caiqueoliveira</code> 请求导出 PDF，<code>@chartifacts</code> 请求转为 HTML 文件，<code>@andre_arag</code> 请求保存原文与出处，另有用户召唤 <code>@threadreaderapp</code>。</li>
+  <li>在纯人工评价方面，J.J.（<code>@robi_wankenobi</code>，<a href="https://x.com/robi_wankenobi/status/2130681240080793939" target="_blank" rel="noopener noreferrer">原评链接</a>）、Lemo Ayodeji（<code>@damilarelemo</code>，<a href="https://x.com/damilarelemo/status/2130658353835602258" target="_blank" rel="noopener noreferrer">原评链接</a>）、Hữu Phong（<code>@huuwxphong</code>，<a href="https://x.com/huuwxphong/status/2130638546730094750" target="_blank" rel="noopener noreferrer">原评链接</a>）、Logan Yang（<code>@LoganKYang</code>，<a href="https://x.com/LoganKYang/status/2130612415117299940" target="_blank" rel="noopener noreferrer">原评链接</a>）与 <code>@steoldman</code>（<a href="https://x.com/steoldman/status/2130617201149542524" target="_blank" rel="noopener noreferrer">原评链接</a>）均给予了干脆利落的好评与致谢，印证了本文篇幅精炼、图文对照直观的高实用性。</li>
+</ul>
+
+<hr>
+
+<h3 id="5-实操建议与共识提炼">5. 实操建议与共识提炼</h3>
+
+<ol>
+  <li><strong>将其沉淀为 AI 前端开发的“反 AI 味”色彩约束清单</strong>：若你使用 Claude / Cursor 生成前端页面，建议直接把本文的 Cheatsheet（如禁止纯黑 <code>#000</code> 与纯灰、中性色混入微量品牌色相、彩色柔和阴影、4.5:1 对比度底线、语义化 Token 命名）写入 <code>AGENTS.md</code> 或设计规范 Skill 中，可显著提升生成界面的质感。</li>
+  <li><strong>厘清“少用色”与“多层次”的关系</strong>：回答“不是只用两种色吗”的关键在于——<strong>品牌色相克制在 1 种，但中性色与色阶需要完整的明度梯度（50–900）</strong>，既保证视觉克制，又能支撑默认/悬停/按下/聚焦/禁用等全部交互状态。</li>
+  <li><strong>图文并重地学习与校验</strong>：正如读者强调要“连图一起看”，色彩感知高度依赖上下文（同时对比效应），落地任何配色方案前务必放进真实页面、并做一次灰度测试与对比度插件检测。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: color-for-designers-zh.md ｜ Isaac（@isaacdsign）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
