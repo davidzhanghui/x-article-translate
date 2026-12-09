@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>为 Agent Harness 松绑：避免束缚前沿模型的常见反模式</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-反模式诊断与松绑对照" class="lvl-3">1.3 方法论：反模式诊断与松绑对照</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#为-agent-harness-松绑" class="lvl-2">为 Agent Harness 松绑</a>
+        <a href="#一-修补-claude-已不再存在的短板" class="lvl-2">一、修补 Claude 已不再存在的短板</a>
+        <a href="#校验仪式-verification-rituals" class="lvl-3">校验仪式（Verification rituals）</a>
+        <a href="#冗余的评审步骤-redundant-review-steps" class="lvl-3">冗余的评审步骤（Redundant review steps）</a>
+        <a href="#推理脚手架-reasoning-scaffolds" class="lvl-3">推理脚手架（Reasoning scaffolds）</a>
+        <a href="#二-替-claude-规定解决问题的方式" class="lvl-2">二、替 Claude 规定解决问题的方式</a>
+        <a href="#僵化的流程指导-fixed-process-guidance" class="lvl-3">僵化的流程指导（Fixed process guidance）</a>
+        <a href="#狭隘的专用工具-narrow-tools" class="lvl-3">狭隘的专用工具（Narrow tools）</a>
+        <a href="#配置失当的子智能体-mis-calibrated-sub-agents" class="lvl-3">配置失当的子智能体（Mis-calibrated sub-agents）</a>
+        <a href="#三-隐藏或扭曲资源信号" class="lvl-2">三、隐藏或扭曲资源信号</a>
+        <a href="#过小的-token-预算-undersized-token-budgets" class="lvl-3">过小的 Token 预算（Undersized token budgets）</a>
+        <a href="#缺乏时间感知-no-sense-of-time" class="lvl-3">缺乏时间感知（No sense of time）</a>
+        <a href="#语气强化词-boosters" class="lvl-3">语气强化词（Boosters）</a>
+        <a href="#四-如何恰当地增减结构" class="lvl-2">四、如何恰当地增减结构</a>
+        <a href="#总体指导原则" class="lvl-3">总体指导原则</a>
+        <a href="#将本指南付诸实践" class="lvl-3">将本指南付诸实践</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+        <a href="#3-原作者官方补充" class="lvl-3">3. 原作者官方补充</a>
+        <a href="#4-核心讨论主题归类" class="lvl-3">4. 核心讨论主题归类</a>
+        <a href="#5-实操建议与共识提炼" class="lvl-3">5. 实操建议与共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">为 Agent Harness 松绑：避免束缚前沿模型的常见反模式</h1>
+        <p class="doc-subtitle">这篇 Anthropic 官方工程博客系统梳理了随着 Claude 演进至 5 代（Opus 5 / 5.5、Fable 5.2）后，那些曾经用于修补早期模型短板的 Agent Harness（智能体运行框架）设计如何演变为拖累性能、推高成本的“反模式”，并正式开源了内置于 claude-api skill 的自动化审计命令（prompt-audit 与 harness-audit），帮助开发者为</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            unhobbling-agent-harnesses-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-08
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~49 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：Unhobbling agent harnesses</p>
+    <p><strong>作者</strong>：ClaudeDevs（<code>@ClaudeDevs</code>）</p>
+    <p><strong>发布时间</strong>：2026-12-08T19:04:11Z</p>
+    <p><strong>原文链接</strong>：https://x.com/claudedevs/status/2130377920824877172</p>
+    <p><strong>官方博客</strong>：https://claude.dev/blog/unhobbling-agent-harnesses/</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./unhobbling-agent-harnesses.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.png" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>这篇 Anthropic 官方工程博客系统梳理了随着 Claude 演进至 5 代（Opus 5 / 5.5、Fable 5.2）后，那些曾经用于修补早期模型短板的 <strong>Agent Harness（智能体运行框架）设计如何演变为拖累性能、推高成本的“反模式”</strong>，并正式开源了内置于 <code>claude-api</code> skill 的自动化审计命令（<code>prompt-audit</code> 与 <code>harness-audit</code>），帮助开发者为前沿模型“松绑”。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>Harness 存在随模型演进左移的“金发姑娘区间（Goldilocks Zone）”</strong>：Harness 工程必须在“增加结构化约束”与“别挡 Claude 的路（getting out of Claude's way）”之间动态平衡。模型越强，最优性能对应的结构约束越少——昨天恰到好处的护栏，今天可能正是束缚手脚的枷锁。</li>
+  <li><strong>三大类、九种典型 Harness 反模式</strong>： - <strong>修补已不存在的模型短板</strong>：重复校验仪式（Verification rituals，+23% 成本）、冗余的中间评审步骤（Redundant review steps，+89% 成本）、显式推理脚手架（Reasoning scaffolds，如 <code>&lt;brainstorm&gt;</code> 或 <code>think</code> 工具，在 Opus 5.5 上甚至可能触发拒答）。 - <strong>越俎代庖替模型规定解法</strong>：僵化的固定流程指令（Fixed process guidance）、能力受限的窄工具（Narrow tools）、配置失当的强制子智能体委派（Mis-calibrated sub-agents，+55% 成本）。 - <strong>隐藏或扭曲资源信号</strong>：过小的 Token 预算（导致 6k 预算下后半程工单解决率从 100% 暴跌至 41%）、缺失时间感知（No sense of time）、滥用情绪化强化词（Boosters 如 <code>IMPORTANT</code>/<code>MUST</code>/<code>CRITICAL</code>，+11% 成本）。</li>
+  <li><strong>从“教怎么做”转向“给目标、给通用工具、给真实信号”</strong>：Claude Code 针对 5 代模型砍掉了超 80% 的系统提示词且评测无损；在费马大定理（FLT）形式化证明中，用通用的 Git + SQL 数据库取代专用编排平台后，1,000 个智能体自主建表协作，完成更快且输出 Token 降至原来的三分之一。</li>
+  <li><strong>用自动化审计 + 基准对比持续校准</strong>：通过 <code>/doctor prompt-audit</code>、<code>/claude-api prompt-audit</code> 与 <code>/claude-api harness-audit</code> 可一键扫描反模式；在官方客服工单测试集上，审计重构平均降低约 <strong>23%</strong> 单票成本，同时准确率微升 <strong>0.8 个百分点</strong>（99.1% → 99.9%）。</li>
+</ol>
+
+<h3 id="1-3-方法论-反模式诊断与松绑对照">1.3 方法论：反模式诊断与松绑对照</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart TD
+    A[&quot;现有 Agent Harness / CLAUDE.md&quot;] --&gt; B{&quot;识别三类常见反模式&quot;}
+    B --&gt; C[&quot;一、修补已消失的短板&lt;br/&gt;复查仪式 / 中间评审 / 推理脚手架&quot;]
+    B --&gt; D[&quot;二、替模型规定解法&lt;br/&gt;僵化步骤 / 窄工具 / 强制子智能体&quot;]
+    B --&gt; E[&quot;三、隐藏或扭曲资源信号&lt;br/&gt;过小 Token 预算 / 无时钟 / 强化词&quot;]
+    C --&gt; F[&quot;松绑重构策略&lt;br/&gt;终态验收 + 原生思考 + effort 参数&quot;]
+    D --&gt; G[&quot;松绑重构策略&lt;br/&gt;声明目标 + Shell/SQL 通用工具 + 按需委派&quot;]
+    E --&gt; H[&quot;松绑重构策略&lt;br/&gt;暴露真实时钟与合理预算 + 兜底硬限制&quot;]
+    F &amp; G &amp; H --&gt; I[&quot;运行 /doctor prompt-audit&lt;br/&gt;或 /claude-api harness-audit&quot;]
+    I --&gt; J[&quot;在自有 Evals 上对比&lt;br/&gt;改动前后的得分与成本&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>反模式类型</th><th>典型做法</th><th>客服基准实测影响</th><th>推荐替代方案</th></tr></thead>
+<tbody>
+  <tr><td><strong>校验仪式</strong></td><td>提示词要求“退款/升级后必须再查一次订单”</td><td>成本 <strong>+23%</strong>（1.59¢ → 1.95¢），准确率无提升</td><td>依赖模型原生自检，仅做终态验收</td></tr>
+  <tr><td><strong>冗余中间评审</strong></td><td>用评审模型检查每一次工具调用</td><td>成本 <strong>+89%</strong>（1.81¢ → 3.42¢），准确率无提升</td><td>移至任务完成后的单次验收（如 <code>/goal</code>）</td></tr>
+  <tr><td><strong>推理脚手架</strong></td><td><code>&lt;brainstorm&gt;</code> 标签或专用 <code>think</code> 工具</td><td>冗余开销；Opus 5.5 下甚至可能<strong>触发拒答</strong></td><td>使用原生交错思考（Interleaved thinking）</td></tr>
+  <tr><td><strong>强制子智能体</strong></td><td>强制把查资料委派给固定专家子智能体</td><td>成本 <strong>+55%</strong>（1.63¢ → 2.52¢），主从重复查询</td><td>改为“可选提供”，优先单 Agent + Skills</td></tr>
+  <tr><td><strong>过小 Token 预算</strong></td><td>12 张工单仅给 6k Token 倒计时</td><td>后半程工单解决率 <strong>-59%p</strong>（100% → 41%）</td><td>匹配任务与思考开销的合理预算（如 40k）</td></tr>
+  <tr><td><strong>情绪强化词</strong></td><td>提示词加 <code>IMPORTANT</code>/<code>MUST</code> 或“格外小心”</td><td>成本 <strong>+11%</strong>（1.59¢ → 1.77¢），触发多余查账</td><td>改用官方 <code>effort</code> 参数精准控力</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>每次升级前沿模型，都应做一次“提示词大扫除”</strong>：不要只往 <code>CLAUDE.md</code> 和系统提示词里做加法。为旧模型写的防御性补丁，往往会成为新模型的性能瓶颈与 Token 黑洞。</li>
+  <li><strong>保留“为什么”而非“必须怎么做”</strong>：如果某条规则仍然必要，写清它的适用前提与背后原因（例如匹配代码库注释风格），而不是一刀切硬规则（例如禁止写注释）。</li>
+  <li><strong>无人值守任务必须内置“环境问题上报工具”</strong>：让模型能在遇到缺文件、凭证失效或静默工具报错时主动记录故障，这些日志往往能暴露出你意想不到的 Harness 盲区。</li>
+  <li><strong>一切以自身 Evals 为准</strong>：官方明确提醒文中的 23% 降本数据来自人工植入反模式的“玩具基准”，仅作示意；在安全合规、特定领域验收等强约束场景，务必前后跑分验证，切忌一刀切删光必要护栏。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="为-agent-harness-松绑">为 Agent Harness 松绑</h2>
+
+<blockquote>
+  <p><strong>X 原帖导语</strong>：我们的新博客文章探讨了可能限制 Claude 性能的常见 Agent Harness 反模式。我们还分享了一个 Skill，帮助你定位并修复这些问题。</p>
+</blockquote>
+
+<p>需要避免的常见反模式。</p>
+
+<p>Agent Harness（智能体运行框架）需要在<strong>增加结构化约束（adding structure）</strong>与<strong>别挡 Claude 的路（getting out of Claude’s way）</strong>之间取得平衡。</p>
+
+<p>Harness 工程通常涉及<em>增加结构化约束</em>——例如编写指令性规范（prescriptive instructions），用以修补模型局限或修复已观测到的智能体故障。然而，随着 Claude 能力不断增强，同样重要的是通过移除不再有帮助的结构，来<em>给 Claude 让路</em>（图 1）。</p>
+
+<p>本文梳理了多种会束缚前沿模型的 Harness 反模式。同时，我们还在 <a href="https://github.com/anthropics/skills/tree/main/skills/claude-api" target="_blank" rel="noopener noreferrer">claude-api skill</a> 中分享了两个命令——<a href="https://claude.dev/blog/unhobbling-agent-harnesses/#applying-this-guidance" target="_blank" rel="noopener noreferrer"> P0  与  P1 </a>——帮助你发现并修复这些问题。</p>
+
+<figure>
+  <img src="./images/figure-01.png" alt="A conceptual plot of performance against harness structure. A newer model’s curve peaks higher and at less structure than an earlier model’s, so the harness that was just right for the earlier model now over-constrains the newer one." loading="lazy">
+  <figcaption>图 1（FIG 1）——Harness 结构约束的“金发姑娘（恰到好处）”区间会随模型迭代而变化。概念曲线显示：与早期模型相比，新一代模型的性能峰值更高，且达到峰值所需的结构约束更少；因此，对早期模型而言恰到好处的 Harness，如今反而会过度束缚新模型。</figcaption>
+</figure>
+
+<h2 id="一-修补-claude-已不再存在的短板">一、修补 Claude 已不再存在的短板</h2>
+
+<p>Claude 在自查工作质量与处理长程任务（longer-horizon tasks）方面已大幅进步，这使得昔日的最佳实践变成了如今的反模式。以下这些“补丁”如今往往只会推高成本，却带不来任何性能提升。</p>
+
+<h3 id="校验仪式-verification-rituals">校验仪式（Verification rituals）</h3>
+
+<p>早期的 Claude 模型<a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents" target="_blank" rel="noopener noreferrer">常常在未做检查的情况下就宣称任务已完成</a>。为了解决这个问题，各种 Harness 纷纷加入了指令性结构，例如反复叮嘱模型“再检查一遍你的工作（double-check your work）”。</p>
+
+<p>从 Opus 5 发布开始，更先进的模型已经会在无人要求的情况下自主核查工作结果。如今，我们在官方文档中明确建议<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5#task-scope-and-over-verification" target="_blank" rel="noopener noreferrer">移除这类校验仪式指令</a>。</p>
+
+<p>为了演示其负面影响，我们在一个轻量级客服工单基准测试（toy support-desk benchmark）中引入了校验仪式。当我们向提示词中注入一条要求 Claude Opus 5.5 在每次退款或工单升级后再次查询订单的仪式性规则时，由于触发了不必要的重复查询，平均成本上升了约 <strong>23%</strong>，而任务表现没有任何提升（图 2）。</p>
+
+<figure>
+  <img src="./images/figure-02.png" alt="An agent loop in which a double-check line in the prompt adds a repeat order lookup. A bar chart shows cost per ticket rising 23%, from 1.59¢ without the ritual to 1.95¢ with it." loading="lazy">
+  <figcaption>图 2（FIG 2）——在客服工单基准测试中，一条要求智能体在退款或升级后重新查询订单的校验仪式，使全部 44 张工单的平均单票成本上升了约 23%（从无仪式时的 1.59 美分升至 1.95 美分）。</figcaption>
+</figure>
+
+<h3 id="冗余的评审步骤-redundant-review-steps">冗余的评审步骤（Redundant review steps）</h3>
+
+<p>早期的 Claude 模型在长程任务上可靠性较低。过去可通过 Harness 增加结构来缓解这一问题，例如要求 Claude 对<em>中间</em>动作或阶段性产出进行评审，以引导下一步决策。例如，在基于 Claude Opus 4.5 构建游戏制作器时，<a href="https://www.anthropic.com/engineering/harness-design-long-running-apps" target="_blank" rel="noopener noreferrer">我们曾引入一个评估智能体（evaluator agent）</a>，在每一个构建阶段结束后测试应用。</p>
+
+<p>到了 Claude Opus 4.6，我们将该评估器从各个中间构建阶段撤出，改为仅在最终应用完成时执行一次完工验收。如今，你可以直接使用 Harness 内置能力——例如 Claude Code 中的 <a href="https://code.claude.com/docs/en/goal" target="_blank" rel="noopener noreferrer"> P0 </a> 以及 Claude Managed Agents（beta）中的<a href="https://platform.claude.com/docs/en/managed-agents/workflow-runs" target="_blank" rel="noopener noreferrer">动态工作流（dynamic workflows）</a>——来执行这类最终完工检查。</p>
+
+<p>在我们的客服工单基准测试中，引入一个对每次工具调用都进行核查的评审模型（reviewer），导致单票成本飙升约 <strong>89%</strong>，但准确率毫无改善（图 3）。</p>
+
+<figure>
+  <img src="./images/figure-03.png" alt="An agent loop in which a reviewer model checks every tool call before it reaches the tools. A bar chart shows cost per ticket rising 89%, from 1.81¢ without the reviewer to 3.42¢ with it." loading="lazy">
+  <figcaption>图 3（FIG 3）——在我们的客服工单基准测试中，让评审模型在工具执行前核查每一次工具调用，使平均单票成本较基线 Harness 上升了约 89%（从 1.81 美分升至 3.42 美分）。</figcaption>
+</figure>
+
+<h3 id="推理脚手架-reasoning-scaffolds">推理脚手架（Reasoning scaffolds）</h3>
+
+<p>在内置思考能力（built-in thinking）出现之前，Claude 只能在可见输出中进行推理。因此，Harness 会添加结构要求 Claude “边想边说”，或在特定的 <code>&lt;brainstorm&gt;</code> 标签内进行头脑风暴。后来，Harness 还会借助专门的<a href="https://www.anthropic.com/engineering/claude-think-tool" target="_blank" rel="noopener noreferrer">“think” 工具</a>，以便在工具调用之间展开思考。</p>
+
+<p>从 Claude 4 系列模型起，<a href="https://platform.claude.com/docs/en/build-with-claude/extended-thinking" target="_blank" rel="noopener noreferrer">交错思考（interleaved thinking）</a>让 Claude 能够原生在工具调用之间进行推理，专用的 think 工具在绝大多数场景下已不再必要。而在 <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5" target="_blank" rel="noopener noreferrer">Opus 5.5</a> 中，要求 Claude 显式写出其推理过程的指令，甚至可能导致请求被拒绝。</p>
+
+<h2 id="二-替-claude-规定解决问题的方式">二、替 Claude 规定解决问题的方式</h2>
+
+<p>结构化约束可以规定 Claude 如何解决某个问题，但如今 Claude 往往能够自己找到更优的解法（图 4）。</p>
+
+<figure>
+  <img src="./images/figure-04.png" alt="An agent loop with a “Fixed steps” box on the tool call. Beside it, a long five-step route and Claude’s shorter two-step path both lead from Start to Done." loading="lazy">
+  <figcaption>图 4（FIG 4）——Harness 通过指定特定解题路径反而可能束缚 Claude（相比框架强制的五步长路径，Claude 自己往往能走更短的两步路径直达完成）。</figcaption>
+</figure>
+
+<h3 id="僵化的流程指导-fixed-process-guidance">僵化的流程指导（Fixed process guidance）</h3>
+
+<p>早期的 Claude 模型通常需要明确指导才知道该如何推进任务。Harness 会将这种结构固化在代码里——例如按固定顺序执行步骤的<a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">工作流（workflow）</a>——或写死为硬性规则。在我们的游戏制作器项目中，Claude Opus 4.5 需要<a href="https://www.anthropic.com/engineering/harness-design-long-running-apps" target="_blank" rel="noopener noreferrer">将长程构建拆分为多个冲刺（sprints）</a>才能保持连贯；而早期的 Claude Code 也依赖大量规则来防止误删文件等错误。</p>
+
+<p>针对 Claude Opus 5 和 Claude Fable 5 等新一代模型，Claude Code 移除了<a href="https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/" target="_blank" rel="noopener noreferrer">超过 80% 的系统提示词</a>（包括大量固定规则），在编程评测上却未出现任何可测量的性能损失。这一改动把判断权从提示词交还给了 Claude。</p>
+
+<p>举个例子：旧版 Claude Code 的系统提示词曾指示 Claude 默认不要写注释。这种预先定死的规则在面对本身带有详尽文档字符串（docstring）的代码库时反而会出错。取而代之的新提示词告诉 Claude 去匹配周边代码的“注释密度、命名方式与惯用写法”，由 Claude 根据当前代码库的上下文自主判断。</p>
+
+<p>我们在<a href="https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/" target="_blank" rel="noopener noreferrer">费马大定理（Fermat’s Last Theorem，FLT）形式化证明</a>中的实践也体现了类似的演进。在<a href="https://www.anthropic.com/research/formalizing-fermats-last-theorem" target="_blank" rel="noopener noreferrer">第一次形式化尝试</a>中，智能体在早期多次尝试里迷失了项目脉络。为此我们增加了结构约束，切换至 Prove2Me——一个专门规定智能体如何拆解与追踪任务的编排平台。随后，一个大致相当于 Claude Fable 5.1 水平的内部研究模型完成了证明。而在<a href="https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/" target="_blank" rel="noopener noreferrer">后续的一次运行</a>中，我们用通用工具（如 Git 和 SQL 数据库）取代了 Prove2Me。早期版本的 Fable 5.2 自主决定了如何协调团队协作（图 5）。在复用部分前期证明的基础上，该团队不仅完成得更快，而且只消耗了原先三分之一的输出 Token。</p>
+
+<figure>
+  <img src="./images/figure-05.png" alt="Animation of a 30-hour run. A database starts empty. The lead agent sets up tables called announce, assign, notes, subtasks and landed, and other tables follow. A team of 1,000 agents writes to the tables, shown as red lines running down from the team to each table, and reads from them, shown as green lines running down from each table to the same team. By hour 30 the count is 36,612 writes and 311,734 reads. Notes is the busiest table, with 20,625 writes and 177,177 reads." loading="lazy">
+  <figcaption>图 5（FIG 5）——在费马大定理（FLT）形式化项目中，我们只给了 Claude 一个空数据库，并没有规定它该如何使用。主智能体自行创建了 <code>announce</code>、<code>assign</code>、<code>notes</code>、<code>subtasks</code>、<code>landed</code> 等数据表，供 1,000 个智能体组成的团队进行写入（红线）与读取（绿线）。截至第 30 小时，累计发生 36,612 次写入与 311,734 次读取，其中 <code>notes</code> 表最为繁忙（20,625 次写入、177,177 次读取）。</figcaption>
+</figure>
+
+<h3 id="狭隘的专用工具-narrow-tools">狭隘的专用工具（Narrow tools）</h3>
+
+<p>工具通过决定 Claude 能执行哪些动作，来塑造它解决问题的方式。对于能力较弱的模型，专用窄工具可以让特定动作更容易被发现和调用——例如，一个专门的消息发送工具为智能体提供了清晰的通信手段。</p>
+
+<p>但随着 Claude 能力提升，窄工具反而可能成为天花板，因为工具作者已经预先限定了它能做什么。更强的模型能更好地驾驭通用工具——这类工具通常兼具 Claude 极易理解的简洁接口与极其广泛的用途。</p>
+
+<p>在我们的 <a href="https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/" target="_blank" rel="noopener noreferrer">FLT 形式化</a>工作中，我们给智能体提供了一个共享的 SQL 数据库，而不是专用的消息工具。结果 Claude 自主设计出了用于公告、任务分配、笔记、子任务和已合并成果的数据表（图 5）。</p>
+
+<h3 id="配置失当的子智能体-mis-calibrated-sub-agents">配置失当的子智能体（Mis-calibrated sub-agents）</h3>
+
+<p>Harness 还常通过拆分任务来影响 Claude 的解题方式。针对早期模型，Harness 有时会人为增加结构：按预定义的子智能体角色切分上下文，并强制执行子智能体委派决策。</p>
+
+<p>如今，Claude 在上下文管理上已大幅进步，并且<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#subagent-orchestration" target="_blank" rel="noopener noreferrer">无需叮嘱就会自主委派给子智能体</a>。在多个企业级部署案例中，我们<a href="https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop" target="_blank" rel="noopener noreferrer">发现</a>，单个善用 Skills 管理上下文的智能体，表现往往优于一支由预定义专家子智能体组成的团队。</p>
+
+<p>在我们的客服工单基准测试中，强制要求 Claude 将事实核查（fact-finding）委派给专家子智能体（而不是仅提供该选项），使单票成本增加了约 <strong>55%</strong>。原因在于专家子智能体自己跑了一遍查询，而 Claude 主体往往还是会再查一次同一个订单（图 6）。</p>
+
+<figure>
+  <img src="./images/figure-06.png" alt="An agent loop in which a must-delegate line in the prompt sends work to a specialist agent that runs its own lookups, while Claude’s own lookups continue. A bar chart shows cost per ticket rising 55%, from 1.63¢ without the mandate to 2.52¢ with it." loading="lazy">
+  <figcaption>图 6（FIG 6）——在我们的客服工单基准测试中，相比“仅提供专家子智能体但不强制使用”的同款 Harness，强制将事实核查委派给专家使平均单票成本上升了约 55%（从 1.63 美分升至 2.52 美分）。</figcaption>
+</figure>
+
+<h2 id="三-隐藏或扭曲资源信号">三、隐藏或扭曲资源信号</h2>
+
+<p>为了决定如何妥善解决问题，Claude 通常需要清楚自己有多少时间、能花多少预算，以及应当投入多大力度。而 Harness 常常会隐藏或扭曲这些关键信号（图 7）。</p>
+
+<figure>
+  <img src="./images/figure-07.png" alt="Three paths from Claude to Done. A hidden limit cuts the work off, a visible limit that is too small makes Claude wrap up early, and a visible limit sized to the work lets it finish." loading="lazy">
+  <figcaption>图 7（FIG 7）——Claude 无法围绕自己看不见的上限做规划，而过小的上限又会迫使它提前收工（隐藏限制导致任务半途被切断；可见但过小的限制让模型过早草草收尾；与任务规模匹配的可见限制才能让它顺利完工）。</figcaption>
+</figure>
+
+<h3 id="过小的-token-预算-undersized-token-budgets">过小的 Token 预算（Undersized token budgets）</h3>
+
+<p>Harness 常通过设定固定 Token 预算来限制 Claude 的输出规模。然而不同模型的 Token 消耗特性差异很大，为上一代模型量身定做的预算，放到新模型上可能捉襟见肘。</p>
+
+<p>举例来说，深度思考（thinking）会显著增加<a href="https://platform.claude.com/docs/en/models/opus-5-5/migration-guide" target="_blank" rel="noopener noreferrer">单次请求的输出 Token 量</a>：在 Claude Opus 4.8 及更早的 Opus 模型中，thinking 默认是关闭的；而在 Opus 5.5 中，它默认始终开启。</p>
+
+<p>当预算相对于任务规模过小时，Claude 可能会在活没干完之前就提前停手。在我们的客服工单基准测试中，我们为包含 12 张工单的一个班次设定了 6,000 Token 的预算，并向模型展示倒计时。</p>
+
+<p>实际上并没有任何硬性机制强制截断运行，但随着倒计时见底，Claude 主动停了下来，写下了一份根本没人会接手的交接笔记（hand-off notes）。结果在每个班次的最后 5 张工单中，它仅解决了 <strong>41%</strong>；而在采用相同倒计时机制、但预算设为 40,000 Token 的对照组中，解决率高达 <strong>100%</strong>（图 8）。</p>
+
+<figure>
+  <img src="./images/figure-08.png" alt="An agent loop in which a 6,000-token countdown arrives with tool results and Claude writes a hand-off note that nothing picks up. A bar chart shows late-shift tickets resolved falling 59 points, from 100% with a 40,000-token budget to 41% with a 6,000-token budget." loading="lazy">
+  <figcaption>图 8（FIG 8）——在我们的轻量级客服工单基准测试中，为 12 张工单的班次设置 6,000 Token 预算时，后半程 90 张工单中仅有 37 张得到解决（41%）；而预算设为 40,000 Token 的同款倒计时下，90 张工单全部解决（100%）。注：“后半程（late shift）”指 18 个班次中每班最后的 5 张工单。</figcaption>
+</figure>
+
+<h3 id="缺乏时间感知-no-sense-of-time">缺乏时间感知（No sense of time）</h3>
+
+<p>Harness 往往通过超时机制（timeout）限制 Claude 的最长运行时间。但如果没有一个对照上限显示“已耗时”的时钟，Claude 就会误判自己已经工作了多久——要么启动一项超时前根本做不完的大工程，要么在明明还有充裕时间复核结果时就草草收手。</p>
+
+<p>当 Harness 向模型展示已消耗时间时，Opus 5.5 会<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#time-signals-for-multi-agent-harnesses" target="_blank" rel="noopener noreferrer">对时间信号表现出极高的响应度</a>。这在管理子智能体时尤为有用，因为 Claude 需要决策如何分配既有时间。有了时间预算，Claude 就能自主把控节奏，并让更多子智能体并行工作以更快完成任务。</p>
+
+<h3 id="语气强化词-boosters">语气强化词（Boosters）</h3>
+
+<p>早期模型对指令的服从度较低，因此 Harness 习惯塞入诸如 <code>IMPORTANT</code>（重要）、<code>MUST</code>（必须）或 <code>CRITICAL</code>（极其关键）等语气强化词（boosters），以催促 Claude 更加卖力。</p>
+
+<p>如今，Claude 对系统提示词已经<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#tool-usage" target="_blank" rel="noopener noreferrer">高度敏感</a>，而且你完全可以通过 <a href="https://platform.claude.com/docs/en/build-with-claude/effort" target="_blank" rel="noopener noreferrer"> P0  参数</a>直接控制它的投入程度。语气强化词现在沦为了第二套未经校准的“努力度信号”。在我们的客服工单基准测试中，仅仅加上一句“处理每张工单都要格外小心（be extra careful on every ticket）”，就会诱使模型在每笔退款工单中额外多查一次客户的历史退款记录，导致平均成本上升约 <strong>11%</strong>（图 9）。</p>
+
+<figure>
+  <img src="./images/figure-09.png" alt="An agent loop in which a be-extra-careful line in the prompt adds a refund-history check. A bar chart shows cost per ticket rising 11%, from 1.59¢ without the booster to 1.77¢ with it." loading="lazy">
+  <figcaption>图 9（FIG 9）——在我们的客服工单基准测试中，一句要求智能体对每张工单“格外小心”的强化词，使平均单票成本上升了 11%（从 1.59 美分升至 1.77 美分）。</figcaption>
+</figure>
+
+<h2 id="四-如何恰当地增减结构">四、如何恰当地增减结构</h2>
+
+<h3 id="总体指导原则">总体指导原则</h3>
+
+<p>以下是我们当前针对解决与规避上述反模式的实践指南：</p>
+
+<p><strong>验证（Verification）</strong></p>
+
+<ul>
+  <li>针对<strong>已完成的工作</strong>，对照清晰的完工标准<a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/" target="_blank" rel="noopener noreferrer">运行验收检查</a>。</li>
+  <li>将具体的验收失败信息反馈给 Claude，并限制重试次数。</li>
+  <li>避免冗余的校验指令或中间阶段的质量评审步骤。</li>
+</ul>
+
+<p><strong>投入度控制（Effort）</strong></p>
+
+<ul>
+  <li>使用 <a href="https://platform.claude.com/docs/en/build-with-claude/effort" target="_blank" rel="noopener noreferrer"> P0  参数</a>控制 Claude 的投入程度。</li>
+  <li>避免使用语气强化词（<code>IMPORTANT</code>、<code>MUST</code>、<code>CRITICAL</code>）和脚本化的显式推理指令。</li>
+  <li>如果模型输出显得敷衍或肤浅，先尝试调高 <code>effort</code>，再考虑是否追加指令。</li>
+</ul>
+
+<p><strong>流程指导（Process guidance）</strong></p>
+
+<ul>
+  <li>给 Claude 提供清晰的目标、<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#add-context-to-improve-performance" target="_blank" rel="noopener noreferrer">目标背后的原因</a>以及完工标准。</li>
+  <li>除非步骤的先后顺序或完备性本身至关重要，否则不要预先写死执行步骤。</li>
+  <li>删除过时的旧规则。</li>
+  <li>对于保留下来的规则，说明它们在何时适用以及为何存在。</li>
+</ul>
+
+<p><strong>工具设计（Tool design）</strong></p>
+
+<ul>
+  <li>为 Claude 提供接口简洁的通用工具（如 Shell 或 SQL）。</li>
+  <li>避免提供功能重叠、用途单一的工具。</li>
+  <li>仅保留用于强制划定安全边界、或经测试证明确实有效的专用窄工具。</li>
+</ul>
+
+<p><strong>多智能体协作（Multi-agent）</strong></p>
+
+<ul>
+  <li>告诉 Claude <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5#controlling-subagent-spawning" target="_blank" rel="noopener noreferrer">在什么情况下委派子智能体是值得的</a>。</li>
+  <li>避免强制委派（mandatory delegation）。</li>
+  <li>让 Claude <a href="https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop" target="_blank" rel="noopener noreferrer">根据各部分任务所需的上下文来拆分工作</a>。</li>
+  <li>避免预设固定的子智能体角色（例如机械照搬公司组织架构划分角色）。</li>
+</ul>
+
+<p><strong>资源信号与持续执行（Resource signals and persistence）</strong></p>
+
+<ul>
+  <li>向 Claude 展示它需要围绕其做规划的真实时间与 Token 上限。</li>
+  <li>明确告知是希望它尽快收工，还是充分利用现有资源精耕细作。</li>
+  <li>如果 Claude 出现<a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2" target="_blank" rel="noopener noreferrer">过早停工</a>，明确点出需要避免哪类过早中断，同时保留必要的审批节点。</li>
+  <li>避免设置相对于任务规模过小的资源上限，但仍应保留硬性上限作为兜底防线。</li>
+</ul>
+
+<h3 id="将本指南付诸实践">将本指南付诸实践</h3>
+
+<p>我们还将上述全部指导原则封装成了一个可在 Claude Code 中运行的 <a href="https://github.com/anthropics/skills/tree/main/skills/claude-api" target="_blank" rel="noopener noreferrer">skill</a>。如果你想审计你的 Claude Code 指令配置（如 <code>CLAUDE.md</code> 与各类 skills），请在终端更新并在会话中运行以下命令：</p>
+
+<pre><code>$ claude update
+$ claude
+&gt; /doctor prompt-audit</code></pre>
+
+<p>对于基于 <a href="https://platform.claude.com/" target="_blank" rel="noopener noreferrer">Claude Platform</a> 构建的自定义 Harness，可以在智能体的工作目录中运行以下命令，检查提示词、工具描述或 skills：</p>
+
+<pre><code>$ claude update
+$ claude
+&gt; /claude-api prompt-audit</code></pre>
+
+<p>你还可以直接对 Harness 代码本身进行反模式审计：</p>
+
+<pre><code>&gt; /claude-api harness-audit</code></pre>
+
+<p>我们在客服工单基准测试中逐一植入了 8 种反模式，并分别运行对应的审计命令。平均而言，这些审计命令将单票成本降低了约 <strong>23%</strong>（图 10）。由于这些反模式是由我们人为植入的，请将该结果视为示意性参考。</p>
+
+<figure>
+  <img src="./images/figure-10.png" alt="Two bar charts. Cost per ticket is 2.23 cents with the anti-patterns and 1.72 cents after the audits, down 23%. Accuracy is 99.1% with the anti-patterns and 99.9% after the audits, up 0.8 points." loading="lazy">
+  <figcaption>图 10（FIG 10）——在我们的客服工单基准测试中，审计优化使单票成本下降约 23%（2.23 美分 → 1.72 美分），准确率提升约 0.8 个百分点（99.1% → 99.9%）。柱状图为 5 种提示词反模式与 3 种 Harness 反模式各自单独注入并测试后的平均值。</figcaption>
+</figure>
+
+<p>我们发现这套指南具有普遍参考价值，但未必适用于每一个 Harness。为了评估在你自己的 Harness 上的真实效果，请在应用审计建议前后分别运行评测（evals），对比得分与成本变化。若想发现本文指南覆盖范围之外的 Harness 隐疾，最好的办法是<strong>让 Claude 自己告诉你</strong>。</p>
+
+<p>在无人值守运行（unattended runs）中，为 Claude 提供一个专门的工具，允许它上报任务或环境中的异常问题——例如缺失文件、失效凭证，或者未抛出错误却静默失败的工具。这些上报记录能揭示你平时极易忽略的 Harness 缺陷。<code>/claude-api harness-audit</code> 会建议为尚未配备该能力的无人值守 Harness 补上此类上报工具；如果你的项目留存了这些故障报告，审计命令还会直接将其作为诊断证据加以利用。</p>
+
+<p>随着时间推移与 Claude 能力持续跃升，这套指南以及 Harness 结构约束的“金发姑娘区间”也会随之演进。上述审计命令将持续更新，以沉淀我们当下最新的最佳实践，帮助你不断将提示词与 Harness 校准至与 Claude 能力相匹配的最佳状态。</p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/claudedevs/status/2130377920824877172</li>
+  <li><strong>配套官方博客</strong>：https://claude.dev/blog/unhobbling-agent-harnesses/</li>
+  <li><strong>作者</strong>：ClaudeDevs（<code>@ClaudeDevs</code>）</li>
+  <li><strong>采样来源</strong>：<code>相关（Relevance）</code> 视图 130 条 + <code>最近（Recency）</code> 视图 39 条</li>
+  <li><strong>去重与窗口</strong>：合并去重共 <strong>141 条</strong>，按发布时间降序截取最近 <strong>100 条</strong>（已触达 100 条窗口上限）</li>
+  <li><strong>采样时间跨度（UTC）</strong>：<code>2026-12-08T20:15:06Z</code> → <code>2026-12-09T15:54:11Z</code></li>
+</ul>
+
+<hr>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<p>在截取的 100 条有效公开评论中，预分类与人工复核统计如下：</p>
+
+<ul>
+  <li><strong>原作者回复（<code>@ClaudeDevs</code>）</strong>：0 条</li>
+  <li><strong>实质人类讨论</strong>：82 条（含约 4 条纯致谢/无正文配图互动及 2 条高度相关的同行博客延伸分享）</li>
+  <li><strong>简短赞叹 / 打卡</strong>：1 条（<code>@RobertSchimanek</code>）</li>
+  <li><strong>AI Bot / 工具召唤指令</strong>：17 条（<code>@bot</code> 14 条、<code>@grok</code> 3 条，主要用于一键总结与提炼提示词）</li>
+  <li><strong>已剔除的伪装引流广告 / 垃圾回复</strong>：0 条（无卖号、币圈推广等无关垃圾广告）</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    Total[&quot;采样评论窗口&lt;br/&gt;100 条（去重总数 141）&quot;] --&gt; Human[&quot;实质人类讨论&lt;br/&gt;82 条 (82%)&quot;]
+    Total --&gt; Bot[&quot;AI Bot 召唤指令&lt;br/&gt;17 条 (17%)&quot;]
+    Total --&gt; Short[&quot;简短赞叹互动&lt;br/&gt;1 条 (1%)&quot;]
+    Total --&gt; Author[&quot;原作者回复&lt;br/&gt;0 条 (0%)&quot;]
+    Human --&gt; Neg[&quot;质疑模型退化/官方双标&lt;br/&gt;高赞情绪主导&quot;]
+    Human --&gt; Pos[&quot;认同精简 Harness 理念&lt;br/&gt;工程实践共鸣&quot;]
+    Human --&gt; Ask[&quot;工具适用范围与基准追问&lt;br/&gt;理性技术探讨&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<blockquote>
+  <p><strong>一句话核心结论</strong>：评论区呈现出剧烈的<strong>“理念认同与信任危机并存”</strong>的撕裂格局——资深 Agent 工程师高度认可“随模型变强持续做减法、从命令式微操转向声明式目标”的工程方法论，但大批付费用户借题猛烈抨击近期 Opus 5.5 疑似暗中降智与额度消耗飙升，并反讽 Claude Code 自身的系统提示词与工具开销就严重违背了这篇官方指南。</p>
+</blockquote>
+
+<hr>
+
+<h3 id="3-原作者官方补充">3. 原作者官方补充</h3>
+
+<p>截至本次采样时间，<code>@ClaudeDevs</code> 在该帖评论区 <strong>暂无任何官方回复或补充</strong>（0 条）。关于社区集中追问的“审计技能是否覆盖 <code>CLAUDE.md</code>”等问题，其实官方已在原博客正文给出答案（<code>/doctor prompt-audit</code> 审计 Claude Code 的 <code>CLAUDE.md</code> 与 skills，<code>/claude-api prompt-audit</code> 与 <code>/claude-api harness-audit</code> 审计自定义 harness）。</p>
+
+<hr>
+
+<h3 id="4-核心讨论主题归类">4. 核心讨论主题归类</h3>
+
+<h4>4.1 强烈反弹：将问题归咎于“Opus 5.5 疑似暗改降智（Nerf）”而非用户 Harness</h4>
+
+<p>这是全帖互动量最高、情绪最集中的主线，大量重度付费用户认为官方是在用“用户 harness 写得不好”转移模型退化与配额消耗过快的矛盾：</p>
+
+<ul>
+  <li><strong>最高赞吐槽</strong>：<code>@SpaceCoinMonkey</code>（♥338，6.2 万浏览，<a href="https://x.com/SpaceCoinMonkey/status/2130443944441819406" target="_blank" rel="noopener noreferrer">原评</a>）痛批 Opus 5.5 发布初期宛如天才、如今却退化严重，讽刺官方是在为即将发布的 Opus 5.6 铺垫对比；<code>@nuruk_log</code>（<a href="https://x.com/nuruk_log/status/2130661773254832366" target="_blank" rel="noopener noreferrer">原评</a>）与 <code>@coilceo</code>（<a href="https://x.com/coilceo/status/2130399570345783310" target="_blank" rel="noopener noreferrer">原评</a>）也调侃“听起来新模型快发了”。</li>
+  <li><strong>对“甩锅用户”的抗议</strong>：<code>@SudoQuee</code>（♥26，7,091 浏览，<a href="https://x.com/SudoQuee/status/2130452731873693977" target="_blank" rel="noopener noreferrer">原评</a>）怒斥多数人在家庭实验室里已做了充分配置，Claude 依然频频出错，要求官方停止削减 token、先修模型；<code>@TheTurnProject</code>（♥10，3,371 浏览，<a href="https://x.com/TheTurnProject/status/2130405275257475463" target="_blank" rel="noopener noreferrer">原评</a>）直言文章具有侮辱性，自己有 3,000 小时 AI 开发经验并非“拿姿势不对（holding it wrong）”，并称已转用 Gemini。</li>
+  <li><strong>性能退化与额度翻倍体感</strong>：<code>@K7335807334520K</code>（<a href="https://x.com/K7335807334520K/status/2130690591596110028" target="_blank" rel="noopener noreferrer">原评</a>）称即使关掉全部全局/项目指令、skills 和 MCP 也救不回当前 Opus 5.5 的表现；<code>@AnshulS06</code>（<a href="https://x.com/AnshulS06/status/2130652193883935201" target="_blank" rel="noopener noreferrer">原评</a>）反馈此前一半 token 就能完成的任务如今耗费双倍 token 且质量下滑；<code>@FahkinPissaKid</code>（<a href="https://x.com/FahkinPissaKid/status/2130692491980734739" target="_blank" rel="noopener noreferrer">原评</a>）抱怨仅开工 2 小时跑简单网页任务就消耗了 10% 周额度；<code>@mlcarldev</code>（♥8，<a href="https://x.com/mlcarldev/status/2130451878580199687" target="_blank" rel="noopener noreferrer">原评</a>）讽刺官方把“模型不听指令”包装成了特性而非 Bug；<code>@delek101</code>（♥9，<a href="https://x.com/delek101/status/2130566809028112686" target="_blank" rel="noopener noreferrer">原评</a>）、<code>@timschuster</code>（<a href="https://x.com/timschuster/status/2130557326172328292" target="_blank" rel="noopener noreferrer">原评</a>）与 <code>@ossianravn</code>（<a href="https://x.com/ossianravn/status/2130440965907267982" target="_blank" rel="noopener noreferrer">原评</a>）则呼吁退款及停止对付费用户做无告知的后台实验。</li>
+</ul>
+
+<h4>4.2 “回旋镖”批评：反讽 Claude Code 自身就违背了官方指南</h4>
+
+<p>不少开发者把矛头指向 Anthropic 自家产品的上下文膨胀与生态封闭：</p>
+
+<ul>
+  <li><strong>官方产品自相矛盾</strong>：<code>@MatthewParrott</code>（♥28，1.4 万浏览，<a href="https://x.com/MatthewParrott/status/2130438667105669256" target="_blank" rel="noopener noreferrer">原评</a>）直言“Claude Code 违背这些指南的程度简直令人发指”。</li>
+  <li><strong>具体膨胀数据质问</strong>：<code>@YuriyMykhasyak</code>（♥3，<a href="https://x.com/YuriyMykhasyak/status/2130405685959815213" target="_blank" rel="noopener noreferrer">原评</a>）连发三问：为何在空目录新建 Claude Code 会话的基础 harness 从 40k 膨胀到近 80k？为何编码会话会加载聊天端的法律连接器？为何不需要浏览器工具时还要白白占用 20k token？</li>
+  <li><strong>系统提示词与订阅限制</strong>：<code>@chaddoebelin</code>（♥16，8,423 浏览，<a href="https://x.com/chaddoebelin/status/2130408121130533088" target="_blank" rel="noopener noreferrer">原评</a>）认为真正束缚模型的是官方内置的 system prompt；<code>@RandomPerson242</code>（♥5，<a href="https://x.com/RandomPerson242/status/2130546908737208607" target="_blank" rel="noopener noreferrer">原评</a>）质问护栏和追踪浪费了多少用户的 token；<code>@redabylka_</code>（♥4，4,730 浏览，<a href="https://x.com/redabylka_/status/2130400990734254425" target="_blank" rel="noopener noreferrer">原评</a>）趁机吐槽“如果允许把 Claude 订阅用到第三方 harness 上，这篇博客才真能派上用场”；<code>@xddot_rad</code>（<a href="https://x.com/xddot_rad/status/2130652692636938250" target="_blank" rel="noopener noreferrer">原评</a>）质疑为何需要靠额外装一个 skill 来解除软件自身的束缚。</li>
+</ul>
+
+<h4>4.3 工程方法论高度共鸣：声明式目标与持续“做减法”</h4>
+
+<p>在一线 Agent 构建者群体中，这篇文章的核心洞见引发了强烈的实操共鸣：</p>
+
+<ul>
+  <li><strong>金句总结本质</strong>：<code>@aviralgarg05</code>（<a href="https://x.com/aviralgarg05/status/2130691899275301293" target="_blank" rel="noopener noreferrer">原评</a>）精辟指出：“一半的提示词工程，都是在清理上一代提示词工程留下的犯罪现场。”<code>@jorgealvarez</code>（<a href="https://x.com/jorgealvarez/status/2130606897459826932" target="_blank" rel="noopener noreferrer">原评</a>）概括为“要以声明式（declarative）而非命令式（imperative）与 Agent 对话——告诉它目标是什么，而不是每步该怎么走”。<code>@HaecceitasElf</code>（<a href="https://x.com/HaecceitasElf/status/2130649611371196475" target="_blank" rel="noopener noreferrer">原评</a>）与 <code>@emptyeyesooo</code>（<a href="https://x.com/emptyeyesooo/status/2130514598222831882" target="_blank" rel="noopener noreferrer">原评</a>，“微操越多，Agent 越放不开手脚”）持相同看法。</li>
+  <li><strong>中文与跨语种实战印证</strong>：<code>@AAS79</code>（♥7，5,027 浏览，<a href="https://x.com/AAS79/status/2130660466292580755" target="_blank" rel="noopener noreferrer">原评</a>）提炼出去掉“再检查一遍”（+23% 成本）与逐步评审（+89% 成本）的关键警示；<code>@yihangguqin</code>（<a href="https://x.com/yihangguqin/status/2130537846238744864" target="_blank" rel="noopener noreferrer">原评</a>）分享自己在多 Agent 内容生产中已砍掉多余的中间复查，仅保留最后人工把关；<code>@Ytsfred_Builds</code>（<a href="https://x.com/Ytsfred_Builds/status/2130489840928203106" target="_blank" rel="noopener noreferrer">原评</a>）强调无论 harness、skill 还是 prompt 都必须随模型演进不断精简甚至删除；<code>@pingfengjj</code>（<a href="https://x.com/pingfengjj/status/2130586308246704224" target="_blank" rel="noopener noreferrer">原评</a>）感叹“自己一半的 Agent bug 来自膨胀的上下文而非模型”；<code>@bigil7733</code>（♥3，<a href="https://x.com/bigil7733/status/2130575104602181838" target="_blank" rel="noopener noreferrer">原评</a>）与 <code>@Sujay__Raj</code>（<a href="https://x.com/Sujay__Raj/status/2130407748068352168" target="_blank" rel="noopener noreferrer">原评</a>）同样认为糟糕的旧验证脚本正在白烧 token。</li>
+  <li><strong>松绑子智能体与“苦涩的教训”</strong>：<code>@ozanh_dev</code>（<a href="https://x.com/ozanh_dev/status/2130398214750683471" target="_blank" rel="noopener noreferrer">原评</a>）决定立即取消工作流中的强制子智能体委派，交由主编排器自行决定；<code>@_littleplato</code>（<a href="https://x.com/_littleplato/status/2130395769530097689" target="_blank" rel="noopener noreferrer">原评</a>）反思盲目照搬“主 Agent 强制派发给实现 Agent”的架构正印证了 Bitter Lesson；<code>@meowsbyamit</code>（<a href="https://x.com/meowsbyamit/status/2130568452855521326" target="_blank" rel="noopener noreferrer">原评</a>）从成本机理补充解释：每多一个额外模型节点，就意味着以未命中缓存的方式重新读取历史上下文。</li>
+  <li><strong>时间信号获赞</strong>：<code>@juanstoppa</code>（<a href="https://x.com/juanstoppa/status/2130417785205653613" target="_blank" rel="noopener noreferrer">原评</a>）特别指出“时间信号（time signal）”很可能是自建 Agent 时最重要的一条建议。</li>
+</ul>
+
+<h4>4.4 基准严谨性与反方实操质疑</h4>
+
+<p>多位理性工程师对文章中的实验设计与部分结论提出了有价值的反驳：</p>
+
+<ul>
+  <li><strong>玩具基准的可外推性</strong>：<code>@TrdeGodForexman</code>（<a href="https://x.com/TrdeGodForexman/status/2130403532092199162" target="_blank" rel="noopener noreferrer">原评</a>）与 <code>@Ethan_zhh</code>（<a href="https://x.com/Ethan_zhh/status/2130655703052538282" target="_blank" rel="noopener noreferrer">原评</a>）指出，23% 的降本幅度是在官方自行埋入反模式的“玩具基准（toy benchmark）”上测得的，真实业务工单是否能复现同等收益仍需打问号；<code>@clay_phi</code>（<a href="https://x.com/clay_phi/status/2130623345141948418" target="_blank" rel="noopener noreferrer">原评</a>）追问官方为何未公开“逐条移除规则”的消融评测数据。</li>
+  <li><strong>特定场景下仍需明确规范与复查</strong>：<code>@PoSH_Father</code>（<a href="https://x.com/PoSH_Father/status/2130675736046669975" target="_blank" rel="noopener noreferrer">原评</a>）指出在 CI/CD 与安全合规场景中，不提供上下文的“裸奔 Claude”依然会漏掉基础安全最佳实践，自定义 harness/skill 仍是唯一有效方案；<code>@whyKusanagi</code>（♥2，<a href="https://x.com/whyKusanagi/status/2130430965449425404" target="_blank" rel="noopener noreferrer">原评</a>）反驳“删掉 double-check”的说法，称在游戏开发中 Opus 仍频繁漏检素材摆放位置；<code>@constantwaffle</code>（<a href="https://x.com/constantwaffle/status/2130462905070182514" target="_blank" rel="noopener noreferrer">原评</a>）则对“Claude 能自己找到更好解法”表示不以为然。</li>
+  <li><strong>推理脚手架被拒的真实动因</strong>：<code>@LiangSong850509</code>（<a href="https://x.com/LiangSong850509/status/2130508436001722818" target="_blank" rel="noopener noreferrer">原评</a>）敏锐指出，文中提到“Opus 5.5 下要求写出推理过程可能导致请求被拒绝”，其真实原因恐怕是模型专门做了<strong>反蒸馏（anti-distillation）</strong>安全限制，而不仅是技术能力演进。</li>
+</ul>
+
+<h4>4.5 审计 Skill 实测反馈与生态延伸追问</h4>
+
+<ul>
+  <li><strong>实测正面反馈</strong>：<code>@ez4yzs</code>（<a href="https://x.com/ez4yzs/status/2130562948091531464" target="_blank" rel="noopener noreferrer">原评</a>）表示“使用了这两个命令检测我的项目，真的有用”；<code>@initcore</code>（<a href="https://x.com/initcore/status/2130416041415369069" target="_blank" rel="noopener noreferrer">原评</a>）称已靠指南查出了自己配置里的缺口；<code>@nabendu82</code>（<a href="https://x.com/nabendu82/status/2130549912014356755" target="_blank" rel="noopener noreferrer">原评</a>）与 <code>@sametgur</code>（<a href="https://x.com/sametgur/status/2130399107034611937" target="_blank" rel="noopener noreferrer">原评</a>）计划直接让 Claude 读完博客自我优化。</li>
+  <li><strong>适用边界与多模型兼容性</strong>：<code>@alx_build</code>（♥6，4,285 浏览，<a href="https://x.com/alx_build/status/2130400622675464348" target="_blank" rel="noopener noreferrer">原评</a>）、<code>@amansharma8000</code>（<a href="https://x.com/amansharma8000/status/2130653795411697841" target="_blank" rel="noopener noreferrer">原评</a>）与 <code>@johnaspinallai</code>（<a href="https://x.com/johnaspinallai/status/2130428914564542955" target="_blank" rel="noopener noreferrer">原评</a>）追问该 skill 是否覆盖项目里的 <code>CLAUDE.md</code>；<code>@0x41_0x4C</code>（<a href="https://x.com/0x41_0x4C/status/2130423782955426234" target="_blank" rel="noopener noreferrer">原评</a>）担忧按此优化是否会<strong>过拟合 Claude 专属特性</strong>，导致使用多模型/多 harness 的团队在其他模型上效果下降；<code>@jack_19_sparrow</code>（<a href="https://x.com/jack_19_sparrow/status/2130657008336637976" target="_blank" rel="noopener noreferrer">原评</a>）建议统一整合 <code>doctor</code>、<code>prompt-audit</code>、<code>harness-audit</code> 三个分散命令。</li>
+  <li><strong>“元 harness”悖论</strong>：<code>@ligayabeebe</code>（<a href="https://x.com/ligayabeebe/status/2130691840206590207" target="_blank" rel="noopener noreferrer">原评</a>）、<code>@Saadjawed09</code>（<a href="https://x.com/Saadjawed09/status/2130683537431085321" target="_blank" rel="noopener noreferrer">原评</a>）与 <code>@powns_ai</code>（<a href="https://x.com/powns_ai/status/2130478962107388166" target="_blank" rel="noopener noreferrer">原评</a>）点出一个颇具讽刺意味的现实——如今大量 harness、skill 和 brief 本身就是让 Agent 自己写的，模型本身是否已内化这些最新最佳实践，而不是继续生成老一代“冗长拐杖”？</li>
+</ul>
+
+<hr>
+
+<h3 id="5-实操建议与共识提炼">5. 实操建议与共识提炼</h3>
+
+<p>结合文章本身与评论区高价值实战反馈，落地时可遵循以下 5 条实操原则：</p>
+
+<ol>
+  <li><strong>先跑基线评测（Eval），再按需做减法</strong>：切勿盲目照单全收“全删规则”。先在自己的真实任务集上记录当前得分与 token 成本，再用 <code>/doctor prompt-audit</code> 或 <code>/claude-api harness-audit</code> 逐项清理，保留经数据证实确实防出错的领域规则（尤其是安全、CI/CD、视觉/游戏资产验收等强约束场景）。</li>
+  <li><strong>优先砍掉高成本低收益的“三大历史拐杖”</strong>：重复自查指令（“再检查一遍”）、每步工具调用都过一遍评审模型、以及按组织架构硬拆的强制子智能体委派——这些机制在新一代模型上往往只抬高未命中缓存的 token 消耗。</li>
+  <li><strong>跨模型团队需警惕“单模型过拟合”</strong>：若团队同时混用 Claude、Codex、Gemini 等多个模型，不能直接按单一前沿模型的极简规范删光全部结构化引导，建议区分“模型无关的业务事实/验收标准”与“特定模型的行为微操”。</li>
+  <li><strong>把隐形限制变成显式资源信号</strong>：在长程或多 Agent 编排中，向模型明确暴露真实的已耗时、剩余时间与合理的 token 预算，避免预算过小触发模型提前“写交接笔记躺平”，也避免黑盒超时导致中途截断。</li>
+  <li><strong>警惕“Agent 写给 Agent 的提示词膨胀”</strong>：当你让模型帮你生成 <code>CLAUDE.md</code>、Skill 或子任务 brief 时，务必事后用声明式标准（只留目标、原因、验收条件）做一次人工或 <code>prompt-audit</code> 瘦身，防止旧范式自我繁殖。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: unhobbling-agent-harnesses-zh.md ｜ ClaudeDevs（@ClaudeDevs）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
