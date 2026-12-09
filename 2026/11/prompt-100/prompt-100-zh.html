@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>分享一个我最近玩上瘾的Prompt，一句话把一切优化100倍。</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论与三模型协作工作流" class="lvl-3">1.3 方法论与三模型协作工作流</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章完整原文" class="lvl-2">第二部分：文章完整原文</a>
+        <a href="#分享一个我最近玩上瘾的prompt-一句话把一切优化100倍" class="lvl-2">分享一个我最近玩上瘾的Prompt，一句话把一切优化100倍。</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+        <a href="#3-原作者官方补充" class="lvl-3">3. 原作者官方补充</a>
+        <a href="#4-核心讨论主题归类" class="lvl-3">4. 核心讨论主题归类</a>
+        <a href="#5-实操建议与社区共识提炼" class="lvl-3">5. 实操建议与社区共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">分享一个我最近玩上瘾的Prompt，一句话把一切优化100倍。</h1>
+        <p class="doc-subtitle">本文深度剖析了近期在 X 社区爆火的「100 倍妄想提示词」背后的底层认知逻辑，并结合 Gemini 4 Neon、Claude 与 Codex/GPT 的性格差异，沉淀出一套「探索—独立验证—工程实现」的多模型并行优化工作流与万能 Prompt 模板。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            prompt-100-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-11-28
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~32 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>原稿语言</strong>：中文（跳过翻译，完整收录原文）</p>
+    <p><strong>作者</strong>：数字生命卡兹克 (@Khazix0918)</p>
+    <p><strong>发布时间</strong>：2026-11-28T19:04:55.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/khazix0918/status/2130126462825243134</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./prompt-100.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>本文深度剖析了近期在 X 社区爆火的「100 倍妄想提示词」背后的底层认知逻辑，并结合 Gemini 4 Neon、Claude 与 Codex/GPT 的性格差异，沉淀出一套「探索—独立验证—工程实现」的多模型并行优化工作流与万能 Prompt 模板。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>目标量级决定思考层级</strong>：设定 10% 的增量目标只会让人和 AI 在旧路径上修修补补；设定「提升 100 倍」这类看似妄想的目标，会在理论上堵死局部微调的可能，迫使模型跳出既有框架，从第一性原理重新质疑架构、技术选型乃至某项工作本身存在的必要性。</li>
+  <li><strong>好 Prompt 必须匹配对应「性格」的模型</strong>：半年前就有人提过类似提示词却未引爆，如今爆火离不开 Gemini 4 Neon 的独特气质——世界知识极广、敢下判断、不怕打破常规（即便伴随高幻觉与粗心）；相比之下，Claude 偏保守严谨（常认为现有设计已经很整洁），GPT/Codex 偏重严谨实证与高专业度指令，容易在前期实验上耗尽额度。</li>
+  <li><strong>幻觉可被工程验证消解，但缺思路无解</strong>：Gemini 提出的激进方案往往包含错误基线数据或漏水细节，但「能想到突破口」是稀缺前提；只要在后续接入独立验证与强执行模型，就能把高风险幻觉转化为可落地的 2–10 倍真实收益。</li>
+  <li><strong>用 2026 年的 AI 探索成本重估一切需求</strong>：AI 已将多路径试错的探索成本压到极低（仅消耗少量 Token 与时间），人们需要摆脱 2020–2024 年形成的「先自我审查成本、提前毙掉好想法」的旧产品惯性，敢于先许愿再让 AI 验证边界。</li>
+</ol>
+
+<h3 id="1-3-方法论与三模型协作工作流">1.3 方法论与三模型协作工作流</h3>
+
+<p>作者在 AIHOT 降载、Agent 编排产品提速减体积、以及本地多机 CI 改造等实战中，固化了一套高胜率的多 Agent 优化流水线：</p>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    A[&quot;1. 设定 100 倍妄想目标&lt;br/&gt;第一性原理 + 暂不改代码&quot;] --&gt; B[&quot;2. 广度探索&lt;br/&gt;Gemini 4 Neon + /swarm 多路并行&quot;]
+    B --&gt; C[&quot;3. 独立核查&lt;br/&gt;Claude 直接读原始代码/数据/日志&lt;br/&gt;驳斥虚假基线与幻觉&quot;]
+    C --&gt; D[&quot;4. 工程落地&lt;br/&gt;Gemini 派发明确任务单&lt;br/&gt;GPT / Codex 严谨实现并提 PR&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>阶段</th><th>推荐模型 / 工具</th><th>核心职责</th><th>关键避坑要求</th></tr></thead>
+<tbody>
+  <tr><td>发散探索</td><td>Gemini 4 Neon + Antigravity <code>/swarm</code></td><td>拆分子模块多路并行审计，提出颠覆性架构重构方向</td><td>允许大胆假设，但要求<strong>暂不修改代码</strong>，只输出带证据与收益评估的方案</td></tr>
+  <tr><td>独立验证</td><td>Claude（如 Fable 5.2）</td><td>扮演挑剔审查官，质疑收益倍数与前提假设</td><td><strong>必须让模型自己读取原始代码、数据和日志</strong>，严禁只喂 Gemini 写的报告</td></tr>
+  <tr><td>工程实现</td><td>GPT / Codex</td><td>接收已验证的具体任务单，高质量编写代码并合并 PR</td><td>让 Gemini 充当中间「翻译层」下发清晰单子，减少人直接沟通的摩擦</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>善用万能 Prompt 模板并按需替换目标</strong>：不仅限于性能优化，还可直接替换为「不减功能砍掉一半代码库」「交付时间缩至 1/10」「Token 成本降 90%」，甚至做前瞻性压力测试（「假设用户量涨 100 倍 / AI 调用成本降 100 倍，现有架构哪些决策不再成立」）。</li>
+  <li><strong>警惕「逻辑自洽但第一行数据造假」的报告</strong>：Gemini 擅长产出看似极具说服力的提速倍数（如本地 CI 案例中被 Claude 驳斥大半），务必独立核对原始日志与基准耗时。</li>
+  <li><strong>把「100 倍」当作撬棍而非字面 KPI</strong>：真实落地上哪怕只拿到 2–3 倍提速或显著降载，就已是巨大胜利；切忌为了凑 100 倍数字而牺牲正确性、稳定性或悄悄砍掉核心功能。</li>
+  <li><strong>用 <code>/swarm</code> 弥补单路模型的粗心</strong>：面对多模块复杂项目，拆分多路子 Agent 并行审计，能大幅降低遗漏关键瓶颈的概率。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章完整原文">第二部分：文章完整原文</h2>
+
+<h2 id="分享一个我最近玩上瘾的prompt-一句话把一切优化100倍">分享一个我最近玩上瘾的Prompt，一句话把一切优化100倍。</h2>
+
+<p>这两周，推特上很流行一个Prompt，大家习惯性的称为：</p>
+
+<p>100倍。</p>
+
+<p>起因是之前GrokBot的大佬土豆姐发了一条推，说你的提示词，应该有点妄想。</p>
+
+<p>比如，让XX速度直接提升100倍，或者，在不破坏任何功能的前提下，直接砍掉一半的代码库。</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+</figure>
+
+<blockquote>
+  <p><strong>lauren (@poteto)</strong> · 11月29日&lt;br&gt;your prompts should feel a little delusional&lt;br&gt;- make this 100x faster&lt;br&gt;- delete half the codebase without breaking anything&lt;br&gt;- turn every bug we've ever fixed into a property test&lt;br&gt;- find all implicit invariants, formally prove them or find counterexamples</p>
+</blockquote>
+
+<p>没错，就是这种跟神经病一样的Prompt。</p>
+
+<p>相信我，如果以前还在厂子里，作为一个产品经理，你要是这么跟开发提需求，直接说你这速度太慢了，我要提高100倍，等待你的绝对是一锤子，还会附带一句嘲讽，“提你个XXX，锤死你个龟儿子。”</p>
+
+<p>然后，最近两周，这个做法就在社区里引起了山呼海啸，无数人说，我靠这个Prompt，真的牛逼。</p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+</figure>
+
+<p>还有Google的老哥直接用它优化模型的。</p>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+</figure>
+
+<p>不仅100倍，还有1500倍的，虽然75ms优化到0.05ms的意义也不是特别大，但是你就说优化没优化吧。</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+</figure>
+
+<p>恭喜，我们正式进入了大优化时代。</p>
+
+<p>包括我自己也是，最近也在疯狂的优化所有的项目，讲道理，我也不知道为啥，优化这个事情，感觉比打游戏还上瘾。</p>
+
+<p>比如我直接把AIHOT的负载给kuku优化了一通，真的爽。</p>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
+</figure>
+
+<p>而Prompt也究极简单，就跟土豆姐的几乎一样：</p>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
+</figure>
+
+<p>你就能得到，超级棒的结果。</p>
+
+<p>我知道，看到这，你肯定也会好奇，为啥这个prompt这么有效啊？？？到底是啥原理啊。</p>
+
+<p>其实原理巨简单，跟我们人类是完全一样的。</p>
+
+<p>我相信大家肯定都在公司里面定过目标，无论是KPI还是OKR。</p>
+
+<p>举个例子，假设你现在有一个网站，网站上有个排行榜，每次用户打开这个排行榜，服务器都需要从数据库里读取大量的数据，进行计算和排序，然后把结果返回给用户。</p>
+
+<p>现在，我让你把这个排行榜的响应速度提升10%。</p>
+
+<p>你可能会想着，去优化一下数据库的查询语句，优化一下排序算法，或者把代码里几个效率比较低的地方改一改，这个10%的目标基本就可以达成了对吧。</p>
+
+<p>但我现在就犯病了，我跟你说，我不管，我就要让你把这个排行榜的响应速度提升100倍。</p>
+
+<p>这时候，你可能一锤子把我锤进医院了，但是目标还是得实现，于是你潜下心来，研究了半天算法，发现怎么搞都搞不出来，这个100倍的目标，按照原有的路劲是个完全不可能实现的任务。</p>
+
+<p>这时候，你觉得这样不行，你决定得跳出这个框架，毕竟，不识庐山真面目，只缘身在此山中。</p>
+
+<p>然后你突然意识到一个问题。</p>
+
+<p>这个排行榜，同一时间所有人看到的内容都是一样的，而且业务上也允许它每分钟更新一次。</p>
+
+<p>那凭什么每来一个用户，我就要重新计算一遍排行榜？？？</p>
+
+<p>不是，之前这个屎山逻辑到底是谁写的？？？</p>
+
+<p>我每分钟提前算好一次，把结果存下来，谁来我就直接把结果给谁，不就完了吗？</p>
+
+<p>于是，原本一万个用户访问，就需要计算一万次。</p>
+
+<p>而现在，只需要计算一次。</p>
+
+<p>恭喜你，你不仅优化了100倍，你还超预期的，消灭了9999次重复计算，理论上的计算效率提升了10000倍。</p>
+
+<p>这个例子其实非常简单，懂点开发的朋友应该都知道这是非常常见的做法。</p>
+
+<p>但这里面非常重要的的一点是：</p>
+
+<p><strong>目标的量级，会改变你思考问题的层级。</strong></p>
+
+<p>当你的目标只是提升10%的时候，现有的方法依然足以支撑你实现这个目标，所以你会很自然地沿着现有的方法继续走。</p>
+
+<p>但当你的目标变成100倍的时候，现有的方法可能连理论上都无法支撑你实现这个目标。</p>
+
+<p>你就不得不跳出来，重新审视整个问题。</p>
+
+<p>为什么要做这件事？</p>
+
+<p>为什么要用现在的方式做这件事？</p>
+
+<p>甚至，这件事本身，还有没有被执行的必要？</p>
+
+<p>这就是整个Prompt的本质，所以你的Prompt到底是写100倍还是1000倍其实根本不重要，因为本质是给定一个“妄想”的目标，从而让Agent能跳出原来的架构和决策框架，从另一个角度思考问题。</p>
+
+<p>哪怕最后只提升了5倍、10倍，也是完全可以接受。</p>
+
+<p>然后这里面又有一个非常有意思的点。其实这个Prompt或者这种做法在半年前就已经有了，但好像完全没有如今这么火。</p>
+
+<p>土豆姐带火当然是一个因素，但是另一个因素，我觉得也是无法忽视的，就是配套的模型。</p>
+
+<p>如果大家去细看社区里面大家的反馈，其实你会不约而同地发现，几乎所有感受到正反馈的，用的都是同一个模型：</p>
+
+<p>Gemini 4 Neon。</p>
+
+<p>好Prompt，配合一个特别的模型，才能真正发挥用武之地。</p>
+
+<p>我之前在文章里就提到过，Gemini 4这个系类的模型太特别了，完全不同于Claude的高傲和GPT的严谨，这模型真的就是世界知识极高，然后又幻觉拉满，力大砖飞，很多东西真的就是张口就来。</p>
+
+<p>但正是因为这些特点，所以这玩意真的敢下判断，别的模型不敢做的，它总敢跳出去，提出一个特别的视角，然后就干他丫的。</p>
+
+<p>下面这个图几乎就非常能体现出Gemini和Claude的性格区别。</p>
+
+<figure>
+  <img src="./images/figure-07.jpg" alt="Figure 7" loading="lazy">
+</figure>
+
+<blockquote>
+  <p><strong>Reynold Xin (@rxin)</strong> · 12月6日&lt;br&gt;Asked Neon and Opus 5.5 to simplify a codebase created by Opus, starting with database schema.</p>
+  <p>Neon: <strong>SQLite schema:</strong> <code>121 → 98</code> base tables, <code>90 → 72</code> views, <code>66 → 0</code> triggers</p>
+  <p>Opus: I'd keep the design as it is. The database is already tidy, so a big simplification...</p>
+</blockquote>
+
+<p>就像我的AIHOT，我让Claude去优化，他就会说几乎没啥优化空间了，我让GPT去优化，GPT首先就会给你跑几个小时的实验...把你额度烧完50%，然后跟你说，刚刚的实验不能证明XXXXXX，每次让它干优化我都容易血压上来，GPT大人确实不是我这种凡人能沟通的，它对专业性要求实在太高了。</p>
+
+<p>但是Gemini，那真的就直接跟你原地共振，没问题，100倍是吧，看我的！干就完了。</p>
+
+<p>就像我把AIHOT那个优化的Prompt发过去之后，开着6个Agent就起飞了</p>
+
+<figure>
+  <img src="./images/figure-08.jpg" alt="Figure 8" loading="lazy">
+</figure>
+
+<p>这里也推荐一下小技巧，就是提示词开头的这个小蜜蜂/swarm是Antigravity里的一个多Agent并行协作功能。</p>
+
+<figure>
+  <img src="./images/figure-09.jpg" alt="Figure 9" loading="lazy">
+</figure>
+
+<p>类似Codex里面的Ultra，但是做的我觉得比Codex和Claude还要好。</p>
+
+<p>如果你的项目维度和模块比较多，在优化上，我极其推荐你配合/swarm开多Agent来干，主要是Gemini 4实在是太粗心大意了，这样稳一些。</p>
+
+<p>比如我的AIHOT，它就直接开了6路。</p>
+
+<figure>
+  <img src="./images/figure-10.jpg" alt="Figure 10" loading="lazy">
+</figure>
+
+<p>也不知道跑了多久以后，给了我一份非常自信的答案。</p>
+
+<figure>
+  <img src="./images/figure-11.jpg" alt="Figure 11" loading="lazy">
+</figure>
+
+<p>然后我就无脑化身同意仙人，问我的事全部同意，然后反手让它派GPT去干活。</p>
+
+<figure>
+  <img src="./images/figure-12.jpg" alt="Figure 12" loading="lazy">
+</figure>
+
+<p>主要还是我觉得Gemini 4 Neon写的东西每次跟漏水的船一样...这里有问题那里有问题的，每次都得Claude或者GPT去填窟窿，我现在索性都是让Gemini直接派任务单给GPT干了，那这时候，GPT真的干的那叫一个无敌好啊。</p>
+
+<p>我比较菜，指挥不动GPT，但是中间隔着一层Gemini 4 Neon，每次我都感觉我又行了。</p>
+
+<p>最终优化完之后，一共合并了9个PR上线。</p>
+
+<p>反正我觉得效果是不错的，而且优化是实打实的。</p>
+
+<figure>
+  <img src="./images/figure-13.jpg" alt="Figure 13" loading="lazy">
+</figure>
+
+<p>而且要注意，我虽然prompt说的是优化100倍，但是其实大家也都知道，我们真实的目标并不是真的让它去优化100倍，而让它跳出框架，用一种全新的做法来找到那些曾经的盲点。</p>
+
+<p>所以能优化这么多，并且能降低这么多负载，我觉得就已经很满意了。</p>
+
+<p>包括我自己做的Agent编排产品，也优化了一下，Prompt也很简单：</p>
+
+<figure>
+  <img src="./images/figure-14.jpg" alt="Figure 14" loading="lazy">
+</figure>
+
+<p>然后，速度提升蛮多。</p>
+
+<figure>
+  <img src="./images/figure-15.jpg" alt="Figure 15" loading="lazy">
+</figure>
+
+<p>体积在之前Claude优化的比较极限的基础上，又大幅优化了。</p>
+
+<figure>
+  <img src="./images/figure-16.jpg" alt="Figure 16" loading="lazy">
+</figure>
+
+<p>不过在优化的时候，大家一定要注意一下，你的prompt发过去以后，因为Gemini的幻觉原因，所以很多的方向说的真的并不一定是对的。</p>
+
+<p>但幻觉是我们可以用验证或者工程化的方式来处理，可如果你连提都提不出来，那我就真的无能为力了，连处理都没有办法处理。</p>
+
+<p>所以Gemini出来的整个的优化的方向，我很多时候还是会用Claude去验证一下。</p>
+
+<p>比如说我前段时间在家里大改了我的CI流程，因为我觉得现在我的Agent任务实在是太多了，然后我过去所有的CI都是放在我的一台本地的机器上面，内存卡点比较严重，速度就很慢，然后我又加了一台机器，重新做了整个的本地CI流程。</p>
+
+<p>做完了，我就把100倍的Prompt发给了Gemini 4 Neon，希望它继续进行优化。</p>
+
+<figure>
+  <img src="./images/figure-17.jpg" alt="Figure 17" loading="lazy">
+</figure>
+
+<p>它给了很多的建议。</p>
+
+<figure>
+  <img src="./images/figure-18.jpg" alt="Figure 18" loading="lazy">
+</figure>
+
+<p>但是有些我总感觉是违背我的认知的，所以我就让Claude又去验证了一下，这块无论用Claude还是GPT我觉得都行，但是一定不要那种非常严谨的审查，只需要看看大方向是不是对的就可以了，然后以及具体的数据是不是对的。</p>
+
+<p>然后这个回答，Claude Fable 5.2驳斥了一大半。</p>
+
+<figure>
+  <img src="./images/figure-19.png" alt="Figure 19" loading="lazy">
+</figure>
+
+<p>最后，Fable认为，在不降低质量的前提下，比较靠谱的优化空间，是单个改动上线还能再省1分钟左右，几个改动一起执行时，可能可以提速2到3倍。</p>
+
+<p>我把Fable的分析发给Gemini看。</p>
+
+<p>然后，Gemini自己也承认了。。。它一开始引以为傲的那两个提速倍数，确实都存在问题。</p>
+
+<figure>
+  <img src="./images/figure-20.jpg" alt="Figure 20" loading="lazy">
+</figure>
+
+<p>所以我现在用100倍这种Prompt，基本上已经形成了一个非常固定的工作流。</p>
+
+<p>Gemini负责探索，Claude负责独立验证，Codex负责工程实现。</p>
+
+<p>在探索的时候，我希望Gemini尽可能疯狂，甚至提出一些看起来匪夷所思的方案。</p>
+
+<p>但到了验证的时候，我希望Claude极其挑剔，最好能把Gemini提出的所有方案都给我质疑一遍。</p>
+
+<p>而且，独立验证的时候，一定要让模型自己去看原始的代码、数据和日志。</p>
+
+<p>千万别只把Gemini的报告发给Claude，让它看看这份报告有没有问题。</p>
+
+<p>有些报告从头到尾逻辑都很通顺，唯一的问题，就是第一行的数据就是错的。。。</p>
+
+<p>而这，确实就是Gemini 4 Neon能经常给我干出来的事情。</p>
+
+<p>所以我也给大家总结了一个简单的万能模板，如果你真的不知道怎么写，你也可以直接用我的去复制粘贴。</p>
+
+<p>“我希望在不增加资源、不牺牲任何功能、正确性、稳定性和可维护性的前提下，把这个系统的XX能力提升100倍。</p>
+
+<p>请从第一性原理出发，重新审视整个系统。允许质疑所有现有的架构、技术选型和实现方式，甚至可以思考某些工作本身是否还有存在的必要。</p>
+
+<p>基于真实的代码和运行数据，寻找这个系统真正的性能极限。</p>
+
+<p>先充分探索，给我一份有证据、有收益评估、有验证方法的方案，暂时不要修改代码。”</p>
+
+<p>就这么几句话，其实就够了。</p>
+
+<p>你甚至可以把这个Prompt里面的目标，换成任何你想要的东西。</p>
+
+<p>比如，就像土豆姐说的，在不减少任何功能的前提下，把整个代码库砍掉一半。</p>
+
+<p>在不降低交付质量的前提下，把整个开发流程的时间缩短到原来的十分之一。</p>
+
+<p>在不降低生成质量的前提下，把整个业务的Token成本干掉90%（AIHOT在几个月前我就是这么极限降本的，现在每天的Token消耗已经几乎可以忽略不计了）。</p>
+
+<p>或者更疯狂一点。</p>
+
+<p>假设这个产品未来的用户量会增长100倍，你今天做的所有架构决策，还有哪些是成立的？</p>
+
+<p>假设未来AI的调用成本会降低100倍，你现在这个产品，还有哪些设计是有必要的？</p>
+
+<p>这些其实都是我最近非常喜欢问AI的问题。</p>
+
+<p>甚至比单纯的性能优化，还要有意思得多。</p>
+
+<p>在过去，我们的很多业务，可能我们都知道，某个事情可能还有非常巨大的想象空间，但考虑到现实的资源，考虑到试错的成本，我们最后还是会给自己定一个比较务实的目标。</p>
+
+<p>但现在，AI正在非常疯狂地降低探索本身的成本。</p>
+
+<p>就像我现在，可以让6个Agent同时去探索一个系统的6种优化方向，也可以让3个全世界最顶级的模型，完全独立地给同一个问题出方案。</p>
+
+<p>最后哪怕有一大半的方案被证伪了，只要我还没有真正去执行那些高风险的改动，我损失的可能也就只是一些Token和时间。</p>
+
+<p>过去我们根本负担不起的探索，现在可能已经便宜到，我们可以把它变成一种日常的习惯。</p>
+
+<p>过去我自己以前做了很多年的产品。</p>
+
+<p>做产品的时候，有一个非常深入骨髓的习惯，就是在提需求之前，我自己脑子里一定会先过一遍这个需求到底能不能实现，实现的成本有多高，最后再决定自己到底提一个什么样的需求。</p>
+
+<p>这个习惯到今天，其实依然深深地刻在我的脑子里。</p>
+
+<p>甚至我去年在给AI写Prompt的时候，有很多需求，在我脑子里冒出来的那一瞬间，我自己就已经把它给毙掉了。</p>
+
+<p>因为我觉得，太难了，做不了，没必要，成本太高了。</p>
+
+<p>但非常吊诡的一点就是。</p>
+
+<p><strong>我用来判断一件事情能不能做到的那套认知体系，可能还是2024年的，甚至是2020年的。</strong></p>
+
+<p>而我现在手里真正掌握的生产力，早就已经是另外一个量级了。</p>
+
+<p>或许，未来我们完全可先去想，如果我可以许一个愿望，我真正希望这件事情变成什么样子？</p>
+
+<p>至于这个愿望能不能实现，要花多大的代价才能实现，有没有什么我压根就不知道的实现方式，管他呢，先让AI去探索一下再说。</p>
+
+<p>而且这个事情，我觉得也远远不局限于写代码。</p>
+
+<p>做产品、做商业、做内容、做公司的管理，甚至是我们自己的生活里，有太多我们已经习以为常的事情，都值得重新问上一遍。</p>
+
+<p>也许，那一刻，你就会打开全新世界的大门。</p>
+
+<p>原来，这个世界，还可以这么精彩。</p>
+
+<p><strong>以上，既然看到这里了，如果觉得不错，随手点个赞、评论、转发三连吧，这对我们有特别大的帮助~</strong></p>
+
+<p><strong>谢谢你看我的文章，我们，下次再见。</strong></p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/khazix0918/status/2130126462825243134</li>
+  <li><strong>作者</strong>：数字生命卡兹克 (<code>@Khazix0918</code>)</li>
+  <li><strong>采样视图</strong>：相关（Relevance，66 条）+ 最近（Recency，58 条），双视图合并去重后共 <strong>66 条</strong>有效公开评论（未触达 100 条上限，已覆盖当前全部可见讨论）</li>
+  <li><strong>采样时间跨度（UTC）</strong>：<code>2026-12-08T02:30:45Z</code> → <code>2026-12-09T14:13:18Z</code></li>
+  <li><strong>人工复核说明</strong>：预分类检出疑似引流广告 0 条，人工复核确认无卖号/代理/推广类广告（评论区中几条提及股票收益或余额翻 100 倍的回复均为轻松玩梗）；另在实质讨论中识别出 1 条将 <code>@grok</code> 误拼为 <code>@gork</code> 的机器人召唤（<code>#47 @Kaylerris</code>），故人工复核后实际实质人类讨论为 <strong>50 条</strong>、AI Bot 召唤为 <strong>2 条</strong>。</li>
+</ul>
+
+<hr>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<p><strong>一句话核心结论</strong>：评论区对「100 倍妄想目标打破局部优化惯性」与「Gemini 探索 + Claude 验证 + Codex 实现」的多模型协作范式高度认同，同时大量一线工程实践者补充了<strong>回归测试护栏、基线对比与 Token 成本边界</strong>，将「魔法提示词」拉回到可落地的工程方法论层面。</p>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>分类维度</th><th>预分类统计</th><th>人工复核统计</th><th>占比（66 条）</th><th>说明</th></tr></thead>
+<tbody>
+  <tr><td>实质人类讨论</td><td>51</td><td>50</td><td>75.8%</td><td>含方法论共鸣、护栏补丁、多模型分工与实测反馈</td></tr>
+  <tr><td>简短互动 / 玩梗赞叹</td><td>14</td><td>14</td><td>21.2%</td><td>收藏打卡、情绪共鸣与简短跟评</td></tr>
+  <tr><td>AI Bot 召唤指令</td><td>1</td><td>2</td><td>3.0%</td><td><code>@grok</code> 1 条 + 误拼 <code>@gork</code> 1 条（均出自 <code>@Kaylerris</code>）</td></tr>
+  <tr><td>原作者回复</td><td>0</td><td>0</td><td>0.0%</td><td>本次采样窗口内未见原作者跟帖回复</td></tr>
+  <tr><td>已剔除引流广告</td><td>0</td><td>0</td><td>0.0%</td><td>无垃圾引流信息</td></tr>
+</tbody>
+</table>
+</div>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    Total[&quot;去重有效评论&lt;br/&gt;66 条&quot;]
+    Total --&gt; Human[&quot;实质人类讨论&lt;br/&gt;50 条 (75.8%)&quot;]
+    Total --&gt; Short[&quot;简短赞叹/互动&lt;br/&gt;14 条 (21.2%)&quot;]
+    Total --&gt; Bot[&quot;AI Bot 召唤&lt;br/&gt;2 条 (3.0%)&quot;]
+    Human --&gt; Pos[&quot;高度共鸣与实测正向&lt;br/&gt;多模型协同/思维破局&quot;]
+    Human --&gt; Guard[&quot;工程护栏与理性反思&lt;br/&gt;基线对比/防幻觉/成本&quot;]
+    Human --&gt; Joke[&quot;金融与职场玩梗&lt;br/&gt;收益100倍/大厂高P&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<hr>
+
+<h3 id="3-原作者官方补充">3. 原作者官方补充</h3>
+
+<p>本次抓取窗口内未检测到原作者 <code>@Khazix0918</code> 在评论区的额外跟帖或补充回复。评论区有读者向作者提问其自研 Agent 编排产品是否有开源计划（<a href="https://x.com/rideon_bus/status/2130129281162592446" target="_blank" rel="noopener noreferrer"> P1 </a>），以及为何选用 Neon 搭配 Hydrogen 驱动 <code>/swarm</code> 而非直接用更大参数模型 Carbon（<a href="https://x.com/JamesHackerHL/status/2130194751425225036" target="_blank" rel="noopener noreferrer"> P3 </a>），目前均待作者回应。</p>
+
+<hr>
+
+<h3 id="4-核心讨论主题归类">4. 核心讨论主题归类</h3>
+
+<h4>4.1 思维破局共鸣：「100 倍目标」本质是换赛道而非微调</h4>
+
+<p>大量读者认为文章最打动人的不是某句「魔法提示词」，而是「目标量级决定思考层级」以及「用旧时代认知限制新时代生产力」的洞察：</p>
+
+<ul>
+  <li><strong>Google X 10x 哲学再现</strong>：<a href="https://x.com/xiaokaBuddy/status/2130130885102198948" target="_blank" rel="noopener noreferrer"> P0 </a> 指出这正是 Google X 名言「做到好 10 倍往往比好 10% 更容易」的 Agent 版本，因为逼迫你彻底推倒重来；<a href="https://x.com/Larry_M_Free/status/2130466101930889229" target="_blank" rel="noopener noreferrer"> P1 </a> 同样类比了 SpaceX 打破既有逻辑重构系统的思路。</li>
+  <li><strong>跨出代码场景的真实迁移</strong>：<a href="https://x.com/ScottMaysr/status/2130451957806420337" target="_blank" rel="noopener noreferrer"> P0 </a> 分享了极佳的实践案例——当目标只是「让日志更好读」时只会给日志加筛选，而把目标改为「把看懂 Agent 在干什么的成本降 100 倍」后，他直接放弃纯日志形态，改用「小镇地块 + 传送带包裹」的可视化空间隐喻；<a href="https://x.com/mobeipiano/status/2130651023140426218" target="_blank" rel="noopener noreferrer"> P1 </a> 也建议把该提问迁移到剪片与业务流程优化中。</li>
+  <li><strong>认知升级与「大厂高 P」即视感</strong>：<a href="https://x.com/3om5z/status/2130218333329109260" target="_blank" rel="noopener noreferrer"> P0 </a> 与 <a href="https://x.com/neolee_ai/status/2130502948455317977" target="_blank" rel="noopener noreferrer"> P1 </a> 对「我们还在用 2020–2024 年的认知框住 2026 年的生产力」深感共鸣；<a href="https://x.com/Winnie3827/status/2130172176355717519" target="_blank" rel="noopener noreferrer"> P2 </a> 反思平时总防着 AI 跑偏，很少允许它「往离谱了想」；<a href="https://x.com/Zzz_wend/status/2130130423204483407" target="_blank" rel="noopener noreferrer"> P3 </a> 则幽默调侃这种「立大目标 + 给足 Token 激励 + 让手下想办法」的交互方式让用户越来越像「大厂高 P」。</li>
+</ul>
+
+<h4>4.2 多模型协作分工：「Gemini 探索 + Claude 挑刺 + Codex 落地」获赞无数</h4>
+
+<p>文章提出的三模型流水线成为评论区转发和抄作业频率最高的精华点，多条高互动回复围绕此展开延伸：</p>
+
+<ul>
+  <li><strong>形象总结模型「性格」</strong>：<a href="https://x.com/o1230jeoo/status/2130492200845037937" target="_blank" rel="noopener noreferrer"> P0 </a> 一句话精准概括为「Gemini 老板，Claude 主管，GPT 牛马」；<a href="https://x.com/Mars8BitX/status/2130128669347819921" target="_blank" rel="noopener noreferrer"> P1 </a>（获 8 赞）和 <a href="https://x.com/andyfmyth/status/2130135382264356990" target="_blank" rel="noopener noreferrer"> P2 </a> 直接收藏复述这套分工。</li>
+  <li><strong>用 Gemini 当 Codex 的「翻译层」</strong>：<a href="https://x.com/bssn/status/2130154861912354935" target="_blank" rel="noopener noreferrer"> P0 </a> 与 <a href="https://x.com/xianhaohuavo/status/2130132027869634937" target="_blank" rel="noopener noreferrer"> P1 </a> 强烈共鸣——Codex 严谨但不爱发散，直接沟通容易血压飙升，用 Neon 先发散再把模糊想法翻译成明确任务单派给 Codex，体验好太多；<a href="https://x.com/xy8590042849845/status/2130470405291085992" target="_blank" rel="noopener noreferrer"> P2 </a> 也证实单跑 Neon 确实容易漏细节，配 GPT 填窟窿最稳。</li>
+  <li><strong>闭环与混搭升级版</strong>：<a href="https://x.com/xiaomanotes/status/2130314168834347039" target="_blank" rel="noopener noreferrer"> P0 </a> 将流程补全为四段闭环「Gemini 找方案 → Claude 验证 → Codex 实现 → Gemini 验收」；<a href="https://x.com/VNNMFXIe8m22399/status/2130139165438447848" target="_blank" rel="noopener noreferrer"> P1 </a> 分享了自己在 <code>/swarm</code> 中强制混搭调用本机 Claude 与 Codex 子 Agent 的实操配置；<a href="https://x.com/Earthwalker17X/status/2130559240372920414" target="_blank" rel="noopener noreferrer"> P3 </a> 强调互补性在自己不熟悉的领域尤为关键，可避免盲人瞎马。</li>
+</ul>
+
+<h4>4.3 工程护栏与防翻车补丁：如何挡住幻觉与「把需求优化掉」</h4>
+
+<p>不少资深开发者给出了极高含金量的冷静提醒与提示词补丁，核心担忧集中在<strong>虚报收益、跳过关键逻辑、改崩原有功能与堆出屎山</strong>：</p>
+
+<ul>
+  <li><strong>追加三项强证据约束</strong>：<a href="https://x.com/KimYx0207/status/2130611638512263593" target="_blank" rel="noopener noreferrer"> P0 </a> 指出最容易卡在「不知该不该信它自己报的倍数」，建议在「暂时不要修改代码」后追加硬约束：每条方案必须写明①依据的具体代码/数据/日志、②同一输入下改前与改后指标、③绝不能改坏的功能边界，少一项不动手。</li>
+  <li><strong>指定维度、先立基线与测试</strong>：高赞评论 <a href="https://x.com/Ryan728i/status/2130179770285781504" target="_blank" rel="noopener noreferrer"> P0 </a>（17 赞、4,239 浏览）建议别空喊「优化 100 倍」，必须绑定具体优化维度（如点击率/执行速度/视觉质感）；<a href="https://x.com/CryptoPlayer999/status/2130154454825714149" target="_blank" rel="noopener noreferrer"> P1 </a> 与 <a href="https://x.com/ktkid_lab/status/2130285999355986382" target="_blank" rel="noopener noreferrer"> P2 </a> 提醒先铺好回归测试与基准，防止模型偷偷跳过计算步数造出「快 100 倍但结果错」的假优化；<a href="https://x.com/Totoro777265150/status/2130151394422444047" target="_blank" rel="noopener noreferrer"> P3 </a> 强调必须拆成「先交基准 → 同输入复跑对比 diff」两步，避免把需求一起优化没了。</li>
+  <li><strong>质疑「魔法句」与人盯流程的必要性</strong>：<a href="https://x.com/DiogoNunes9528/status/2130280343379075272" target="_blank" rel="noopener noreferrer"> P0 </a> 认为单纯的「100 倍魔法句」输出飘忽，不如用「圈范围、找反例、定验收标准」的自检约束稳定；<a href="https://x.com/gazhige577/status/2130211521292857400" target="_blank" rel="noopener noreferrer"> P1 </a> 结合日常用 Antigravity 批量出稿的经验指出，真正决定交付质量的是人盯流程和逐条兜底；<a href="https://x.com/ohyeahx1/status/2130163959798038772" target="_blank" rel="noopener noreferrer"> P2 </a> 与 <a href="https://x.com/AC_daydayup/status/2130150672750490077" target="_blank" rel="noopener noreferrer"> P3 </a> 则对「验证环节能否彻底拦住幻觉」及「随意乱改堆出新屎山」表达了担忧。</li>
+</ul>
+
+<h4>4.4 适用边界与成本现实：低试错成本才适合「妄想」</h4>
+
+<ul>
+  <li><strong>风险边界警告</strong>：<a href="https://x.com/liwei7194211781/status/2130138505473069420" target="_blank" rel="noopener noreferrer"> P0 </a> 给出了一条极具穿透力的洞察——「同一套逻辑放到交易里就是毒药。写代码定 100 倍目标会逼你换架构；炒币定 100 倍目标只会逼你加杠杆。妄想目标只适合失败成本低的事。」这恰好回应了 <a href="https://x.com/GANGDANwangw/status/2130499752764879182" target="_blank" rel="noopener noreferrer"> P1 </a>、<a href="https://x.com/OJBK_Global/status/2130204429718790507" target="_blank" rel="noopener noreferrer"> P2 </a>、<a href="https://x.com/FORYIK01/status/2130144960133599710" target="_blank" rel="noopener noreferrer"> P3 </a> 等「把股票/银行卡余额翻 100 倍」的调侃。</li>
+  <li><strong>Token 与多订阅钱包压力</strong>：<a href="https://x.com/CrazystarXu/status/2130483647149224035" target="_blank" rel="noopener noreferrer"> P0 </a> 与 <a href="https://x.com/SupremeDu197724/status/2130133892422345039" target="_blank" rel="noopener noreferrer"> P1 </a> 坦言三模型连轴转加多路 <code>/swarm</code> 的 Token 与订阅成本不菲，「钱包兜不住」；简短评论中的 <a href="https://x.com/sjh03180318/status/2130129106365043020" target="_blank" rel="noopener noreferrer"> P3 </a> 也吐槽「又是要榨干额度的测试」。</li>
+</ul>
+
+<h4>4.5 实测反馈与衍生提问</h4>
+
+<ul>
+  <li><strong>正向实测与跟进</strong>：<a href="https://x.com/bying7777/status/2130259836323664104" target="_blank" rel="noopener noreferrer"> P0 </a>、<a href="https://x.com/VioletBrowlxgu/status/2130229031832568226" target="_blank" rel="noopener noreferrer"> P1 </a>（称用于优化安卓手机效果很猛）、<a href="https://x.com/longhaiqwe123/status/2130149940626395425" target="_blank" rel="noopener noreferrer"> P2 </a> 及 <a href="https://x.com/clanhj611/status/2130259547310977525" target="_blank" rel="noopener noreferrer"> P3 </a> 均表示亲测有效；<a href="https://x.com/kevincuig/status/2130344348390973721" target="_blank" rel="noopener noreferrer"> P4 </a> 称用该思路将 M5 Ultra 推理速度大幅提升；<a href="https://x.com/UikoAc/status/2130136402625176011" target="_blank" rel="noopener noreferrer"> P5 </a> 准备先借鉴「多模块拆 6 线并行审计」的落地方式；<a href="https://x.com/Corwin0502/status/2130156526438699379" target="_blank" rel="noopener noreferrer"> P6 </a> 直接摘抄了文中的万能 Prompt 模板并收获 24 赞（全场最高赞）。</li>
+  <li><strong>场景适用性追问</strong>：<a href="https://x.com/judewilde5152/status/2130606144460906742" target="_blank" rel="noopener noreferrer"> P0 </a> 询问该话术在改文案有效之外，面对长代码任务的实际稳定性；<a href="https://x.com/alkreiuo55641/status/2130163177812107492" target="_blank" rel="noopener noreferrer"> P1 </a> 好奇 AI 自动优化是否存在止境。</li>
+</ul>
+
+<hr>
+
+<h3 id="5-实操建议与社区共识提炼">5. 实操建议与社区共识提炼</h3>
+
+<p>结合原文方法论与评论区一线开发者的踩坑补丁，可归纳出以下可直接落地的操作清单：</p>
+
+<ol>
+  <li><strong>绑定具体维度而非空喊口号</strong>：不要只说「优化 100 倍」，而是明确指出「延迟 / 内存 / Token 成本 / 构建耗时 / 信息获取效率」等 1–3 个可量化维度，并允许模型推翻原有结构。</li>
+  <li><strong>先立基线与测试护栏，再放开探索</strong>：在发出 100 倍探索指令前，确保核心功能有回归测试与同一输入下的原始耗时基线，避免模型通过「删功能、跳校验」制造虚假提速。</li>
+  <li><strong>在「暂不改代码」后追加三项证据要求</strong>：强制探索阶段输出每条方案的①源码/日志依据、②改前改后量化预期、③不可破坏的功能边界，大幅过滤掉幻觉建议。</li>
+  <li><strong>遵循「低试错成本」前提与多模型互补</strong>：仅在可回滚、低代价的工程/产品/流程探索中使用「妄想目标」（严禁套用于金融杠杆等高风险不可逆场景）；若预算允许，采用「高发散模型出方案 → 挑剔型模型独立查源码验真 → 强执行模型落地实现」的分工闭环。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: prompt-100-zh.md ｜ 数字生命卡兹克 (@Khazix0918)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>

@@ -4,7 +4,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（32 篇）
+## 已收录文章（33 篇）
 
 ### 2026 年 12 月（11 篇）
 
@@ -22,7 +22,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-02 | 倒置招聘：顶级创业公司如何“先找人、再定岗” | Erik Torenberg (@eriktorenberg)（与 Sarah Wang @sarahdingwang 合著） | [打开 HTML](./2026/12/upside-down-hiring/upside-down-hiring-zh.html) |
 | 2026-12-02 | 你的野心才是 Agent 的瓶颈 | Addy Osmani（@addyosmani） | [打开 HTML](./2026/12/your-ambition-is-your-agent-s-bottleneck/your-ambition-is-your-agent-s-bottleneck-zh.html) |
 
-### 2026 年 11 月（13 篇）
+### 2026 年 11 月（14 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
@@ -31,6 +31,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-11-30 | 软件曾经吞噬世界，如今却在活活饿死 | Andrew Wilkinson（@awilkinson） | [打开 HTML](./2026/11/software-ate-the-world-now-it-s-starving-to-death/software-ate-the-world-now-it-s-starving-to-death-zh.html) |
 | 2026-11-29 | 学得快到像作弊：如何用高密度“真实纠错”重构你的学习速度 | msclz（@mscIzzz） | [打开 HTML](./2026/11/learn-anything-so-fast-people-think-you-re-cheating/learn-anything-so-fast-people-think-you-re-cheating-zh.html) |
 | 2026-11-28 | 作为“场”的伦理学：建立新的伦理框架 | Krzysztof Szczawinski 🇵🇱 (@Kristof_Poland) | [打开 HTML](./2026/11/ethics-as-a-field/ethics-as-a-field-zh.html) |
+| 2026-11-28 | 分享一个我最近玩上瘾的Prompt，一句话把一切优化100倍。 | 数字生命卡兹克 (@Khazix0918) | [打开 HTML](./2026/11/prompt-100/prompt-100-zh.html) |
 | 2026-11-27 | 如果 P = NP 会发生什么？ | Dan Hollick (@DanHollick，makingsoftware.com 作者) | [打开 HTML](./2026/11/what-happens-if-p-np/what-happens-if-p-np-zh.html) |
 | 2026-11-25 | 使用 Claude Code 高效交付的实战指南 | Addy Osmani (@addyosmani，Claude Code 团队) | [打开 HTML](./2026/11/a-practical-guide-to-shipping-with-claude-code/a-practical-guide-to-shipping-with-claude-code-zh.html) |
 | 2026-11-25 | Gemini 4 Neon 实战全课程：8 步用 Google 最强模型组建 AI Agent 团队 | Movez (@0xMovez) | [打开 HTML](./2026/11/gemini-4-neon-build-an-ai-agent-team-in-8-steps/gemini-4-neon-build-an-ai-agent-team-in-8-steps-zh.html) |
