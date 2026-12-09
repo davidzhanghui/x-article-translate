@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>你的野心，就是智能体的瓶颈</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>笔记</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#section-1" class="lvl-2">原文</a>
+<a href="#section-2" class="lvl-2">中文翻译</a>
+<a href="#section-3" class="lvl-3">你的野心，就是智能体的瓶颈</a>
+<a href="#section-4" class="lvl-3">引擎与马达</a>
+<a href="#section-5" class="lvl-3">你通常才是那个限制因素</a>
+<a href="#section-6" class="lvl-3">垃圾内容也会规模化</a>
+<a href="#section-7" class="lvl-3">阶梯：2x、5x、10x、100x</a>
+<a href="#section-8" class="lvl-3">为什么不是明天？</a>
+<a href="#section-9" class="lvl-3">产品野心 1：清空已达成共识的 Backlog</a>
+<a href="#section-10" class="lvl-3">产品野心 2：做 20 次实验，别在会上争论 1 次</a>
+<a href="#section-11" class="lvl-3">产品野心 3：做出你尚不知晓是否该做的东西</a>
+<a href="#section-12" class="lvl-3">产品野心 4：下一个产品，下一门生意</a>
+<a href="#section-13" class="lvl-3">在 10x 和 100x 时真正拦住你的是什么</a>
+<a href="#section-14" class="lvl-3">为每一个“零”交出成绩单</a>
+<a href="#section-15" class="lvl-3">维护一份“不可能清单”</a>
+<a href="#section-16" class="lvl-3">移动机器</a>
+<a href="#section-17" class="lvl-2">要点</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">NOTES</span>
+        <h1 class="doc-title">你的野心，就是智能体的瓶颈</h1>
+        <p class="doc-subtitle">X KOL 长帖：原文与中文翻译</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            2128026328871952420.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-08
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            约 45 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <p><strong>作者</strong>：Addy Osmani（@addyosmani） · <strong>发帖时间</strong>：2026-12-02 15:19（北京时间） · <a href="https://x.com/addyosmani/status/2128026328871952420">原帖</a> · [图 19]</p>
+<h2 id="section-1">原文</h2>
+<p>Your Ambition is your Agent's Bottleneck.</p>
+<p>The 10-100x more ambitious version of your goals may be more achievable with today's models than you think. You may be holding yourself back. That's because you need to overcome not just your own but also the model's estimate of its capabilities. If you do, you will rarely be blocked by its ability to do the work; you'll be blocked by the need to verify it, make decisions about it, or kill it. So the essay is mostly about these. The engine and the motor Starting around 1900, US factories began swapping steam engines for electric motors. But many kept the old layout which was line shafts and belts running through the building and multiple floors to keep every machine close to a shaft. Productivity didn't change much! It wasn't until the 1920s that factories were widely built around the motor (one per machine), single stories, and layouts designed for the workflow. The economic historian Paul David uses this example in his 1990 paper The Dynamo and the Computer to explain why computers were also failing to turn up in productivity stats. If you put a new motor in the same building as the old engine, you get the same old results. The common take is about process. David's explanation is partly economic: it often didn't pay to replace a plant that still worked. The factory owners weren't stupid. But I think there's a lesson about courage here for us, because trying a new design now costs far less than rebuilding a factory. Swapping the engine still feels like the obvious choice, and a completely new design still feels unreasonable. Every week, I see teams do the same with agents: "We'll get a 3x speedup, this is going to take 30 days instead of 90." They keep the same plan, same three features, but faster. They give the agent the same small task they'd give an intern, and judge it by its performance on that. Astro Teller, who runs X, Alphabet's moonshot factory, has been saying for years that a 10x improvement is often easier than a 10% one. A 10% improvement is in the same framework, but a 10x is a different framework. There was a time when this was advice for a few moonshot teams. It's now normal for any team building a product. So the essay says plainly: be more ambitious than feels reasonable with agents. Often, you can get the 10x or 100x version of your goal with today's models, but both you and the model think it won't work. We'll explore why and what you have to build to make sure it doesn't end up as scaled-up slop. 10x production is easy these days, but I'd say 10x validated production is the goal now. By validation, I mean doing well on three things: verifying that the work is right, deciding whether it's worth shipping and killing it when it isn't. colleague Felix Rieseberg's essay, How to be more ambitious: A tutorial for humans with models) You're usually the limiting factor There's a pattern I've seen dozens of times. Someone asks an agent to do something small, benign and bounded. The agent does well, so they feel good and ask it to do another small, benign task. Six months later, they describe the agent as "good for small stuff." Your agent is only 'good for small stuff' because that's all you've asked it to do. We tend to hobble our agents by being under ambitious with the tasks we give them. The job we give an agent is the ceiling for what we can discover about its ability. If we only ever ask for something small, we won't discover the ability to build the more ambitious features or products. If we don't try to discover that ability, it looks like it doesn't exist. Pretend your agent is a superintelligence. It doesn't matter if you believe it's true, just run that superintelligent version of the task. If you assume they have super intelligence (whether you believe that or not), more often than not they can surprise you at what they can complete. The model's own estimates are another thing to watch out for. Models learned what work is from humans, so at times they just recite our memory of how long things take. The same inheritance makes models modest about scope. Sometimes it's an intelligent thing to do, but often it's just the reflex of cautious humans who wrote the texts they learned from. You should push models further than even they might suggest they can go. So there are two estimates to get past both yours and the model's. Give the agent the bigger goal, guardrails, and a clear definition of done. Don't script the steps. Let a real thought out check help decide. Slop also scales This subject is awkwardly symmetric: any factor that reduces the cost of getting things right also reduces the cost of getting things wrong - and, actually, more than reduces it, because no one is validating anything. There is plenty of evidence that slop is now 1000x cheaper to build than it was two years ago. Ambition sets the target you're after and verification helps the agent know how well its reached it. In fact, we've seen this before. It was some decades after the invention of the printing press that books became cheap, but it took the same amount of time for confident gibberish to also become cheap. And then it took another couple centuries to build the infrastructure for validating good books (editors, trustworthy publishers, eventually peer-reviewed scientific publications) — the bottleneck moved from production to validation. For product teams, validation means more than the tests passing: Many of the "AI just produces slop" complaints I hear are from orgs who don't have a spec for what "good" is, so there's nothing to check the result against and the model guesses. If an agent wrote fifty reasonable-looking features for you, how many of those would you be able to ship to production this Friday and say "this is my product, I stand by it"? Not fifty. That's your real velocity. The ladder: 2x, 5x, 10x, 100x When I get asked how to be more ambitious, I ask the person to choose a multiplier. Not as a productivity statement, but as a question: if this was 2x, 5x, 10x or 100x cheaper to make, what would I do? What is helpful about using multipliers is that they break at different points.  You can't get to 5x if you just double down on the 2x approach. You have to change something. What that something is is a sign of where the bottleneck actually is. The bottleneck column is really a plot of the next few years of software. Two rows line up with Felix's framing: 2x (doing the same thing faster) is his Speed, and 100x (asking different questions) is close to his Range. Every zero is a new bottleneck to go hunt. Ambition is the habit of finding the bottleneck. A few takeaways from the table above: Most people I talk to are at 2x but they think they're at 10x. I don't mean this as a criticism. 2x is real and important, and that's where everyone starts. But if a team is at 2x but thinks they're at 10x, they'll never build the verification needed to be at 10x, then conclude that AI just produces slop. Start with the hardest version you can check. You can skip rungs, but you can't skip the checks. A team that jumps straight to twenty experiments but doesn't have a way to coordinate them will get eaten alive by coordination problems. A team that tries 10x but doesn't have automated validation will get eaten alive by review problems. The top two rows are the product world. 2x and 5x are just a faster pair of hands. At 10x, the plan changes. At 100x, the company changes. It's a product problem, not an engineering problem. Why not tomorrow? When people talk about ambitious things, it usually translates to a "respectable" discount. "With AI, we can build this in 30 days instead of 90." Everyone nods. It sounds ambitious, but it's usually a 3x efficiency gain on a human-typing approach, and nobody questions why it can't be done in three days. Estimates are a recollection of the past. Everything you've ever heard about "how long something takes" is a series of stories based on how many sprints it took to do the same thing before, which were based on how long it takes a human to type. But if implementation costs go down, your estimates don't update automatically; they just get discounted. Here's an exercise you can use on any individual estimate. Take the estimate and divide by 30: three months becomes three days, three weeks becomes tomorrow. Don't commit to this estimate, instead ask yourself "what would it take to make this happen by (date)?" Write down all the answers, and notice that they fall into three categories: Let's take a very boring example: adding SSO to support enterprise customers. The project is scoped for a quarter. Divided by 30, it's clear that the development portion isn't the constraint - an agent can have a working integration with a test IdP in a day. The real constraints are security review and coordination with your enterprise customers' IT admins. You can start on those today. The assumed constraint is a two-round design doc process, designed for a feature you couldn't prototype. The missing verification is automated tests against real IdP sandboxes. It might take two weeks instead of three days, but it definitely isn't a quarter, and now you know why. The Empire State Building took about thirteen months to build. In fact, the steel framework went up several floors a week. That wasn't because of some super-human engineering feat; it was because the entire project was designed for speed. Materials were carefully timed to arrive on-site when they were needed. Components were pre-cut and designed for a fast assembly. Work was coordinated so that workers weren't waiting on each other. Speed was a property of the plan, not of the people. A few caveats. First, don't see this as a commitment; it's an experiment. Try the "tomorrow" version under the radar. At minimum, it will show you where the three weeks of work was. It's better than you can hope for with most estimates. Second, remember that speed matters because of what it means. If you can ship in a day instead of a month, you'll have a month of real users, not a month of speculating. Speed isn't the point. It gets you evidence sooner, so you can decide sooner what to keep and what to kill. Product ambition 1: Clear out your agreed-upon backlog All product teams have a backlog. The backlog is a prioritized list of items that have been specified, estimated, and agreed upon. Your backlog is a list of things you already decided were worth doing, and then didn't. It was a capacity issue, and that capacity changed. Instead of asking "which three can we do next?", the ambitious question is "what would it take to ship the top fifty items on our backlog in a month?" Once you really think about it, you'll see a lot of things that stand in the way of next month's top fifty. Fifty code reviews. Vague specifications ("improve onboarding"). Conflicting requirements. Customers who can't absorb fifty changes. None of these are "write the code." Try organizing your backlog by priority, but also by risk and verification. So much of the backlog is the top left. Teams often go years without working on it because it feels too small to bring up in sprint planning. Many companies try to make up for it with a yearly "fixit week". But with agents and good verification you can make this a nightly habit. The point isn't to ship 50 things for the sake of it. It's to let good verification carry the 45 routine ones, so your judgment goes to the 5 that need it. Product ambition 2: Experiment 20 times, don't argue once We've all been here: a meeting to decide on a new onboarding UX, where there are three ideas under consideration. The designer has created two wireframes, and a senior leader has a hard belief in the third. Four meetings over three weeks end with a decision to ship one of the three. The next sprint is spent building that one, and we never find out if the other two ideas would have been better. This model made sense when it took a sprint to build a variant. It makes less sense when it takes an afternoon. When build time &lt; meeting time, don't have the meeting. It's embarrassing to learn, but Ronny Kohavi, who ran personalization at Amazon and Microsoft, says that more than half of the changes Amazon tested didn't move the metrics they were trying to move. And these were changes that had already passed the prioritization filter. Booking.com took this level of humility and embedded it in their product culture. As their engineers describe it, they're running over a thousand tests at any given time. But we aren't all Booking.com. In the past, this was a good enough answer. But now that build time is no longer the constraint, the only legitimate objection is "but you probably don't have enough traffic to run twenty different A/B tests". Which is true. So don't. But test in a funnel. Use a cheaper test at each stage: Build ten real prototypes, not wireframes. They should be real code, with a working UI, real backend interactions, running in a sandbox. Dogfood all ten for a day. Chances are you'll kill five of them, and probably for reasons you wouldn't have imagined from the wireframes. Run five real-user tests for each of the remaining. The classic Jakob Nielsen wisdom that you find most usability problems when you test five users still holds up, though he has always been more focused on the cheap iterations than the number five. Test the final two or three with a fake-door or small cohort test and track early metrics. A/B test the final one against the current version, with the traffic you have. Most ideas get cut at the top, in the dogfooding and five-user-test stage. You're not a spec-writer anymore. You're designing the test funnel, setting the thresholds and success criteria. The prototype is your spec. The learning log becomes your PRD. Product ambition 3: Build what you don't know Product orgs often have a list of possible features they might do in the future. Should we have a public API? Should we build a mobile app? Three of our competitors have done a Slack integration, so should we? It sits in the planning docs for months or years. In the past, the cost of discovery was nearly equal to the cost of commitment. So we made decisions by arguing and analogizing. "Competitor X has this, so we should do this too." Analogy, not data. They're going all-in for their users. But now, the cost of discovery is almost zero. Just build a decent guess, flag it, show it to the users who asked for it, and you know a week later. Being cheap to build means being cheap to know. Now, for the real counter and counter-counter-argument: being cheap to build does not mean being cheap to maintain. Every feature you build, you're also adding support ticket volume, documentation, edge cases, security exposure, and one more thing that your users are going to ignore. It's rare for a product to be expensive to build, but it's common for a product to be expensive to maintain. That means that any organization that builds everything that's cheap to build is quickly going to be left with a bunch of features, a bunch of confusion, and a bunch of incomprehensible product. Code is cheap. Promises aren't. Here's a path forward that explicitly distinguishes between build for learning and build for maintaining: Put your metrics upfront: "If 15% of requesters are actively using this weekly after 30 days, we'll keep it." Document the metric. Date it. Before you launch. Put a kill date on it: "If we don't keep it by [date], it gets killed." And by default, it gets killed. If you've planned for it, killing is cheap too. Minimize blast radius: Mark it, put it in a cohort, label it "experimental," make it explicit. Celebrate the kill: Teller's lab at X is famous for incentivizing people to kill their own ideas early, rather than the norm across companies of quietly frowning on it. If killing is a career-impacting activity, nobody is going to really run an experiment. Product ambition 4: The next product, the next business In 1985, Intel was in a deep hole. Their core business – the memory chip market they'd started in – was becoming a commodity, an unprofitable death spiral. So Andy Grove asked Gordon Moore the question that is now management legend: if we got fired, and the board hired a new CEO, what would they do? Moore answered instantly: they'd get out of the memory business. Grove then said basically, "why don't we just get up from our desks, walk out of the room, come back in, and do that?" And that's how Intel became a microprocessor business. That's the 100x question: what would a new team in your market build? Not another feature – but a new product if you started today? Look at the internal tools that are secretly products (Slack started as a chat tool for a failing game studio, Basecamp as a project tool for a web design agency), and at the workarounds your customers run around you: the Monday CSV export, the Zapier automation, the intern manually porting data between your product and the other one. Every workaround is a half-assed product someone really needed. And look at the startup that'd run you out of town. Imagine you were a startup today. How'd you pitch the company that'd take you out of business? Imagine that startup had a small team, and AI agents built into the core. Now imagine what that startup's early prototype would look like. Not a strategy slide deck, but a piece of code that you prototype over a few weeks, with one or two engineers. Run that up against your product and see what you learn. If you learn that someone could build a better product, that's the single most important thing you learn this year. It's way better to learn that than to watch someone's launch. Build the company that'll replace you before someone else does. Obviously you can fool yourself here. It's still hard work to do the expensive parts: distribution, trust, sales, support, and a thousand other judgment calls on what not to build. Building was never the only hard part. Now it's a much smaller one. Now, you don't have to raise money or spin up a division to explore if a new idea is worth the expensive parts. What actually stops you at 10x and 100x As building gets cheaper, the constraint moves to verifying the work, deciding what deserves to ship, and killing what doesn't. Agents can help with all three, but people still own the judgment. This is the factory floor we opened with. Spin up the motor, leave the floor alone, and here's where you run into the walls. Lean manufacturing has a great phrase for the second row: "inventory". The stuff that's done, but hasn't shipped yet. Not a great thing to leave sitting there, not going anywhere, until it expires. Many of the teams taking this path are about to find out they're actually operating a warehouse. The row I think about most is the last one. When it was expensive to build, scarcity did a lot of our decision-making for us. It made sense that we didn't build everything. Now we don't have to rely on scarcity. We need new ways to force discipline, and they're all rooted in humans with judgment, and the guts to use it. The stuff you choose not to build is the product. Earning each zero Track one signal for each constraint: revert rate for verification, time from evidence to decision for deciding, and the share of missed-threshold experiments you actually kill on time for killing.  Revert rate is your slop meter, so watch it first.  If you're adding a zero and the revert rate is climbing, go back a level and build the checks you skipped. Only add zeros as fast as your checks can keep up. Keep an impossible list Keep an IMPOSSIBLE.md in your repo: what your agent tried and failed at, with the task, the prompt, the context and the check that failed. When someone asks you, "but can the AI really make the leap?", the best thing you can say is your impossible list and how your list has evolved. Models are changing every few months. If someone says confidently "this agent can't do X" it's likely that in three months they will be wrong. The next time you re-run your impossible list, try a better input and a better check, because many things that are impossible are simply underspecified. Your impossible list tests both estimates, yours and the model's, against what actually happened. As models and your checks improve, rerun it and let your ambition rise with the results. Some prompts I'd use to push a plan: Move the machines Pick a project soon, ideally one you've been putting off because it seems too big. Take the estimate and divide it by a number like 30. Then ask what would have to be true to hit that date. Write down everything in the way.  Start on those today. Some of it will be there because building used to be slow. Try the project without those steps. The rest will be checks you don't have yet. Build those first. Then give the agent the goal, along with guardrails, a clear definition of done and a way to check its work. See how far it gets. If it works, try something bigger! If it doesn't, find out why.  Maybe the goal was vague, the checks were missing or the model can't do it yet. Fix what you can, add the rest to IMPOSSIBLE.md, and try again when the next model comes out. Keep an eye on your revert rate, how long decisions take, and whether you kill things on time. If reverts start climbing, fix your checks before you add another zero. Electric motors helped factories, but many still had layouts built around the old shafts. To get more out of the motors, they had to move the machines. Your plan was probably made when building was expensive. Before you ask an agent to do it faster, ask if you'd still make the same plan today. If you wouldn't, start there. I know I'm writing this from the perspective of someone at an AI lab and most folks have to think about a token budget. I'm not suggesting you burn through these. Pick one ambitious task on your existing plan that would teach you most about what your agent can do and start there.</p>
+<h2 id="section-2">中文翻译</h2>
+<h3 id="section-3">你的野心，就是智能体的瓶颈</h3>
+<p>凭借今天的模型，比你现有目标宏大 10 到 100 倍的版本，可能比你想象中更容易实现。真正拖住你的，可能正是你自己。这是因为你不仅要突破自己的预期，还要突破模型对自身能力的预估。如果你做到了这一点，你很少会被“模型做不做得到”卡住；真正卡住你的，是验证它、围绕它做决策，以及在必要时果断砍掉它。因此，这篇文章主要围绕这些展开。</p>
+<h3 id="section-4">引擎与马达</h3>
+<p>大约从 1900 年开始，美国工厂开始把蒸汽机换成电动机。但许多工厂仍然保留了旧布局——穿行整栋建筑的传动轴与皮带，以及为了让每台机器靠近传动轴而建的多层厂房。结果生产率几乎没有变化！</p>
+<p>直到 20 世纪 20 年代，工厂才开始围绕电动机重新设计（每台机器配一台电机），改用单层厂房以及专为工作流优化的布局。经济史学家 Paul David 在他 1990 年的论文《The Dynamo and the Computer》中引用这一例子，解释为什么计算机当年也同样没有体现在生产率统计数据中。</p>
+<p>如果你把一台新马达塞进为旧引擎设计的厂房里，你得到的还是旧结果。</p>
+<p>常见的解读往往归结于“流程问题”。David 的解释部分出于经济考量：当时把还能运转的厂房推倒重建往往不划算，工厂主并不蠢。但我认为这里面有一个关于勇气的教训值得我们吸取——因为如今尝试一种新设计的成本，远低于重建一座工厂。可即便如此，直接替换引擎依然感觉像是最理所当然的选择，而一套全新的设计方案仍然显得不够“合理”。每周我都能看到团队对智能体做着同样的事：“我们能获得 3 倍提速，这事以前要 90 天，现在只要 30 天。”他们保留同一套计划、同样的三个功能，只是做得更快；他们交给智能体的，依然是原本会派给实习生的那种小任务，并以此来评判智能体的表现。</p>
+<p>掌管 Alphabet 登月工厂 X 的 Astro Teller 多年来一直在说：实现 10 倍改进往往比实现 10% 改进更容易。10% 的改进还在原有框架内打转，而 10 倍改进则是一个全新的框架。过去这是写给少数登月团队的建议，如今对于任何打造产品的团队来说都已成常态。因此本文直白地提出：在使用智能体时，野心要大到超越直觉上“合理”的程度。很多时候，借助今天的模型你完全可以得到目标的 10 倍或 100 倍版本，但你和模型双方都先入为主地以为它行不通。接下来我们将探讨背后的原因，以及你必须搭建什么机制，才能确保最终产出的不是规模化的垃圾（slop）。</p>
+<p>如今 10 倍速产出已非难事，但我认为现在的目标应当是“10 倍速的已验证产出（10x validated production）”。我所说的验证，是指在三件事上做到位：验证工作是否正确、决定它是否值得发布，以及在不值得时果断砍掉它。（注：此处提及同事 Felix Rieseberg 的文章《How to be more ambitious: A tutorial for humans with models》）</p>
+<h3 id="section-5">你通常才是那个限制因素</h3>
+<p>有一种模式我见过几十次：有人让智能体做一个微小、无害、边界清晰的任务。智能体干得不错，于是他们心情大好，又派给它另一个微小、无害的任务。半年后，他们评价智能体“适合干点小活”。你的智能体之所以只“适合干点小活”，纯粹是因为你从来只让它干点小活。</p>
+<p>我们往往因为交给智能体的任务野心不足，而主动限制了它们。你交给智能体的工作，本身就是你能探测到的智能体能力上限。如果我们永远只提小要求，就永远无法发现它构建更具野心的功能或产品的能力。而如果我们不去尝试发掘这种能力，它看起来就像是不存在的。</p>
+<p>不妨假装你的智能体是一个超级智能。你信不信这件事并不重要，只要按“超级智能版本”去运行那个任务就行。只要你假设它们拥有超级智能（无论内心是否真的相信），它们往往都能用完成度让你大吃一惊。</p>
+<p>模型自身的预估也是另一件需要警惕的事。模型是从人类那里学会“工作是什么样的”，所以有时它们只是在复读人类关于“一件事要花多长时间”的记忆。同样继承自人类的还有模型在任务范围上的“谦虚”。有时这确实是明智的收敛，但很多时候只是撰写训练文本的谨慎人类留下的条件反射。你应该把模型推向比它自己声称能走到的更远处。因此，你需要跨过两道预估关：你自己的，以及模型的。给智能体更大的目标、护栏（guardrails）以及清晰的完成定义（definition of done）。不要替它把步骤写成死脚本，让经过深思熟虑的检查机制来帮助做决定。</p>
+<h3 id="section-6">垃圾内容也会规模化</h3>
+<p>这件事存在一种尴尬的对称性：任何能降低“做对的成本”的因素，同样也会降低“做错的成本”——实际上甚至降得更多，因为压根没有人在做验证。已有大量证据表明，如今制造垃圾内容（slop）的成本比两年前低了 1000 倍。</p>
+<p>野心设定了你追逐的目标，而验证则帮助智能体知道自己距离目标有多近。</p>
+<p>事实上，这种事人类以前见过。在活字印刷术发明几十年后，书籍变得廉价；但几乎在同一时间，一本正经的胡说八道也同样变得廉价。此后又花了整整一两个世纪，人类才建立起验证好书的基础设施（编辑、可信赖的出版商，最终发展到同行评审的科学出版物）——瓶颈从“生产”转移到了“验证”。</p>
+<p>对产品团队而言，验证远不止“测试全部通过”：</p>
+<p>我听到的许多“AI 只会生产垃圾”的抱怨，其实来自那些根本没有定义过什么是“好”的组织——因此没有任何标准可以对照检查，模型只能靠猜。</p>
+<p>如果一个智能体为你写出了五十个看起来像模像样的功能，这周五你能把其中多少个发到生产环境，并自信地说“这就是我的产品，我为它背书”？绝不会是五十个。而那个数字，才是你的真实交付速度。</p>
+<h3 id="section-7">阶梯：2x、5x、10x、100x</h3>
+<p>每当有人问我如何更有野心，我都会请对方选一个乘数。这并不是作为生产力口号，而是作为一个问题：如果把这件事的制造成本降低 2 倍、5 倍、10 倍或 100 倍，我会怎么做？使用乘数的好处在于，它们会在不同的临界点发生断裂。</p>
+<p>你不可能靠在 2 倍做法上加倍用力就到达 5 倍。你必须改变某些东西。而那个必须改变的东西，正指明了真正的瓶颈究竟在哪里。</p>
+<p>“瓶颈”那一栏，实质上勾勒出了未来几年软件工程的演进路线。其中两档与 Felix 的框架不谋而合：2x（用更快的速度做同样的事）对应他的 Speed（速度），而 100x（提出完全不同的问题）则接近他的 Range（射程/广度）。</p>
+<p>每多一个零，就意味着要去猎杀一个新瓶颈。所谓野心，就是不断寻找下一个瓶颈的习惯。</p>
+<p>关于上述表格（原帖配图）的几点体会：</p>
+<p>我聊过的大多数人其实处于 2x 阶段，却以为自己已经到了 10x。我并非批评——2x 既真实又重要，每个人都是从这里起步的。但如果一个团队明明在 2x 却自以为在 10x，他们就永远不会去搭建到达 10x 所需的验证体系，最后只会得出结论说“AI 只会产出垃圾”。</p>
+<p>从你能验证的最难版本开始。你可以跳级，但不能跳过检查。一个直接跳到二十个并发实验、却没有协调机制的团队，会被协调问题生吞活剥；一个试图冲向 10x 却没有自动化验证的团队，会被代码审查问题生吞活剥。</p>
+<p>前两档属于产品世界。2x 和 5x 只是让你多了一双更快的双手。到了 10x，计划本身会改变；到了 100x，公司形态本身都会改变。这是一个产品问题，而不仅仅是一个工程问题。</p>
+<h3 id="section-8">为什么不是明天？</h3>
+<p>当人们谈论有野心的目标时，通常会把工期折算成一个“体面的折扣”。“用 AI，我们 30 天就能做完以前要 90 天的事。”大家纷纷点头。这听起来很有野心，但它通常只是在人类打字模式上拿到了 3 倍效率提升，却没人追问：为什么不能三天做完？</p>
+<p>工期预估是对过去的回忆。你听过的所有关于“一件事要花多久”的说法，本质上都是一系列关于“以前做类似的事花了多少个 sprint”的故事，而那些故事又是建立在人类敲键盘速度之上的。当实现成本大幅下降时，你的预估并不会自动刷新，它只是被打了个折。</p>
+<p>这里有一个练习，你可以用在任何一项独立预估上。把原预估时间除以 30：三个月变成三天，三周变成明天。不要把它当成死承诺，而是问自己：“要让这件事在（这个日期）前发生，需要具备哪些条件？”把所有答案写下来，你会发现它们通常落入三类：</p>
+<p>举一个极其枯燥的例子：为了支持企业客户而添加 SSO。这个项目原本排期是一个季度。除以 30 之后就很清楚：开发编码部分根本不是约束——智能体一天内就能在测试 IdP 上做出可运行的集成。真正的约束是安全评审，以及与企业客户 IT 管理员的协调。而这些事你今天就可以启动。所谓的“假定约束”，则是两轮设计文档评审流程——那原本是为了一个无法快速原型化的功能而设计的。而真正缺失的验证，是针对真实 IdP 沙箱的自动化测试。最终它可能需要两周而不是三天，但绝不需要一个季度，而且你现在彻底明白原因在哪里了。</p>
+<p>帝国大厦（Empire State Building）只用了大约十三个月就建成。事实上，它的钢结构框架每周能往上建好几层。这并非靠什么超人类工程奇迹，而是因为整个项目从头就是按“速度”来设计的。材料经过精确计时在需要时送达现场，构件预先切割好以便快速拼装，工序严密协调以确保工人之间不会互相等待。速度是计划本身的属性，而不是人的属性。</p>
+<p>几点提醒。首先，不要把这个练习当成对外承诺，而是一场实验。在雷达之外悄悄试跑一次“明天版本”。最起码，它会帮你照出那三周的工作量到底耗在了哪里。这已经胜过绝大多数基于经验的拍脑袋预估。其次，记住速度之所以重要，是因为它背后的含义：如果你能一天而不是一个月上线，你就赢得了一个月真实用户的反馈，而不是一个月的纸上空谈。</p>
+<p>速度本身不是目的。它让你更快拿到证据，从而更早决定该保留什么、砍掉什么。</p>
+<h3 id="section-9">产品野心 1：清空已达成共识的 Backlog</h3>
+<p>所有产品团队都有一个 backlog。backlog 是一份经过明确定义、评估过工作量并达成一致的优先级清单。换句话说，你的 backlog 就是一串你早就判定值得做、却一直没做的事情。那曾经是个产能问题，而现在产能结构已经变了。</p>
+<p>与其问“接下来我们能做哪三个？”，更有野心的问题是：“要在一个月内交付我们 backlog 上排名前五十的功能，需要什么条件？”一旦认真思考这个问题，你就会看到挡在“下个月交付前五十项”路上的种种障碍：五十次代码审查；含糊不清的需求描述（比如“优化新手引导”）；相互冲突的需求；以及消化不了五十个改动的客户。注意，这其中没有一项是“写代码”。</p>
+<p>试着不仅按优先级来组织你的 backlog，也按“风险”和“可验证性”来组织。</p>
+<p>backlog 中有很大一部分位于左上角（低风险、易验证）。团队常常好几年不去碰它们，因为在冲刺规划会（sprint planning）上觉得它们太小、不值得拿出来讨论。许多公司会试图用一年一度的“修复周（fixit week）”来补救。但有了智能体和良好的验证体系，你可以把它变成每晚自动运行的日常习惯。重点不在于为了凑数而交付 50 件东西，而在于让可靠的验证机制扛下那 45 件常规事项，从而把你的判断力集中留给真正需要人的那 5 件。</p>
+<h3 id="section-10">产品野心 2：做 20 次实验，别在会上争论 1 次</h3>
+<p>我们都经历过这种场景：一场决定新用户引导 UX 的会议，桌面摆着三个方案。设计师画了两个线框图，某位资深领导对第三个方案深信不疑。历经三周的四场会议后，大家终于决定上线其中一个方案。接着下一个 sprint 用来把它做出来，而我们永远不会知道另外两个点子是否原本更好。</p>
+<p>当做一个变体需要一整个 sprint 时，这种会议模式是有道理的；但当做一个变体只需要一个下午时，它就不太合理了。当构建时间小于开会时间时，别开那个会。</p>
+<p>了解这一点令人尴尬，但曾负责 Amazon 和 Microsoft 个性化业务的 Ronny Kohavi 表示，Amazon 测试过的改动中，有一半以上并没有撬动他们试图提升的核心指标——而且这些改动全都已经通过了优先级筛选。Booking.com 把这种谦卑精神深深植入了他们的产品文化。据他们的工程师描述，他们在任何时刻都在同时运行上千个测试。</p>
+<p>但我们并不都是 Booking.com。在过去，这是个足够合理的借口。可如今构建时间不再是瓶颈，唯一站得住脚的反对意见只剩下“但你大概没有足够流量去跑二十个不同的 A/B 测试”。这确实是真的。那就别全跑 A/B 测试，而是用漏斗分层测试。在每一层使用成本更低的筛选手段：</p>
+<ul><li>构建十个真实原型，而不是线框图。它们应当是真实的代码，具备可交互 UI 和真实后端交互，运行在沙箱中。</li><li>对这十个原型全部进行一天的内部试用（dogfooding）。大概率你会砍掉其中五个，而且理由很可能是你看线框图时根本想不到的。</li><li>对剩下的几个分别做五次真实用户测试。Jakob Nielsen 的经典洞见——“测试五个用户就能发现绝大多数可用性问题”——至今依然成立，尽管他一直更强调廉价迭代本身，而非“五”这个数字。</li><li>用假门测试（fake-door）或小群组测试检验最后两三个方案，追踪早期指标。</li><li>用你现有的流量，把最后一个胜出方案与当前线上版本做 A/B 测试。</li></ul>
+<p>大多数想法在漏斗顶端——也就是内部试用和五人用户测试阶段——就已经被淘汰了。你不再只是一个写规格说明书的人，你正在设计测试漏斗、设定阈值和成功标准。原型本身就是你的规格书（spec），学习日志（learning log）成了你的 PRD。</p>
+<h3 id="section-11">产品野心 3：做出你尚不知晓是否该做的东西</h3>
+<p>产品组织常常攥着一张未来“可能要做”的功能清单。我们该不该提供公开 API？该不该做移动端 App？已经有三家竞品做了 Slack 集成，那我们是不是也得跟进？</p>
+<p>这些问题在规划文档里躺上几个月甚至几年。过去，“探索发现的成本”几乎等同于“长期承诺的成本”。所以我们靠辩论和类比来做决策：“竞品 X 有这个功能，所以我们也得有。”这是类比，不是数据。他们是在替用户押上全部筹码。但现在，探索发现的成本几乎为零。只需做出一个像样的猜测版本，加上开关（flag），展示给当初提出需求的用户看，一周后你就知道答案。</p>
+<p>构建成本低，意味着“搞清楚这件事”的成本也低。现在来说说真正的反驳以及反反驳：构建成本低，并不意味着维护成本低。你每多做一个功能，就会同步增加工单支持量、文档负担、边界情况、安全暴露面，以及又一个用户根本不会理会的功能。一个产品很少因为“造价太贵”而死，但常常因为“维护太贵”而拖垮。这意味着任何“只要造得便宜就什么都造”的组织，很快就会留下一堆功能、一团混乱，以及一个令人费解的臃肿产品。</p>
+<p>代码很便宜，但承诺并不便宜。</p>
+<p>下面是一条明确区分“为学习而构建”与“为长期维护而构建”的路径：</p>
+<ul><li>提前写明指标：“如果 30 天后，请求该功能的用户中有 15% 每周都在活跃使用，我们就保留它。”把指标写进文档，标明日期，而且要在上线前就定好。</li><li>设定下线截止日（kill date）：“如果到 [日期] 仍未达标，就砍掉它。”而且默认动作就是砍掉。只要你提前为此做好设计，砍掉功能同样成本很低。</li><li>最小化爆炸半径：打上标记，放进特定测试群组，明确标注为“experimental（实验性）”，把预期说清楚。</li><li>庆祝“砍掉”：Teller 在 X 实验室以激励员工尽早亲手砍掉自己的点子而闻名，而在大多数公司里，这种行为往往会遭到暗中皱眉。如果砍掉项目会影响职业评价，那就没人敢真正去做实验。</li></ul>
+<h3 id="section-12">产品野心 4：下一个产品，下一门生意</h3>
+<p>1985 年，Intel 陷入深渊。他们的核心业务——赖以起家的存储芯片市场——正在大宗商品化，陷入无利可图的死亡螺旋。于是 Andy Grove 向 Gordon Moore 提出了那个如今已是管理学传奇的问题：如果我们被解雇了，董事会请来一位新 CEO，他会怎么做？Moore 几乎脱口而出：他会退出存储芯片业务。Grove 接着大致说道：“那我们为什么不干脆从办公桌前站起来，走出房间，再走回来，亲自这么干呢？”</p>
+<p>Intel 就这样转型成了一家微处理器公司。这就是那个 100 倍问题：一个进入你所在市场的新团队会造出什么？不是再加一个功能——而是如果你今天从零重新创立，你会打造一个怎样的新产品？</p>
+<p>看看那些暗地里本身就是产品的内部工具（Slack 最初是一家失败游戏工作室的内部聊天工具，Basecamp 最初是一家网页设计代理公司的项目管理工具），再看看你的客户为了绕过你产品限制而使用的种种土办法（workarounds）：每周一的 CSV 导出、Zapier 自动化脚本、靠实习生手动把数据从你的产品搬运到另一个系统。每一个绕过方案，都是某个真实刚需背后那个“粗糙半成品”的产品雏形。</p>
+<p>再看看那家将会把你赶出市场的创业公司。想象你今天就是一家新创公司。你会如何路演一个能把你自己干掉的公司？想象这家创业公司只有一个小团队，却把 AI 智能体嵌入了核心架构。现在想象一下那家创业公司的早期原型会是什么样。不是一份战略 PPT，而是由一两名工程师花几周时间原型出来的一段代码。拿那个原型和你们现有产品正面对比，看看能学到什么。如果你发现别人确实能做出更好的产品，这就是你今年学到的最重要的一课。自己发现这一点，远比看着别人高调发布要强得多。在别人取代你之前，先造出那家会取代你的公司。</p>
+<p>显然，你也可能在这里自欺欺人。真正昂贵的部分依然苦活累活一大堆：渠道分发、用户信任、销售、客服支持，以及上千个关于“不做什么”的艰难判断。写代码从来不是唯一困难的部分，而现在它占的比重更小了。如今，你不需要先去融资或者拉起一个事业部，就能探明一个新想法是否值得投入那些昂贵的后续环节。</p>
+<h3 id="section-13">在 10x 和 100x 时真正拦住你的是什么</h3>
+<p>当构建越来越便宜，约束就转移到了三件事上：验证工作成果、决定什么值得发布、以及砍掉不值得的。智能体在这三件事上都能帮上忙，但最终的判断权依然掌握在人手中。这正是本文开头提到的工厂车间场景：马达已经转起来了，但如果不动车间布局，你就会一头撞上这些墙。</p>
+<p>精益制造（Lean manufacturing）对“第二类墙”有个绝佳的词：“库存（inventory）”——那些已经做完、却还没发出去的东西。把它们堆在那里既不产生价值又纹丝不动直到过期，可不是什么好事。许多走上这条路的团队很快会发现，自己其实在经营一座仓库。</p>
+<p>而我想得最多的，是最后那一堵墙。过去构建成本高昂时，“稀缺性”替我们做了大量决策——我们理所当然地不会什么都做。如今我们不能再指望稀缺性替我们把关了。我们需要新的方式来倒逼纪律性，而它们全部根植于拥有判断力的人，以及敢于行使这种判断力的胆识。</p>
+<p>你选择“不构建”的东西，才定义了你的产品。</p>
+<h3 id="section-14">为每一个“零”交出成绩单</h3>
+<p>为每一项约束盯紧一个核心信号：用回滚率（revert rate）衡量验证质量，用“从拿到证据到做出决策的时间”衡量决策效率，用“未达阈值实验按时被砍掉的比例”衡量淘汰纪律。</p>
+<p>回滚率就是你的“垃圾内容仪表盘（slop meter）”，所以最先盯紧它。</p>
+<p>如果你在目标后面多加了一个零，却发现回滚率开始攀升，那就退回一级，把你跳过的检查补回来。你的检查体系能跟上多快，你才能以多快的速度在后面加零。</p>
+<h3 id="section-15">维护一份“不可能清单”</h3>
+<p>在你的代码仓库里维护一个 <code>IMPOSSIBLE.md</code>：记录你的智能体尝试过但失败的任务，包括任务描述、提示词、上下文以及失败的检查项。当有人问你“但 AI 真的能实现这种跨越吗？”，你能拿出的最佳回答，就是你的不可能清单以及这份清单随时间的演变。模型每隔几个月就在换代。如果有人信誓旦旦地说“这个智能体做不到 X”，很可能三个月后他们就错了。下次重跑你的不可能清单时，试着给出更好的输入和更好的检查标准——因为许多看起来“不可能”的事情，纯粹只是需求定义不够清晰（underspecified）。</p>
+<p>你的不可能清单同时用客观结果检验着两份预估：你自己的，以及模型的。随着模型与检查机制的进化，定期重跑它，并让你的野心随着实测结果水涨船高。</p>
+<p>下面是我用来推进一个计划的几条提示词（原帖此处附有示例配图）：</p>
+<h3 id="section-16">移动机器</h3>
+<p>马上挑一个项目，最好是你一直拖着没动、因为看起来太庞大的项目。把原预估时间除以一个类似 30 的数字。然后追问：要命中这个日期，哪些前提必须为真？把挡路的一切写下来。</p>
+<p>今天就开始处理那些障碍。其中一部分之所以存在，纯粹是因为过去构建太慢——试着把那些步骤拿掉来推进项目；剩下那部分，则是你目前还缺少的检查机制——先把那些检查建起来。然后把目标连同护栏、清晰的完成定义以及检验工作成果的方法一起交给智能体，看看它能推进到哪一步。</p>
+<p>如果成了，就试个更大的！如果没成，查明原因。</p>
+<p>也许是目标太模糊，也许是缺少检查，又或者现有模型确实还做不到。能修的修掉，剩下的记进 <code>IMPOSSIBLE.md</code>，等下一个新模型发布时再试一次。同时紧盯你的回滚率、决策耗时，以及是否按时砍掉不达标的项目。如果回滚率开始上升，在给野心再加一个零之前，先把你的检查机制修好。</p>
+<p>电动机确实帮了工厂大忙，但许多工厂依然保留着围绕旧传动轴搭建的布局。为了榨出电动机的全部威力，他们必须动手移动机器。</p>
+<p>你手头的计划，很可能是按“构建成本高昂”的旧时代制定的。在让智能体把这份计划跑得更快之前，先问自己一句：如果今天重新制定，你还会做出同一份计划吗？如果不会，那就从这里开始改变。</p>
+<p>我知道我是站在 AI 实验室的视角写下这些，而大多数人不得不精打细算 token 预算。我并不是建议大家无节制地烧光额度。挑一个现有计划中最有野心、最能帮你摸清智能体能力边界的任务，从那里开始。</p>
+<h2 id="section-17">要点</h2>
+<ul><li>真正限制智能体发挥的往往不是模型能力，而是人类沿用旧时代（高构建成本）的计划与保守预估；尝试把原工期除以 30（如 3 个月缩至 3 天）来暴露真正非编码类的瓶颈。</li><li>当实现成本接近零时，瓶颈从“生产”转向“验证、决策与淘汰”：用分阶段漏斗（10 个真实原型 → 内部试用 → 5 人用户测试 → 假门/小群组 → A/B）替代冗长会议，上线前先定好保留指标与默认 kill date。</li><li>以回滚率（revert rate）作为“垃圾内容仪表盘”，只有检查机制跟得上才能给野心加零，并用仓库中的 <code>IMPOSSIBLE.md</code> 持续重测并刷新能力边界。</li></ul><!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: 2128026328871952420.md</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
