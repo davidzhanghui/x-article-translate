@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>波动率调整跌幅：比较比特币熊市的更佳标尺</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-波动率调整跌幅计算与复现流程" class="lvl-3">1.3 方法论（波动率调整跌幅计算与复现流程）</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#波动率调整跌幅-比较比特币熊市的更佳标尺" class="lvl-2">波动率调整跌幅：比较比特币熊市的更佳标尺</a>
+        <a href="#原始百分比跌幅的问题所在" class="lvl-2">原始百分比跌幅的问题所在</a>
+        <a href="#这个指标是如何运作的" class="lvl-2">这个指标是如何运作的</a>
+        <a href="#本轮熊市排在第几" class="lvl-2">本轮熊市排在第几</a>
+        <a href="#按小时线收盘价计算的结果" class="lvl-2">按小时线收盘价计算的结果</a>
+        <a href="#为什么我采用-全周期-口径" class="lvl-2">为什么我采用“全周期”口径</a>
+        <a href="#压力测试-同一个指标-11-种测算方式" class="lvl-2">压力测试：同一个指标，11 种测算方式</a>
+        <a href="#如何自行复现这一测算" class="lvl-2">如何自行复现这一测算</a>
+        <a href="#核心结论" class="lvl-2">核心结论</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+        <a href="#3-原作者官方补充" class="lvl-3">3. 原作者官方补充</a>
+        <a href="#4-核心讨论主题归类" class="lvl-3">4. 核心讨论主题归类</a>
+        <a href="#5-实操建议与共识提炼" class="lvl-3">5. 实操建议与共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">波动率调整跌幅：比较比特币熊市的更佳标尺</h1>
+        <p class="doc-subtitle">比特币独立研究者 Plan C 提出了一套可完全复现的量化框架——波动率调整跌幅（Volatility-Adjusted Drop），指出直接拿原始百分比跌幅对比比特币历次熊市存在严重失真；在剥离比特币长期波动率下行趋势后，本轮账面跌幅 66% 的“最温和熊市”，实际上已跃升为史上第二深熊市（仅次于 2018 年）。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            the-volatility-adjusted-drop-a-better-way-to-compare-bitcoin-s-bear-markets-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-08
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~24 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：The Volatility-Adjusted Drop: A Better Way to Compare Bitcoin's Bear Markets</p>
+    <p><strong>作者</strong>：Plan C（<code>@TheRealPlanC</code>）</p>
+    <p><strong>发布时间</strong>：2026-12-08T16:19:52.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/TheRealPlanC/status/2130336569177366594</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./the-volatility-adjusted-drop-a-better-way-to-compare-bitcoin-s-bear-markets.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.png" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>比特币独立研究者 Plan C 提出了一套可完全复现的量化框架——<strong>波动率调整跌幅（Volatility-Adjusted Drop）</strong>，指出直接拿原始百分比跌幅对比比特币历次熊市存在严重失真；在剥离比特币长期波动率下行趋势后，本轮账面跌幅 66% 的“最温和熊市”，实际上已跃升为<strong>史上第二深熊市</strong>（仅次于 2018 年）。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>原始百分比跌幅制造了“越来越温和”的假象</strong>：历次比特币熊市按日线收盘计算的名义最大回撤依次为 93%、85%、84%、77% 与本轮的 66%。但 2011 年崩溃前 11 个月里单日涨跌 ≥10% 出现过 59 次，而本轮周期四年仅出现 7 次；在常态日波动率仅 2.45% 的市场里跌去 66%，其极端程度远高于日波动率 9.1% 时代的同等百分比跌幅。</li>
+  <li><strong>类比“通胀调整价格”的归一化公式</strong>：以每个周期日对数收益率（daily log returns）的标准差代表该周期的“常态日波动”，通过指数缩放公式 <code>Adjusted drop = 1 − (Low ÷ High) ^ (当前周期常态日波动 ÷ 该周期常态日波动)</code>，将历次熊市统一折算到当下波动率标尺下。</li>
+  <li><strong>本轮熊市的真实排名与临界价位</strong>：以本轮最高日收盘价 <code>$124,824</code>（2025 年 10 月 6 日）为起点，截至 2026 年 12 月 5 日最低日收盘价 <code>$42,835</code>（回撤 66%），按全周期波动率调整后位列五轮熊市<strong>第 2 深</strong>，仅略浅于 2018 年的调整后跌幅（68%）；若后续日线收盘跌破约 <strong><code>$39,600</code></strong>，本轮将超过 2018 年成为史上最深。</li>
+  <li><strong>方法迭代与 11 种口径压力测试均稳健</strong>：作者说明了为何放弃初版的“滚动一年波动率”（会受顶部狂热期噪音干扰，将 2018 年调整跌幅压低至 57%），改用更反映长期结构降波的“全周期单值波动率”。随后用全周期/仅牛市/仅熊市/日周月线等 <strong>11 种不同口径</strong>做压力测试：本轮在 3 种口径下排第 1 深、7 种排第 2 深、1 种排第 3 深，11 种均值（65.7%）仅以微弱差距紧贴 2018 年（65.9%）。</li>
+  <li><strong>严守结论边界</strong>：小时线收盘口径排名不变且与 2018 年差距缩小约一半；同时作者反复强调，该指标只揭示当下已经跌得多深，<strong>不构成底部已现的预测</strong>，价格仍可能继续下探。</li>
+</ol>
+
+<h3 id="1-3-方法论-波动率调整跌幅计算与复现流程">1.3 方法论（波动率调整跌幅计算与复现流程）</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    S1[&quot;1. 获取日线收盘价&lt;br/&gt;(Coin Metrics 2010-07-18 起)&quot;] --&gt; S2[&quot;2. 计算每日对数收益率&lt;br/&gt;ln(今日收盘 ÷ 昨日收盘)&quot;]
+    S2 --&gt; S3[&quot;3. 标定五轮熊市最低日收盘&lt;br/&gt;2011/2015/2018/2022/2026-12-05&quot;]
+    S3 --&gt; S4[&quot;4. 计算各周期标准差 σ&lt;br/&gt;上轮低点次日 → 本轮低点 (STDEV.S)&lt;br/&gt;当前周期 σ_today = 2.45%&quot;]
+    S4 --&gt; S5[&quot;5. 提取各周期高点与低点&lt;br/&gt;计算 Low ÷ High&quot;]
+    S5 --&gt; S6[&quot;6. 归一化折算&lt;br/&gt;1 - (Low ÷ High)^(σ_today ÷ σ_cycle)&quot;]
+    S6 --&gt; S7[&quot;7. 稳健性检验&lt;br/&gt;小时线对照 + 11 种波动率口径压测&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>比较维度</th><th>原始百分比跌幅（Raw Drawdown）</th><th>波动率调整跌幅（全周期法）</th><th>11 种口径压力测试均值</th></tr></thead>
+<tbody>
+  <tr><td><strong>本轮周期（2025–2026）深度</strong></td><td>66%（日收盘 $124,824 → $42,835）</td><td>66%（基准波动率 2.45%）</td><td><strong>65.7%</strong></td></tr>
+  <tr><td><strong>本轮历史排名（共 5 轮）</strong></td><td>第 5 名（表面最温和）</td><td><strong>第 2 深</strong>（仅次于 2018 年 68%）</td><td><strong>第 2 深</strong>（2018 年均值 65.9%）</td></tr>
+  <tr><td><strong>超越 2018 成为最深的触发线</strong></td><td>需跌破 77%+ 才会超 2022</td><td>日收盘跌破约 <strong>$39,600</strong></td><td>3 项已排第 1、7 项排第 2、1 项排第 3</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>切忌刻舟求剑等“跌够 80% 才看底”</strong>：随着比特币市值扩大与波动率中枢下移，套用早期 80%–93% 的原始回撤经验会严重误判市场所处的相对极值区域。</li>
+  <li><strong>别把“已经很深”当成“必然见底”</strong>：波动率归一化是描述性的风险标尺，不是择时信号；熊市完全可能在创出历史最深调整跌幅后继续超跌。</li>
+  <li><strong>做周期对比时警惕短期窗口噪音</strong>：用滚动一年等短窗口测波动率容易被牛顶狂热期扭曲，衡量资产跨周期成熟度应优先采用全周期样本并辅以多口径交叉验证。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="波动率调整跌幅-比较比特币熊市的更佳标尺">波动率调整跌幅：比较比特币熊市的更佳标尺</h2>
+
+<p>非投资建议。<em>本文仅为我个人的分析与观点，仅供信息参考。我可能是错的，过往周期并不保证未来走势，比特币可能在短时间内大幅下跌。请自行研究（DYOR），你需对自己的投资决策负全部责任。</em></p>
+
+<p>从账面数字来看，这是比特币史上最温和的一次熊市：按日线收盘价计算下跌了 66%，而此前每一次熊市的跌幅都在 77% 到 93% 之间。</p>
+
+<p><strong>但这种直接对比是失真的。</strong></p>
+
+<p>如今比特币的每日波动幅度比过去小得多。一旦把这一因素纳入考量，本轮熊市就会从“最温和”一跃成为<strong>史上第二深</strong>，仅次于 2018 年。</p>
+
+<p>我在 12 月 5 日首次发帖提出了这个想法。</p>
+
+<p>在此之前，我从未见过有人用这种方式来横向对比比特币的历次熊市。从那以后我做了更深入的验证，以下是真正站得住脚的结论。</p>
+
+<p>我的第一版测算曾将本轮熊市排在五次熊市中最深的位置，本文将解释我为何修改了计算方法。我还用 11 种不同的方式测试了这一指标。在每一种方式下，本轮熊市都位列史上最深的前三名。</p>
+
+<figure>
+  <img src="./images/figure-01.png" alt="Figure 1" loading="lazy">
+</figure>
+
+<h2 id="原始百分比跌幅的问题所在">原始百分比跌幅的问题所在</h2>
+
+<p>日均波动变小，会彻底改变同等跌幅的含义。在一个每天正常波动 2.5% 的市场里下跌 66%，远比在一个每天正常波动 9.1% 的市场里下跌 66% 要剧烈得多。</p>
+
+<p>按美元计价，跌 66% 就是跌 66%，这个数字人人都看得到。但它漏掉了一件关键的事：<strong>在它所处的那个市场环境里，这样的下跌究竟有多反常。</strong></p>
+
+<p>回到早期，剧烈震荡本就是家常便饭。在 2011 年大崩盘前的 11 个月里，比特币单日涨跌幅达到或超过 10% 的情况出现了 59 次，平均每周不止一次。等到那轮 93% 的暴跌真正开始时，任何持币者早已对这种级别的起伏习以为常。而在本轮周期里，过去四年总共只出现过 7 次。如今，单日波动 10% 就能上新闻头条。</p>
+
+<p>原始回撤完全无视了这一切。它让每一轮熊市看起来都比上一轮更温和：93%、85%、84%、77%，直到现在的 66%。而“波动率调整跌幅（The Volatility-Adjusted Drop）”正是为了修正这一偏差。</p>
+
+<p>我所说的“常态日波动（normal daily move）”，指的是日对数收益率（daily log returns）的标准差，也就是衡量波动率的标准指标。</p>
+
+<figure>
+  <img src="./images/figure-02.png" alt="Figure 2" loading="lazy">
+</figure>
+
+<p>如果你觉得这篇内容有帮助，请转发并留言评论。</p>
+
+<p>整理这些数据和分析花了不少心血。</p>
+
+<h2 id="这个指标是如何运作的">这个指标是如何运作的</h2>
+
+<p>它的核心思路与“按通胀调整历史物价”如出一辙。2011 年的 1 美元不等于今天的 1 美元；同样地，2011 年 10% 的涨跌也不等于今天 10% 的涨跌。</p>
+
+<p>因此，我先以每个周期各自的常态日波动为单位来衡量当次跌幅，再将其折算为今天波动率水平下的等效百分比跌幅。</p>
+
+<p><strong>调整后跌幅 = 1 − (低点 ÷ 高点) ^ (当前周期常态日波动 ÷ 该周期常态日波动)</strong></p>
+
+<p>其中，“高点（High）”是该周期的最高日线收盘价，“低点（Low）”是高点之后的最低日线收盘价。一个周期的常态日波动，取自上一个周期低点到本周期低点之间所有日对数收益率的标准差。至于“当前周期的常态日波动”，由于现在确认本轮周期结束还为时尚早，我取的是从上一轮熊市最低日收盘价（2022 年 11 月 9 日）至最新日收盘价（2026 年 12 月 7 日）的区间数据，算出的结果是 2.45%。</p>
+
+<p>以 2018 年为例。比特币从 $19,641 跌至 $3,185，因此 低点 ÷ 高点 = 0.162。该周期的常态日波动是 3.88%，2.45 ÷ 3.88 = 0.63。于是调整后跌幅 = 1 − 0.162^0.63，结果是 68%。</p>
+
+<h2 id="本轮熊市排在第几">本轮熊市排在第几</h2>
+
+<p>以下是换算成今天价格后的直观结果。以本轮周期的最高日线收盘价——2025 年 10 月 6 日的 $124,824——为起点，按今天的波动率把历次熊市的等效跌幅套用上去。下图展示了过去每一次熊市底部若放在今天会落在哪个价位。</p>
+
+<figure>
+  <img src="./images/figure-03.png" alt="Figure 3" loading="lazy">
+</figure>
+
+<p>截至目前，比特币本轮的最低日线收盘价是 12 月 5 日的 $42,835。只要日线收盘跌破约 $39,600，本轮熊市就会超过 2018 年，成为五轮熊市中最深的一次。</p>
+
+<h2 id="按小时线收盘价计算的结果">按小时线收盘价计算的结果</h2>
+
+<p>上述指标基于日线收盘价。为了做个对照，我也从最高小时线收盘价到最低小时线收盘价重新测量了每次跌幅。两个版本采用完全相同的波动率调整方式，均使用基于<strong>日线收盘价</strong>测算的常态日波动。</p>
+
+<p>在小时线收盘口径下，每一轮的跌幅都会稍深一点，但排名顺序保持不变。本轮熊市依然排在第二，且与 2018 年之间的差距缩小了大约一半。</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+</figure>
+
+<h2 id="为什么我采用-全周期-口径">为什么我采用“全周期”口径</h2>
+
+<p>我的第一版测算用的是滚动一年（rolling year）的窗口来衡量每个周期的波动率。这种做法会掺杂你正处于周期中哪个阶段的噪音，比如顶部附近的狂热行情。2018 年的暴跌紧随该周期最疯狂的冲顶阶段而来，导致滚动一年窗口算出的常态日波动高达 4.8%，而全周期均值其实是 3.9%。这把 2018 年的调整后跌幅硬生生压缩到了 57%，而不是 68%。这个指标本来是为了修正一个更缓慢的长期趋势：比特币从一个周期到下一个周期逐渐趋于平缓。因此，我现在改为每个周期只采用一个统一的全周期波动率数值。</p>
+
+<h2 id="压力测试-同一个指标-11-种测算方式">压力测试：同一个指标，11 种测算方式</h2>
+
+<p>衡量比特币平常波动有多大，并不止一种方法。你可以用整个周期，也可以只用牛市段或只用熊市段，或者取顶部之前、底部之前的若干年；时间粒度上，你也可以用日线、周线或月线来测算。因此，我一共测试了 11 种不同的方式，看看结论是否依然成立。</p>
+
+<p>结论完全站得住脚。尽管按原始百分比看本轮最为温和，但在 11 种测算方式中，本轮熊市有 3 次排在最深第 1 名，7 次排在第 2 名，1 次排在第 3 名。</p>
+
+<figure>
+  <img src="./images/figure-05.png" alt="Figure 5" loading="lazy">
+</figure>
+
+<p>将全部 11 种方式取平均后，本轮熊市位列第二，仅以毫厘之差紧随 2018 年之后（65.7% 对 65.9%），排名顺序与全周期方法完全一致。</p>
+
+<h2 id="如何自行复现这一测算">如何自行复现这一测算</h2>
+
+<p>任何人都可以在电子表格里验证这些数字。</p>
+
+<ol>
+  <li>获取比特币的日线收盘价数据。我使用的是 Coin Metrics 社区数据，起始日期为 2010 年 7 月 18 日。</li>
+  <li>计算每日的对数收益率：<code>ln(当日收盘价 ÷ 前一日收盘价)</code>。</li>
+  <li>标出每一轮熊市的最低日线收盘价日期：2011 年 11 月 18 日、2015 年 1 月 14 日、2018 年 12 月 15 日、2022 年 11 月 9 日，以及截至目前的 2026 年 12 月 5 日。</li>
+  <li>对每个周期，计算从上一轮低点次日至本轮低点当日所有日对数收益率的标准差（在 Excel 或 Google Sheets 中使用 <code>STDEV.S</code> 函数）。第一个周期从数据起始日开始。对于当前周期，则一直计算到最新收盘日，因为现在确认周期结束还为时过早。</li>
+  <li>找出每个周期在其低点之前对应的最高日线收盘价。</li>
+  <li>套用以下公式，并将当前周期的标准差作为“当前周期常态日波动”代入：</li>
+</ol>
+
+<p><strong>调整后跌幅 = 1 − (低点 ÷ 高点) ^ (当前周期常态日波动 ÷ 该周期常态日波动)</strong></p>
+
+<figure>
+  <img src="./images/figure-06.png" alt="Figure 6" loading="lazy">
+</figure>
+
+<h2 id="核心结论">核心结论</h2>
+
+<p>原始回撤告诉你，这是比特币史上最温和的一次熊市。但放在比特币如今的波动幅度下衡量，它却是史上最深的熊市之一：按全周期法在五轮中排第 2，按部分其他口径排第 1，且在全部 11 种测算方式中稳居最深前三。</p>
+
+<p>需要明确的是，这并不代表对接下来价格走势的任何判断。底部未必已经出现，市场仍有可能跌得更深。但原始百分比跌幅确实掩盖了本轮熊市迄今为止究竟已经有多惨烈。</p>
+
+<p>作为一名全职、无偿的比特币研究者，经常有人问我该如何最好地支持我的免费内容。</p>
+
+<p>最好的方式就是转发并在我的帖子下留言评论 :)</p>
+
+<p>我会继续推出这样的深度文章，欢迎关注下一篇。</p>
+
+<p>感谢大家一直以来的支持！</p>
+
+<p>—— Plan C</p>
+
+<p><em>价格数据来源：Coin Metrics 社区数据（CC BY-NC 4.0）。日线收盘价区间：2010 年 7 月 18 日至 2026 年 12 月 7 日。</em></p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/TheRealPlanC/status/2130336569177366594</li>
+  <li><strong>原作者</strong>：Plan C（<code>@TheRealPlanC</code>）</li>
+  <li><strong>采样来源</strong>：<code>relevance</code>（100 条）+ <code>recency</code>（100 条）双视图合并去重</li>
+  <li><strong>有效样本量</strong>：双视图去重共获 <strong>117 条</strong>，按时间倒序截取最近 <strong>100 条</strong>纳入分析（已触达 100 条上限）</li>
+  <li><strong>时间跨度（UTC）</strong>：<code>2026-12-08T17:07:00Z</code> 至 <code>2026-12-09T06:34:54Z</code></li>
+</ul>
+
+<hr>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<p>按脚本规则预分类的精确统计如下：</p>
+
+<ul>
+  <li><strong>原作者回复（Author Replies）</strong>：42 条（42.0%），作者互动极为密集</li>
+  <li><strong>实质人类讨论（Substantive Human Discussions）</strong>：46 条（46.0%，注：人工复核其中含 3 组 <code>@LorkKing</code> 与 <code>@grok</code> 的延伸问答，以及约 10 条偏简短的致谢/赞美，纯深度观点讨论约 30 条）</li>
+  <li><strong>简短互动 / 表情 / 打卡（Short Reactions）</strong>：4 条（4.0%）</li>
+  <li><strong>AI Bot / 工具召唤（Bot Commands）</strong>：8 条（8.0%，<code>@grok</code> 7 条、<code>@bot</code> 1 条，且作者亲自吐槽让懒读者“别用 AI 糊弄，花 5 分钟读全文”）</li>
+  <li><strong>疑似引流广告（Likely Spam / Promo）</strong>：0 条（0.0%，已复核无广告与卖号信息）</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    Total[&quot;窗口内有效评论 100 条 (去重共 117 条)&quot;] --&gt; Human[&quot;实质人类讨论 46 条 (46.0%)&quot;]
+    Total --&gt; Author[&quot;原作者回复 42 条 (42.0%)&quot;]
+    Total --&gt; Bot[&quot;AI Bot 召唤 8 条 (8.0%)&quot;]
+    Total --&gt; Short[&quot;简短互动 4 条 (4.0%)&quot;]
+    Total --&gt; Spam[&quot;疑似引流广告 0 条 (0.0%)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<blockquote>
+  <p><strong>一句话核心结论</strong>：评论区对“波动率调整跌幅”这一视角普遍产生强烈共鸣——它用数学解释了“为何本轮仅跌 66%，持币体感却堪比历史最惨熊市”；同时围绕<strong>后量子密码担忧、衍生品主导定价、通胀因素、以及指标是否暗含见底判断</strong>展开了激烈交锋，作者本人密集下场澄清“此指标只衡量已发生的相对深度，不预测底部已现”。</p>
+</blockquote>
+
+<hr>
+
+<h3 id="3-原作者官方补充">3. 原作者官方补充</h3>
+
+<p>Plan C（<code>@TheRealPlanC</code>）在 100 条样本中贡献了高达 <strong>42 条</strong>回复，其中包含大量关键数据、立场澄清与后续计划：</p>
+
+<ol>
+  <li><strong>明确澄清未宣告熊市结束</strong>：反复回应质疑，强调自己从未说熊市已经结束——“目前按该指标排第二深，它完全可能跌成最深，甚至遥遥领先的最深”（<a href="https://x.com/TheRealPlanC/status/2130431501313642596" target="_blank" rel="noopener noreferrer"> P0 </a>、<a href="https://x.com/TheRealPlanC/status/2130430714848092446" target="_blank" rel="noopener noreferrer"> P1 </a>、<a href="https://x.com/TheRealPlanC/status/2130416933787054227" target="_blank" rel="noopener noreferrer"> P2 </a>）。</li>
+  <li><strong>补充急跌速率对比（快于 FTX 崩盘）</strong>：指出比特币从 8.6 万美元跌至 4.1 万美元历时约两个月，但最后一段砸盘比 FTX 投降式暴跌还狠——<strong>三天暴跌 31%，而 FTX 最惨三天跌幅为 25%</strong>（<a href="https://x.com/TheRealPlanC/status/2130383059556188423" target="_blank" rel="noopener noreferrer"> P0 </a>）。</li>
+  <li><strong>分享个人 2027 年基准情景（非投资建议）</strong>：回应读者对复苏时间表的提问，称个人基准预期是 <strong>2027 年 Q3 或 Q4 重回 10 万美元</strong>——可能需要 2027 Q1 确认底部并构筑强支撑，Q2 逐步磨底回升，但也强调变数很多（<a href="https://x.com/TheRealPlanC/status/2130375973027659893" target="_blank" rel="noopener noreferrer"> P0 </a>）。</li>
+  <li><strong>解释为何本轮格外煎熬与回应加密/量子恐惧</strong>：认为“乏力的牛市 + 极深且漫长的熊市”构成了真正大规模采用前的完美洗牌（<a href="https://x.com/TheRealPlanC/status/2130530368654848171" target="_blank" rel="noopener noreferrer"> P0 </a>）；面对本轮直接针对比特币自身的密码学/抗量子恐慌，指出每轮周期都要“攀爬忧虑之墙”，这一担忧未必需要很久就能消化（<a href="https://x.com/TheRealPlanC/status/2130381985256485299" target="_blank" rel="noopener noreferrer"> P1 </a>、<a href="https://x.com/TheRealPlanC/status/2130516915257041209" target="_blank" rel="noopener noreferrer"> P2 </a>）。</li>
+  <li><strong>说明指标边界与后续创作</strong>：确认本指标<strong>未纳入通胀因子</strong>，目的纯粹是对波动率做归一化（<a href="https://x.com/TheRealPlanC/status/2130495666015322146" target="_blank" rel="noopener noreferrer"> P0 </a>）；表示波动率下行趋势早在 Strategy（原 MicroStrategy）入场前就已开始，但承认其当下确实是影响因素（<a href="https://x.com/TheRealPlanC/status/2130374435454472351" target="_blank" rel="noopener noreferrer"> P1 </a>）；透露正在赶制下一篇深度分析，希望尽快发布（<a href="https://x.com/TheRealPlanC/status/2130458462534688907" target="_blank" rel="noopener noreferrer"> P2 </a>）。</li>
+</ol>
+
+<hr>
+
+<h3 id="4-核心讨论主题归类">4. 核心讨论主题归类</h3>
+
+<h4>4.1 情绪共鸣：为何“账面最温和”却“体感最痛苦”</h4>
+
+<p>大量长期持币者表示，这篇文章终于为自己挥之不去的痛苦找到了量化解释：</p>
+
+<ul>
+  <li><strong>体感与名义跌幅的割裂</strong>：Premjit Lal（<a href="https://x.com/Premjithlal1973/status/2130519635112182233" target="_blank" rel="noopener noreferrer"> P0 </a>）表示，尽管外界轻描淡写地说这是“最温和熊市”，自己体感却糟透了，这篇分析给出了合理解释；Matt Diggy（<a href="https://x.com/MatoshiBitimoji/status/2130528879043608713" target="_blank" rel="noopener noreferrer"> P1 </a>）同样指出它解释了为何百分比未跌那么深、体感却堪比往期大底。</li>
+  <li><strong>叠加持续时间的双重折磨</strong>：🐟Φ🦈（<a href="https://x.com/phishark_/status/2130367151848423596" target="_blank" rel="noopener noreferrer"> P0 </a>）指出结合熊市长度来看，本轮体感确实更糟（Grok 在回复 <code>@LorkKing</code> 时亦列出数据：往期主要熊市峰谷历时 364–410 天，本轮自 2025 年 10 月 6 日高点起已持续约 429 天，创历史最长纪录，<a href="https://x.com/grok/status/2130501386022355284" target="_blank" rel="noopener noreferrer"> P2 </a>）。</li>
+  <li><strong>资产成熟化的归一化框架</strong>：知名链上分析师 Root（<a href="https://x.com/therationalroot/status/2130422181423374578" target="_blank" rel="noopener noreferrer"> P0 </a>，获 35 赞）高度肯定该框架本质上是“把资产成熟化进程剥离归一化”——随着比特币成熟及顶部筹码更分散，本就不需要过去那么极端的百分比跌幅就能触及深度低估区。</li>
+</ul>
+
+<h4>4.2 波动率下降的底层成因与市场结构变化</h4>
+
+<p>读者从金融工程与市场微结构角度补充了比特币低波动的原因与隐忧：</p>
+
+<ul>
+  <li><strong>Strategy 与 ETF 的平抑效应</strong>：BTC=Earth$（<a href="https://x.com/BTCEarth2/status/2130356085936865713" target="_blank" rel="noopener noreferrer"> P0 </a>）认为 Strategy 持续将波动率变现（发行可转债等工具）以及现货 ETF 提供了便捷对冲渠道，压低了市场波动，同时指出新资产成熟后波动率降至 20% 区间属普遍规律（<a href="https://x.com/BTCEarth2/status/2130456494772793804" target="_blank" rel="noopener noreferrer"> P1 </a>）。</li>
+  <li><strong>衍生品主导定价的担忧</strong>：Phantammeron（<a href="https://x.com/Phantammeron/status/2130469083854569667" target="_blank" rel="noopener noreferrer"> P0 </a>）发问是否考虑了衍生品控制 90% 以上交易量、现货定价权式微的现状，并警告若衍生品持续主导定价，未来低点可能更深。</li>
+</ul>
+
+<h4>4.3 宏观、通胀与“加密/抗量子风险”外生变量</h4>
+
+<p>多位评论者指出，纯价格与波动率模型之外存在关键基本面压制：</p>
+
+<ul>
+  <li><strong>密码学/抗量子风险（Encryption / Post-Quantum Risk）</strong>：2018 年起的长期持币者 Babu（<a href="https://x.com/followmkts/status/2130501235367190901" target="_blank" rel="noopener noreferrer"> P0 </a>）坦言，只要针对比特币的密码学安全担忧尚未解决、市场情绪未扭转，其他模型恐难奏效；Secret in the Stars（<a href="https://x.com/RhythmOfHistory/status/2130379326118142191" target="_blank" rel="noopener noreferrer"> P1 </a>）亦认为加密担忧叠加大众关注度降温，至少还会拖累市场一年。对此 <code>@LorkKing</code> 与 <code>@grok</code> 的延伸问答提到，包括 Wuille、Corallo 在内的九位开发者已承诺于 2027 年 1 月底前提交抗量子签名草案（<a href="https://x.com/grok/status/2130502340100637153" target="_blank" rel="noopener noreferrer"> P4 </a>）。</li>
+  <li><strong>通胀调整缺位</strong>：James McKay（<a href="https://x.com/McKayResearch/status/2130473198592634912" target="_blank" rel="noopener noreferrer"> P0 </a>）提出疫情与俄乌冲突期间出现过两位数通胀，若改用剔除通胀后的不变价格衡量，结果可能有所不同。</li>
+  <li><strong>超级大周期风险</strong>：LONGDARI（<a href="https://x.com/zeze461212/status/2130516385638080692" target="_blank" rel="noopener noreferrer"> P0 </a>）担忧若此轮标志着 2008–2025 年宏大牛市终结，可能演变为史上最大熊市。</li>
+</ul>
+
+<h4>4.4 方法论质疑、原创性争议与“防误读”交锋</h4>
+
+<ul>
+  <li><strong>数学模型能否预测无现金流资产</strong>：Teddy KGB's Oreos（<a href="https://x.com/CNBC_Burner/status/2130348431642345745" target="_blank" rel="noopener noreferrer"> P0 </a>、<a href="https://x.com/CNBC_Burner/status/2130377369018073588" target="_blank" rel="noopener noreferrer"> P1 </a>）从价值投资角度泼冷水，称由于缺乏现金流折现锚定，散户从 Stock-to-Flow（S2F）开始就痴迷图表形态与数学模型，却始终无人能准确预知底部。</li>
+  <li><strong>是否暗含“见底”与“牛市对称推演”</strong>：FMT Investment Advisory（<a href="https://x.com/FMTadvisory/status/2130413767414727146" target="_blank" rel="noopener noreferrer"> P0 </a>）提醒“熊市可能没完”；猫哥1314（<a href="https://x.com/yonghao131419/status/2130476358501552633" target="_blank" rel="noopener noreferrer"> P1 </a>）解读为“数据表明比特币被低估了”；BigTed71（<a href="https://x.com/BTed71/status/2130433820147237020" target="_blank" rel="noopener noreferrer"> P2 </a>）建议用同样的波动率调整方法反推历次牛市涨幅，估算下一轮牛市目标区间。</li>
+  <li><strong>原创性小插曲与营销措辞反馈</strong>：Haruspicy Futures（<a href="https://x.com/hruspx/status/2130521618573070842" target="_blank" rel="noopener noreferrer"> P0 </a>）起初质疑称 <code>@benjamincowen</code> 等人早就在谈波动率调整熊市，但在 Plan C 晒出 12 月 5 日首帖后主动更正，称自己把其与 Galaxy 的 Alex Thorn 后续报告混淆了（<a href="https://x.com/hruspx/status/2130548547762389199" target="_blank" rel="noopener noreferrer"> P2 </a>）。另有读者 Manu（<a href="https://x.com/Manu08514934/status/2130384072601964557" target="_blank" rel="noopener noreferrer"> P3 </a>）批评引流推文里类似“停下手头的事来看”的措辞略显博眼球，作者则虚心接受反馈。</li>
+</ul>
+
+<hr>
+
+<h3 id="5-实操建议与共识提炼">5. 实操建议与共识提炼</h3>
+
+<ol>
+  <li><strong>正确使用“波动率调整跌幅”——作温度计而非抄底器</strong>：该指标的核心价值是消除资产成熟带来的统计错觉、还原当下回撤的历史烈度，<strong>不可直接等同于“底部已确认”</strong>；如果日线收盘跌破约 $39,600，本轮将超越 2018 年成为史上最深。</li>
+  <li><strong>结合多维视角做仓位管理</strong>：评估周期位置时，除了波动率调整后的价格深度，还需同步追踪熊市持续时间（已超 420 天）、通胀调整后的实际价格、衍生品杠杆结构以及抗量子升级等基本面叙事的进展。</li>
+  <li><strong>延伸研究方向</strong>：正如评论区多位读者建议，可将同一套波动率归一化公式迁移至<strong>历次比特币牛市涨幅</strong>（测算成熟期合理回报上限）以及其他成长型资产（如高成长科技股、大宗商品）的周期对比中。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: the-volatility-adjusted-drop-a-better-way-to-compare-bitcoin-s-bear-markets-zh.md ｜ Plan C（@TheRealPlanC）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
