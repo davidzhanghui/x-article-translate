@@ -10,7 +10,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
-| 2026-12-08 | 写给设计师的色彩指南 | Isaac（@isaacdsign） | [打开 HTML](./2026/12/color-for-designers/color-for-designers-zh.html) |
+| 2026-12-08 | 设计师的色彩指南 | Isaac（@isaacdsign） | [打开 HTML](./2026/12/color-for-designers/color-for-designers-zh.html) |
 | 2026-12-08 | 波动率调整跌幅：比较比特币熊市的更佳标尺 | Plan C（@TheRealPlanC） | [打开 HTML](./2026/12/the-volatility-adjusted-drop-a-better-way-to-compare-bitcoin-s-bear-markets/the-volatility-adjusted-drop-a-better-way-to-compare-bitcoin-s-bear-markets-zh.html) |
 | 2026-12-07 | 人类协调能力是下一个模型能力前沿 | Anish Acharya（@illscience） | [打开 HTML](./2026/12/human-coordination-is-the-next-model-capability/human-coordination-is-the-next-model-capability-zh.html) |
 | 2026-12-04 | Personal Agent 生态笔记：现状、产品、技术、商业化与风险 | Cloris 🌱 (@ClorisSignal) | [打开 HTML](./2026/12/personal-agent/personal-agent-zh.html) |
