@@ -4,12 +4,13 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（36 篇）
+## 已收录文章（37 篇）
 
-### 2026 年 12 月（14 篇）
+### 2026 年 12 月（15 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-10 | AI 并没有泛化到不可验证领域，我们只是在将「测量」工业化 | Christian Catalini（@ccatalini） | [打开 HTML](./2026/12/ai-isn-t-generalizing-to-the-unverifiable-we-re-just-industrializing-measurement/ai-isn-t-generalizing-to-the-unverifiable-we-re-just-industrializing-measurement-zh.html) |
 | 2026-12-09 | 如何构建一座能够自我进化的“软件工厂” | Ben Holmes（@BHolmesDev，Warp 团队） | [打开 HTML](./2026/12/how-to-build-a-software-factory-that-self-improves/how-to-build-a-software-factory-that-self-improves-zh.html) |
 | 2026-12-08 | 设计师的色彩指南 | Isaac（@isaacdsign） | [打开 HTML](./2026/12/color-for-designers/color-for-designers-zh.html) |
 | 2026-12-08 | 如何精通智能体蜂群工程：构建者实战指南 | Avid（@Av1dlive） | [打开 HTML](./2026/12/how-to-master-swarm-engineering-builder-s-guide/how-to-master-swarm-engineering-builder-s-guide-zh.html) |
