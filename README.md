@@ -4,12 +4,13 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（35 篇）
+## 已收录文章（36 篇）
 
-### 2026 年 12 月（13 篇）
+### 2026 年 12 月（14 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-09 | 如何构建一座能够自我进化的“软件工厂” | Ben Holmes（@BHolmesDev，Warp 团队） | [打开 HTML](./2026/12/how-to-build-a-software-factory-that-self-improves/how-to-build-a-software-factory-that-self-improves-zh.html) |
 | 2026-12-08 | 设计师的色彩指南 | Isaac（@isaacdsign） | [打开 HTML](./2026/12/color-for-designers/color-for-designers-zh.html) |
 | 2026-12-08 | 如何精通智能体蜂群工程：构建者实战指南 | Avid（@Av1dlive） | [打开 HTML](./2026/12/how-to-master-swarm-engineering-builder-s-guide/how-to-master-swarm-engineering-builder-s-guide-zh.html) |
 | 2026-12-08 | 波动率调整跌幅：比较比特币熊市的更佳标尺 | Plan C（@TheRealPlanC） | [打开 HTML](./2026/12/the-volatility-adjusted-drop-a-better-way-to-compare-bitcoin-s-bear-markets/the-volatility-adjusted-drop-a-better-way-to-compare-bitcoin-s-bear-markets-zh.html) |
