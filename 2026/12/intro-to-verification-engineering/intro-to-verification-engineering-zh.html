@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>验证工程入门：在 Agent 时代打造高速可信的自动化反馈闭环</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-验证工程反馈闭环与混合-e2e-架构" class="lvl-3">1.3 方法论：验证工程反馈闭环与混合 E2E 架构</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#验证工程入门" class="lvl-2">验证工程入门</a>
+        <a href="#别沦为-agent-的专职手工-qa" class="lvl-2">别沦为 Agent 的专职手工 QA</a>
+        <a href="#传统测试跟不上-agent-的开发速度" class="lvl-2">传统测试跟不上 Agent 的开发速度</a>
+        <a href="#验证本身就是反馈闭环" class="lvl-2">验证本身就是反馈闭环</a>
+        <a href="#我们如何用-e2e-解决这一问题" class="lvl-2">我们如何用 e2e 解决这一问题</a>
+        <a href="#从哪里开始" class="lvl-2">从哪里开始</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#一-总体概览与情绪分布" class="lvl-3">一、总体概览与情绪分布</a>
+        <a href="#二-原作者官方补充" class="lvl-3">二、原作者官方补充</a>
+        <a href="#三-核心讨论主题归类" class="lvl-3">三、核心讨论主题归类</a>
+        <a href="#四-实操建议与共识提炼" class="lvl-3">四、实操建议与共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">验证工程入门：在 Agent 时代打造高速可信的自动化反馈闭环</h1>
+        <p class="doc-subtitle">当 AI 编码 Agent 已经能以极高速度写出大量代码时，软件研发的真正瓶颈已从“写代码”转移到“确认代码真的能用”；验证工程（Verification Engineering）的本质，就是把人类反复人工点测与纠错的动作沉淀为可信、本地高速、信号可操作的自动化反馈闭环，让 Agent 在人类看 diff 之前就能自我验证与修复。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            intro-to-verification-engineering-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-10
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~16 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：intro to verification engineering</p>
+    <p><strong>作者</strong>：Szymon Rybczak（<code>@SzymonRybczak</code>）</p>
+    <p><strong>发布时间</strong>：2026-12-10T15:22:33.004Z</p>
+    <p><strong>原文链接</strong>：https://x.com/SzymonRybczak/status/2131046918667030686</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./intro-to-verification-engineering.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.png" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>当 AI 编码 Agent 已经能以极高速度写出大量代码时，软件研发的真正瓶颈已从“写代码”转移到“确认代码真的能用”；<strong>验证工程（Verification Engineering）</strong>的本质，就是把人类反复人工点测与纠错的动作沉淀为<strong>可信、本地高速、信号可操作</strong>的自动化反馈闭环，让 Agent 在人类看 diff 之前就能自我验证与修复。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>不要沦为 Agent 的专职手工 QA</strong>：缺少自动化验证层时，人类只能不断打开预览环境、手动点测、截图、把报错粘回对话让 Agent 修；每多开一个 Agent，这种人工负担就会线性放大。</li>
+  <li><strong>传统手工脚本 E2E 跟不上 Agent 的迭代速度</strong>：面向缓慢人工研发节奏编写的脆弱选择器脚本，在 Agent 高频改代码、改 UI 的节奏下极易因无关变动误报，最终导致团队陷入无止境修脚本或彻底放弃信任测试套件。</li>
+  <li><strong>验证不是事后验收，而是 Agent 开发中的反馈闭环</strong>：静态分析（类型 + Lint）捕捉代码级错误，端到端（E2E）测试验证真实用户体验；让 Agent 自己跑验证并读取清晰报错，就能在提交审阅前自主迭代修复。</li>
+  <li><strong>面向 Agent 的验证必须满足三大铁律</strong>： - <strong>可信（Trustworthy）</strong>：不稳定的 flaky 测试比没有测试更糟——面对误报，Agent 会为了消红而擅自改坏原本正常的代码。 - <strong>快速且可本地运行（Fast and local）</strong>：开发当下就能在本地只跑受影响链路（先类型和 Lint，再聚焦相关用户流程），全量回归留给 CI。 - <strong>可操作的报错信号（Actionable signal）</strong>：不能只抛出一句模糊的 <code>Timeout waiting for #submit-btn</code>，而要给出失败步骤、当前屏幕状态与完整调试 Trace。</li>
+  <li><strong>用“确定性 + Agentic 混合测试 + 回放缓存”破解矛盾</strong>：作者团队打造的开源工具 <code>e2e</code> 在同一条用例里混合使用确定性步骤（如稳定的注册页）、目标驱动的 <code>agent.act()</code>（如高频改版的引导流程）和确定性结果断言（<code>expect</code>），再通过 Replay Cache 缓存成功动作以消除重复调用模型的耗时和 Token 成本，并通过 Skill / MCP 原生接入 Claude Code、Codex、Cursor。</li>
+</ol>
+
+<h3 id="1-3-方法论-验证工程反馈闭环与混合-e2e-架构">1.3 方法论：验证工程反馈闭环与混合 E2E 架构</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    Code[&quot;Agent 编写 / 修改代码&quot;] --&gt; Static[&quot;第一层：静态分析&lt;br/&gt;类型检查 + Lint 规则&quot;]
+    Static --&gt;|发现代码级错误| Code
+    Static --&gt;|通过| E2E[&quot;第二层：本地聚焦 E2E 验证&quot;]
+    subgraph Hybrid[&quot;混合测试结构（e2e）&quot;]
+        D1[&quot;确定性步骤&lt;br/&gt;稳定核心流程（如注册）&quot;] --&gt; A1[&quot;Agentic 步骤 + Replay Cache&lt;br/&gt;高频变动流程（如引导页）&quot;]
+        A1 --&gt; D2[&quot;确定性断言 expect()&lt;br/&gt;锚定最终业务结果&quot;]
+    end
+    E2E --&gt; Hybrid
+    Hybrid --&gt;|失败：精确步骤 + 屏幕状态 + Trace| Code
+    Hybrid --&gt;|全部绿灯| Review[&quot;人类专注产品决策与高价值 Diff 评审&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>验证闭环三要素</th><th>传统 E2E 常见痛点</th><th><code>e2e</code> 的工程解法</th></tr></thead>
+<tbody>
+  <tr><td><strong>1. 可信度（Trustworthy）</strong></td><td>UI 布局微调导致选择器批量误报，flaky 测试诱使 Agent 乱改正常代码</td><td>在同一条测试中混合确定性操作、目标驱动的 <code>agent.act()</code> 与确定性 <code>expect()</code> 断言</td></tr>
+  <tr><td><strong>2. 速度与本地性（Fast &amp; Local）</strong></td><td>全量套件慢、只能扔进远端 CI；纯 AI 测试每步调模型既慢又烧 Token</td><td>测试放仓库本地随改随跑；<strong>Replay Cache</strong> 缓存已验证动作，命中时零模型调用直接回放</td></tr>
+  <tr><td><strong>3. 可操作信号（Actionable Signal）</strong></td><td>仅输出 <code>Timeout waiting for #submit-btn</code>，迫使 Agent 盲猜</td><td>直接返回失败步骤、页面视觉状态与可调试 Trace，并通过 Skill/MCP 暴露给编码 Agent</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>先打地基再谈 Agentic 测试</strong>：文中与评论区均印证了同一条底线——严格类型系统、Lint 规则、干净的 CI 流水线，以及稳定的测试环境与数据隔离（评论区 <code>@sarunas_urbelis</code> 特别提醒）是所有自动化验证的前提。</li>
+  <li><strong>杜绝“带病运行”的 flaky 测试</strong>：一旦发现误报率高的用例，宁可隔离修复也不要放任它留在 Agent 的反馈闭环里，否则 Agent 极易出现“为了过测试破坏正常逻辑”的逆向优化。</li>
+  <li><strong>从小切口落地</strong>：无需一次性重写全部测试；从最关键的 1 条核心用户链路（如注册 → 引导 → 进工作台）起步，配合 <code>npx e2e init</code> 或同类本地 E2E 工具跑通“改代码 → 自检 → 补回归测试”的同一 diff 闭环。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="验证工程入门">验证工程入门</h2>
+
+<p>大家现在都在谈论“验证（verification）”，都在说我们如今人人都是“验证工程师（verification engineers）”。这到底意味着什么？</p>
+
+<p>现在的模型已经足够强大，写代码不再是瓶颈。Agent 写代码的速度快得惊人，于是真正的难题转移到了别处：<strong>如何确认它们造出来的东西真的能正常工作</strong>。</p>
+
+<p>正因如此，一个清晰、稳固的工程底座比以往任何时候都更加重要：干净的代码库、Lint 规则、类型系统、测试、CI，以及写给 Agent 的高质量行为规范。</p>
+
+<blockquote>
+  <p><strong>引用推文 — lauren（<code>@poteto</code>），10 月 17 日：</strong>&lt;br&gt;如何让你更放心地信任 Agent 的工作？把这篇帖子或链接复制下来，直接发给你的 <code>@bot</code> 或 Agent！</p>
+  <p>1. 代码库改进：说白了就是扎实的软件工程——更好的架构、更强的类型与不变量、清晰的边界。Agent 非常喜欢模仿现有代码风格，并且会顺着……</p>
+</blockquote>
+
+<p>静态分析无需运行应用即可检查代码：类型系统和 Lint 规则就属于这一层。端到端（End-to-end）测试则直接运行并检验真实应用。两者共同构成了验证体系，各自捕获不同类型的错误。</p>
+
+<h2 id="别沦为-agent-的专职手工-qa">别沦为 Agent 的专职手工 QA</h2>
+
+<p>如果没有一层真正的自动化验证，人工评审（human review）就会迅速成为瓶颈。你最终会陷入这样的循环：打开预览部署环境、手动把应用点一遍、截张图、再把报错粘贴回聊天框，附上一句“修一下这个”。</p>
+
+<p>而且你每多启用一个 Agent，这种手工活就会随之成倍增长。所谓验证工程，就是把那些反复出现的人工纠错动作，转化为 Agent 自己就能执行的自动化检查，从而把你的时间解放出来，去专注那些真正需要人类判断力的产品决策与代码评审。</p>
+
+<h2 id="传统测试跟不上-agent-的开发速度">传统测试跟不上 Agent 的开发速度</h2>
+
+<p>绝大多数端到端测试工具，都是为一个节奏更慢的世界设计的。当 Agent 源源不断地交付代码变更时，代码体量和 UI 变动频率都太高了，根本无力维护一套脆弱的、纯手工编写的测试脚本。</p>
+
+<p>只要稍微调一下页面布局，或者改一下交互流程，写死的脚本测试就会因为完全不相干的原因报错。团队要么把所有时间都耗在不停修复选择器（selectors）上，要么干脆彻底不再信任这套测试。</p>
+
+<h2 id="验证本身就是反馈闭环">验证本身就是反馈闭环</h2>
+
+<p>验证的价值，在于当编码 Agent 还在推进改动的过程中，就及时给它提供反馈。</p>
+
+<p>反馈闭环越优秀，Agent 获得的信号就越清晰。类型检查和 Linter 能拦住代码层面的失误；端到端测试则能告诉 Agent，这个应用对真实用户来说到底能不能正常跑通。当 Agent 能够自己运行这些检查并亲眼看到哪里坏了，它就能在人类看到 diff 之前，先完成自我迭代与修复。</p>
+
+<p>要让这个闭环真正运转起来，你的验证检查必须满足三个条件：</p>
+
+<ul>
+  <li>1️⃣ <strong>可信（Trustworthy）。</strong> 对 Agent 来说，一条时好时坏的 flaky 测试比根本没有测试更糟糕。面对虚假的失败报错，Agent 会毫不犹豫地开始乱改原本正常的代码，只为了把那个刺眼的红叉消掉。</li>
+  <li>2️⃣ <strong>快速且可本地运行（Fast and local）。</strong> 你的 Agent 应当能在做改动的过程中，直接在本地跑起相关检查。先跑类型检查和 Lint，再测受影响的用户流程。端到端测试耗时相对较长，因此本地运行要保持聚焦，把更大范围的覆盖交给 CI。</li>
+  <li>3️⃣ <strong>可操作的信号（Actionable signal）。</strong> 一句光秃秃的 <code>Timeout waiting for #submit-btn</code> 只会逼着 Agent 去瞎猜。把具体失败的步骤、当时的屏幕状态以及完整的追踪记录（trace）呈现出来，才能让它拿到定位真实 bug 所需的全部信息。</li>
+</ul>
+
+<h2 id="我们如何用-e2e-解决这一问题">我们如何用 e2e 解决这一问题</h2>
+
+<p>我们正是围绕上述三项核心要求构建了 <code>e2e</code>。</p>
+
+<p><strong>1️⃣ 可信：在同一条测试里同时融合确定性与 Agent 能力</strong></p>
+
+<p>在 <a href="https://x.com/e2e" target="_blank" rel="noopener noreferrer">@e2e</a> 为 Agent 打造工具的过程中，我们学到了一件关键的事：有些测试环节需要完全确定性，而有些环节则需要具备 Agent 自主适应能力（agentic）。</p>
+
+<p>我最喜欢的例子是“注册（sign-up）”与“新手引导（onboarding）”的对比。注册流程很少变动，用确定性测试堪称完美；而新手引导为了不断优化转化率几乎天天在变，这种地方你就需要一个能自主适应变化的 Agent。</p>
+
+<p>借助 <code>e2e</code>，两者可以共存于同一条测试中：</p>
+
+<pre><code class="language-ts">import { test, expect } from &quot;e2e&quot;;
+
+test(&quot;new user signs up and finishes onboarding&quot;, async ({ app, screen, agent }) =&gt; {
+  await app.open(&quot;/signup&quot;);
+
+  // 确定性步骤：注册流程很少变动
+  await screen.getByLabel(&quot;Email&quot;).fill(&quot;ada@example.com&quot;);
+  await screen.getByLabel(&quot;Password&quot;).fill(&quot;correct-horse-battery&quot;);
+  await screen.getByRole(&quot;button&quot;, &quot;Sign up&quot;).tap();
+
+  // Agentic 步骤：新手引导流程经常变动
+  await agent.act(&quot;complete onboarding for a small engineering team&quot;);
+
+  // 确定性断言：牢牢锚定最终预期结果
+  await expect(screen.getByRole(&quot;heading&quot;, &quot;Dashboard&quot;)).toBeVisible();
+});</code></pre>
+
+<p>因为 <code>agent.act()</code> 是沿着目标前进，而不是死盯硬编码的选择器，所以每次新手引导改版时你都不会再撞上一堆误报。同时，由于最后的 <code>expect()</code> 依然是严格确定性的，一次绿灯通过就能实打实地证明用户确实成功到达了控制台（Dashboard）。</p>
+
+<p>2️⃣ <strong>快速且本地运行：紧邻代码的缓存回放机制</strong></p>
+
+<p>这些测试就放在你的代码仓库里，无论是在本地开发机还是在 CI 中，都用同一条命令运行。开发过程中，你和你的编码 Agent 只需针对当前正在改动的流程跑对应的那一条测试即可。</p>
+
+<p>只要后续检查确认结果无误，<a href="https://e2e.com/docs/cache" target="_blank" rel="noopener noreferrer">回放缓存（replay cache）</a>就会把通过的 <code>agent.act()</code> 步骤所执行的操作序列保存下来。下次命中缓存时，该步骤会直接回放这些动作而无需调用大模型，大幅降低重复运行的耗时与 Token 成本。整个应用流程依然会被真实执行；一旦出现缓存未命中或回放失败，Agent 会自动重新接管。此外，基于 Agent 的断言（Agentic assertions）每次也都会实时执行。</p>
+
+<p><strong>3️⃣ 可操作的信号：专为编码 Agent 而生</strong></p>
+
+<p>当测试失败时，<code>e2e</code> 会为你和你的 Agent 提供精确的失败步骤、屏幕状态以及<a href="https://e2e.com/docs/debugging" target="_blank" rel="noopener noreferrer">用于排查故障的完整追踪记录（trace）</a>。通过 <code>e2e</code> 提供的 <a href="https://e2e.com/docs/coding-agents" target="_blank" rel="noopener noreferrer">Skill 与 MCP 服务器</a>，Claude Code、Codex 或 Cursor 等工具都能自己运行测试套件，在改完代码后直接打开应用检查（或在提交 PR 前执行 <code>e2e explore</code> 探索排查），并在同一个 diff 里顺手补上回归测试。</p>
+
+<p>而要让这些基础设施被广泛采用，它们必须做到简单易用且开源，这样大家才能在其之上继续搭建，并顺畅接入各自的 Agent、软件工厂（software factories）与工作流。</p>
+
+<h2 id="从哪里开始">从哪里开始</h2>
+
+<p>先从你早已熟悉的基本功做起：严格的类型系统、Lint 规则，以及干净利落的 CI 流水线。接着在你的应用里挑出一条最核心的用户流程，用下面这条命令开始，或者直接把<a href="https://e2e.com/docs/quickstart" target="_blank" rel="noopener noreferrer">快速上手文档（quickstart page）</a>丢给你的 Agent：</p>
+
+<pre><code class="language-bash">npx e2e init</code></pre>
+
+<p><em>原文首发于</em> <a href="https://e2e.com/blog/intro-to-verification-engineering" target="_blank" rel="noopener noreferrer"><em>e2e.com/blog/intro-to-verification-engineering</em></a></p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/SzymonRybczak/status/2131046918667030686</li>
+  <li><strong>原作者</strong>：Szymon Rybczak（<code>@SzymonRybczak</code>）</li>
+  <li><strong>采样视图与数量</strong>：抓取「相关（Relevance）」视图原始条目 8 条；因本帖真实回复不足 20 条，自动跳过「最近（Recency）」视图。经核查剔除 X 底部「发现更多（Discover more）」推荐流混入的 4 条非本帖推文后，<strong>本帖真实有效公开评论共 4 条</strong>（未触达 100 条窗口上限）。</li>
+  <li><strong>有效评论时间跨度（UTC）</strong>：<code>2026-12-10T15:24:30Z</code> → <code>2026-12-10T18:05:34Z</code></li>
+</ul>
+
+<hr>
+
+<h3 id="一-总体概览与情绪分布">一、总体概览与情绪分布</h3>
+
+<p><strong>一句话核心结论</strong>：评论区整体讨论理性克制，读者既认可“验证工程（Verification Engineering）”作为 Agent 时代新方向与潜在新岗位的趋势，也有一线工程师尖锐指出：现代 Web 端到端测试不稳定的真正元凶往往不是“选择器频繁失效”，而是<strong>测试环境搭建、基础设施与可测试性</strong>本身。</p>
+
+<h4>精确分类统计（本帖真实回复共 4 条）</h4>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>分类</th><th>条数</th><th>占比</th><th>说明</th></tr></thead>
+<tbody>
+  <tr><td>实质人类讨论</td><td>2</td><td>50.0%</td><td>包含 1 条工程痛点反方质疑、1 条行业岗位趋势追问</td></tr>
+  <tr><td>原作者回复</td><td>1</td><td>25.0%</td><td>作者对读者称赞礼貌致谢</td></tr>
+  <tr><td>简短赞叹 / 打卡</td><td>1</td><td>25.0%</td><td>简短好评反馈</td></tr>
+  <tr><td>AI Bot 召唤指令</td><td>0</td><td>0.0%</td><td>—</td></tr>
+  <tr><td>疑似引流 / 广告（已剔除）</td><td>0</td><td>0.0%</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+
+<blockquote>
+  <p><strong>采样降噪说明</strong>：原始页面滚动至评论底部时，X 自动追加渲染了 4 条「发现更多（Discover more）」推荐流帖子（分别来自 <code>@thdxr</code>、<code>@anomalyco</code>、<code>@rauchg</code>、<code>@diegohaz</code>，部分发布时间早于主帖或主题为 CSS 技巧），均已从本帖回复统计中剔除，避免污染讨论分析。</p>
+</blockquote>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    Total[&quot;本帖真实评论：4 条&quot;] --&gt; Substantive[&quot;实质人类讨论：2 条 (50%)&quot;]
+    Total --&gt; Author[&quot;原作者回复：1 条 (25%)&quot;]
+    Total --&gt; Short[&quot;简短赞叹：1 条 (25%)&quot;]
+    Total --&gt; Bot[&quot;AI Bot 召唤：0 条&quot;]
+    Total --&gt; Spam[&quot;疑似广告：0 条&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<hr>
+
+<h3 id="二-原作者官方补充">二、原作者官方补充</h3>
+
+<ul>
+  <li><strong>Szymon Rybczak（<code>@SzymonRybczak</code>）</strong>（<a href="https://x.com/SzymonRybczak/status/2131047666822038009" target="_blank" rel="noopener noreferrer">原评链接</a>）在回复读者好评时简短致谢：<em>“thx!!”</em>。截至采集时，作者尚未就工程稳定性的质疑评论发表进一步技术回复。</li>
+</ul>
+
+<hr>
+
+<h3 id="三-核心讨论主题归类">三、核心讨论主题归类</h3>
+
+<h4>1. 核心技术质疑：E2E 脆弱性的根源是“选择器”，还是“环境与可测试性”？</h4>
+
+<ul>
+  <li><strong>Sarunas Urbelis（<code>@sarunas_urbelis</code>）</strong>（<a href="https://x.com/sarunas_urbelis/status/2131077563879485874" target="_blank" rel="noopener noreferrer">原评链接</a>）肯定文章整体质量，但直接对文中“传统脚本测试因 UI 变更导致天天修选择器”的痛点假设提出质疑：<em>“Good stuff. I am still not sure if ‘fixing the selectors all the time’ is a real problem in modern web. Env setup, infra and testability is a much wider issue which destroys stability imho”</em>（好文章。但我仍不确定“不停修选择器”在现代 Web 开发中是否真是最核心的问题。在我看来，环境搭建、基础设施以及应用本身的可测试性才是破坏测试稳定性、波及面更广的问题。）</li>
+  <li><strong>解读</strong>：这条反馈切中了现实工程痛点。现代测试框架（如 Playwright 的语义定位器）已经很大程度缓解了脆弱选择器问题；真正导致 E2E 测试成为 flaky 噩梦的，往往是测试数据隔离、外部依赖 Mock、异步状态竞态以及本地与 CI 环境不一致。这也意味着“Agentic 操作”只是解题的一半，底层环境确定性依然不可或缺。</li>
+</ul>
+
+<h4>2. 行业趋势追问：「验证工程师」会成为新的专门岗位吗？</h4>
+
+<ul>
+  <li><strong>Aditya Deshlahre（<code>@adityadeshlahre</code>）</strong>（<a href="https://x.com/adityadeshlahre/status/2131087944534700383" target="_blank" rel="noopener noreferrer">原评链接</a>）敏锐追问：<em>“Interesting! New role in Tech?”</em>（很有意思！这是科技行业的新岗位吗？）</li>
+  <li><strong>解读</strong>：呼应了文章开篇“we're all verification engineers now”的观察——随着 AI 接管大量编码实现，传统研发与 QA 之间的界限正在重塑，建设高速、可信、面向 Agent 的自动化验证闭环，正成为软件工程师的新核心职责甚至细分专业方向。</li>
+</ul>
+
+<h4>3. 读者正向认可</h4>
+
+<ul>
+  <li><strong>@ceefryingpan</strong>（<a href="https://x.com/ceefryingpan/status/2131047411183186116" target="_blank" rel="noopener noreferrer">原评链接</a>）在文章发布仅 2 分钟后即留言称赞 <em>“great article!”</em>，获得作者本人致谢。</li>
+</ul>
+
+<hr>
+
+<h3 id="四-实操建议与共识提炼">四、实操建议与共识提炼</h3>
+
+<ol>
+  <li><strong>不要把 Agentic E2E 当成环境治理的银弹</strong>：引入类似 <code>e2e</code> 的混合确定性 + Agentic 测试框架前，必须先夯实测试环境隔离、种子数据复位、接口依赖可控与可测试性设计，否则 Agent 同样会被环境抖动拖入误修正常代码的死循环。</li>
+  <li><strong>用“确定性锚点 + 目标驱动步骤”平衡维护成本与可信度</strong>：高频改动的业务流程（如引导页、转化漏斗）适合用目标驱动步骤降低维护成本，但关键验收断言（如核心数据落库、页面状态达标）必须保留严格的确定性校验。</li>
+  <li><strong>尽早把验证闭环本地化</strong>：无论是传统测试还是新工具链，让编码 Agent 能在本地以低延迟运行聚焦验证并获取清晰 trace，比把所有问题推到 CI 阶段或人工点点点收益高得多。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: intro-to-verification-engineering-zh.md ｜ Szymon Rybczak（@SzymonRybczak）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
