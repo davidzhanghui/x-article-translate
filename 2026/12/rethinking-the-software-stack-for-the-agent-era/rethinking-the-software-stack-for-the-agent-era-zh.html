@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>重塑 Agent 时代的软件技术栈</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-agent-原生软件技术栈的六大支柱" class="lvl-3">1.3 方法论：Agent 原生软件技术栈的六大支柱</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#重塑-agent-时代的软件技术栈" class="lvl-2">重塑 Agent 时代的软件技术栈</a>
+        <a href="#从开发者体验迈向-agent-原生工程" class="lvl-2">从开发者体验迈向 Agent 原生工程</a>
+        <a href="#01-语言无关" class="lvl-2">01. 语言无关</a>
+        <a href="#02-可组合能力" class="lvl-2">02. 可组合能力</a>
+        <a href="#03-深模块" class="lvl-2">03. 深模块</a>
+        <a href="#04-可强制执行的架构" class="lvl-2">04. 可强制执行的架构</a>
+        <a href="#05-可执行规范" class="lvl-2">05. 可执行规范</a>
+        <a href="#06-分层且独立的验证" class="lvl-2">06. 分层且独立的验证</a>
+        <a href="#约束正确性-而非限制智能" class="lvl-2">约束正确性，而非限制智能</a>
+        <a href="#超越代码生成" class="lvl-2">超越代码生成</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#一-总体概览与情绪分布" class="lvl-3">一、总体概览与情绪分布</a>
+        <a href="#二-核心讨论主题归类" class="lvl-3">二、核心讨论主题归类</a>
+        <a href="#三-实操建议与共识提炼" class="lvl-3">三、实操建议与共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">重塑 Agent 时代的软件技术栈</h1>
+        <p class="doc-subtitle">当编码 Agent 逐渐接管具体实现工作后，软件工程的核心杠杆不再是围绕人类微调“开发者体验（DX）”，而是构建一套语言无关、能力可组合、边界可强制、规范可执行、验证独立分层的 Agent 原生软件技术栈——核心哲学是约束正确性，而非限制智能。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            rethinking-the-software-stack-for-the-agent-era-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-10
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~15 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：Rethinking the Software Stack for the Agent Era</p>
+    <p><strong>作者</strong>：phucld（<code>@phucledien</code>）</p>
+    <p><strong>发布时间</strong>：2026-12-10T05:04:06.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/phucledien/status/2130891283178913967</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./rethinking-the-software-stack-for-the-agent-era.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>当编码 Agent 逐渐接管具体实现工作后，软件工程的核心杠杆不再是围绕人类微调“开发者体验（DX）”，而是构建一套<strong>语言无关、能力可组合、边界可强制、规范可执行、验证独立分层</strong>的 Agent 原生软件技术栈——核心哲学是<strong>约束正确性，而非限制智能</strong>。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>从“开发者体验（DX）”迈向“Agent 原生工程”</strong>：受 Better-T-Stack 等可组合技术栈启发，新一代工程栈需要同时服务人类与编码 Agent，降低双方理解与演进系统的成本。</li>
+  <li><strong>用统一工程契约取代统一编程语言</strong>：不必强求所有人迁移到某一种语言，而应把架构边界、模块接口、规范与验证要求沉淀为语言无关的公共契约，再由各语言生态工具强制执行。</li>
+  <li><strong>能力包应交付“工程保障”，而非仅仅交付代码依赖</strong>：引入支付、鉴权、队列或可观测性能力时，应一并自带实现原语、公开接口、架构边界、领域不变量与验证要求，避免 Agent 每次开发功能都重复摸索。</li>
+  <li><strong>优化“更小的推理面”，而不只是“更小的文件”</strong>：引入 John Ousterhout 的“深模块（Deep Modules）”理念，用简洁稳定的公开接口封装内部复杂性，显著减少 Agent 修改代码前需要吞吐的上下文与推理负担。</li>
+  <li><strong>架构必须可机器强制执行，规范必须可执行</strong>：仅写在文档、图表或老员工脑海里的约定对 Agent 形同虚设；架构依赖规则应成为机器可校验契约，关键业务不变量应编码为类型、契约、属性测试乃至形式化验证。</li>
+  <li><strong>验证系统必须分层且独立于实现 Agent</strong>：执行实现任务的 Agent 不能同时拥有修改测试、放宽架构规则或绕过检查的权限——Agent 负责产出实现，独立的验证系统负责产出可信证据。</li>
+  <li><strong>约束正确性，不要用僵化工作流锁死智能</strong>：随着底层模型持续进化，过于复杂僵硬的 Agent 编排流程反而会成为能力天花板；真正持久的投资是放手让 Agent 决定实现路径，同时用硬约束守住业务不变量、安全与架构边界。</li>
+</ol>
+
+<h3 id="1-3-方法论-agent-原生软件技术栈的六大支柱">1.3 方法论：Agent 原生软件技术栈的六大支柱</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart TB
+    Goal[&quot;Agent 原生软件技术栈&lt;br/&gt;Designed for humans · Built with agents · Verified by machines&quot;]
+    Goal --&gt; P1[&quot;01. 语言无关&lt;br/&gt;统一工程契约 + 各语言工具强制执行&quot;]
+    Goal --&gt; P2[&quot;02. 可组合能力&lt;br/&gt;能力 = 原语 + 接口 + 边界 + 不变量 + 验证&quot;]
+    Goal --&gt; P3[&quot;03. 深模块设计&lt;br/&gt;简化公开接口，压缩 Agent 推理面&quot;]
+    Goal --&gt; P4[&quot;04. 可强制执行的架构&lt;br/&gt;依赖与边界写入机器可检契约&quot;]
+    Goal --&gt; P5[&quot;05. 可执行规范&lt;br/&gt;类型 / 契约 / 属性测试 / 状态机 / 形式化证明&quot;]
+    Goal --&gt; P6[&quot;06. 分层且独立的验证&lt;br/&gt;6 层验证体系 + 独立受保护的策略审批&quot;]
+    P1 &amp; P2 &amp; P3 &amp; P4 &amp; P5 &amp; P6 --&gt; Principle[&quot;核心原则：约束正确性，而非限制智能&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>维度</th><th>传统人类主导的软件栈</th><th>Agent 时代的软件技术栈</th></tr></thead>
+<tbody>
+  <tr><td>标准化对象</td><td>偏重统一具体框架或编程语言</td><td>统一工程契约（边界、接口、规范、验证），多语言共存</td></tr>
+  <tr><td>引入新能力</td><td>安装依赖包 + 人类阅读文档自行落地</td><td>引入包含接口、不变量与验证要求的完整能力单元</td></tr>
+  <tr><td>模块拆分目标</td><td>追求文件短小或目录直观</td><td>追求<strong>深模块</strong>，压缩人类与 Agent 的<strong>推理面</strong></td></tr>
+  <tr><td>架构治理方式</td><td>文档、架构图、口头约定与人工 Code Review</td><td>显式声明、自动化机器拦截违规依赖与越界调用</td></tr>
+  <tr><td>业务规则表达</td><td>散落在自然语言 PRD 与 Prompt 说明中</td><td>编码为类型系统、领域契约、属性测试与状态机规范</td></tr>
+  <tr><td>质量验证归属</td><td>测试与代码同处一处、开发者/Agent 均可随意改</td><td>多层验证组合 + 策略受保护并独立执行，变更需单独审批</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>警惕“单点功能正常，系统架构腐化”</strong>：编码 Agent 很擅长把局部需求写跑通，却容易顺手引入非法跨层依赖或重复造轮子；必须尽早引入机器可执行的架构边界检查（如模块依赖规则、Lint 边界插件）。</li>
+  <li><strong>警惕 Agent “为了过测试而改测试”</strong>：务必将核心测试策略、架构规则与 CI 门禁置于受保护边界之外，对修改验证规则的变更实施独立审查，杜绝“既当运动员又当裁判员”。</li>
+  <li><strong>按风险分级投入形式化与强校验</strong>：不必对所有 CRUD 功能套用形式化证明，应把类型约束、属性测试、状态机与模型检验集中投入到资金流、权限控制、核心状态机等高风险域。</li>
+  <li><strong>减少过度复杂的 Agent 编排胶水代码</strong>：把精力从编写繁琐脆弱的多步 Prompt/Workflow 转移到沉淀可复用、可验证的工程底座上，这样每一次大模型升级都能直接转化为研发产出红利。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="重塑-agent-时代的软件技术栈">重塑 Agent 时代的软件技术栈</h2>
+
+<p>我认同 <a href="https://x.com/@poteto" target="_blank" rel="noopener noreferrer">@poteto</a> 关于软件工程正在如何演进的观点。</p>
+
+<p>随着编写代码的门槛越来越低，工程师可以通过构建供他人赖以开发的编程语言、库、框架与抽象层，获得更高的杠杆。</p>
+
+<p>但这让我开始思考另一件事。</p>
+
+<p>如果编码 Agent（coding agents）正越来越多地承担起具体实现工作，我们难道不应该重新思考它们所依托的软件技术栈吗？</p>
+
+<h2 id="从开发者体验迈向-agent-原生工程">从开发者体验迈向 Agent 原生工程</h2>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+</figure>
+
+<p>多年来，我们投入了大量精力去改善开发者体验（developer experience）。</p>
+
+<p>框架、类库、脚手架工具、包管理器以及各类平台，已经让构建软件变得容易得多。</p>
+
+<p>我尤其喜欢 Better-T-Stack 背后的理念：一个可组合的技术栈，开发者可以在其中自由选择最适合自己的技术方案。</p>
+
+<p>如果我们同时围绕人类和编码 Agent 的需求来设计一套类似的技术栈，它会是什么样子？</p>
+
+<p>我认为它应该具备六个基本特征。</p>
+
+<h2 id="01-语言无关">01. 语言无关</h2>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+</figure>
+
+<p>一套更优秀的工程技术栈，不应该要求所有人都改用一门新的编程语言。</p>
+
+<p>TypeScript、Go、Rust 和 Swift 各有其优势、生态体系与适用场景。</p>
+
+<p>与其去标准化实现语言，不如去标准化围绕实现语言的工程契约（engineering contracts）。</p>
+
+<p>架构边界、模块接口、规范定义以及验证要求可以共享一套通用基础，同时借助特定语言的工具链来强制执行。</p>
+
+<p>不同的语言，共享同一套工程原则。</p>
+
+<h2 id="02-可组合能力">02. 可组合能力</h2>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+</figure>
+
+<p>向项目中添加一项能力，其含义应当远不止安装一个依赖包。</p>
+
+<p>试想一下，当你为项目添加一项支付能力时，它自带以下整套要素：</p>
+
+<ul>
+  <li>实现原语（Implementation primitives）</li>
+  <li>公开接口（Public interfaces）</li>
+  <li>架构边界（Architectural boundaries）</li>
+  <li>领域不变量（Domain invariants）</li>
+  <li>验证要求（Verification requirements）</li>
+</ul>
+
+<p>这样一来，编码 Agent 就不必在每次实现新功能时都重新摸索一遍这些工程决策。</p>
+
+<p>同样的理念也可以推广到身份认证、数据库、后台任务、可观测性以及其他各类能力中。</p>
+
+<p>开发者也应当能够在不重新设计整个技术栈的前提下，引入属于自己的自定义能力。</p>
+
+<p>能力交付的应当是工程保障，而不仅仅是代码。</p>
+
+<h2 id="03-深模块">03. 深模块</h2>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+</figure>
+
+<p>有一个概念我觉得对编码 Agent 尤为关键，那就是 John Ousterhout 在《软件设计哲学》（<em>A Philosophy of Software Design</em>）一书中提出的<strong>深模块（deep modules）</strong>。</p>
+
+<p>深模块通过相对简洁的接口，提供厚重而实质的功能。</p>
+
+<p>对人类而言，这能降低认知负荷。</p>
+
+<p>对编码 Agent 而言，这同样能减少它在动手修改代码之前所必须理解的上下文量。</p>
+
+<p>以一个支付模块为例。</p>
+
+<p>一个正在实现结账（checkout）功能的 Agent，并不一定需要理解事务管理、重试机制、幂等性、对账逻辑以及每一项底层数据库操作。</p>
+
+<p>它应当只需要面对一个定义清晰的公开接口，并理解该接口所提供的保障即可开展工作。</p>
+
+<p>我们不应该仅仅为了追求“更小的文件”而优化。</p>
+
+<p>我们应当为了追求<strong>更小的推理面（smaller reasoning surfaces）</strong>而优化。</p>
+
+<h2 id="04-可强制执行的架构">04. 可强制执行的架构</h2>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
+</figure>
+
+<p>架构往往只存在于文档、图表、团队约定，或是资深工程师的脑海里。</p>
+
+<p>在编码 Agent 参与开发的时代，仅仅依靠文档远远不够。</p>
+
+<p>Agent 可能会写出能够正常运行的代码，但同时却引入了被禁止的依赖、绕过了模块边界，或者重复实现了别处早已存在的功能。</p>
+
+<p>即便每一个单独的功能看上去都能正常运作，这类架构退化依然会不断累积。</p>
+
+<p>如果架构本身能成为一份显式的、机器可校验的契约，会怎样？</p>
+
+<p>我们可以明确定义：哪些模块之间允许通信、哪些依赖是被允许的、哪些接口必须保持稳定。</p>
+
+<p>Agent 依然拥有充分自由来决定如何实现具体功能，但任何违反架构约束的行为都会被自动检测出来。</p>
+
+<p>架构应当被强制执行，而不仅仅是写在文档里。</p>
+
+<h2 id="05-可执行规范">05. 可执行规范</h2>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
+</figure>
+
+<p>自然语言非常适合传达意图，但重要的业务要求还应当以机器可验证的形式表达出来。</p>
+
+<p>思考一个简单的金融不变量：</p>
+
+<p>账户余额绝不允许变为负数。</p>
+
+<p>与其一遍又一遍地用自然语言向编码 Agent 解释这条规则，我们完全可以通过以下手段的组合将其编码下来：</p>
+
+<ul>
+  <li>类型系统（Type systems）</li>
+  <li>领域契约（Domain contracts）</li>
+  <li>基于属性的测试（Property-based tests）</li>
+  <li>状态机规范（State machine specifications）</li>
+  <li>模型检验（Model checking）</li>
+  <li>形式化证明（Formal proofs）</li>
+</ul>
+
+<p>并非每一个功能都需要用到形式化验证。</p>
+
+<p>但核心业务逻辑、金融交易操作、权限控制以及复杂的状态流转，都能从更强的确定性保障中获益匪浅。</p>
+
+<p>我们的目标，是清晰地规定“哪些性质必须始终成立”，而不去不必要地限定“具体实现必须怎么写”。</p>
+
+<h2 id="06-分层且独立的验证">06. 分层且独立的验证</h2>
+
+<figure>
+  <img src="./images/figure-07.jpg" alt="Figure 7" loading="lazy">
+</figure>
+
+<p>跑通测试固然有用，但“正确性”本身包含多个维度。</p>
+
+<p>我设想的工程技术栈拥有多道互补的验证层级：</p>
+
+<ol>
+  <li>语法与类型检查</li>
+  <li>静态分析与代码质量检查</li>
+  <li>架构约束检查</li>
+  <li>行为测试与基于属性的测试</li>
+  <li>系统级测试与仿真模拟</li>
+  <li>在适用场景下引入模型检验与形式化验证</li>
+</ol>
+
+<p>具体启用哪几层，取决于项目本身及其实际要求。</p>
+
+<p>这里还有一个同样关键的考量：<strong>谁来掌控验证过程？</strong></p>
+
+<p>如果负责实现功能的同一个 Agent 可以随意修改测试、削弱架构规则或绕过必需的检查，那么“通过验证”就会大大失去意义。</p>
+
+<p>验证策略必须受到保护、独立执行，并与正在接受评估的精确代码版本（revision）绑定。</p>
+
+<p>任何对这些验证策略本身的修改，都应当遵循一套独立的、显式的审批流程。</p>
+
+<p>Agent 负责产出实现，验证系统负责产出证据。</p>
+
+<h2 id="约束正确性-而非限制智能">约束正确性，而非限制智能</h2>
+
+<figure>
+  <img src="./images/figure-08.jpg" alt="Figure 8" loading="lazy">
+</figure>
+
+<p>我认为解决之道并不是用越来越复杂的工作流把编码 Agent 层层包裹起来。</p>
+
+<p>底层模型还会持续进化，而僵硬刻板的编排流程最终反而会束缚它们的能力发挥。</p>
+
+<p>相反，我更希望探索这样一类工程环境：在牢牢守住真正重要性质的前提下，给予 Agent 更大的问题求解自由度。</p>
+
+<p>让 Agent 自主选择实现策略、算法、调试路径以及内部重构决策。</p>
+
+<p>而我们要强制守住的，则是最终产出的软件必须满足的业务不变量、架构边界、安全要求以及兼容性保障。</p>
+
+<h2 id="超越代码生成">超越代码生成</h2>
+
+<figure>
+  <img src="./images/figure-09.jpg" alt="Figure 9" loading="lazy">
+</figure>
+
+<p>单看上述这些工程理念，没有哪一个算得上是全新发明。</p>
+
+<p>真正有意思的地方在于，当它们汇聚成一套面向 Agent 驱动软件开发的可组合、语言无关的技术栈时，会产生怎样的化学反应。</p>
+
+<p>随着生成代码的成本变得越来越低廉，<strong>定义规范、施加约束、严格验证以及安全演进软件的能力</strong>，将会变得越来越有价值。</p>
+
+<p>或许，这正是软件工程师可以找到下一个杠杆的地方。</p>
+
+<p>不仅仅是构建更多的软件，而是为“软件如何被构建”打造更坚实的地基。</p>
+
+<p>为人类而设计。 由 Agent 共同构建。 由机器来验证。</p>
+
+<p>本文灵感源自 <a href="https://x.com/@poteto" target="_blank" rel="noopener noreferrer">@poteto</a> 关于软件工程师角色演进的思考：</p>
+
+<p><a href="https://x.com/poteto/status/2130810986537885779" target="_blank" rel="noopener noreferrer">https://x.com/poteto/status/2130810986537885779</a></p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/phucledien/status/2130891283178913967</li>
+  <li><strong>原作者</strong>：phucld（<code>@phucledien</code>）</li>
+  <li><strong>采样视图与数量</strong>：仅抓取「相关（Relevance）」视图（2 条）；因总回复数少于 20 条，自动跳过「最近（Recency）」视图。去重后共采集 <strong>2 条</strong>有效公开评论（未触达 100 条窗口上限）。</li>
+  <li><strong>评论时间跨度（UTC）</strong>：<code>2026-12-10T18:44:42Z</code> → <code>2026-12-10T23:52:41Z</code></li>
+</ul>
+
+<hr>
+
+<h3 id="一-总体概览与情绪分布">一、总体概览与情绪分布</h3>
+
+<p><strong>一句话核心结论</strong>：文章发布尚处于早期传播阶段，目前评论量较小但信号密度极高，两位读者均对“面向 Agent 重构软件工程底座”的方向表示高度赞同，并进一步将其拔高为「为认知而设计的工程环境」与「Agent 驱动增长（Agent-Led Growth）」两大趋势命题。</p>
+
+<h4>精确分类统计（共 2 条有效评论）</h4>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>分类</th><th>条数</th><th>占比</th><th>说明</th></tr></thead>
+<tbody>
+  <tr><td>实质人类讨论</td><td>2</td><td>100.0%</td><td>均围绕文章核心命题做概念提炼与趋势延伸</td></tr>
+  <tr><td>原作者回复</td><td>0</td><td>0.0%</td><td>截至采集时作者尚未在评论区追加回复</td></tr>
+  <tr><td>简短赞叹 / 打卡</td><td>0</td><td>0.0%</td><td>—</td></tr>
+  <tr><td>AI Bot 召唤指令</td><td>0</td><td>0.0%</td><td>—</td></tr>
+  <tr><td>疑似引流 / 广告（已剔除）</td><td>0</td><td>0.0%</td><td>评论区洁净，无广告或垃圾内容</td></tr>
+</tbody>
+</table>
+</div>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    Total[&quot;有效公开评论：2 条&quot;] --&gt; Substantive[&quot;实质人类讨论：2 条 (100%)&quot;]
+    Total --&gt; Author[&quot;原作者回复：0 条&quot;]
+    Total --&gt; Short[&quot;简短赞叹：0 条&quot;]
+    Total --&gt; Bot[&quot;AI Bot 召唤：0 条&quot;]
+    Total --&gt; Spam[&quot;疑似广告已剔除：0 条&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<hr>
+
+<h3 id="二-核心讨论主题归类">二、核心讨论主题归类</h3>
+
+<h4>1. 第一性原理提炼：真正的核心原语是「认知工程环境」，而非 Agent 本身</h4>
+
+<ul>
+  <li><strong>Jason Duncan（<code>@JAS0Nduncan</code>）</strong>（<a href="https://x.com/JAS0Nduncan/status/2131175298934673450" target="_blank" rel="noopener noreferrer">原评链接</a>）给出了最具凝练度的点评：<em>“Well done. The correct primitive is not the agent, its environments engineered for cognition.”</em>（写得很好。真正正确的核心原语不是 Agent 本身，而是为认知而工程化设计的环境。）</li>
+  <li><strong>解读</strong>：这一观点精准命中了正文“Constrain correctness, not intelligence（约束正确性，而非限制智能）”与“Deep modules（缩小推理面）”的本质——随着模型能力持续跃迁，构建能够降低推理复杂度、提供确定性反馈边界的工程环境，比不断堆砌 Agent 编排流程更具长期杠杆。</li>
+</ul>
+
+<h4>2. 行业趋势延伸：Agent 驱动增长（Agent-Led Growth）即将到来</h4>
+
+<ul>
+  <li><strong>Farbod Memarian（<code>@FarbodMemarian_</code>）</strong>（<a href="https://x.com/FarbodMemarian_/status/2131097792949203247" target="_blank" rel="noopener noreferrer">原评链接</a>）肯定了文章思路并指出：<em>“Nice work, Agent-Led Growth is imminent”</em>（干得漂亮，Agent 驱动增长已近在眼前）。</li>
+  <li><strong>解读</strong>：传统开发工具与基础设施的普及依赖“开发者体验（DX）”和“产品驱动增长（PLG）”；当编码 Agent 成为高频消费者后，具备清晰契约、可组合能力与机器可验证规范的技术栈，将直接决定工具能否被 Agent 顺畅选用，从而催生“Agent-Led Growth”的新生态竞争维度。</li>
+</ul>
+
+<hr>
+
+<h3 id="三-实操建议与共识提炼">三、实操建议与共识提炼</h3>
+
+<ol>
+  <li><strong>把投资重心从“微调 Agent 流程”转向“打磨工程环境”</strong>：优先完善仓库的强类型约束、模块边界、自动化验证与清晰契约，这些资产会随着底层模型升级持续复利，而非被下一代模型淘汰。</li>
+  <li><strong>用“认知友好度”重新审视工具与框架选型</strong>：评估基础设施和第三方库时，不仅看人类上手是否顺手，更要评估它是否为 Agent 提供了最小化的推理面（deep modules）与明确的机器可校验保障（enforceable contracts）。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: rethinking-the-software-stack-for-the-agent-era-zh.md ｜ phucld（@phucledien）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
