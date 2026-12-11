@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>推出 Open Factory Spec：面向软件工厂的开放规范</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论与规范架构" class="lvl-3">1.3 方法论与规范架构</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#推出-open-factory-spec-面向软件工厂的开放规范" class="lvl-2">推出 Open Factory Spec：面向软件工厂的开放规范</a>
+        <a href="#什么是软件工厂" class="lvl-2">什么是软件工厂？</a>
+        <a href="#软件工厂应当用代码来定义" class="lvl-2">软件工厂应当用代码来定义</a>
+        <a href="#工程化打造那个为你打造软件的系统" class="lvl-2">工程化打造那个为你打造软件的系统</a>
+        <a href="#介绍-open-factory-spec" class="lvl-2">介绍 Open Factory Spec</a>
+        <a href="#迈向开放生态的基石" class="lvl-2">迈向开放生态的基石</a>
+        <a href="#展望未来" class="lvl-2">展望未来</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#一-总体概览与情绪分布" class="lvl-3">一、总体概览与情绪分布</a>
+        <a href="#二-核心讨论主题归类" class="lvl-3">二、核心讨论主题归类</a>
+        <a href="#三-实操建议与共识提炼" class="lvl-3">三、实操建议与共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">推出 Open Factory Spec：面向软件工厂的开放规范</h1>
+        <p class="doc-subtitle">Warp 以 MIT 协议正式开源 Open Factory Spec（OFS）——一套以 factory.yaml 为入口的声明式规范，旨在像“基础设施即代码（IaC）”重塑运维一样，通过“工厂即代码（Factories as Code）”将软件工厂的架构定义与底层运行基础设施解耦。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            introducing-the-open-factory-spec-an-open-specification-for-software-factories-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-10
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~17 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：Introducing the Open Factory Spec: An open specification for software factories</p>
+    <p><strong>作者</strong>：Warp（<code>@warpdotdev</code>）</p>
+    <p><strong>发布时间</strong>：2026-12-10T18:10:59.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/warpdotdev/status/2131089309084029166</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./introducing-the-open-factory-spec-an-open-specification-for-software-factories.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>Warp 以 MIT 协议正式开源 <strong>Open Factory Spec（OFS）</strong>——一套以 <code>factory.yaml</code> 为入口的声明式规范，旨在像“基础设施即代码（IaC）”重塑运维一样，通过“工厂即代码（Factories as Code）”将软件工厂的架构定义与底层运行基础设施解耦。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ul>
+  <li><strong>造软件的系统本身也该像软件一样被工程化</strong>：当研发组织从单个 Coding Agent 演进为由 Agent、工作流、自动化和反馈闭环组成的“软件工厂”，工厂本身就成了沉淀组织工程知识的核心架构资产。</li>
+  <li><strong>工厂即代码（Factories as Code）的四大工程红利</strong>：以声明式代码定义软件工厂，使团队能够对其进行<strong>版本化（Version）</strong>、<strong>可复现（Reproduce）</strong>、<strong>可扩展（Extend）</strong>和<strong>持续量化改进（Improve）</strong>。</li>
+  <li><strong>定义层与运行时解耦，避免供应商锁定</strong>：OFS 的核心设计原则是将「软件工厂的配置与行为定义」与「执行它的基础设施运行时」彻底分离。Warp Factories 只是 OFS 的一种实现，任何团队或厂商都可以基于 MIT 协议构建自己的运行时与生态工具。</li>
+</ul>
+
+<h3 id="1-3-方法论与规范架构">1.3 方法论与规范架构</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart TD
+    Repo[&quot;版本控制仓库（Factory as Code）&quot;]
+    Entry[&quot;入口文件: factory.yaml + 配套目录结构&quot;]
+    Agents[&quot;Agents&lt;br/&gt;职责 / 指令 / Skills / 模型配置&quot;]
+    Workflows[&quot;Workflows&lt;br/&gt;Agent、人类与系统间的任务流转&quot;]
+    Auto[&quot;Automations&lt;br/&gt;事件、定时与外部集成触发&quot;]
+    Gov[&quot;Governance&lt;br/&gt;权限、执行环境与审批门控&quot;]
+    Eval[&quot;Evaluation&lt;br/&gt;性能度量、基准测试与持续优化&quot;]
+    RT1[&quot;运行时实现 A: Warp Factories&quot;]
+    RT2[&quot;运行时实现 B: 企业自研 / 第三方 Runtime&quot;]
+
+    Repo --&gt; Entry
+    Entry --&gt; Agents &amp; Workflows &amp; Auto &amp; Gov &amp; Eval
+    Agents &amp; Workflows &amp; Auto &amp; Gov &amp; Eval --&gt;|&quot;定义与基础设施解耦&quot;| RT1 &amp; RT2
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>OFS 核心维度</th><th>定义内容</th><th>解决的工程问题</th></tr></thead>
+<tbody>
+  <tr><td><strong>Agents（智能体）</strong></td><td>角色职责、指令提示词、Skills 与模型配置</td><td>统一管理多智能体能力边界与模型选型</td></tr>
+  <tr><td><strong>Workflows（工作流）</strong></td><td>任务在 Agent、人类与系统之间的流转方式</td><td>标准化协作编排与交接路径</td></tr>
+  <tr><td><strong>Automations（自动化）</strong></td><td>基于事件、定时计划与外部集成的触发机制</td><td>让工厂从手动调用升级为持续运转</td></tr>
+  <tr><td><strong>Governance（治理）</strong></td><td>权限控制、执行环境隔离与人工审批门控</td><td>保障大规模自动化产出的安全性与合规性</td></tr>
+  <tr><td><strong>Evaluation（评估）</strong></td><td>工厂性能的度量、基准评测与持续改进方式</td><td>量化每次配置变更对质量、吞吐和成本的影响</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ol>
+  <li><strong>用 PR 和版本回滚管理 Agent 系统</strong>：模型换代、Prompt 调整和质量门槛变化极易引发隐性回归，只有把整个工厂配置纳入 Git 版本控制并与评估指标挂钩，才能准确定位“哪次改动带来了提升或退化”。</li>
+  <li><strong>区分“架构知识”与“底层平台”</strong>：不要把团队的研发流程与审查规范硬编码进某一家闭源平台的 UI 里；保持声明式配置独立于基础设施，才能在模型和平台快速洗牌的周期中掌握迁移主动权。</li>
+  <li><strong>结合社区反馈提前补齐短板</strong>：从评论区反馈来看，落地 OFS 时需要额外留意三点——与现有 <code>.agents/</code> 目录规范的复用/兼容、跨厂商 Agent 交接时的状态持久化约定，以及防范评测指标对固定基准的过拟合。</li>
+</ol>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="推出-open-factory-spec-面向软件工厂的开放规范">推出 Open Factory Spec：面向软件工厂的开放规范</h2>
+
+<p>今天，我们以 <a href="https://opensource.org/license/mit" target="_blank" rel="noopener noreferrer">MIT 许可证</a> 正式发布 <a href="https://www.warp.dev/open-source/open-factory-spec" target="_blank" rel="noopener noreferrer">Open Factory Spec</a>（简称 OFS），这是一套用于以代码形式定义软件工厂的开放规范。</p>
+
+<p>构建软件的系统，理应以与所产出的软件同等严苛的工程标准来打造。我们选择将 Warp Factories 背后的这套规范公之于众，正是希望为业界提供一块基石，帮助大家构建属于自己的软件工厂、工具与基础设施。</p>
+
+<h2 id="什么是软件工厂">什么是软件工厂？</h2>
+
+<p>近期业内围绕“什么构成一座软件工厂”、“它应该如何架构”以及“如何才能高效运转它”展开了大量讨论。</p>
+
+<p>随着行业加速迈向智能体驱动的软件开发（agentic software development），我们认为有必要把这些讨论落到实处：推出一份具象的技术规范，清晰界定软件工厂的各个组成部分及其协作方式。</p>
+
+<p>通过发布 <a href="https://www.warp.dev/open-source/open-factory-spec" target="_blank" rel="noopener noreferrer">Open Factory Spec</a>，我们基于自身构建并运营工厂平台（同时服务内部团队与外部客户）的实战经验，正式提出我们对软件工厂定义与架构设计的观点。</p>
+
+<p>我们希望这套规范能成为整个行业共同讨论、落地实现并持续演进的参考基准。</p>
+
+<p>我们也期待它能成为跨团队共享工厂架构与组件的基础；作为本次发布的一部分，我们同时公开了我们和客户在实践中最常用的一些标准工厂形态（factory shapes）的规范示例。</p>
+
+<h2 id="软件工厂应当用代码来定义">软件工厂应当用代码来定义</h2>
+
+<p>随着工程组织从使用单个编程智能体（coding agents）迈向构建软件工厂，他们正在搭建越来越复杂的系统，涵盖智能体、工作流、自动化机制以及反馈闭环。</p>
+
+<p>这些系统编码沉淀了一家组织的工程知识：任务如何分发、软件如何编写与审查、执行哪些质量标准，以及如何衡量产出表现。</p>
+
+<p>软件工厂本身正成为工程架构中的关键一环。它如何被定义、维护与持续改进，将越来越决定一个组织规模化交付高质量软件的能力。</p>
+
+<p>正如“基础设施即代码（infrastructure as code）”彻底改变了我们制备与管理基础设施的方式，“工厂即代码（factories as code）”也将重塑我们定义、运营和持续优化软件生产系统的方式。</p>
+
+<h2 id="工程化打造那个为你打造软件的系统">工程化打造那个为你打造软件的系统</h2>
+
+<p>以声明式代码来定义软件工厂，让团队得以将成熟久经考验的软件工程实践直接应用到工厂本身：</p>
+
+<ul>
+  <li><strong>版本化管理（Version it）</strong>：追踪工厂的演进历史，通过 Pull Request 审查变更，并在必要时一键回滚。</li>
+  <li><strong>可复现交付（Reproduce it）</strong>：建立一致的标准化配置，在跨团队、跨项目与跨环境间轻松共享。</li>
+  <li><strong>模块化扩展（Extend it）</strong>：通过可复用的智能体、工作流、技能（skills）与评估标准，像拼装积木一样组合工厂。</li>
+  <li><strong>系统化改进（Improve it）</strong>：对不同配置方案开展实验、量化其实际影响，并随时间推移系统性地提升整体效能。</li>
+</ul>
+
+<p>其中，版本化尤为关键。随着团队接入新模型、打磨智能体指令、引入新工作流以及调整质量标准，软件工厂本身处于持续演化之中。</p>
+
+<p>当工厂的表现出现提升或回退时，团队必须能够定位究竟是哪项改动导致了变化。通过对工厂进行版本控制并持续度量其表现，工程组织便能系统性地评估哪些架构决策真正带来了更高质量的软件、更高的吞吐量以及更低的成本。</p>
+
+<p>一套纳入版本控制的软件工厂，正是实现持续改进的根基。</p>
+
+<h2 id="介绍-open-factory-spec">介绍 Open Factory Spec</h2>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+</figure>
+
+<p>Open Factory Spec（OFS）是一套用于定义软件工厂架构与行为的声明式规范。</p>
+
+<p>它规定了一套标准目录结构，以 <code>factory.yaml</code> 文件作为入口，配合一系列支撑文件共同描述软件工厂的运行方式，具体涵盖五个核心部分：</p>
+
+<ul>
+  <li><strong>Agents（智能体）</strong>：它们的职责边界、指令、技能（skills）以及模型配置。</li>
+  <li><strong>Workflows（工作流）</strong>：工作如何在智能体、人类与各类系统之间流转。</li>
+  <li><strong>Automations（自动化）</strong>：如何通过事件、定时计划与外部集成自动触发任务。</li>
+  <li><strong>Governance（治理）</strong>：用于管控智能体运行方式的权限策略、执行环境与审批门控（approval gates）。</li>
+  <li><strong>Evaluation（评估）</strong>：如何度量、基准测试并持续改进工厂的表现。</li>
+</ul>
+
+<p>这些文件共同构成了一份纳入版本控制的软件工厂完整定义，可以像任何其他软件项目一样在代码仓库中持续维护和演进。</p>
+
+<p>这套规范源自我们构建 Warp Factories 以及在内部和客户侧大规模运营软件工厂的一线经验——迄今已有数以万计的 PR 通过这些工厂完成合并。</p>
+
+<p>我们没有把这套规范封闭为 Warp 专属，而是选择以 MIT 许可证将其开源，让所有人都能自由采用、扩展，并基于它构建自己的实现。</p>
+
+<h2 id="迈向开放生态的基石">迈向开放生态的基石</h2>
+
+<p>整个软件工厂生态都将从共享的架构约定中受益。</p>
+
+<p>本规范的一项核心基本原则，是将<a href="https://www.warp.dev/factories/configuration" target="_blank" rel="noopener noreferrer">软件工厂的定义</a>与其底层运行基础设施彻底分离。规范只负责界定工厂应当如何配置与运转，同时为各式各样的底层实现留出充足空间。</p>
+
+<p>要实现该规范，开发者可以构建自己的运行时（runtime），用以解析 <code>factory.yaml</code> 及其配套文件、编排智能体与工作流、制备执行环境、执行权限与质量门控，并度量工厂的运行绩效。</p>
+
+<p>Warp Factories 是这套规范的一个实现，我们也热切期盼社区能够打造出更多不同的实现。</p>
+
+<figure>
+  <img src="./images/figure-02.png" alt="Figure 2" loading="lazy">
+</figure>
+
+<p>工程组织理应能够放心投入精力去搭建并打磨自己的软件工厂，而不必担心被任何一家基础设施供应商深度锁定。沉淀在工厂中的工程知识、工作流与质量标准，应当能够独立于承载它的底层基础设施持续演进。</p>
+
+<p>一套通用的开放规范将催生多重可能：工程团队可以共享可复用的工厂配置，开发者可以围绕它打造互补工具链，基础设施厂商也能够构建各自特色鲜明的运行时实现。</p>
+
+<p>通过以 MIT 许可证发布 Open Factory Spec，我们赋予了开发者与组织充分的自由——可以不受限制地采用、扩展并在此基础上进行二次构建，包括用于商业用途。</p>
+
+<p>我们的目标是为大家提供一个共同的起点，从而加速整个软件工厂生态的创新，而不是让每家组织都在底层基础设施问题上各自重复造轮子。</p>
+
+<h2 id="展望未来">展望未来</h2>
+
+<p>我们仍处在“软件工厂工程”的极早期阶段。整个行业都在边走边学：如何架构多智能体系统、如何科学衡量它们的真实效能，以及如何持续重塑软件被构建的方式。</p>
+
+<p>我们的愿景是让 Open Factory Spec 最终成长为定义软件工厂的行业通用标准。尽管初期由 Warp 负责维护，但随着时间推移，我们计划逐步向更广泛的社区开放规范的演进与共建。</p>
+
+<p>眼下，我们鼓励各位开发者与工程组织深入探索这份规范，尝试采用，并在其基础上展开创造。</p>
+
+<p>我们迫不及待想看到大家会用它构建出什么。</p>
+
+<p><a href="https://www.warp.dev/open-source/open-factory-spec" target="_blank" rel="noopener noreferrer">探索完整规范</a></p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/warpdotdev/status/2131089309084029166</li>
+  <li><strong>作者</strong>：Warp（<code>@warpdotdev</code>）</li>
+  <li><strong>采样视图与数量</strong>：Relevance（20 条）+ Recency（22 条），合并去重后共 <strong>22 条有效评论</strong>（未触达 100 条上限）。</li>
+  <li><strong>时间跨度（UTC）</strong>：<code>2026-12-10T18:17:05Z</code> → <code>2026-12-11T00:19:49Z</code></li>
+</ul>
+
+<hr>
+
+<h3 id="一-总体概览与情绪分布">一、总体概览与情绪分布</h3>
+
+<p><strong>一句话核心结论</strong>：开发者对「将软件工厂声明式代码化并开源标准」的方向整体认可，已有团队计划对齐 OFS 规范；但评论区对发布初期 GitHub 仓库 404 乌龙、与既有 <code>.agents/</code> 标准生态割裂、跨模型/跨厂商可移植性以及“过度抽象与基准过拟合”提出了一针见血的质疑与建设性改进意见。</p>
+
+<ul>
+  <li><strong>原作者回复</strong>：0 条</li>
+  <li><strong>实质人类讨论</strong>：19 条</li>
+  <li><strong>简短互动 / 提及</strong>：2 条</li>
+  <li><strong>AI Bot 召唤指令</strong>：1 条（<code>@bot</code>）</li>
+  <li><strong>疑似引流广告</strong>：0 条</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    A[&quot;合并去重总计: 22 条&quot;] --&gt; B[&quot;实质人类讨论: 19 条&quot;]
+    A --&gt; C[&quot;简短互动: 2 条&quot;]
+    A --&gt; D[&quot;AI Bot 指令: 1 条&quot;]
+    B --&gt; E[&quot;架构建议与痛点追问&quot;]
+    B --&gt; F[&quot;标准生态与可移植性争议&quot;]
+    B --&gt; G[&quot;早期采用意向与竞品对比&quot;]
+    B --&gt; H[&quot;发布乌龙与抽象疲劳吐槽&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<hr>
+
+<h3 id="二-核心讨论主题归类">二、核心讨论主题归类</h3>
+
+<h4>1. 标准兼容性与可移植性争议（核心分歧）</h4>
+
+<ul>
+  <li><strong>与 <code>.agents/</code> 标准冲突</strong>：<code>@Heeervas</code> 直言社区已经围绕 <code>.agents/</code> 形成了既有规范，质疑为何不直接适配而是另起炉灶，拒绝靠软链接（symlink）去迁就新标准（<a href="https://x.com/Heeervas/status/2131161950620914127" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>跨模型配置难以真正“可移植”</strong>：<code>@personastack</code> 指出自己曾打算做类似规范但最终放弃，核心原因是每个 Agent 的外部服务集成，以及针对特定模型和推理模式（thinking）调优的 Prompt 与 Skills 高度耦合，很难做到广泛可移植（<a href="https://x.com/personastack/status/2131128391239963034" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>观望实际采用率</strong>：<code>@MarkBennett_</code> 好奇最终会有多少工程团队真正落地这套规范（<a href="https://x.com/MarkBennett_/status/2131116161786093988" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>2. 规范细节的工程级改进建议</h4>
+
+<ul>
+  <li><strong>跨厂商 Agent 交接协议（Handoffs）</strong>：<code>@saddambaialiev</code> 提出规范中最值得关注的缺口在于跨厂商 Agent 交接——一个 Agent 应把状态、决策记录与未完成待办（open todos）存在哪里，才能让下一个 Agent 或人类无缝接棒（<a href="https://x.com/saddambaialiev/status/2131108665579229486" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>共享技能/规则复用机制</strong>：<code>@dboskovic</code> 建议引入 <code>_shared</code> 范式，避免在多个（但非全部）Agent 共用同一套 Skill 或 Rule 时被迫重复复制配置（<a href="https://x.com/dboskovic/status/2131094051709731024" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>基准过拟合（Benchmark Overfitting）与泛化验证</strong>：<code>@ricardoakrug</code> 犀利追问：更高的基准分既可能意味着工厂更强，也可能是对基准过拟合；Warp 如何验证配置改动在未见过的任务（unseen tasks）上确实带来提升（<a href="https://x.com/ricardoakrug/status/2131115370522329370" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>数据/密钥泄漏防护</strong>：<code>@phucledien</code> 追问当前规范及实现中的泄漏防护（leak handling）机制进展如何（<a href="https://x.com/phucledien/status/2131182128608211030" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>3. 积极采用意向与生态项目对接</h4>
+
+<ul>
+  <li><strong>正中规划窗口期</strong>：<code>@deeplycoherentx</code> 表示团队正在基于 Grok Bot、Grok Build 和 GitLab 自建软件工厂，已决定追加一轮规划评审，尝试对齐 OFS 规范以提升可读性（<a href="https://x.com/deeplycoherentx/status/2131161611800911922" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>同行项目对照</strong>：<code>@Shashikant86</code> 分享基于 Warp Factories 理念构建的 SuperQode Factories（目前使用自研 FactorySpec，已具备版本化代码工厂、持久化工作流、人工审批门控和受保护验证），表示适配 OFS 只需少量改动（<a href="https://x.com/Shashikant86/status/2131157377189855556" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><code>@bydhruvil</code> 提及已在 <code>@factory</code> 平台上搭建了对应工厂（<a href="https://x.com/bydhruvil/status/2131101754263769317" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@cleverhoods</code> 则提出需要为 OFS 建立专门的评测基准（<a href="https://x.com/cleverhoods/status/2131110150958182731" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>4. 发布初期 GitHub 404 乌龙与“过度抽象”吐槽</h4>
+
+<ul>
+  <li><strong>仓库未公开乌龙</strong>：<code>@kurt</code> 在发帖 6 分钟后即指出文中 GitHub 链接返回 404，疑似尚未设为 public（<a href="https://x.com/kurt/status/2131090844476117436" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@alexjakubowski</code> 借此辛辣讽刺：「一个打不开的 GitHub 链接 2 小时内收获 500 个书签，足以说明 X 上有多少人根本不读也不验证内容」（<a href="https://x.com/alexjakubowski/status/2131131142829126041" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>抽象疲劳与成本调侃</strong>：<code>@toriodev</code> 调侃「终于有个规范能让我的工厂也跑挂 CI 了」（<a href="https://x.com/toriodev/status/2131105917425053722" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@NeaByteLab</code> 吐槽「简洁已死，现在什么都要套 999 层抽象、配个订阅制还得开会解释」（<a href="https://x.com/NeaByteLab/status/2131128148700098833" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@not_a_ninjaaa</code> 直呼「Token 根本不够烧」（<a href="https://x.com/not_a_ninjaaa/status/2131101523384144059" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<hr>
+
+<h3 id="三-实操建议与共识提炼">三、实操建议与共识提炼</h3>
+
+<ol>
+  <li><strong>采用 OFS 前先评估与现有目录规范的共存策略</strong>：若团队已沉淀 <code>.agents/</code> 或 <code>.claude/</code> 等技能目录，建议评估目录映射或 <code>_shared</code> 共享层设计，避免为迁就新标准而维护多份重复配置。</li>
+  <li><strong>警惕“评测驱动的过拟合”</strong>：把软件工厂纳入版本控制并引入自动化评估时，务必保留独立的留出任务集（holdout / unseen tasks），防止迭代出的工厂配置只是在刷高固定 benchmark 分数。</li>
+  <li><strong>补齐跨 Agent 状态交接与防泄漏护栏</strong>：在真正落地多 Agent 流水线时，除了 <code>factory.yaml</code> 声明结构外，还需显式约定跨 Agent / 人机交接的持久化状态载体，并落实凭据与上下文防泄漏策略。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: introducing-the-open-factory-spec-an-open-specification-for-software-factories-zh.md ｜ Warp（@warpdotdev）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
