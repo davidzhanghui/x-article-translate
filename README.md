@@ -4,14 +4,15 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（41 篇）
+## 已收录文章（43 篇）
 
-### 2026 年 12 月（19 篇）
+### 2026 年 12 月（20 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
 | 2026-12-10 | 从零设计一个 Agent Sandbox：沙箱背后的 Linux 底层知识 | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/agent-sandbox-linux/agent-sandbox-linux-zh.html) |
 | 2026-12-10 | AI 并没有泛化到不可验证领域，我们只是在将「测量」工业化 | Christian Catalini（@ccatalini） | [打开 HTML](./2026/12/ai-isn-t-generalizing-to-the-unverifiable-we-re-just-industrializing-measurement/ai-isn-t-generalizing-to-the-unverifiable-we-re-just-industrializing-measurement-zh.html) |
+| 2026-12-10 | 从提示词到解决方案：Uber 三万个 AI 构建应用背后的平台 | Uber Engineering（@UberEng / Jason Varbedian） | [打开 HTML](./2026/12/from-prompt-to-solution-the-platform-behind-30-000-ai-built-apps-at-uber/from-prompt-to-solution-the-platform-behind-30-000-ai-built-apps-at-uber-zh.html) |
 | 2026-12-10 | 从许愿式编程到工程化实践 &产品 | ChangYo (@_ChangYo_) | [打开 HTML](./2026/12/from-vibe-coding-to-engineering-practice/from-vibe-coding-to-engineering-practice-zh.html) |
 | 2026-12-10 | 推出 Open Factory Spec：面向软件工厂的开放规范 | Warp（@warpdotdev） | [打开 HTML](./2026/12/introducing-the-open-factory-spec-an-open-specification-for-software-factories/introducing-the-open-factory-spec-an-open-specification-for-software-factories-zh.html) |
 | 2026-12-10 | 用大五人格（OCEAN）框架捕获 AI Agent 的静默行为漂移 | Google Cloud Tech（@GoogleCloudTech / Amanda Fitch） | [打开 HTML](./2026/12/the-big-five-ocean-framework-for-catching-silent-drift-in-agents/the-big-five-ocean-framework-for-catching-silent-drift-in-agents-zh.html) |
@@ -63,6 +64,12 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-09-30 | 当你意识到“变富有”只是技能问题时，你的人生会彻底改变 | Devon Canup (@devoncnp) | [打开 HTML](./2026/09/your-entire-life-changes-when-you-realize-getting-rich-is-a-skill-issue/your-entire-life-changes-when-you-realize-getting-rich-is-a-skill-issue-zh.html) |
 | 2026-09-27 | 万字长文（含配图），讲清楚育儿的第一性原理 | 龙海（@longhaiqwe123｜节选编排自陈行甲《你，是孩子的前传》“缘起”第 01–04 节，新增《认知觉醒》风格 AI 配图） | [打开 HTML](./2026/09/parenting-first-principles/parenting-first-principles-zh.html) |
 | 2026-09-12 | 如果 AGI 早已降临，而且它是由无数“子体”构成的呢？ | Pascio（@IAmPascio） | [打开 HTML](./2026/09/what-if-agi-is-already-here-and-it-s-made-of-children/what-if-agi-is-already-here-and-it-s-made-of-children-zh.html) |
+
+### 2026 年 4 月（1 篇）
+
+| 发布日期 | 中文标题 | 作者 | 网页阅读 |
+| :--- | :--- | :--- | :--- |
+| 2026-04-28 | 将智能体连接到决策：Palantir Ontology 架构深度解析 | Palantir（@PalantirTech） | [打开 HTML](./2026/04/connecting-agents-to-decisions/connecting-agents-to-decisions-zh.html) |
 
 ### 2026 年 2 月（1 篇）
 

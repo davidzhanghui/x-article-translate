@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>从提示词到解决方案：Uber 三万个 AI 构建应用背后的平台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-架构与核心机制拆解" class="lvl-3">1.3 架构与核心机制拆解</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#从提示词到解决方案-uber-三万个-ai-构建应用背后的平台" class="lvl-2">从提示词到解决方案：Uber 三万个 AI 构建应用背后的平台</a>
+        <a href="#业务成效" class="lvl-2">业务成效</a>
+        <a href="#vibe-的工作原理" class="lvl-2">Vibe 的工作原理</a>
+        <a href="#员工都在怎么用这些应用" class="lvl-2">员工都在怎么用这些应用</a>
+        <a href="#员工实际构建了什么" class="lvl-2">员工实际构建了什么</a>
+        <a href="#安全护栏-guardrails" class="lvl-2">安全护栏（Guardrails）</a>
+        <a href="#极速响应用户诉求" class="lvl-2">极速响应用户诉求</a>
+        <a href="#全栈掌控带来的降维优势" class="lvl-2">全栈掌控带来的降维优势</a>
+        <a href="#结语" class="lvl-2">结语</a>
+        <a href="#未来规划" class="lvl-2">未来规划</a>
+        <a href="#致谢" class="lvl-2">致谢</a>
+        <a href="#作者简介" class="lvl-2">作者简介</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#一-总体概览与情绪分布" class="lvl-3">一、总体概览与情绪分布</a>
+        <a href="#二-核心讨论主题归类" class="lvl-3">二、核心讨论主题归类</a>
+        <a href="#三-实操建议与共识提炼" class="lvl-3">三、实操建议与共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">从提示词到解决方案：Uber 三万个 AI 构建应用背后的平台</h1>
+        <p class="doc-subtitle">Uber 工程团队首次深度公开其 AI 原生内部应用平台 Vibe 的全栈架构——如何依托 MCP Gateway + Agent Skills + 11 槽位无头浏览器端到端验证 + 员工身份透传安全护栏，赋能全公司员工（超半数来自非工程部门）构建超过 30,000 个内部应用，并用 Agent 自身运维平台、1 天完成 15,000 个应用存储迁移。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            from-prompt-to-solution-the-platform-behind-30-000-ai-built-apps-at-uber-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-10
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~25 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：From Prompt to Solution: The Platform Behind 30,000 AI-Built Apps at Uber</p>
+    <p><strong>作者</strong>：Uber Engineering（<code>@UberEng</code> / Jason Varbedian）</p>
+    <p><strong>发布时间</strong>：2026-12-10T18:25:21.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/UberEng/status/2131092922678608292</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./from-prompt-to-solution-the-platform-behind-30-000-ai-built-apps-at-uber.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.png" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>Uber 工程团队首次深度公开其 AI 原生内部应用平台 <strong>Vibe</strong> 的全栈架构——如何依托 <strong>MCP Gateway + Agent Skills + 11 槽位无头浏览器端到端验证 + 员工身份透传安全护栏</strong>，赋能全公司员工（超半数来自非工程部门）构建超过 30,000 个内部应用，并用 Agent 自身运维平台、1 天完成 15,000 个应用存储迁移。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ul>
+  <li><strong>把工具权限交到每个人手里，AI 才真正开花结果</strong>：超过半数 Vibe 应用构建者来自非工程部门（运营、供应链、客户经理、产品经理），累计为全公司节省数千周的工程开发与跨团队协调时间。</li>
+  <li><strong>AI 原生平台以 MCP 与精简 Skills 为中枢</strong>：Vibe 将 Web 服务、MCP 路由、Skill 托管、测试框架、可观测性与权限控制统一封装在 Vibe MCP 之下，任何支持 MCP 和 Skills 的 Agent 都能直接构建；随着模型变强，Skill 反而越来越精简，重点转向提供上下文与范例。</li>
+  <li><strong>身份透传（Identity Passthrough）彻底杜绝“第二套权限体系”</strong>：Vibe 应用自身不持有任何公司数据凭证；每次调用内部服务都通过 MCP Gateway 透传当前操作员工的真实身份，由底层服务原生校验权限，并把删除/转让等破坏性动作锁定在 30 分钟内人工点按确认的闭环里。</li>
+  <li><strong>全栈可控 + 端到端自动验证解锁“疯狂迁移速度”</strong>：因为平台由 Agent 自身开发维护并具备无头浏览器全量 E2E 验证能力，团队能在 1 天内迁移 15,000 个应用的存储架构、2 周内写 3 万行一次性代码完成 2500 万行 / 100GB 数据库跨库迁移并实现最高 6 倍加速。</li>
+</ul>
+
+<h3 id="1-3-架构与核心机制拆解">1.3 架构与核心机制拆解</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart TD
+    Emp[&quot;Uber 员工（业务/产品/工程）&lt;br/&gt;输入 Prompt + 截图 + 业务上下文&quot;] --&gt; Agent[&quot;任意支持 Skills &amp; MCP 的 Agent&quot;]
+    Agent --&gt; VibeMCP[&quot;Vibe MCP 中枢&lt;br/&gt;Web 服务 · 路由 · Skills · 可观测性 · 权限&quot;]
+    VibeMCP --&gt; GW[&quot;Uber MCP Gateway&lt;br/&gt;强制透传员工真实身份（零应用凭证）&quot;]
+    GW --&gt; Services[&quot;内部数据与工具&lt;br/&gt;数据查询 / Airflow / Slack / Google Docs&quot;]
+    VibeMCP --&gt; Staging[&quot;11 个独立 Staging 槽位&lt;br/&gt;无头浏览器 + spec.md 全自动 E2E 验证&quot;]
+    Staging --&gt;|&quot;验证通过&quot;| Prod[&quot;Terrablob 生产发布（随时一键回滚）&quot;]
+    Prod --&gt;|&quot;需要严控时毕业&quot;| Git[&quot;Git 仓库 Main 分支受控发布&quot;]
+    VibeMCP --&gt; Confirm[&quot;破坏性操作（删除/转让）&lt;br/&gt;发私信需人工 30 分钟内 Confirm&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>架构模块</th><th>设计方案</th><th>解决的痛点</th></tr></thead>
+<tbody>
+  <tr><td><strong>应用存储与版本</strong></td><td>文件存于 Terrablob，配 <code>meta.json</code> + <code>head.json</code> + 11 个 Staging 槽位，支持一键回滚与向 Git 仓库“毕业”</td><td>兼顾早期零门槛快速试错与核心应用的严格发布管控</td></tr>
+  <tr><td><strong>数据查询演进</strong></td><td>页面实时查询 → 缓存原语 → Agent 自动编排 Apache Airflow 定时刷新流水线</td><td>彻底解决查询超时与首次加载慢，同时无需业务方手写 SQL/调度</td></tr>
+  <tr><td><strong>安全与身份护栏</strong></td><td>零静态凭证 + MCP Gateway 身份透传；默认私有；高危动作 30 分钟人工私信确认</td><td>避免为 AI 另建权限体系，确保同应用不同人只看自己有权看的数据</td></tr>
+  <tr><td><strong>双 Agent 客服闭环</strong></td><td>一线 Support Bot 驻守 Slack 排查答疑，二线巡检 Agent 定期审计历史问答与 Evals 持续调优</td><td>把内部平台当作创业公司运营，实现小时级响应与自我进化</td></tr>
+  <tr><td><strong>全栈迁移能力</strong></td><td>Agent 编写一次性双跑迁移代码 + 无头浏览器逐个应用验证</td><td>1 天迁移 1.5 万应用存储格式，2 周迁移 100GB 数据库且零中断</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ol>
+  <li><strong>别急着削减工具数而牺牲能力</strong>：Uber 曾担心 66 个 MCP 工具会让 Agent 犯晕，实测发现新一代前沿模型完全能够自行摸索并正确挑选工具，更重要的是把上下文和优质范例给足。</li>
+  <li><strong>给内部 AI 应用提供清晰的“毕业路径（Graduation Path）”</strong>：不要一开始就用严苛的 Code Review 扼杀业务创新，也不要让核心生产工具永远裸奔；「内置版本随时回滚 → 同步 Git 协作 → 毕业后仅允许 main 分支发布」的分级治理极具参考价值。</li>
+  <li><strong>一次性迁移代码（Disposable Migration Code）的新范式</strong>：当端到端自动化验证足够可靠时，不必追求“优雅通用”的长期迁移框架，让 Agent 批量生成 3 万行专用双跑代码、验完即删，反而大幅压缩迁移周期并提升线上稳定性。</li>
+</ol>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="从提示词到解决方案-uber-三万个-ai-构建应用背后的平台">从提示词到解决方案：Uber 三万个 AI 构建应用背后的平台</h2>
+
+<p>Uber 的 Vibe 平台</p>
+
+<p>AI 智能体（AI agents）正在飞速进步，但它们需要配套的工具平台，才能让 Uber 的每一位员工将 AI 变成不只是生成文本的对话工具，而是真正能够构建应用程序的利器。如今的智能体已经迈过了临界点——只要我们给它们一个平台，让构建出的应用拥有用户界面（UI）、数据存储空间，并能接入员工日常解决问题所依赖的全部工具，它们就能在几分钟内写出代码，为千差万别的业务难题打造真实可用的解决方案。</p>
+
+<p><strong>Vibe</strong> 是 Uber 的内部应用与智能体工作流平台，专门用于让员工借助 AI 智能体自行搭建应用。员工只需用提示词描述想要什么，贴入截图和其他背景上下文，智能体就能自主完成规划、构建、验证与部署。平台统一接管了身份认证、权限管控、构建、测试以及在同事间共享的全流程。目前 Vibe 仅面向内部使用：每个应用都运行在 Uber 的员工身份体系背后，本文所介绍的一切均不涉及面向外部终端用户的产品。</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+  <figcaption>图 1：Vibe 应用所调用的各类能力分布，气泡大小代表使用该能力的应用数量。</figcaption>
+</figure>
+
+<h2 id="业务成效">业务成效</h2>
+
+<p>我们尝试从“解锁了哪些新能力”、“节省了多少执行时间”以及“省去了多少跨团队协调时间”三个维度，评估 Vibe 带来的实际价值。大多数应用构建者并非来自工程部门。根据应用负责人的调研反馈，Vibe 应用已为全公司累计节省了数千周的工程研发与沟通协调时间。</p>
+
+<p>举几个真实例子：某供应链团队搭建的应用需要关联的数据表远超电子表格的承载上限，它实时追踪各个仓库的设备消耗速率，并提前至少 180 天预测库存短缺——由于采购订单与产品交付周期漫长，这正是团队梦寐以求的能力，而此前他们根本没有任何类似工具。另一个应用用于认证合作伙伴与我们配送产品的系统集成：它自动执行查询，并将结果与该产品的规范逐条比对。过去，支持团队必须按工单队列纯手工逐一认证；如今，客户经理自己就能随时运行检测并几乎瞬间向合作伙伴反馈结果，负责人估算仅此一项每月就为支持团队省下约 100 小时工时。</p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+  <figcaption>GIF</figcaption>
+</figure>
+
+<p><em>图 2：构建过 Vibe 应用的员工人数，以及使用过 Vibe 应用的员工人数。</em></p>
+
+<p>本文献给所有希望赋能员工用 AI 智能体搭建内部应用的企业。我们最核心的一条经验是：<strong>把工具的使用权开放给每一个人，就能让他们借助 AI 迸发出惊人创造力</strong>。接下来我们将分享：Vibe 如何通过 MCP（Model Context Protocol）网关向员工开放公司全部内部工具，如何在企业级隐私与安全要求下稳妥构建这套平台，如何做到兼容各类不同的智能体，以及我们如何保持对用户诉求的极速响应。</p>
+
+<h2 id="vibe-的工作原理">Vibe 的工作原理</h2>
+
+<p>Vibe 是一个构建在单个 MCP 服务器与一组智能体技能（agent skills）之上的应用平台。Vibe 从诞生之初就是 AI 原生（AI-native）的，因此所有操作都可以通过 MCP 工具完成。它充当着访问各类 API、工具与其他服务的连接器与路由器：涵盖数据查询、Slack®、Google Docs™ 以及 Uber 内部的所有其他 MCP 服务器。Vibe MCP 身兼数职，同时承担了 Web 服务器、MCP 路由器、Skill 托管中心、测试框架、可观测性系统、访问控制以及通用实用工具宿主的职责。它内置了面向应用构建的专项技能，如数据库持久化与表结构设计、前端代码编写及访问权限控制。只要任意智能体能够加载 Skills 并调用 MCP 工具，就能搭建应用，因此 Vibe 可以无缝适配我们内部使用的所有智能体。</p>
+
+<figure>
+  <img src="./images/figure-03.png" alt="Figure 3" loading="lazy">
+  <figcaption>图 3：Vibe 如何构建、托管与运行应用，以及调用量最高的 MCP 工具分布。</figcaption>
+</figure>
+
+<p>这套 Skills 负责把一句提示词和一个想法逐步转化为规格说明（spec），直至落地为可运行的应用。随着模型与智能体能力不断增强，这些 Skills 反而变得越来越精简，重心转向引导智能体去调用富含上下文和现成范例的工具。如今，大多数智能体只需指向 Vibe MCP 并辅以少量上下文，就能直接开工构建。我们过去也曾担心 Vibe 暴露了多达 66 个工具会让智能体无所适从，但现在智能体已经懂得如何自行摸索并在恰当的时机选用正确的工具。</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+  <figcaption>GIF</figcaption>
+</figure>
+
+<p><em>图 4：智能体构建并检查一个 Vibe 应用的完整过程。</em></p>
+
+<p>在智能体正式发布应用之前，它会先把新版本推送到一个预发槽位（staging slot），并利用无头浏览器（headless browser）运行完整的端到端测试。它会检查页面加载状态、实际点击并操作各个按钮，并主动暴露发现的任何问题。用户也会维护一份随需求更新的 <code>spec.md</code>，明确记录应用的功能定义与必检项。</p>
+
+<figure>
+  <img src="./images/figure-05.png" alt="Figure 5" loading="lazy">
+  <figcaption>图 5：智能体在正式发布前如何验证一个 Vibe 应用。</figcaption>
+</figure>
+
+<p>各个应用共享一套开箱即用的基础组件库，例如可排序表格、图表和指标卡片。我们同时提供了设计风格指南与参考思路，既让应用拥有统一的视觉基因，也允许它们向各种方向自由发挥。平台还内置了开箱即用的工具集，支持配置自定义可观测性监控、告警、按个人或群组粒度的访问控制以及性能优化。每个应用都可以轻松统计页面浏览量、点击量与自定义事件。</p>
+
+<p><strong>平台自身的开发方式</strong></p>
+
+<p>Vibe 平台自身的所有改动，也全部由智能体负责分诊、实现、审查与验证。我们持续维护一份最新的 <code>agents.md</code>、一整套验证 Skills、用于回归测试的基准应用集合，以及用于端到端验收每次变更的预发槽位。每当需要验证一项新改动时，系统会将其部署到预发环境，由智能体测试全部工具，并驱动无头浏览器核对预期变更、严防回归缺陷。与此同时，还会有一名支持智能体（support agent）持续盯防错误日志与监控指标，发现异常立即上报并着手修复。</p>
+
+<p><strong>代码与应用存储</strong></p>
+
+<p>一个应用的全部资产都以文件形式存放在我们的对象存储系统 Terrablob 中。每个应用都有一个 <code>meta.json</code> 用于保存所有者、名称、可见性等基础配置，以及一个 <code>head.json</code> 用于指向当前线上版本和各个预发槽位。</p>
+
+<p>Vibe 通过自建版本机制来管理应用版本。用户可以推送到预发环境、一键回滚，以及对比不同版本的差异。要撤销一次糟糕的改动，智能体只需恢复旧版本，Vibe 便会将其作为新版本重新发布上线。每个应用还配备了多达 11 个预发槽位，每个槽位都拥有独立的访问 URL 和测试数据，方便多位同事在正式发布前并行尝试不同改动、执行冒烟测试或自由探索。大家还可以将应用与 Git 仓库同步，从而让多位团队成员同时协作开发同一个应用而互不覆盖。在仓库中人人都可以免审批直接合并，因为任何一次发布都能随时无损回滚。而当某个应用需要更严格的变更管控时，其负责人可以将其“毕业（graduate）”，自此之后，生产环境仅允许通过基于 Git <code>main</code> 分支构建的正式发布版本进行更新。</p>
+
+<figure>
+  <img src="./images/figure-06.png" alt="Figure 6" loading="lazy">
+  <figcaption>图 6：Vibe 如何管理应用版本，以及应用向 Git 受控发布的“毕业”路径。</figcaption>
+</figure>
+
+<p><strong>从实时查询演进到定时刷新</strong></p>
+
+<p>Uber 拥有极其出色的数据平台，公司上下人人习惯用数据做决策，因此大量应用需要自定义数据查询与数据流水线丝毫不令人意外。早期的应用会在页面加载时实时向查询 MCP 发起请求，结果查询频频超时；于是我们打造了一套缓存原语并更新了 Skills，全量应用随即切换了过去。但这依然存在首次加载缓慢的问题，且并发查询量越滚越大，因此我们进一步设计了让智能体提前预计算查询的机制——基于 Apache Airflow® 作业构建了 Vibe 数据流水线。用户只需提出定时刷新需求，智能体就能包办一切：自动写出 SQL、确定流水线部署位置、优化高效 Join 策略，并把结果存入应用可直接读取的存储位置。我们还专门开设了独立的支持频道并配置了专属智能体，协助员工搭建这类数据流水线。</p>
+
+<p><strong>Vibe 控制台（The Vibe Console）</strong></p>
+
+<p>尽管 Vibe 定位为 AI 原生、全程可由智能体操控，但随着我们创建的应用越来越多、功能越来越丰富，大家发现有时还是需要一个顺手的图形界面来快速核对全局状态与浏览探索。于是我们推出了 Vibe Console，让员工能够集中管理自己的应用、查看数据指标、发现同事做的同类应用、浏览热门榜单并执行管理操作。控制台背后调用的工具与智能体完全一模一样，只不过换成了在浏览器中呈现。</p>
+
+<h2 id="员工都在怎么用这些应用">员工都在怎么用这些应用</h2>
+
+<p>第一批 Vibe 应用大多是数据看板、进度追踪器以及更灵动的交互式电子表格。很快，大家开始发挥想象力，陆续做出了知识库、把过去繁琐冗长的运维手册（runbook）与审批流程改造而成的动态工作流、培训互动小游戏，甚至还有能够直接派发智能体去写代码并提交 Pull Request 的应用。</p>
+
+<figure>
+  <img src="./images/figure-07.png" alt="Figure 7" loading="lazy">
+  <figcaption>图 7：Vibe 应用的构建与使用增长情况。</figcaption>
+</figure>
+
+<figure>
+  <img src="./images/figure-08.jpg" alt="Figure 8" loading="lazy">
+  <figcaption>GIF</figcaption>
+</figure>
+
+<p><em>图 8：拥有 3 名及以上用户的应用数量，以及次周继续复用应用的留存用户数。</em></p>
+
+<p>还有不少应用是同时面向人类和/或智能体设计的。由于所有应用与工具都对智能体开放，部分用户会专门搭建一种应用，让人可以直接把它交给自己的智能体去操作和录入信息。某产品组织就把年度规划从一堆零散的电子表格里搬了出来，做成一个将每条新增需求与痛点问题、解决方案、KPI 以及优先级打通的协作流。部分产品经理甚至让自己的专属智能体直接往应用里提交提案、申请其他团队的排期资源，而应用会实时汇总展示各个工程团队当前实际可承接的研发容量。</p>
+
+<h2 id="员工实际构建了什么">员工实际构建了什么</h2>
+
+<figure>
+  <img src="./images/figure-09.jpg" alt="Figure 9" loading="lazy">
+  <figcaption>图 9：Uber 员工在 Vibe 平台上搭建的各类应用概览。</figcaption>
+</figure>
+
+<h2 id="安全护栏-guardrails">安全护栏（Guardrails）</h2>
+
+<p>Vibe 允许员工基于自己原本就有权限访问的数据和 API 来搭建应用。因此我们必须打造一个严格遵守并强制执行公司既有访问控制、权限策略、隐私合规与安全标准的平台。同时，平台必须在“让员工尽可能高速构建”与“将高风险破坏性操作锁在人工确认门控之后”之间取得精妙平衡。随着业务越来越依赖 Vibe 应用，我们还需要提供一条通道，让关键应用可以顺利“毕业”到更高等级的验证与管控体系。</p>
+
+<p><strong>身份透传（Identity）</strong></p>
+
+<p>持有公司数据的底层业务服务本身就已经规定了“谁能看什么”，我们绝不想为 AI 另起炉灶维护第二套权限系统。因此，<strong>任何 Vibe 应用本身都不持有访问公司数据的凭证</strong>。每当应用或智能体调用内部服务时，请求都会带着当前使用该应用的员工真实身份穿过 Uber 的 MCP Gateway，再由底层服务按该员工的权限执行校验。Vibe 会直接拒绝任何未携带已验证人员身份的调用请求。哪怕两个人打开同一个应用，各自看到的也严格限于自己有权访问的数据范围。</p>
+
+<figure>
+  <img src="./images/figure-10.png" alt="Figure 10" loading="lazy">
+  <figcaption>图 10：每一次调用都携带当前使用者的真实身份抵达底层服务。</figcaption>
+</figure>
+
+<p>我们平台自己的智能体同样只拥有其所服务用户的同等权限。例如支持机器人（support bot）只能以提问者的权限行事，且 Vibe 会拒绝其发起的一切管理员操作。</p>
+
+<p><strong>细粒度权限（Permissions）</strong></p>
+
+<p>所有应用在创建时默认均为私有（private）。应用负责人和管理员可以按个人、群组、智能体乃至外部服务粒度调整访问级别，既可以直接通过 MCP 指令修改，也可以在 Vibe Console 中可视化配置。</p>
+
+<figure>
+  <img src="./images/figure-11.png" alt="Figure 11" loading="lazy">
+  <figcaption>图 11：应用负责人在 Vibe 应用中可授予的各类权限级别。</figcaption>
+</figure>
+
+<p><strong>破坏性操作的人工确认（Confirmed Actions）</strong></p>
+
+<p>为了防止智能体误删应用或意外转移应用所有权，我们规定智能体对此类操作只有“发起申请”的权限。智能体调用的工具仅仅记录下这条请求；随后 Vibe 会向当事人发送一条私信，附上“确认（Confirm）”和“取消（Cancel）”按钮，只有在当事人 30 分钟内亲自点击确认后，该动作才会真正执行。</p>
+
+<figure>
+  <img src="./images/figure-12.png" alt="Figure 12" loading="lazy">
+  <figcaption>图 12：Vibe 应用上各类操作的决策主体，以及删除或转让操作的人工确认流程。</figcaption>
+</figure>
+
+<h2 id="极速响应用户诉求">极速响应用户诉求</h2>
+
+<p>我们把 Vibe 的用户支持当成运营一家内部创业公司来做。我们组织焦点小组访谈、开设了大量反馈渠道，并借助自己的“软件工厂”以最快速度修复尽可能多的问题。每当我们修复或新增一项功能，都会把最初提问者的真实场景沉淀为一条新的自动化验证用例。</p>
+
+<figure>
+  <img src="./images/figure-13.jpg" alt="Figure 13" loading="lazy">
+  <figcaption>图 13：我们如何与智能体协同分工推进 Vibe 平台建设。</figcaption>
+</figure>
+
+<p>员工可以随时呼叫支持机器人来协助搭建应用、探讨应用设计方案，遇到需要管理员介入的事项时，它也会自动艾特我们团队处理。</p>
+
+<p><strong>如何运营一个高效的支持机器人</strong></p>
+
+<p>我们在支持频道部署了一个常驻智能体，实时关注 Slack 上的各类提问，协助用户解决应用搭建、平台故障与功能诉求。之所以格外奏效，是因为它与员工用来构建应用的智能体同源同构、高度贴近。真正让它能力跃升的关键，在于我们为它注入了历史构建应用的上下文、根因分析技能（root-cause-analysis skills），以及允许它自行上手去复现验证问题的自由度。此外，我们还运行着第二个巡检智能体，定期扫描历史工单队列并复盘过往回复：核查问题是否真正得到解决、有没有出现工具调用失败，并结合评测集（evals）持续反向优化一线机器人的配置。</p>
+
+<h2 id="全栈掌控带来的降维优势">全栈掌控带来的降维优势</h2>
+
+<p>由于我们对整个技术栈拥有端到端的完全掌控权，大型底层迁移变得异常轻松。我们不仅重构了应用文件与代码的组织结构，还将全部应用集合迁入了全新的数据库。正因为我们的智能体能够逐一跑起每一个应用、验证一切功能完好无损并平滑完成迁移，我们敢于更频繁地推进大型框架级升级，从而持续打磨出更出色的体验。建立在真实端到端验证之上的迁移，让整体质量与服务可靠性都迈上了新台阶。</p>
+
+<p><strong>一天内迁移 15,000 个应用</strong></p>
+
+<p>早期为了托管运行应用，我们将应用的全部源码合并打包在一个文件里，而应用的元数据和访问计数则挤在另一个共享文件中。这种设计让单独更新或删除某项内容变得非常棘手：改动任何一个文件都会触发全量重写；更糟的是，每次页面浏览都会覆写元数据文件，导致浏览计数写入可能与发布操作撞车，甚至让统计数字不升反降。我们必须彻底改造所有应用的托管架构和访问计数机制（同时把人类访问与智能体访问区分统计），而且全程不能影响任何线上正在运行的应用。最终，智能体在不到一周时间内完成了全部 15,000 多个应用的平滑迁移——其中仅一天之内就迁完了 15,000 个。</p>
+
+<figure>
+  <img src="./images/figure-14.png" alt="Figure 14" loading="lazy">
+  <figcaption>图 14：迁移前后 Vibe 存储单个应用文件结构的变化对比。</figcaption>
+</figure>
+
+<p><strong>用数天而非数月完成跨数据库迁移</strong></p>
+
+<p>我们还将整个平台以及每个应用的业务数据从一套数据库整体迁移到了另一套数据库。初版实现不支持应用自行创建索引，也难以支撑大型应用的扩展需求。我们借助智能体制定了一套保证所有应用零中断运行的迁移方案，并编写了超过 30,000 行代码用于迁移、双跑（dual running）与数据拷贝。可靠的端到端验证让我们敢于放开手脚，大胆使用一次性的专用迁移代码——因为我们心里有底，等迁移完成，智能体同样能同样迅速地把这些临时代码清理干净。整个全量切换仅耗时两周，共搬迁了超过 2,500 万行记录与 100 GB 数据，部分应用的运行速度因此提升了约 6 倍。</p>
+
+<h2 id="结语">结语</h2>
+
+<p>AI 与大语言模型彻底改写了每个人的能力边界，也是 Vibe 平台最核心的驱动力。构建 AI 原生工具链让全员得以全速前进，而用智能体反过来构建和维护平台本身，则让我们能在同一小时内极速响应用户反馈。打造一个替员工兜底全部工程复杂度的平台，让工程团队的能力得以随 AI 的普及呈指数级放大，从而真正满足整个公司的业务诉求。</p>
+
+<p>把工具交到每一个人手中，就能让他们借助 AI 绽放潜能：在所有构建过 Vibe 应用的员工中，超过一半都来自工程组织之外。</p>
+
+<h2 id="未来规划">未来规划</h2>
+
+<ul>
+  <li><strong>面向 Uber 外部人员开放应用</strong>：已有不少团队希望将应用分享给非 Uber 正式员工，如外部客户与外包协作人员。我们正在评估相关需求——这可能需要一套区别于内部身份透传的全新访问模型，在获得跨部门联合审批前不会贸然放开外部访问。</li>
+  <li><strong>支持后端无服务器函数（Serverless Functions）</strong>：目前应用已经可以运行写入 Uber 对象存储的 Apache Airflow® 作业；下一步 Vibe 将支持无服务器函数，让应用能够直接运行自定义后端代码。</li>
+  <li><strong>长程智能体工作流（Agentic Workflows）</strong>：目前应用已经能调用运行在 Uber 智能体平台上的各类 Agent；接下来，员工无需工程师介入，即可自行构建运行周期更长、按定时计划或业务事件自动触发的智能体工作流。</li>
+  <li><strong>为应用接入实时语音交互</strong>：应用页面将支持与实时语音模型建立会话，让内部应用可以直接开口与人语音对话。</li>
+</ul>
+
+<h2 id="致谢">致谢</h2>
+
+<p>感谢 Uday Kiran Medisetty 与 Adib Roumani 对本项目的鼎力支持，给予了我们大胆尝试新事物的空间。感谢 Zach Kiefer，凭借出色的技术规划与组织协调能力，帮助我们梳理清如何引导新员工上手并讲透 Vibe 的价值。感谢我们的早期种子用户 Ruthie Wozniak、Daniel Piers、Andrew Mager 和 Shivam Jindal，并特别感谢 Shivam 开发了 WebDocs。</p>
+
+<p><em>封面图署名：由 ChatGPT 生成</em></p>
+
+<p><em>Slack® 是 Slack Technologies, LLC 的注册商标。</em></p>
+
+<p><em>Google Docs™ 是 Google LLC 的商标。</em></p>
+
+<p><em>Apache®、Apache Airflow® 和 Airflow® 是 Apache 软件基金会在美国及/或其他国家的注册商标，此处使用上述商标并不代表获得 Apache 软件基金会的背书。</em></p>
+
+<p><em>文中提及的其他所有产品名称、标识与品牌均为其各自所有者的财产。</em></p>
+
+<h2 id="作者简介">作者简介</h2>
+
+<ul>
+  <li><a href="https://x.com/JasonVarbedian" target="_blank" rel="noopener noreferrer"><strong>Jason Varbedian</strong></a>：Uber 出行业务应用 AI（Mobility Applied AI）团队工程师，专注于智能体工作流、评测体系（evals）以及以智能体驱动方式交付软件产品。</li>
+</ul>
+
+<p><a href="https://www.uber.com/us/en/blog/ai-vibe-coding/" target="_blank" rel="noopener noreferrer">https://www.uber.com/us/en/blog/ai-vibe-coding/</a></p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/UberEng/status/2131092922678608292</li>
+  <li><strong>作者</strong>：Uber Engineering（<code>@UberEng</code> / Jason Varbedian）</li>
+  <li><strong>采样视图与数量</strong>：Relevance（7 条）+ Recency（0 条，小帖子自动跳过）；合并去重后共 <strong>7 条有效评论</strong>（未触达 100 条上限）。</li>
+  <li><strong>时间跨度（UTC）</strong>：<code>2026-12-10T18:57:42Z</code> → <code>2026-12-10T23:29:29Z</code></li>
+</ul>
+
+<hr>
+
+<h3 id="一-总体概览与情绪分布">一、总体概览与情绪分布</h3>
+
+<p><strong>一句话核心结论</strong>：Uber 内部借助 Vibe 平台由员工（半数以上非工程师）通过 AI 构建 30,000 个内部应用的实战体量引发强烈关注；评论区聚焦于「3 万个应用中究竟有多少真正高频日用」的留存追问、「创建即指定明确 Owner」的治理建议，以及迅速涌现的二次创作（中文音频解读与 Agent 生成的系统可视化图解）。</p>
+
+<ul>
+  <li><strong>原作者回复</strong>：0 条</li>
+  <li><strong>实质人类讨论</strong>：6 条</li>
+  <li><strong>简短互动 / Emoji</strong>：1 条</li>
+  <li><strong>AI Bot 召唤指令</strong>：0 条</li>
+  <li><strong>疑似引流广告</strong>：0 条</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    A[&quot;有效评论总计: 7 条&quot;] --&gt; B[&quot;实质人类讨论: 6 条&quot;]
+    A --&gt; C[&quot;简短互动: 1 条&quot;]
+    B --&gt; D[&quot;治理解惑与留存追问: 2 条&quot;]
+    B --&gt; E[&quot;二次创作与知识图解: 2 条&quot;]
+    B --&gt; F[&quot;行业调侃与正向认可: 2 条&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<hr>
+
+<h3 id="二-核心讨论主题归类">二、核心讨论主题归类</h3>
+
+<h4>1. 留存质量追问与所有权治理建议</h4>
+
+<ul>
+  <li><strong>日活留存好奇</strong>：<code>@EricLane01</code> 感叹 3 万个应用的规模非常惊人，同时直击核心指标——好奇这 30,000 个应用中究竟有多少在日常工作中真正持续发挥价值（<a href="https://x.com/EricLane01/status/2131115596699836697" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>显式归属权治理</strong>：<code>@deeponailabs</code> 给出一条精炼的治理建议：在每个应用创建之初就强制要求构建者明确指定负责人（owner）（<a href="https://x.com/deeponailabs/status/2131119627044601861" target="_blank" rel="noopener noreferrer">原评</a>），以防大量“AI 一次性应用”演变为无人维护的僵尸资产。</li>
+</ul>
+
+<h4>2. 社区迅速跟进的二次传播与 Agent 可视化拆解</h4>
+
+<ul>
+  <li><strong>中文音频转译</strong>：<code>@MaiYangAI</code> 迅速将本文翻译制作成了中文播客/音频版本供社区收听（<a href="https://x.com/MaiYangAI/status/2131169462808174609" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>Agent 生成架构图解</strong>：<code>@kidehen</code> 使用基于 <code>@GeminiApp</code> 与 Linked Open Agentic Memory（LOAM）框架的 AI Agent，自动生成了本文系统流转的<a href="https://t.co/8AWWK5VqWh" target="_blank" rel="noopener noreferrer">可视化图解博客</a>（<a href="https://x.com/kidehen/status/2131129455577862580" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>3. 工程人力替代的幽默调侃与正面反馈</h4>
+
+<ul>
+  <li><strong>前线部署工程师调侃</strong>：<code>@kenizaya</code> 幽默点评道：「一位永远不会要求加薪的前线部署工程师（Forward Deployed Engineer），财务部门肯定乐坏了😂」（<a href="https://x.com/kenizaya/status/2131124433234596298" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><code>@hoffinside</code> 表示从 <code>@UberEng</code> 的工程分享中学到了很多（<a href="https://x.com/hoffinside/status/2131101064300724312" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<hr>
+
+<h3 id="三-实操建议与共识提炼">三、实操建议与共识提炼</h3>
+
+<ol>
+  <li><strong>衡量内部 AI 应用平台成功，别只看“创建数”</strong>：除了累计搭建数量，应重点跟踪「3 人以上协作使用数」与「次周留存复用率」（文中图 8 亦将其列为核心指标），识别真正产生业务复利的常青应用。</li>
+  <li><strong>明确 Owner 与生命周期治理</strong>：当非工程师也能几分钟做出内部工具时，平台层必须原生绑定 Owner（文中通过 <code>meta.json</code> 实现）并提供自动清理、归档与向 Git 仓库“毕业（Graduation）”的升级路径。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: from-prompt-to-solution-the-platform-behind-30-000-ai-built-apps-at-uber-zh.md ｜ Uber Engineering（@UberEng / Jason Varbedian）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
