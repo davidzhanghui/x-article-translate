@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>将智能体连接到决策：Palantir Ontology 架构深度解析</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论与-onyx-实战闭环" class="lvl-3">1.3 方法论与 Onyx 实战闭环</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#将智能体连接到决策" class="lvl-2">将智能体连接到决策</a>
+        <a href="#palantir-本体-the-palantir-ontology" class="lvl-2">Palantir 本体（The Palantir Ontology）</a>
+        <a href="#数据-data" class="lvl-2">数据（Data）</a>
+        <a href="#逻辑-logic" class="lvl-2">逻辑（Logic）</a>
+        <a href="#行动-action" class="lvl-2">行动（Action）</a>
+        <a href="#安全-security" class="lvl-2">安全（Security）</a>
+        <a href="#一个一线运营实战案例" class="lvl-2">一个一线运营实战案例</a>
+        <a href="#与-ontology-并肩前行" class="lvl-2">与 Ontology 并肩前行</a>
+        <a href="#真实行业落地案例" class="lvl-2">真实行业落地案例</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#一-总体概览与情绪分布" class="lvl-3">一、总体概览与情绪分布</a>
+        <a href="#二-核心讨论主题归类" class="lvl-3">二、核心讨论主题归类</a>
+        <a href="#三-实操建议与共识提炼" class="lvl-3">三、实操建议与共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">将智能体连接到决策：Palantir Ontology 架构深度解析</h1>
+        <p class="doc-subtitle">Palantir 系统阐述其核心软件架构 Ontology（本体） 如何超越传统“以数据/报表为中心”的架构局限，通过将企业运营决策的四大要素——数据（Data）、逻辑（Logic）、行动（Action）与安全（Security）——统一编织为实时可计算的决策中枢，让 AI 智能体真正安全地嵌入一线业务并实现持续复利的「决策血缘（Decision Lineage）」学习。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            connecting-agents-to-decisions-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-04-28
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~34 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：Connecting Agents to Decisions</p>
+    <p><strong>作者</strong>：Palantir（<code>@PalantirTech</code>）</p>
+    <p><strong>发布时间</strong>：2026-04-28T14:41:18.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/PalantirTech/status/2049136883528011954</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./connecting-agents-to-decisions.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>Palantir 系统阐述其核心软件架构 <strong>Ontology（本体）</strong> 如何超越传统“以数据/报表为中心”的架构局限，通过将企业运营决策的四大要素——<strong>数据（Data）、逻辑（Logic）、行动（Action）与安全（Security）</strong>——统一编织为实时可计算的决策中枢，让 AI 智能体真正安全地嵌入一线业务并实现持续复利的「决策血缘（Decision Lineage）」学习。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ul>
+  <li><strong>企业架构的核心对象应是“决策”而非“数据”</strong>：传统数据仓库和分析架构只管清洗数据和出报表，既不记录决策背后的推理过程，也不承接决策后的系统写回，因此与真实运营脱节；Ontology 是以决策为中心（decision-centric）的软件架构。</li>
+  <li><strong>确定性逻辑与非确定性 LLM 协同互补</strong>：AI 智能体不能只靠 RAG 读数据，必须通过 Ontology 的“逻辑绑定（Logic Binding）”调用企业沉淀的各类确定性函数、统计模型、机器学习与运筹优化算法，把分散在各处的隐性业务经验（tribal knowledge）封装为可供人机共用的工具。</li>
+  <li><strong>“名词 + 动词 + 沙盒预演”打通行动闭环</strong>：如果说数据对象是企业的“名词”，行动（Action）就是“动词”；Ontology 支持将人机决策先以 Scenario（场景沙盒）暂存推演，再经由统一权限与审计护栏安全写回 ERP、WMS、生产排程等异构核心系统。</li>
+  <li><strong>运行时动态安全与决策血缘复利</strong>：安全策略（角色 + 密级标记 + 用途限制）不仅管数据，还实时动态约束每一条工具调用、智能体记忆和遥测日志；每一次人机协同决策产生的完整「决策血缘」又会反哺为模型微调数据与 Prompt 原则，形成越用越强的正向飞轮。</li>
+</ul>
+
+<h3 id="1-3-方法论与-onyx-实战闭环">1.3 方法论与 Onyx 实战闭环</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart TD
+    Data[&quot;1. 数据 Data（企业的名词）&lt;br/&gt;ERP/MES/WMS/IoT/非结构化 + 实时决策数据&quot;]
+    Logic[&quot;2. 逻辑 Logic（推理与计算）&lt;br/&gt;确定性业务规则 / ML 预测 / 运筹优化器（逻辑绑定）&quot;]
+    Action[&quot;3. 行动 Action（企业的动词）&lt;br/&gt;Scenario 沙盒推演 → 人工审批或受控自动写回异构系统&quot;]
+    Sec[&quot;4. 安全 Security（运行时全局治理）&lt;br/&gt;角色/标记/用途动态鉴权 · 工具/记忆/日志统一管控&quot;]
+    Lineage[&quot;端到端决策血缘 Decision Lineage&lt;br/&gt;沉淀隐性知识 → 反哺模型微调与 Agent 记忆进化&quot;]
+
+    Data --&gt; Logic
+    Logic --&gt;|&quot;LLM 非确定性推理 + 确定性工具&quot;| Action
+    Action --&gt;|&quot;安全写回 ERP/WMS/排程&quot;| Lineage
+    Lineage -.-&gt;|&quot;持续复利优化&quot;| Data
+    Lineage -.-&gt;|&quot;提炼新工具与原则&quot;| Logic
+    Sec --- Data
+    Sec --- Logic
+    Sec --- Action
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>决策四要素</th><th>传统数据/AI 架构局限</th><th>Palantir Ontology 方案</th><th>Onyx 医疗供应链断供案例体现</th></tr></thead>
+<tbody>
+  <tr><td><strong>Data（数据）</strong></td><td>扁平“黄金宽表”丢失业务语义，只存静态历史数据，不含决策上下文</td><td>对象/属性/关联实时建模 + 边缘 Embedded Ontology + 自动采集决策血缘</td><td>秒级定位原料断供波及的口罩产线与全部高风险客户订单</td></tr>
+  <tr><td><strong>Logic（逻辑）</strong></td><td>算法与模型散落在云工作台、ERP 与行业软件中，LLM 只能做文本 RAG</td><td>异构“逻辑绑定”，将预测/优化模型统一暴露为 AI 就绪工具</td><td>Disruption Bot 扫描历史复盘与最新重分配模型，提出分析师未曾想到的替代方案</td></tr>
+  <tr><td><strong>Action（行动）</strong></td><td>分析与执行割裂，缺乏冲突控制与向老旧核心系统安全写回的机制</td><td>Scenario 沙盒暂存评审 + 分级授权 + 面向异构系统的批量写回与审计</td><td>自动向 WMS 发 API 更新、经连接器同步 3 套 ERP、向排程系统异步投递文件</td></tr>
+  <tr><td><strong>Security（安全）</strong></td><td>仅在数据桶层级做粗粒度角色控制，难以约束工具调用与 Agent 记忆/日志</td><td>角色 + 密级标记 + 用途三合一运行时动态计算，贯穿数据/工具/记忆/日志</td><td>跨部门响应时自动隐藏财务敏感指标，默认仅允许 AI 暂存方案交人工终审</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ol>
+  <li><strong>跳出“纯 RAG 聊天框”的死胡同</strong>：企业里真正值钱的 AI 不是能总结 PDF 的聊天机器人，而是能直接读取实时业务对象、调用运筹优化模型做推演，并在护栏内把结果安全写回生产系统的决策智能体。</li>
+  <li><strong>用 Scenario 沙盒与渐进式放权管控风险</strong>：面对高风险生产写回，不要在“全人工”和“全自动”之间二选一；通过沙盒模拟后果 + 默认人工确认 + 依托细粒度日志逐步放开高信任流程，才能让 IT 与业务团队敢用、愿用。</li>
+  <li><strong>把每一次人机协作都沉淀为资产</strong>：系统设计之初就要记录“基于哪版数据、用了哪个模型、评估了哪些选项、最终执行了什么动作”的完整决策血缘，这是将老员工脑子里的“部落知识”转化为组织永久 AI 资产的关键。</li>
+</ol>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="将智能体连接到决策">将智能体连接到决策</h2>
+
+<h2 id="palantir-本体-the-palantir-ontology">Palantir 本体（The Palantir Ontology）</h2>
+
+<p>Palantir 的软件正在全球众多最关键的商业与政府场景中，驱动着实时的人机协同决策。从<a href="https://youtu.be/sk2peD8SB3s?si=ZYJ1FEhgS2X73qLR" target="_blank" rel="noopener noreferrer">灾害应急响应</a>到<a href="https://youtu.be/hjIzKUeXmAk?si=lDsl6Nd-5Zx5rQQC" target="_blank" rel="noopener noreferrer">核能发电生产</a>，我们的客户信赖 Palantir AIP，以安全、可靠且高效的方式在企业内部运用 AI，推动实质性的运营转型。</p>
+
+<p>尽管促成并规模化放大运营成效的因素有很多——包括我们的 <a href="https://www.palantir.com/platforms/aip/agentcamp/" target="_blank" rel="noopener noreferrer">AIP AgentCamps</a>，让客户亲手敲击键盘、在短短数小时内就借助 AI 拿到真实业务成果——但最核心的差异化壁垒，始终是一套围绕 <strong>Palantir Ontology（本体）</strong> 运转的软件架构。</p>
+
+<p>Ontology 是一套专门用于表征企业内部<strong>决策（decisions）</strong>的系统，而不仅仅是表征数据。世界上每一家组织的第一要务，都是在内外部环境瞬息万变之际，往往以实时速度执行尽可能最优的决策。传统数据架构无法捕获决策背后的推理过程以及由此引发的行动结果，从而限制了组织学习与 AI 的深度融入；常规分析架构无法将计算置于鲜活的现实业务语境之中，因此始终与一线运营脱节。要想在当今世界稳健航行并赢得竞争，现代企业需要的是一套<strong>以决策为中心的软件架构（decision-centric software architecture）</strong>。</p>
+
+<p>为了理解 Ontology 的价值，不妨先拆解任何一项运营决策都必然包含的四个组成部分：</p>
+
+<ul>
+  <li><strong>数据（Data）</strong>：用于支撑决策的信息。</li>
+  <li><strong>逻辑（Logic）</strong>：用于评估决策的启发式规则与计算流程。</li>
+  <li><strong>行动（Action）</strong>：对所选决策的编排与实际执行。</li>
+  <li><strong>安全（Security）</strong>：确保决策严格遵循运营规范与合规策略的保障机制。</li>
+</ul>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+  <figcaption>从根本上讲，每一项决策都由数据（用于做决策的信息）、逻辑（评估决策的过程）和行动（决策的执行）构成——而这三者全部必须受到安全的治理，以确保决策既安全又一致。</figcaption>
+</figure>
+
+<p>Ontology 将这四大决策构成要素整合为一个可扩展、动态演进且支持协作的统一底座，实时映射出组织不断变化的现实状况与战略目标。</p>
+
+<h2 id="数据-data">数据（Data）</h2>
+
+<p>当今的组织正被前所未有的海量数据所淹没。数据源的体量、种类与生成速度不仅在持续增长，而且正随时间推移不断<strong>加速</strong>。尽管业界早已对数据清洗与统一的价值连篇累牍，但在 AI 时代，最核心的问题其实是<strong>相关性（relevance）</strong>。相关数据当然涵盖全谱系的企业数据源——结构化数据、流式与边缘数据源、非结构化资料库、影像数据等等——但同样包含终端用户与智能体在做决策过程中实时生成的数据。这类“决策数据（decision data）”记录着某项决策所处的完整上下文、曾经权衡过的不同备选方案，以及最终拍板选择所带来的下游连锁影响。生成式 AI 带来了突破性的能力，能够从全量决策数据中提炼洞察，并持续反哺由人类与智能体共同驱动的工作流。显而易见，要想把全谱系的企业数据与流动的决策数据融为一体，需要一套截然不同于传统报表分析型数据库的全新架构。</p>
+
+<p>Ontology 将全模态数据整合为面向整个企业的全规模、全保真语义表征。各式各样的运营数据源（ERP、MES、WMS 等）可以与来自物联网（IoT）及边缘系统的数据流、非结构化文档库中的相关片段、地理空间数据存储等实现实时同步与语境关联。Ontology 将这些碎片化的数据孤岛连接并激活，以企业自身的业务语言直观呈现出来。它不再让人们面对那些把丰富运营现实拍扁为狭窄表结构的“黄金宽表（golden tables）”，而是以实时演化的<strong>对象（objects）、属性（properties）与关联（links）</strong>让企业全貌鲜活起来，并从设计之初就为了直接嵌入决策工作流而生。尤为关键的是，Ontology 能够安全捕获一线运营人员在日常作业（例如供应链调度、医院系统、客户服务中心）中产生的决策数据，其中也包括通过轻量级 <a href="https://blog.palantir.com/osdk-and-mobile-applications-building-with-the-embedded-ontology-668432da6572" target="_blank" rel="noopener noreferrer">Embedded Ontology（嵌入式本体）</a> 在边缘侧做出的决策。某项决策于何时做出、基于哪一版本的企业数据、通过哪款应用下达——这条完整的端到端“决策血缘（decision lineage）”会被系统自动记录，并在严格安全管控下同时向人类开发者与智能体开放。这为规模化的 AI 驱动学习奠定了坚实基石，能够持续打磨智能体的各类记忆形态（工作记忆、情景记忆、语义记忆、程序记忆等）。</p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+  <figcaption>Ontology 将全模态数据整合为全规模、全保真的语义表征，实时捕获不断演化的企业现实，并作为人机协同工作流的统一底座。</figcaption>
+</figure>
+
+<h2 id="逻辑-logic">逻辑（Logic）</h2>
+
+<p>尽管数据是根基，但它只是决策过程的一个维度；它必须与决定“何时以及如何做出某项决策”的推理——即<strong>逻辑（logic）</strong>——相辅相成。支撑一项决策的逻辑千变万化：它可能是核心业务系统里的一段简单业务规则，可能是云端数据科学工作台上维护的预测模型，也可能是综合多个数据源产出排班运营计划的运筹优化模型。在真实业务环境中，往往依靠人类推理来编排工作流的不同节点该调用哪些逻辑资产，以及如何在更复杂的流程中将它们串联组合。随着智能体编排时代的到来，让 AI 驱动的推理能够像人类历来所做的那样自如调用所有这些逻辑资产，变得至关重要。确定性函数、算法与传统统计流程必须作为可执行的运营工具被暴露出来，与大语言模型及多模态模型的非确定性推理形成互补。更进一步，随着人类与智能体不断协作推进工作流，过程中日积月累的“隐性经验（tribal knowledge）”还可以不断沉淀进各类逻辑模块之中，源源不断地催生新的功能封装，并在全企业的工作流中被反复复用。</p>
+
+<p>Ontology 让全套逻辑资产——即那些决定<strong>如何</strong>做决策的计算规则与流程——得以同时面向人类与智能体实现互联互通与语境化呈现。这既包括常驻于 CRM 和 ERP 中的客户交互业务逻辑，也包括散布在各类数据科学环境中的传统机器学习建模逻辑，还包括通常与行业专用工具深度耦合的规划、优化与仿真算法。Ontology 灵活的“逻辑绑定（logic binding）”范式提供了一套统一接口，使构建工作流时能够无缝吸纳并组合异构逻辑资产——哪怕这些资产分别驻留在截然不同的运行环境中（例如本地数据中心、企业云环境、SaaS 平台以及 Palantir 平台本身）。归根结底，这意味着由智能体驱动的推理，可以平滑切入那些原本完全由人类专家掌控、需要调度繁杂多元逻辑的复杂决策场景。</p>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+  <figcaption>Ontology 让用户得以构建融合隐性业务经验与异构逻辑资产的工作流，最终让智能体能够安全地切入日益复杂的决策场景。</figcaption>
+</figure>
+
+<h2 id="行动-action">行动（Action）</h2>
+
+<p>当信息（数据）与推理（逻辑）都已纳入同一套共享表征后，下一个需要建模的关键环节便是决策本身的执行与编排——即<strong>行动（action）</strong>。在做出决策的当下实时闭合行动闭环，正是运营型系统与纯分析型系统的分水岭。自 Palantir 创立伊始，决策的执行就与数据综合及分析建模同等重要。这要求我们设计与实现一整套广泛的能力：包括如何安全捕获可能并发发生且彼此存在冲突的决策；一套清晰区分“可探索备选方案者”、“可暂存方案待审者”与“可最终提交拍板者”的协作模型；以及一套能将决策同步回现有数据库、边缘平台与极端环境硬件资产的强大框架。</p>
+
+<p>Ontology 在连贯、以决策为中心的企业模型中原生建模了“行动”。如果说 Ontology 中的数据要素是企业的<strong>“名词”</strong>（具有语义的真实世界对象与关联），那么行动就可以看作企业的<strong>“动词”</strong>（具备动能的真实世界执行）。在每一个由 Ontology 驱动的工作流中，名词与动词通过融合了各类逻辑的人类及/或 AI 推理，被组合成完整而有意义的“句子”。诚然，把数据统一在语义模型中很有价值，把评估决策所需的各类逻辑串联起来也不可或缺——但<strong>除非</strong>拍板后的决策能够真正同步回底层运营系统，并且完整的决策血缘能够沉淀进一个不断复利的底座里去更好地指导下一个决策，否则前面的一切价值都将大打折扣。Ontology 让人类与智能体的行动得以安全地暂存为场景方案（scenarios），接受与数据、逻辑原语完全同等细粒度的访问控制治理，并安全写回企业的每一层底层设施——无论是事务型业务系统、边缘设备，还是自研定制应用。</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+  <figcaption>Ontology 在连贯的决策中心企业模型中原生建模行动，使人类与 AI 驱动的行动得以安全暂存为推演场景、接受与数据及逻辑原语同等的细粒度访问控制，并安全写回所有企业底层系统。</figcaption>
+</figure>
+
+<h2 id="安全-security">安全（Security）</h2>
+
+<p>在任何真实运营场景中，人机协同交互都需要极为严密的安全与治理能力，其要求远远超出传统针对数据存储桶的粗粒度角色策略。Palantir AIP 提供了一套能够无缝融合<strong>密级标记（marking-based）、用途限定（purpose-based）与角色权限（role-based）</strong>策略的安全架构；一条贯穿数据、逻辑、行动与应用资产的动态血缘链路；以及一整套同时覆盖人工工作流与智能体工作流的集成化变更与发布管理工具。细粒度策略可以直接附着在整个 Ontology 之上，同时约束智能体与人类对敏感信息或强语境依赖信息的访问。这些策略在每一次交互发生时于运行时动态计算，能够灵活叠加底层数据集上的行级与列级限制、特定用户组属性（包括经由 SSO 流转而来的属性）、沿底层数据流水线自动传播的安全标记等等。</p>
+
+<p>工具调用权限同样由治理数据访问和各类记忆的同一套安全架构在运行时动态强制执行。这至少确保了：任何工具调用都必须以对 Ontology 底层对象、属性和关联的合法访问权为前提。此外，工具内部还可嵌入依赖细粒度提交条件的运行时校验。每一次智能体或人类的行动都必须拥有明确的授权许可，精确界定允许执行的操作集合，从而有效防范越界调用（例如跨组织边界查询数据，或擅自调用连接未授权外部系统的工具）以及其他任何形式的权限提升。随着智能体生成愈发详尽的遥测记录，日志本身的安全与传输也成为至关重要的“最后一公里”议题。AIP 允许管理员精细控制特定项目、工作流和智能体的日志访问范围；数据密级标记及其他主动安全原语会像守护底层数据、逻辑与行动原语一样，严密守护日志的访问安全。</p>
+
+<p>简而言之，Ontology 将数据、逻辑、行动与安全凝聚为一个以决策为中心的企业模型，供人类与智能体共同依托。从数据集成、应用开发到一线终端工作流，一切都运行在这套久经实战考验的模块化架构之上——使人类用户与智能体能够在共享的运营底座上查询、推理并采取行动。</p>
+
+<p>下面让我们通过一个虚构但贴近实战的案例，一步步拆解 Ontology 如何助力横跨 50 多个行业的组织在短短数日内激活人机协同工作流。</p>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
+  <figcaption>Ontology 在决策中心企业模型中统一治理人机活动，支持在运行时动态计算基于角色、标记和用途的策略，一致地应用于人类与智能体对数据、逻辑及行动原语的每一次交互，并无缝延伸至工具调用、智能体记忆与遥测日志。</figcaption>
+</figure>
+
+<h2 id="一个一线运营实战案例">一个一线运营实战案例</h2>
+
+<p>假设有一家虚构的医疗设备制造商 <strong>Onyx Incorporated</strong>，生产品类涵盖注射器、外科口罩等各类医疗成品，每一种产品都需要将精确配比的原材料送入对应的制造工艺流程。公司内部众多团队各司其职，统筹管理着从供应商关系、仓储作业、成品生产到向终端客户履约配送的完整链路；各个环节的决策环环相扣，且必须随外界变化持续动态调整。一言以蔽之，运营这家企业的每一天都充满独特挑战。</p>
+
+<p>在这个案例中，Onyx 突遭一家核心原材料供应商意外断供——该供应商负责提供生产外科口罩的关键原料。鉴于 Onyx 各家工厂排产极其紧凑，加之客户对外壳外科口罩的需求持续攀升，这场断供极有可能导致未履约的客户订单大面积违约。幸运的是，Onyx 的运营团队此前已借助 <a href="https://www.palantir.com/docs/foundry/ai-fde/overview/" target="_blank" rel="noopener noreferrer">AI FDE</a>，将广泛的数据源、逻辑资产与行动执行系统全部接入了企业 Ontology，因此具备了迅捷响应的能力。</p>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
+  <figcaption>Onyx 的 Ontology 汇聚了应对此次原材料断供所需的全部决策要素：完整呈现每项短缺对营收的影响以明确优先级，依托企业真实运营现状给出智能体建议与处置方案，并驱动系统写回与持续学习，既确保各系统实时同步，又不断优化未来决策。</figcaption>
+</figure>
+
+<p>Onyx 将分三步展开应对：首先评估供应商断供带来的直接冲击；接着借助 AI 评估跨产线的潜在重分配策略；最后将拍板方案转化为一组联动行动，同步更新仓储作业、生产排程与履约配送路线。</p>
+
+<p>Onyx 的 Ontology 为各个相互依存的业务板块提供了实时、端到端的全链路运营可见性——让管理层和一线团队都能瞬间看清断供影响。涉及供应商管理、仓储作业、工厂车间生产活动、配送中心分拣以及客户订单履约的关键数据系统，全部被综合建模为契合业务语言的语义对象与关联。只需轻点几下鼠标，运营负责人就能精准锁定因原料短缺而面临风险的外科口罩生产批次，并顺着 Ontology 中的关联脉络，一路追溯到每一笔随之陷入违约风险的未交付客户订单。随着应急响应范围扩大并拉入企业内更多协作团队，Ontology 的细粒度安全模型会自动按默认规则隐藏财务指标等更为敏感的数据元素。</p>
+
+<p>运营人员通过直观的 <a href="https://www.palantir.com/docs/foundry/workshop/overview/" target="_blank" rel="noopener noreferrer">Workshop</a> 与 <a href="https://www.palantir.com/docs/foundry/ontology-sdk/overview/" target="_blank" rel="noopener noreferrer">SDK</a> 驱动应用即可丝滑漫游整个 Ontology，而智能体能力的引入更是成为了 Onyx Incorporated 的战力倍增器。同时驱动开源与闭源大语言模型的智能体，可以在企业 Ontology 内部自如穿梭于供应商资料、库存水位、实时生产指标、发运清单以及客户反馈之间。最关键的是，所有智能体活动都受到与人类操作完全一致的安全策略约束——确保 Onyx 的工程师始终精准掌控大语言模型有权查询什么、建议什么以及执行什么。每一个构建并部署上线的智能体，都可以视作一名新加入的团队成员：随着 Onyx 团队对其表现越来越有信心，再循序渐进地扩大它的职责权限。</p>
+
+<figure>
+  <img src="./images/figure-07.jpg" alt="Figure 7" loading="lazy">
+  <figcaption>Onyx 的 Ontology 整合了来自组织各核心系统的数据，将其综合为语义对象与关联，提供实时、端到端的运营可见性，让管理层与一线人员迅速评估断供的完整冲击。</figcaption>
+</figure>
+
+<p>然而，态势感知仅仅是本体冰山露出水面的一角；Onyx Incorporated 必须迅速找出破解供应商断供的<strong>解决方案</strong>，并深入权衡每一种备选决策背后的利弊取舍。得益于早已连入 Ontology 的各类预测模型、分配模型、生产排程优化器以及其他逻辑资产（与前述数据源并肩运行），供应链分析师可以迅速跑起一整套仿真推演，清晰量化不同原材料替代方案所引发的后果。Ontology 的互联与实时特性在这一阶段起着决定性作用——因为一旦挪用替代原材料，很可能会对使用同种原料生产的其他产品（如注射器、手套）产生连锁波及。随着仿真推演逐一运行，所有模拟产出都会被暂存为 <strong>Ontology 场景（ontology scenarios）</strong>，将拟议变更安全地封装在 Ontology 的沙盒字集之中，让团队在正式拍板提交前从容推演并剖析每项决策的深远影响。</p>
+
+<p>真正为 Onyx 团队改写游戏规则的，是成群结队的智能体也能安全调用这套全谱系逻辑资产与同一套场景推演框架。Ontology 让智能体得以突破检索增强生成（RAG）仅停留在数据层面的固有局限，转而通过可扩展的工具范式，直接与 Ontology 中互联互通的数据、逻辑和行动原语交互。这意味着，每当 Onyx 的分析与数据科学团队在云端工作台训练出新的机器学习模型、在企业系统内调优新的运筹优化算法，或利用 Palantir 的开放模型构建框架微调新的大语言模型时，Ontology 都会自动把这些逻辑资产安全地转化为 AI 就绪工具。在本案例中，Onyx 专门打造了一款经过针对性调优的智能体 <strong>“Disruption Bot（断供处置机器人）”</strong>，它能够调用一组由 Ontology 驱动的工具，横扫全企业数据源、调阅以往类似突发事件的事后复盘报告，并评估各类可能适用的原材料重分配模型。凭借 Ontology 源源不断提供的丰富、高密度上下文，Disruption Bot 成功发掘出一套极具创造力的全新重分配方案——它巧妙启用了一款连供应链分析师都尚未纳入考量的较新模型。在将方案的全部连锁后果安全暂存于推演场景之后，智能体把这份拟议决策正式移交给人类分析师进行最终审定。</p>
+
+<figure>
+  <img src="./images/figure-08.jpg" alt="Figure 8" loading="lazy">
+  <figcaption>Ontology 将 Onyx 从机器学习到运筹优化的各类逻辑资产安全暴露为 AI 就绪工具，为人机协同作战提供丰富、高密度的上下文。</figcaption>
+</figure>
+
+<p>一旦锁定切实可行的原料短缺化解方案，Onyx Incorporated 就需要将这项决策迅速而安全地推送回支撑各环节运转的底层运营系统。由于公司历经多次并购壮大，内部并存着一套繁杂而脆弱的核心业务系统组合，Onyx 的 IT 团队对“哪些流程在何种条件下有权向这些系统写回数据”始终保持高度警觉。所幸，Ontology 对“行动”施加的严密管控与校验丝毫不亚于数据和逻辑：它支持精细界定谁有权调用某项行动、提供测试驱动的变更发布框架、支持批量暂存与集中审查变更，并为每一笔事件留存详尽审计日志。在本次处置中，原材料重分配方案一经执行，便自动编排触发了一整套针对不同接收系统量身定制的写回程序：仓储管理系统（WMS）收到基于 API 的实时更新；三套彼此独立的 ERP 系统各自通过原生的 Ontology 驱动连接器接收变更，且严格恪守每套系统自身的安全防线；生产计划系统则收到一份汇总后的平面文件（flat file），按其原有机制异步摄取。随着各项行动逐一落地，Onyx 的 IT 团队可以全程实时监控系统响应，并随时审计追溯过往一切操作记录。</p>
+
+<p>Ontology 提供了让 AI 在许可边界内安全采取行动所需的全部护栏。与数据和逻辑一样，“行动”也能自动作为工具暴露给各类智能体。一项行动的作用范围既可以仅限于在 Ontology 自身内部反映某次变更（例如修改一个对象属性或新建一个对象），也可以穿透写回单个乃至多个底层业务系统。在 Onyx 的配置中，他们向 Disruption Bot 以及另外少数几个生产级 AI 智能体开放了有限的几项行动权限。默认情况下，这些行动（例如变更工单状态或推送重分配方案）只能由 AI 发起暂存，随后移交人类做最终确认。然而，依托 Ontology（以及更广泛的 Palantir 平台）提供的细粒度日志记录与运营埋点观测，Onyx 能够以“外科手术般”的精准度，挑选出哪些历经检验、高度可信的 AI 流程可以跳过人工复核直接自动闭合行动闭环。随着内外部形势演变，赋予 AI 的自主裁量空间可以随时放大或收紧——并且瞬时同步生效于所有由 Ontology 驱动的工作流。</p>
+
+<figure>
+  <img src="./images/figure-09.jpg" alt="Figure 9" loading="lazy">
+  <figcaption>Ontology 让 Onyx 能够自动将行动作为工具开放给 AI 智能体与自动化流程，同时提供严密护栏，确保 AI 严格在预设边界内安全行事。</figcaption>
+</figure>
+
+<p>危机平息之后，故事并没有结束。当数据、逻辑、行动与安全全部无缝融汇进 Onyx 的 Ontology，整个组织便获得了开展深度<strong>以决策为中心的学习（decision-centric learning）</strong>的能力。那次化解原材料短缺危机的人机协同作战，不仅拿出了特定问题的解药，更提炼出了可供未来复用的通用工作流，组织自然希望将其固化留存、随时调用。决策过程中评估过的每一项数据要素、每一份逻辑资产与每一次行动，都被完整记录在端到端的<strong>决策血缘</strong>之中——成为持续优化 AI 表现的高密度语境燃料。成千上万名人类用户与智能体在整个 Ontology 中共同做出的海量决策，不仅可以在安全合规前提下作为模型微调的高质量训练数据，还可以被蒸馏提炼成针对性的决策原则，在智能体提示词（prompting）阶段动态唤起。那些历来深陷在工作流缝隙中难以传承的“隐性经验”，如今正被 AI 点亮，进而反过来推动 AI 自身的应用迈向更高境界。</p>
+
+<figure>
+  <img src="./images/figure-10.jpg" alt="Figure 10" loading="lazy">
+  <figcaption>随着决策被安全地做出，Ontology 持续捕获每一项数据要素、逻辑资产与行动的演变更新——成为随时间推移不断优化人类与智能体表现的高密度语境燃料。</figcaption>
+</figure>
+
+<h2 id="与-ontology-并肩前行">与 Ontology 并肩前行</h2>
+
+<p>归根结底，Ontology 让每一家组织都能够落地并规模化扩展人机协同运营，同时精准掌控由智能体驱动的建议、增强与自动化能力在何时、以何种方式介入一线实战。之所以唯独它能做到这一点，正是因为 Ontology 是<strong>以决策为中心</strong>的，而非仅仅以数据为中心——它将决策的全部核心构成要素（数据、逻辑、行动与安全）凝聚在单一软件系统之中。新数据源能够迅速融入全保真语义表征；新算法与业务逻辑能够无缝面向人类与 AI 用户开放；而通过与全谱系运营系统的实时直连，稳健可靠的行动闭环也得以水到渠成。每一家组织的 Ontology，都是实时跳动的企业脉搏，精准映照着各团队之间瞬息万变的局势、愿景与决策——确保 AI 始终牢牢锚定在企业的真实运营现实之中。</p>
+
+<p>本文仅仅触及了皮毛，Ontology 背后还有更多纵深技术体系值得探索：包括其底层的决策中心<a href="https://www.palantir.com/docs/foundry/architecture-center/ontology-system" target="_blank" rel="noopener noreferrer">架构设计</a>、系统原生的仿真与场景推演能力、通过 <a href="https://www.palantir.com/docs/foundry/ontology-sdk/overview" target="_blank" rel="noopener noreferrer">Ontology SDK</a> 提供的强大可扩展性、支撑 Ontology 实现安全零停机演进的 <a href="https://www.palantir.com/docs/foundry/global-branching/overview/" target="_blank" rel="noopener noreferrer">Global Branching（全局分支）</a> 框架，以及在全企业范围内规模化推广人机协同作战的实战技艺。</p>
+
+<h2 id="真实行业落地案例">真实行业落地案例</h2>
+
+<ul>
+  <li>了解<a href="https://youtu.be/DLx3ix6c0Oo?list=PLmKm_LhXXgqT-iNvEF3y7dNGleXIRH866" target="_blank" rel="noopener noreferrer">美国航空（American Airlines）</a>如何利用其 Ontology 驱动 AI 赋能的航线网络规划</li>
+  <li>了解<a href="https://www.youtube.com/watch?v=Osa9yw_IFgc&amp;list=PLqTLGbLI0Cvk17YrpH5etpJ5FKCL8JdwB&amp;index=10&amp;pp=iAQB" target="_blank" rel="noopener noreferrer">美国陆军软件工厂（U.S. Army Software Factory）</a>如何在数天内落地过去耗时数月的系统建设</li>
+  <li>了解<a href="https://youtu.be/dQ8KeyVmfUM?list=PLmKm_LhXXgqT-iNvEF3y7dNGleXIRH866" target="_blank" rel="noopener noreferrer">诺华制药（Novartis）</a>如何借助智能体研发（agentic R&amp;D）重塑新药发现流程</li>
+  <li>了解<a href="https://youtu.be/mBDQK7OJ1Ls?list=PLmKm_LhXXgqT-iNvEF3y7dNGleXIRH866" target="_blank" rel="noopener noreferrer">安德雷蒂车队（Andretti Global）</a>如何以人机协同作战为印地赛车（IndyCar）赛事运营注入澎湃动力</li>
+</ul>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/PalantirTech/status/2049136883528011954</li>
+  <li><strong>作者</strong>：Palantir（<code>@PalantirTech</code>）</li>
+  <li><strong>采样视图与数量</strong>：Relevance（33 条）+ Recency（33 条），合并去重后共 <strong>33 条有效评论</strong>（未触达 100 条上限）。</li>
+  <li><strong>时间跨度（UTC）</strong>：<code>2026-04-28T14:41:53Z</code> → <code>2026-05-09T20:35:31Z</code></li>
+</ul>
+
+<hr>
+
+<h3 id="一-总体概览与情绪分布">一、总体概览与情绪分布</h3>
+
+<p><strong>一句话核心结论</strong>：评论区呈现出高度两极化的“技术架构盛赞 vs 品牌政治与可靠性抵制”格局——企业架构与 AI 工程从业者高度认可 Palantir Ontology 将「数据、逻辑、行动、安全」统一为企业级 Agent Harness 及沉淀「决策血缘（Decision Lineage）」的先见之明；而另一部分声音则从 AI 可靠性存疑、防篡改存储缺失、老酒装新瓶质疑以及对 Palantir/Peter Thiel 的政治抵制发起猛烈批评。</p>
+
+<ul>
+  <li><strong>原作者回复</strong>：0 条</li>
+  <li><strong>实质人类讨论</strong>：26 条（含 5 条纯图无文回复、若干观点讨论及 1 条附带自研论文引流的质疑评论）</li>
+  <li><strong>简短互动 / 情绪宣泄</strong>：4 条</li>
+  <li><strong>AI Bot 召唤指令</strong>：3 条（<code>@threadreaderapp</code>: 2、<code>@grok</code>: 1）</li>
+  <li><strong>疑似引流广告</strong>：0 条（注：部分评论含个人博客/论文链接，已按内容实质归类或标注）</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    A[&quot;合并去重总计: 33 条&quot;] --&gt; B[&quot;实质人类讨论: 26 条&quot;]
+    A --&gt; C[&quot;简短情绪/提及: 4 条&quot;]
+    A --&gt; D[&quot;AI Bot 指令: 3 条&quot;]
+    B --&gt; E[&quot;架构认可与决策血缘共鸣&quot;]
+    B --&gt; F[&quot;可靠性/防篡改/确定性技术质疑&quot;]
+    B --&gt; G[&quot;政治立场与品牌强烈抵制&quot;]
+    B --&gt; H[&quot;纯图表情与外链分享&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<hr>
+
+<h3 id="二-核心讨论主题归类">二、核心讨论主题归类</h3>
+
+<h4>1. 企业级架构高度认可：「决策血缘」与“组织级 Agent Harness”</h4>
+
+<ul>
+  <li><strong>组织级 Agent Harness</strong>：<code>@yyz81681981</code> 评价“Data / Logic / Action / Security”四要素框架极其清晰，指出 Palantir 本质上是打造了一层企业级 Agent Harness——不是面向个人开发者，而是服务于“每次智能体行动都需要审计追踪与分阶段审批”的组织（<a href="https://x.com/yyz81681981/status/2049436437800755205" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>第一性原理与终局形态</strong>：<code>@xingxp112</code> 认为 Ontology 将数据、逻辑与行动解耦后在软件层重新聚合，契合第一性原理，是规模化释放 AGI 生产力与企业数字化的终局基础设施（<a href="https://x.com/xingxp112/status/2049405842949308783" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>决策血缘（Decision Lineage）的范式跃迁</strong>：<code>@delx369</code> 强调最值得关注的核心概念是「决策血缘」——真正的飞跃不只是塞给 Agent 更多企业上下文，而是让 Agent 成为受治理决策闭环的正式参与者（<a href="https://x.com/delx369/status/2049148902557819240" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@inflectivAI</code> 亦认为捕获决策血缘是 Palantir 的关键护城河（<a href="https://x.com/inflectivAI/status/2049143785066496330" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>直击企业落地痛点</strong>：<code>@sumantmaurya369</code> 调侃道「终于有人把大实话说出来了：如果你的 AI 每次做决定、干件事都得把法务、IT 和合规团队全拉来开会，那你的数据就毫无用处」，称赞文中虚构医疗制造商 Onyx Inc. 是绝佳案例（<a href="https://x.com/sumantmaurya369/status/2049346996360876450" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>2. 技术深度追问：防篡改存储、可靠性与确定性边界</h4>
+
+<ul>
+  <li><strong>血缘数据必须可防篡改</strong>：<code>@Filecoin</code>（收获 17 赞，为评论区最高赞技术回复）切中要害：决策血缘只有在底层记录具备「防篡改（tamper-evident）」属性时才能产生复利；能够证明数据“存了什么、何时存入”的可验证存储，才能让血缘真正可信地充当模型训练燃料（<a href="https://x.com/Filecoin/status/2049144437041664254" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>AI 可靠性警示</strong>：<code>@gerardsans</code> 提醒“许愿需谨慎”，研究早已表明 AI Agent 在可靠性上存在重大缺口，AI 输出不等于事实真相（<a href="https://x.com/gerardsans/status/2049247206251631064" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>概率模型与噪声抑制质疑</strong>：<code>@blokker_robert</code> 质疑其底层依然是概率式架构，需要面对噪声抑制问题，并顺带附上了自己关于确定性 AI 基础设施的 Zenodo 论文链接（<a href="https://x.com/blokker_robert/status/2049150777738793248" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>语义网与知识图谱转化</strong>：<code>@kidehen</code> 基于共享本体词汇将本文构建成了可供 AI Agent 直接计算的知识图谱文档（<a href="https://x.com/kidehen/status/2049480342474539210" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>3. “老酒装新瓶”质疑与品牌/伦理争议</h4>
+
+<ul>
+  <li><strong>质疑换壳营销</strong>：<code>@phunkabbestia</code> 批评这套东西非常“老派”，认为 Palantir 不过是把卖了几十年的老一套概念套上了 AI 赋能的新包装（<a href="https://x.com/phunkabbestia/status/2049347754757869826" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>强烈的政治与伦理抵制</strong>：由于 Palantir 在政府、军工与监控领域的长期争议，评论区出现了多条强烈反感与讽刺评论，如 <code>@lizlouisenyc</code> 直指 Peter Thiel 对人类构成威胁（<a href="https://x.com/lizlouisenyc/status/2049137030496674263" target="_blank" rel="noopener noreferrer">原评</a>），<code>@EvilynHavisham</code> 以反讽口吻影射自动化监控与武力调用（<a href="https://x.com/EvilynHavisham/status/2049269152066711564" target="_blank" rel="noopener noreferrer">原评</a>），<code>@papajim1990</code>、<code>@nonamegoawaynow</code>、<code>@MeekThe83800</code> 等则直接表达情绪化抵制。</li>
+  <li><strong>逆向冷幽默</strong>：<code>@greghill_001_1</code> 幽默表示“一开始有点被吓到，但转念一想很多人类本来就在能力不足加情绪上头的情况下做决定，那交给 AI 试试也未尝不可”（<a href="https://x.com/greghill_001_1/status/2049160618922459169" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<hr>
+
+<h3 id="三-实操建议与共识提炼">三、实操建议与共识提炼</h3>
+
+<ol>
+  <li><strong>超越 RAG，迈向“受治理的行动闭环”</strong>：仅把企业数据灌给 LLM 做检索增强（RAG）远远不够，企业级 Agent 落地的分水岭在于是否将<strong>确定性业务/优化算法（Logic）</strong>、<strong>带写回护栏的动作（Action）</strong>和<strong>运行时动态安全策略（Security）</strong>打包成统一工具接口。</li>
+  <li><strong>用“渐进式放权”应对 AI 可靠性短板</strong>：面对评论区指出的“AI 输出 ≠ 事实”风险，最佳工程落地模式是文章强调的「默认 Scenario 沙盒预演 + 人工终审 → 积累完整日志与信任后，仅对成熟高频流程外科手术式放开全自动闭环」。</li>
+  <li><strong>确保决策血缘的完整性与可审计性</strong>：若计划将历史人机协同决策记录反哺给模型微调或 Prompt 提炼，务必在底层保障日志与血缘记录的不可篡改性与合规脱敏。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: connecting-agents-to-decisions-zh.md ｜ Palantir（@PalantirTech）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
