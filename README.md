@@ -4,12 +4,13 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（47 篇）
+## 已收录文章（48 篇）
 
-### 2026 年 12 月（24 篇）
+### 2026 年 12 月（25 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-11 | [译] 现实的 7 个层级：没人曾交给你的人生说明书 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/seven-levels-of-reality-life-manual/seven-levels-of-reality-life-manual-zh.html) |
 | 2026-12-10 | 从零设计一个 Agent Sandbox：沙箱背后的 Linux 底层知识 | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/agent-sandbox-linux/agent-sandbox-linux-zh.html) |
 | 2026-12-10 | AI 并没有泛化到不可验证领域，我们只是在将「测量」工业化 | Christian Catalini（@ccatalini） | [打开 HTML](./2026/12/ai-isn-t-generalizing-to-the-unverifiable-we-re-just-industrializing-measurement/ai-isn-t-generalizing-to-the-unverifiable-we-re-just-industrializing-measurement-zh.html) |
 | 2026-12-10 | 从提示词到解决方案：Uber 三万个 AI 构建应用背后的平台 | Uber Engineering（@UberEng / Jason Varbedian） | [打开 HTML](./2026/12/from-prompt-to-solution-the-platform-behind-30-000-ai-built-apps-at-uber/from-prompt-to-solution-the-platform-behind-30-000-ai-built-apps-at-uber-zh.html) |
