@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Agent Context Engineering：AI Agent 上下文工程实战全解</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-三维上下文工程架构与执行管线" class="lvl-3">1.3 方法论：三维上下文工程架构与执行管线</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章完整原文" class="lvl-2">第二部分：文章完整原文</a>
+        <a href="#agent-context-engineering" class="lvl-2">Agent  Context  Engineering</a>
+        <a href="#空间维度隔离-sub-agent-system" class="lvl-2">空间维度隔离【Sub-Agent System】</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#元信息与采样说明" class="lvl-3">元信息与采样说明</a>
+        <a href="#总体概览与情绪分布" class="lvl-3">总体概览与情绪分布</a>
+        <a href="#原作者官方补充" class="lvl-3">原作者官方补充</a>
+        <a href="#核心讨论主题归类" class="lvl-3">核心讨论主题归类</a>
+        <a href="#实操建议与共识提炼" class="lvl-3">实操建议与共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">Agent Context Engineering：AI Agent 上下文工程实战全解</h1>
+        <p class="doc-subtitle">这是一篇融合了 Anthropic 核心技术报告与作者一线真机消融实验（DeepSeek 60K 长窗与 8 篇论文多会话压测）的 AI Agent 上下文工程系统级实战指南，完整拆解了「时间轴（Prompt Caching → Tool Clearing → Anchor Compaction → 异步无感换血）× 存储轴（外部 /memories 磁盘层）× 空间轴（Sub-Agent 隔离）</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            agent-context-engineering-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-11
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~62 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>原稿语言</strong>：中文（跳过翻译，完整收录原文）</p>
+    <p><strong>作者</strong>：ssldy (@xiangnong111)</p>
+    <p><strong>发布时间</strong>：2026-12-11T09:42:00.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/xiangnong111/status/2131323608366764503</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./agent-context-engineering.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>这是一篇融合了 Anthropic 核心技术报告与作者一线真机消融实验（DeepSeek 60K 长窗与 8 篇论文多会话压测）的 <strong>AI Agent 上下文工程系统级实战指南</strong>，完整拆解了「时间轴（Prompt Caching → Tool Clearing → Anchor Compaction → 异步无感换血）× 存储轴（外部 <code>/memories</code> 磁盘层）× 空间轴（Sub-Agent 隔离）」三维架构的底层原理与生产级避坑细节。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>上下文是有限的注意力预算，而非免费硬盘</strong>：受 Transformer <code>O(n²)</code> 注意力机制影响，ReAct Loop 累积的冗余日志会引发 <strong>Context Rot（上下文腐烂）</strong>；上下文工程的核心目标不是盲目压缩 Token，而是在<strong>不打碎前缀缓存、不丢失精确状态、不阻塞用户交互</strong>的前提下持续维持高信噪比。</li>
+  <li><strong>上下文治理的本质是「精准三分流」</strong>：多轮历史不应一刀切压成单份摘要，而应分别流入 <strong>Compact</strong>（任务主线与近期推理）、<strong>Memory</strong>（精确路径、数值与跨会话事实无损落盘）与 <strong>Trash</strong>（过期日志与废弃试错原位清除）。</li>
+  <li><strong>Tool Clearing 是缓存博弈而非简单删减</strong>：高频碎清反复打断严格前缀匹配（Exact Prefix Match），把热缓存（0.1×）打回重算区（1.25×），反而越省越贵；只有通过<strong>非破坏性原位占位 + 低频大清（高 <code>clear_threshold</code>）+ 粘性投影（Sticky Clearing）</strong>，才能在真机实测中实现总账单立省 27.2%。</li>
+  <li><strong>纯压缩本质是有损失忆，必须 RAM 与 Disk 解耦</strong>：四层消融实验证明，单独启用语义压缩虽将窗口峰值压低 43.0%，却导致 16 项精确指标召回腰斩至 56.2%，且跨会话重启彻底失忆；唯有搭配 Agent 主动写盘的 <code>/memories</code> 外部文件系统与 <strong>Pre-Compaction Flush</strong>，才能同时拿下 100% 精确召回与双会话总消耗腰斩（-50.5%）。</li>
+  <li><strong>异步无感压缩把卡顿从秒级压至亚毫秒级，但必须过四道并发与成本关</strong>：通过<strong>单飞守卫（Single-Flight）</strong>、<strong>撞线限时等待 + 同步降级版本双推进（+2）</strong>、<strong>Δ 代际三分支并发变基（Rebase）</strong>，以及<strong>字节级前缀对齐 1 折蹭主缓存 + 跨 10× 步长拐点自动切纯增量（<code>auto_10x</code>）</strong>，可将前台换血延迟从 14.00 s 压降至 0.05 ms（主对话几乎零感知）。</li>
+  <li><strong>时间轴治标，空间轴（Sub-Agent）治本</strong>：对于全域代码搜索、多日志归因等高噪音广度探索，不应让 40K+ 一次性过程垃圾进入主窗口再事后清理，而应由 Core-Agent 派发给独立 Sub-Agent 在外部沙箱就地消化，只回传 1–2K 高信噪比结论。</li>
+</ol>
+
+<h3 id="1-3-方法论-三维上下文工程架构与执行管线">1.3 方法论：三维上下文工程架构与执行管线</h3>
+
+<p>全文围绕 <strong>RAM（时间轴主窗口）× Disk（存储轴外部记忆）× Space（空间轴子代理）</strong> 构建了一套从轻到重、层层兜底的工程闭环：</p>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    Static[&quot;静态不可变前缀 (0.1x KV Cache): System + Tools + Skills&quot;] --&gt; Loop[&quot;主窗口 ReAct Loop (RAM)&quot;]
+    Loop --&gt; Explore{&quot;高噪音广度探索?&quot;}
+    Explore -- &quot;是 (空间隔离)&quot; --&gt; Sub[&quot;Sub-Agent 独立沙箱: 就地消化 40K+ Trash&quot;]
+    Sub -- &quot;仅回传 1-2K 精炼报告&quot; --&gt; Loop
+    Explore -- &quot;否 (时间轴管线)&quot; --&gt; Clear[&quot;L1 Tool Clearing: 原位占位 + 低频大清 + 粘性投影&quot;]
+    Clear --&gt; Flush[&quot;Pre-Compaction Flush: 精确真值写入 Disk&quot;]
+    Flush &lt;--&gt; Disk[&quot;外部记忆层 (/memories): 6 原语 + 物理路径沙箱&quot;]
+    Flush --&gt; Async[&quot;L2/L3 Async Instant Swap: 单飞预热 + auto_10x + Δ 变基&quot;]
+    Async -- &quot;撞线 0.05ms 换血&quot; --&gt; Loop
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>治理层级</th><th>核心机制</th><th>解决的核心痛点</th><th>关键实测/基准效果</th><th>必须守住的工程红线</th></tr></thead>
+<tbody>
+  <tr><td><strong>基座层 · Prompt Caching</strong></td><td>静态前缀与尾部追加分离（虚线缓存边界）</td><td>重复历史全量重算导致高延迟与高账单</td><td>命中部分按 0.1× 计费，真机实测命中率最高达 99.2%</td><td>严禁在 System Prompt 写入实时秒级时间戳或中途改写前文</td></tr>
+  <tr><td><strong>L1 · Tool Clearing</strong></td><td>非破坏性视图投影 + <code>[cleared]</code> 原位占位 + 粘性清理</td><td>大段旧工具日志撑爆窗口、引发 Context Rot</td><td>低频大清比高频碎清省 <strong>27.2%</strong> 账单；峰值降 19.3%，召回 16/16</td><td>保留 <code>tool_use</code> 留痕；豁免 memory 工具；保护末条并行输出；持久化已清 ID 防“死而复生”</td></tr>
+  <tr><td><strong>L2 · Anchor Compaction + Disk</strong></td><td>锚点切片 + <code>/memories</code> 外部文件系统 + Pre-Compaction Flush</td><td>助手长推理链撑爆窗口 + 纯摘要丢精确数字 + 跨会话失忆</td><td>L3 方案召回救回 <strong>16/16（100%）</strong>；双会话总 Token 降 <strong>50.5%</strong></td><td>客户端必须原样回传 compaction 块；触发线须远大于单批最大工作集；严格物理路径沙箱防 <code>../</code> 穿越</td></tr>
+  <tr><td><strong>L3 · Async Instant Swap</strong></td><td>后台单飞预热 + 1 折蹭主缓存 + <code>auto_10x</code> 路由 + Δ 代际变基</td><td>同步压缩冻结主线程（14.00 s ～ 26.55 s）</td><td>前台换血耗时 <strong>14.00 s → 0.05 ms</strong>；成本探针 5/5 命中最优</td><td>同步降级必须版本号双 <code>+1</code>（Δ ≥ 2）隔离僵尸任务；窗口记账加总缓存读/写且扣除思考 Token</td></tr>
+  <tr><td><strong>Space · Sub-Agent 隔离</strong></td><td>Core-Agent 调度 + 独立窗口沙箱</td><td>广度检索产生 40K+ 一次性垃圾污染主窗口注意力</td><td>40K+ 过程垃圾就地进 Trash，主窗口零缓存污染</td><td>跨代理交接是有损压缩；强耦合连续编辑留在主窗口，只读广度探索才外包</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>管线执行顺序铁律</strong>：同时启用多种治理手段时，必须严格按 <strong><code>clear_thinking</code>（清旧思考块）→ <code>clear_tool_uses</code>（清旧工具正文）→ <code>compact</code>（全局语义压缩）</strong> 从零成本无损到高成本有损依次执行。</li>
+  <li><strong>警惕两个一上线就触发的压缩死循环</strong>：一是无状态服务端下客户端漏回传 <code>compaction</code> 块导致「每轮无限重压缩」；二是触发水位（如 9K）小于单轮并行读文件的最大工作集（如 15.8K），导致模型刚读完代码就被压、被迫重读 12 轮的「失忆死循环」。</li>
+  <li><strong>后台摘要千万别改 System Prompt</strong>：为了“蹭”到主对话刚写热的 0.1× KV Cache，后台摘要请求必须<strong>原封不动复用主对话的 System Prompt 与消息序列化结构</strong>，仅在原对话末尾追加一条 user 摘要指令；同时当总前缀超过 10× 增量步长时，必须切换为纯增量模式，否则 1 折前缀读反而比原价读增量更贵。</li>
+  <li><strong>正视异步滚动压缩的两笔真实代价</strong>：用约 <strong>1.97×</strong> 的累计后台输入算力换取前台零卡顿，且连续多轮滚动改写会产生轻微字面漂移（实测召回 11/12）——因此精确参数、文件路径与关键决策<strong>不能寄希望于滚动摘要，必须交给 <code>/memories</code> 磁盘层兜底</strong>。</li>
+  <li><strong>协议与落盘的最后三道防线</strong>：切片绝不劈开成对的 <code>tool_use</code> / <code>tool_result</code>；换血后若摘要与未总结用户消息相邻必须合并；磁盘写入务必采用「临时文件 + <code>fsync</code> + 原子重命名」，杜绝进程异常写坏半截状态。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章完整原文">第二部分：文章完整原文</h2>
+
+<h2 id="agent-context-engineering">Agent  Context  Engineering</h2>
+
+<blockquote>
+  <p><em>上下文窗口，是Agent 运行的唯一准则</em></p>
+</blockquote>
+
+<p>把一个大语言模型想象成一名刚踏入大学的 18 岁新生。他拥有极佳的逻辑推理能力和过去 18 年积累的通识底子——这对应着模型的<strong>参数与预训练知识</strong>。但如果现在把他放进《高等数学》考场，却不允许他翻阅任何高数教材，只凭这 18 年的中小学积累去硬推微积分，他注定考不好。</p>
+
+<p>问题出在缺少针对当前目标的特定信息，跟聪明与否无关。</p>
+
+<p><strong>上下文，就是考场上你摆在他面前的那份教材、公式表与题干背景。</strong> 在不重新训练模型的前提下，模型能否完成一个复杂任务，几乎完全取决于你在每一次推理时，究竟往上下文窗口里放进了什么。</p>
+
+<p>上下文组成部分</p>
+
+<p>我们直接通过<strong>图1</strong>直观的了解在一次Agent Loop中上下文是如何构成的</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+  <figcaption>图 1. 上下文窗口的核心组成</figcaption>
+</figure>
+
+<blockquote>
+  <p><em>注:memory的name+description由工具调用得到 ,不在静态上下文中</em></p>
+</blockquote>
+
+<ul>
+  <li><strong>System Prompt</strong>：角色、目标与行为边界。</li>
+  <li><strong>Tools</strong>：可调用的外部工具与参数格式。</li>
+  <li><strong>Skills</strong>：预置的专业工作流与操作规范。</li>
+  <li><strong>User</strong>：用户发起的任务指令或提问。</li>
+  <li><strong>[LLM + Tool Call → Tool Output] × N</strong>：模型反复“思考并调用工具 → 拿到返回结果”的多轮执行循环。</li>
+  <li><strong>LLM Content Output</strong>：不再需要调用工具后，模型给出的最终文本回复。</li>
+</ul>
+
+<p><strong>为什么要在 Skills 和 User 之间画一条分割线？</strong></p>
+
+<p>刚才的横条里，我们在 Skills 和 User 之间留了一条虚线。这条虚线并不单是为了视觉分组，背后对应着大模型底层的一项关键机制：<strong>Prompt Caching</strong></p>
+
+<p>打个直观的比方：你在纸上写一篇文章，前 500 字已经写好，现在想接着补 200 字，自然是直接续写，而不会把包含前 500 字的纸撕掉重抄一遍。但如果你中途改动了第 1 行的开头、插进两句话，后面整页的排版就会全部错位，不得不推倒重写。</p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+  <figcaption>图 2. 静态前缀与 Prompt Caching 命中机制</figcaption>
+</figure>
+
+<p>Prompt Caching 遵循的正是<strong>严格前缀匹配（Exact Prefix Match）</strong>：</p>
+
+<ul>
+  <li><strong>尾部追加（Cache Hit）</strong>：只要从最左侧开始的 Token 序列一字未改，引擎就能直接复用已缓存的中间状态（KV Cache），只算末尾新增的循环结果——延迟更低，命中部分的输入成本在大部分模型厂商中低于未命中部分。</li>
+  <li><strong>改动前缀（Cache Miss）</strong>：一旦前面哪怕改了一个 Token（如图2 system*，例如写入精确到秒的实时时间戳），改动点右侧的缓存就会连锁失效，被迫全量重算。</li>
+</ul>
+
+<p>因此，这条虚线划出的其实是<strong>缓存边界</strong>：左侧的 System Prompt、Tools、Skills 在会话期间保持静态；右侧的 User 与 ReAct Loop 只做尾部追加，避免回头修改破坏前缀。</p>
+
+<p><strong>当 ReAct Loop 越滚越大，会发生什么？</strong></p>
+
+<p>前缀切得再干净，也挡不住右侧的 ReAct Loop 不断膨胀。Agent 每读一份源码、查一次日志，Tool Output 就会把上下文向右推一截。</p>
+
+<p>回到开篇的高数考场：没教材会考砸；但如果桌上堆满 50 本参考书和几十页废草稿，同样考不好。</p>
+
+<p>上下文窗口本质上是<strong>有限的注意力预算</strong>，绝不能当成免费硬盘来塞。</p>
+
+<p>Transformer 推理时，需要在窗口内所有 Token 之间两两计算注意力(O(<em>n²</em> ) 复杂度）。旧日志、报错堆栈和废弃代码堆得越多，真正关键的线索就越容易被稀释。模型输出质量不会等到上限才下降，而是随着噪音累积持续变差——这就是 <strong>Context Rot (上下文腐烂）</strong>。</p>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+  <figcaption>图 3. 上下文腐烂与注意力退化</figcaption>
+</figure>
+
+<p>但问题不止于变差。一旦动手治理膨胀的窗口，会连环撞上三个真实的工程难题：</p>
+
+<ul>
+  <li><strong>前缀缓存失效</strong>：为了省 Token，随手删掉中间几轮旧的工具输出，前缀缓存会立刻断链——省下的输入费用，往往不够覆盖全量重算的成本。</li>
+  <li><strong>压缩失真与状态丢失</strong>：改用摘要替代历史，一旦抹掉关键文件路径、精确数值或已排查过的死路，Agent 会在长任务中途丢失工作状态、反复重读文件，甚至陷入死循环；且摘要随会话销毁，重开会话还得从头再来。</li>
+  <li><strong>同步压缩的延迟阻塞</strong>：等到窗口逼近上限才暂停主对话做全局总结，交互响应会被直接阻塞十几甚至几十秒。</li>
+</ul>
+
+<p><strong>精度、成本、连续性、延迟</strong>——四件事互相牵制。</p>
+
+<p>所以，上下文工程的目标并不是无脑把窗口压到“越少越好”——盲目追求精简，往往会同时打碎缓存、丢掉细节、卡死响应。</p>
+
+<p>它真正要解决的问题是：<strong>在不频繁破坏前缀缓存、不丢失关键状态、不阻塞用户交互的前提下，持续维持高信噪比的上下文。</strong></p>
+
+<p>要同时守住这三条底线，第一步是换掉“把所有历史压成一份摘要”的单向思路——上下文治理本质上是一次<strong>精准的三分流</strong>。多轮 ReAct Loop 攒下来的历史中有非常多的无效信息<strong>(Trash)</strong>，每一份信息最终只该去往三个地方之一：</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+  <figcaption>图 4. 上下文工程的本质：历史分流三分法</figcaption>
+</figure>
+
+<p><strong>Compact</strong>：提纯任务主线、约束条件与近期活跃推理，用最小 Token 维持思考连贯； <strong>Memory</strong>：把精确路径、报错行号、关键参数与跨会话事实无损写入外部磁盘，压缩后随时按需召回； <strong>Trash</strong>：把十轮前的冗长日志、已修复的旧报错与废弃试错原位扫出门，既不占窗口也不污染外存。</p>
+
+<p>下面按工程落地的顺序，拆解成三个真正能跑进生产的步骤：<strong>工具结果清理→ 锚点压缩与外部记忆→ 后台无感压缩</strong>。</p>
+
+<p><strong>Tool Clearing 与缓存博弈</strong></p>
+
+<p>长任务里最先撑爆窗口的，往往是 ReAct Loop 里越积越厚的 Tool Output。Agent 连续读几个大文件、跑几轮构建日志或检索数据库，动辄往窗口里灌进几万 Token；等它根据报错改完代码、推进到下一步时，三轮前那几百行旧日志已经失去参考价值，却依然赖在上下文里让注意力涣散。</p>
+
+<p>最轻量、零额外模型调用的第一层治理，就是 <strong>Tool-Result Clearing</strong>。但在动手之前，有一个非常重要的<strong>trade off</strong> ——<strong>盲目清理过期工具输出，不仅不一定省钱，反而常常因为频繁打断 Prompt Cache，把总账单越洗越贵。</strong></p>
+
+<p>真正能在生产环境里跑通的 Tool Clearing，要同时守住两件事：<strong>在协议层用非破坏性原位占位保住结构与核心记忆，在时间层用“低频大清 + 粘性投影”换取连续多轮的缓存复利。</strong></p>
+
+<p><strong>清理旧输出，怎么做到不删除协议也不误杀记忆？</strong></p>
+
+<p>工具清理的直觉极其简单：保留静态前缀、助手的完整推理链，以及最近 keep 轮的工具原文，把更早的旧 tool_result 正文清掉。但只要一落到真实请求里，直接从消息列表里删除元素立刻就会失败。</p>
+
+<p>主流模型厂商接口严格要求 tool_use 与 tool_result 一一对应，删掉节点会当场触发协议配对报错。工程上的标准做法是<strong>非破坏性视图投影 + 原位占位</strong>：客户端本地依然保存未经篡改的完整对话记录，只在每次发送推理请求前动态投影出一份瘦身视图，把过期 tool_result 的正文原位替换成 [cleared] 占位符，同时保留原本的 tool_use 调用参数留痕——让模型记得这份文件已经读过，避免重复调用。</p>
+
+<p>即便做到原位占位，上线后仍有两处极容易忽略的边界。一是<strong>核心工具白名单（exclude_tools）</strong>：负责加载项目背景的 memory 工具一旦被当作普通旧输出替换成 [cleared]，Agent 刚读进窗口的关键上下文就会瞬间消失，必须加入白名单永久豁免。二是<strong>末条并行输出保护</strong>：如果模型在最新一轮一口气并行调用了 4 个工具、超过了 keep = 3 的保护窗，引擎也必须强制护住最后一条消息里刚刚返回的全部 tool_result，确保模型在清理发生前至少完整看过它们一次。</p>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
+  <figcaption>图 5. Tool Clearing 原位占位视图投影</figcaption>
+</figure>
+
+<p><strong>省窗口和保缓存迎面相撞：高频碎清为什么越省越贵？</strong></p>
+
+<p>协议和记忆守住之后，真正的问题才浮出水面。</p>
+
+<p>回到第三节的严格前缀匹配规律：<strong>只要你把历史中第 3 轮的某个旧工具输出改成了 [cleared]，改动点右侧的所有内容都会瞬间 Cache Miss</strong>，原本按 0.1× 复读的热缓存会被整段打回 1.25× 重新计算与写缓存。</p>
+
+<p>如果你一看到窗口越过触发线，就顺手清掉几百 Token 的旧输出（<strong>高频碎清</strong>），表面上每轮少送了一点物理输入，实际上却在每一两轮就掀翻一次前缀缓存，把绝大部分历史反复送进 1.25× 的重算区——省下的那点输入费，根本不够赔给断链重算的账单。</p>
+
+<p>破局的关键，在于把触发拆成两道闸门：trigger（触发水位）搭配足够高的 clear_threshold（最小清理收益阈值）。水位达标只是进入评估区，真正决定动不动手的是收益门槛——<strong>只要本次能新腾出的空间还不够大，就刻意不清，让前面的热缓存继续连续吃满 0.1× 折扣</strong>；等可回收的冗余攒成一大批，再一次性批量大扫除，用单次短暂断链去换后面连续多轮的高命中率。</p>
+
+<p>这里还藏着一个写“非破坏性投影”时极容易漏掉的坑：<strong>清理必须有“粘性”（Sticky Clearing）</strong>。因为本地存档里一直留着完整原文，假设第 7 轮大清把窗口压回了 trigger 以下，服务端刚刚花钱把带 [cleared] 的新前缀写热进缓存；如果第 8 轮代码一看“水位没超线”就跳过清理、直接拿本地存档发请求，原本的旧工具大文本就会原地“死而复生”，把第 7 轮刚写热的新缓存再次打碎，甚至陷入“一轮清、一轮复生”的缓存抖动。正确实现必须把已清理过的工具 ID 持久记下来：此后<strong>每一轮发请求前，不管超没超线，都先无条件把这些历史 ID 重放成 [cleared] 锁死新前缀</strong>，再判断要不要开启下一波清理。</p>
+
+<p><strong>两组实测数据与一条管线铁律</strong></p>
+
+<p>为了把这笔缓存账算清楚，我们做了两组对照验证。</p>
+
+<p>第一组是<strong>受控 A/B 账单实验</strong>：运行同一套多步工具调用任务，固定触发水位与 keep 轮数，只调整 clear_threshold这一个参数，按主流 API 费率（缓存命中 0.1×、新增与断链重写 1.25×）核算等效账单。结果非常直观：</p>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
+  <figcaption>图 6. 高频碎清 vs 低频大清对前缀缓存的影响</figcaption>
+</figure>
+
+<p><strong>高频碎清（clear_threshold = 200）</strong>全程触发 <strong>3 次</strong>缓存断链，物理输入虽然压到了 25,889 Token，但其中 <strong>80%（20,712）</strong> 被迫按 1.25× 重算，等效总账单高达 <strong>26,408</strong>。换成<strong>低频大清（clear_threshold = 2,500）</strong>后，全程仅断链 <strong>1 次</strong>；总物理输入反而多送了约 2.7K（28,605），却把整整 <strong>50%（14,376）</strong> 留在了 0.1× 的便宜缓存里，昂贵的 1.25× 重写直降 31%，总账单压到 <strong>19,224——立省 27.2%</strong>。</p>
+
+<p>第二组是<strong>真机在线验证</strong>：我们在 DeepSeek-flash上跑了一套 8 篇论文阅读与 16 项精确数值提取的长程任务，直接读取 API 原生返回的 prompt_cache_hit_tokens 观察逐轮命中率。第 T7 轮批量清理 3 个旧工具输出后，命中率瞬时砸到 <strong>12.9%</strong>；凭借粘性投影锁死新前缀，下一轮 T8 立刻 V 型弹回 <strong>97.7%</strong>。第 T12 轮再次批清 5 个旧输出，命中率跌至 <strong>21.9%</strong>，随后在 T14 冲回 <strong>99.2%</strong>。整趟任务上下文峰值压低 <strong>19.3%</strong>（20,946 → 16,904 Token），16 项精确指标保持 <strong>16/16（100%）</strong> 无损召回。</p>
+
+<figure>
+  <img src="./images/figure-07.jpg" alt="Figure 7" loading="lazy">
+  <figcaption>图 7. Tool Clearing 实测：Token 削减与总账单对比</figcaption>
+</figure>
+
+<p>当系统同时启用多项上下文治理策略时，还必须守住一条<strong>管线顺序铁律</strong>：严格按 <strong>clear_thinking（清旧推理思考块） → clear_tool_uses（清旧工具正文） → compact（全局语义压缩）</strong> 从轻到重依次执行。能靠零模型调用、无信息损耗的清理把水位压回安全区，就绝不轻易触发昂贵且有损的全局压缩；即便依然超限，送进压缩模型的也是剔除噪音后的干净上下文。</p>
+
+<p>Tool Clearing 很锋利，但它只清理旧的 Tool Output，管不住助手自己越写越长的分析、代码方案与阶段推演。在刚才那场 8 篇论文真机实测里，即便 T7、T12 连清了两批工具输出，到了 T14 窗口依然被长篇笔记拉长到 16.9K。一旦连清理都压不住窗口膨胀，就必须进入后续的处理。</p>
+
+<p><strong>Compaction 与外部记忆</strong></p>
+
+<blockquote>
+  <p><em>注: 在这里，我不会特别细致的解释memory的完整结构，在下一篇会完整的讨论关于memory的内容。</em></p>
+</blockquote>
+
+<p>Tool Clearing 清掉了膨胀的旧工具正文，但它管不住助手自己越写越长的分析、代码方案与阶段推演。只要任务拉长到几十轮，哪怕旧工具输出全换成了 [cleared]，窗口依然会被Agent的推理历史慢慢占满。</p>
+
+<p>这时必须进入第二层治理：<strong>Context Compaction</strong>。上下文压缩板块常常伴随着记忆模块——<strong>单靠压缩从来不是长程记忆的终点，它只是拿有损失忆去换窗口空间，</strong>上下文压缩失去的信息在之前的会话中已经储存在外部memory文件中。</p>
+
+<p>真正能在生产环境里跑通的架构，必须同时做两件事：<strong>在窗口内用锚点压缩保住“正在干什么”的故事主线，在窗口外用持久记忆存下精确的信息。</strong></p>
+
+<p><strong>锚点怎么切片？以及两个一上线就失效的死循环</strong></p>
+
+<p>锚点压缩的机制非常简洁：当有效上下文撞上触发水位时，模型把此前的历史浓缩成一条结构化的摘要块，追加到消息流末尾。后续每一轮请求，服务端倒序扫描消息列表，找到最后一个 compaction 块作为新起点——它之前的旧历史自动跳过、不再送进模型，真正参与推理的只剩下静态前缀 + 最新锚点摘要 + 锚点之后的新轮次。</p>
+
+<p>听起来很干净，但只要一落到真实代码里，立刻会撞上两个最隐蔽的死循环。</p>
+
+<p>第一个死循环藏在<strong>无状态服务端协议</strong>里。服务端本身并不替你保存切片位置；如果客户端在拼装下一轮 messages 时，不小心过滤或丢弃了上一轮返回的 compaction 块，服务端就会彻底失去历史起点。下一轮它只能把全量旧历史重新扫一遍、再次撞上水位、再次触发压缩——整个系统瞬间卡死在“每轮无限重压缩”的死循环里。客户端必须满足：<strong>compaction 块原样回传，一个字都不能动。</strong></p>
+
+<figure>
+  <img src="./images/figure-08.jpg" alt="Figure 8" loading="lazy">
+  <figcaption>图 8. 无损压缩的边界锚点交接协议</figcaption>
+</figure>
+
+<p>第二个死循环在<strong>触发水位与工作集的错配</strong>。我们在早期真机实测中，曾把 compaction_trigger 设为 9,000 tokens，结果 Agent 单轮并行读入 3 个源码文件就吃掉了 ~15.8K。模型刚把代码拉进窗口、还没来得及写下任何结论，就被当场强制压缩；细节瞬间丢失后，下一轮它为了搞清逻辑只能重读同一批文件，再次撞线、再次被压，活生生卡死了 <strong>12 轮失忆死循环</strong>。</p>
+
+<p>解法直截了当：把触发水位抬高到显著大于单批最大工作集 trigger = 24K，并保护末条刚返回的并行 tool_result 不被提前截断。改完这两条边界，完全相同的任务 <strong>5 轮就干净收敛</strong>。</p>
+
+<figure>
+  <img src="./images/figure-09.jpg" alt="Figure 9" loading="lazy">
+  <figcaption>图 9. 两种压缩失控故障：过早压缩与摘要死循环</figcaption>
+</figure>
+
+<p><strong>为什么纯压缩一定丢真值？把 RAM 和 Disk 彻底拆开</strong></p>
+
+<p>就算避开了上面两个工程死循环，依然绕不开一道物理上限：<strong>自然语言摘要，本质上都是有损压缩。</strong> 它擅长保留“故事主线、目标和排查方向”，却天然保不住密集的小数点、报错行号和精确文件路径；更要命的是，compaction 锚点只活在当前会话的内存里，会话一关就彻底销毁。</p>
+
+<p>破局思路和计算机体系结构如出一辙：<strong>把 Summary（RAM）与 Memory（Disk）彻底拆开。</strong> 具体做法是给 Agent 挂载一个面向文件系统的 memory 工具，只暴露六个极简文件原语（view / create / str_replace / insert / delete / rename）。</p>
+
+<p>有一个很容易犯的认知错误需要修正（我曾经犯过）：<strong>往 /memories/ 写笔记，并不是服务端在压缩那一刻自动跑隐藏脚本替你完成的，而是由 Agent 自己在压缩前的正常推理轮次里，通过 Tool Call 主动落盘的。</strong> 生产系统靠两道机制推着它把该留的真值提前写下来：</p>
+
+<p>常态下靠 System Prompt 里的阶段工作纪律，要求 Agent 每读完一批材料、敲定一组指标或完成一个子步骤，就顺手调 memory(create / str_replace) 把精确数字与路径锚点写进磁盘；临界时靠外层 Runtime 的 <strong>Pre-Compaction Flush</strong> 兜底—— 监测到上下文逼近压缩水位线，先往对话里注入一条系统提醒，留出最后一轮抢救机会催促模型把还没落盘的关键状态立刻写盘，确认落盘后再放行 Compaction。</p>
+
+<figure>
+  <img src="./images/figure-10.jpg" alt="Figure 10" loading="lazy">
+  <figcaption>图 10. 上下文横排时间轴与外部记忆</figcaption>
+</figure>
+
+<p>等压缩真正发生后，或者第二天新开一场跨会话复盘（Session 2）时，Agent 只需调一次 memory(view) 就能把无损真值从磁盘拉回窗口，完全不必拿脆弱的摘要硬扛。唯一要守住的安全红线是客户端路径沙箱：不能只靠简单的前缀字符串匹配来做权限拦截（../ 这类路径穿越就能轻易绕过），必须先把路径规范化解析成真实物理路径，再校验它确实落在允许的沙箱目录之内。</p>
+
+<p><strong>8 篇论文四层消融：纯压缩怎样把召回腰斩，外部记忆又怎样把总账打对折</strong></p>
+
+<p>为了把“清理、压缩、外部记忆”每一层到底起了什么作用量清楚，我们在 8 篇论文综述的长程任务上，用 deepseek-chat 做了一次严格的四层递进消融实验（L0 无治理 → L1 +清理 → L2 +压缩 → L3 +外部记忆）。</p>
+
+<p>实验同时卡住两把硬尺子：一是 Session 1 结束时，模型能否准确报出分散在 8 篇论文里的 <strong>16 项精确数值指标</strong>；二是新开一个清空窗口的 Session 2 追问跨论文对比时，双会话（S1 + S2）一共烧掉多少 Token。</p>
+
+<p><strong>结果很有意思！</strong></p>
+
+<figure>
+  <img src="./images/figure-11.jpg" alt="Figure 11" loading="lazy">
+  <figcaption>图 11. 压缩与外部记忆消融实验：准确率、成本与延迟对比</figcaption>
+</figure>
+
+<p>不加压缩时，L0 基线和 L1（+清理） 都能保住 <strong>16/16（100%）</strong> 的满分召回，L1 还顺手把单轮峰值压低了 19.3%（20.9K → 16.9K）；但因为会话结束什么都没沉淀下来，到了 Session 2 全得从头重读原论文，双会话总耗依然高达 <strong>~264.7K</strong> 与 <strong>~235.3K</strong>。</p>
+
+<p>真正值得警惕的是 <strong>L2（+纯压缩，不带外部记忆）</strong>。如果只盯着 Session 1 的监控面板看，它似乎是全场最优雅的方案——一次真实语义压缩把上下文峰值直接压到了全场最低的 <strong>11.9K（-43.0%）</strong>，S1 仅耗 81.6K。但把召回尺子和 S2 账单拉出来一照，纯压缩的两大致命伤同时暴露：一是有损丢真值，16 项精确指标召回直接从满分腰斩到 <strong>9/16（56.2%）</strong>，整整丢了 7 个关键数字；二是锚点随会话销毁，新开 S2 时 Agent 彻底失忆，被迫把原论文重新翻了 <strong>9 篇</strong>，单 S2 就反手烧掉 <strong>111.5K</strong>，双会话实测总耗依然高达 <strong>193.2K</strong>。</p>
+
+<p>直到进入 <strong>L3（+外部记忆 /memories）</strong>，整条曲线才彻底翻盘。S1 同样触发了 Compaction（窗口瞬间从 14.6K 压缩到 687），但 Agent 随后立刻调了一次 memory(view) 读回此前主动落盘的 /memories/master_synthesis.md，<strong>16 项精确指标直接救回 16/16（100%）</strong>；到了跨会话 S2，它连一篇原论文都没重读，仅跑 <strong>3 轮、13.4K tokens</strong> 干净收工。最终双会话总耗压到 <strong>130.9K</strong>，对比基线直接腰斩 <strong>-50.5%</strong>，总读盘篇次从 16–17 篇降到仅 8 篇。</p>
+
+<p><strong>结论非常直观</strong>：<strong>单靠 Compaction 并不是完整方案，它只是把“撑爆窗口”换成了“有损失忆”；只有“窗口内锚点压缩 + 窗口外持久记忆”成对落地，才能同时拿到低峰值、100% 精确召回与跨会话的成本复利。</strong></p>
+
+<p>到这里，缓存断链、窗口膨胀和跨会话失忆三个问题都解开了。但只要你把这套同步压缩放进真实用户面前，马上会撞上最后一个绕不开的用户体验问题——<strong>对话一旦撞线，主线程停下来现场做全局摘要，用户端会被硬生生冻住 26.55 秒。</strong> 怎么把这二十多秒的等待彻底压到 ～0ms？这就必须把压缩本身，从用户等待的关键路径里彻底拆出去。</p>
+
+<p>异步Compact 与Cache优化</p>
+
+<p>上一节把“压缩失忆”的问题用外部记忆兜住了，但第四节留下的第三条硬约束依然悬在那里：<strong>同步压缩会阻塞主对话。</strong></p>
+
+<p>在常规的同步 Compaction 里，系统一直等到上下文到硬上限，才暂停当前轮次，现场让大模型通读数万 Token 重写整份摘要。在 <strong>Anthropic</strong> 的公开基准测试中，单次同步压缩会让用户端直接卡住 <strong>26.55 秒</strong>。交互体验到这里基本就断了。</p>
+
+<p>面对这种卡顿，第一直觉都很简单：</p>
+
+<blockquote>
+  <p><strong>别等到撞线再算。直接起一个后台子线程或子进程，提前把摘要异步算好存起来；等主窗口真的撞到上限时，直接把现成的摘要替换进去，耗时不就变成 ～0 毫秒了吗？</strong></p>
+</blockquote>
+
+<p>在理想的时间线上，这个思路确实非常优雅。只需设三道水位线：越过首次预热阈值（例如 7.5K）时拉起后台首次建摘要；之后每新增一段固定增量（例如 +2K）就在后台滚动刷新一次；等到主窗口撞上硬上限（例如 12K），主线程不再发任何摘要请求，直接在内存里把历史列表切成 [现成摘要 + 尚未总结的尾部消息]，瞬间完成换血。</p>
+
+<p><strong>但只要你真的随手起一个异步任务放进生产环境，它几乎必然会出事。</strong></p>
+
+<p>原因在于：主对话线程和后台摘要任务都在围绕<strong>同一份持续变化的消息列表与摘要状态</strong>运转，且后台每次总结都要真金白银地消耗 Token。一旦进入真实的并发时间线，至少有四个问题无法回避——把这四个问题逐个拆解并给出明确取舍，才构成完整的异步无感压缩系统。</p>
+
+<p><strong>上一个后台压缩还没回来，下一个阈值又触发了，怎么办？</strong></p>
+
+<p>假设对话在 T5 越过 7.5K，系统拉起了后台任务 A，预计耗时 15 秒。但用户节奏很快，T6、T7 连续两轮发来大段上下文，窗口增量再次越过 +2K 阈值，而此时任务 A 还在半路上。</p>
+
+<p>如果不加约束、直接再起任务 B 和任务 C，会出现两个直接后果：</p>
+
+<ol>
+  <li><strong>重复付费</strong>：多个后台任务同时把几乎相同的长历史送进大模型做摘要，账单翻倍；</li>
+  <li><strong>乱序写花状态</strong>：后出发的任务 B 可能先返回，先出发的旧任务 A 晚两秒回来，直接把更新的摘要覆盖掉。</li>
+</ol>
+
+<p><strong>工程取舍：单飞守卫（Single-Flight），直接跳过。</strong></p>
+
+<figure>
+  <img src="./images/figure-12.jpg" alt="Figure 12" loading="lazy">
+  <figcaption>图 12. 异步无感压缩双轨时间线</figcaption>
+</figure>
+
+<p>同一时刻，整个会话只允许<strong>一个</strong>后台摘要任务在运行。出发前，主线程在锁内检查唯一槽位是否空闲；若空闲，加锁拍一份完整的消息深拷贝快照，同时记下这份快照覆盖到的消息位置与当前<strong>压缩版本号（Generation）</strong>，再放手交给后台执行。</p>
+
+<p>只要槽位被占用，T6、T7 触发的新请求<strong>既不并发、也不排队，直接跳过</strong>。</p>
+
+<p>为什么敢直接跳过？因为后台摘要本质上是“尽最大努力推进的热备缓存”，而不是强实时事务。被跳过的 T6、T7 两条消息并不会丢失：</p>
+
+<ul>
+  <li>如果任务 A 回来之前主窗口没撞线，等槽位释放后，下一轮累计增量再次达标时，系统自然会把 T6、T7 一起合并总结；</li>
+  <li>如果任务 A 还没回来主窗口就撞线了，换血切片时系统只截断“已总结位置”之前的旧历史，T6、T7 会作为<strong>未总结的尾部消息</strong>原样保留在摘要后面。</li>
+</ul>
+
+<p><strong>已经撞到硬上限必须注入摘要了，但手里根本没有现成摘要，怎么办？</strong></p>
+
+<p>单飞守卫防住了并发叠加，但挡不住另一种必然发生的极端情况：<strong>主对话已经撞破 12K 硬上限，必须立刻换血，可此时手里根本没有可用摘要。</strong></p>
+
+<p>两种现实场景都会把系统推到这里：</p>
+
+<ul>
+  <li><strong>冷启动突刺</strong>：当前窗口本来还在预热线以下，用户突然一次粘贴进大段报错日志，直接越过预热区冲破硬上限；</li>
+  <li><strong>首建未返回或卡死</strong>：T5 早已启动了首建任务 A，但因为上游抖动或网络延迟一直没回来，T7 就先撞线了。</li>
+</ul>
+
+<p>这时主窗口已经装不下下一轮请求，绝不能继续硬发。正确的处理顺序分两步走：</p>
+
+<ol>
+  <li><strong>先限时等待</strong>：如果检测到后台任务 A 正在跑，主线程不要立刻自己重算，而是先给它一个有上限的等待窗口——只要它刚好在几秒内返回，就能直接拿来换血，避免白做一次重复调用。</li>
+  <li><strong>等不到，立刻同步降级兜底</strong>：一旦等待超时（或者根本没有后台任务在跑），主线程果断放弃等待，直接在主链路同步生成一份全量摘要并立刻完成换血。这次虽然退回到了同步等待，但守住了底线：主对话绝不会被一个挂死的后台任务永久卡死。</li>
+</ol>
+
+<p><strong>但到这里，真正危险的后半段才刚刚开始：</strong></p>
+
+<p>主线程已经不等了、自己同步压缩完并继续往后推进了。<strong>如果几分钟后，那个之前卡住的旧任务 A 突然网络恢复、带着出发时（gen = 0）的陈旧摘要回来写回内存，怎么处理？</strong></p>
+
+<p>如果不做拦截，旧任务 A 会把主线程刚刚辛苦生成的最新同步摘要覆盖掉，造成严重的记忆回退。</p>
+
+<p><strong>解法：同步降级期间，将压缩版本号连续推进两次（ +2）。</strong></p>
+
+<ul>
+  <li>主线程同步生成新摘要落位时，版本号先 +1（0 → 1）；</li>
+  <li>主线程随即用这份摘要完成内存换血时，版本号再 +1（1 → 2）。</li>
+</ul>
+
+<figure>
+  <img src="./images/figure-13.jpg" alt="Figure 13" loading="lazy">
+  <figcaption>图 13. 撞线无摘要兜底机制</figcaption>
+</figure>
+
+<p>通过这两次推进，主线程人为把当前版本与旧任务 A 出发时的版本差拉开到了 <strong>Δ = 2</strong>。等卡死的旧任务 A 事后苏醒、试图加锁写回时，锁内一校验发现落后至少两个版本，直接将整份过期结果丢弃，一字节也不允许污染当前状态。</p>
+
+<p><strong>后台任务算完回来时，主对话期间已经换过血了，结果该留还是该扔？</strong></p>
+
+<p>理解了上面的版本号差 Δ，我们就能把后台任务返回写回时的全部可能情况，严密地收拢成一套<strong>三分支状态机</strong>。</p>
+
+<p>每次后台任务带着新摘要回来，先加锁计算 Δ = 当前版本号 − 出发版本号，根据不同的结果分别处理：</p>
+
+<figure>
+  <img src="./images/figure-14.jpg" alt="Figure 14" loading="lazy">
+  <figcaption>图 14. 并发写回错位与代际变基（Rebase）</figcaption>
+</figure>
+
+<ul>
+  <li><strong>分支 1：Δ = 0（飞行期间主对话没有换血）</strong>最干净的情况。消息列表的头部结构完全没动，直接覆盖摘要文本，将“已总结位置”推进到本次快照末尾，并同步刷新当前 Token 基准。</li>
+  <li><strong>分支 2：Δ = 1（飞行期间主对话正好换血了 1 次）</strong>这是最容易写错、也最精妙的一种并发竞态。假设出发前手里已有旧摘要 S1（覆盖到位置 4），当前列表是 [M1, M2, M3, M4, M5, M6]。新增的 M5、M6 触发后台任务 B 出发（拍快照覆盖到位置 6，记下 gen = 0）。 就在任务 B 飞行期间，主窗口撞线触发换血：主线程用旧摘要 S1 切掉了 M1..M4，列表瞬间缩短成 [S1, M5, M6]（长度变为 3），版本号推进为 1，同时把 Token 基准重置为换血后的低水位。 片刻后，任务 B 带着<strong>已经把 M5、M6 合并进去的新摘要 S2</strong> 回来了。此时 Δ = 1，这份结果不仅没有废，而且比刚换上去的 S1 更新——直接丢弃太可惜，但直接把旧快照位置 6 写回长度只有 3 的新列表又会越界，更不能把“上次更新时的 Token 基准”覆写成压缩前的高水位（否则后续窗口再也达不到触发增量的差值，后台更新会彻底停摆）。 因此，正确的动作是<strong>并发变基（Rebase）</strong>：采纳更新的摘要 S2，将已总结位置平移为 1 + 本次新覆盖的条数（即 1 + (6 − 4) = 3，严丝合缝对准新列表末尾），同时<strong>保留</strong>主线程换血后刚刚重置的低 Token 基准。</li>
+  <li><strong>分支 3：Δ ≥ 2（期间连续换血两次，或经历过同步降级双 +1）</strong>快照所依赖的历史坐标已经跨代彻底失效，整份丢弃、绝不写回。</li>
+</ul>
+
+<p>到这里，回过头再看问题二为什么要“双次 +1”，逻辑就完全闭环了：正是因为 Δ = 1 要留给“正常增量并发变基”，同步降级才必须多推一步凑出 Δ ≥ 2，把卡死的旧任务精准送进分支 3 彻底作废。</p>
+
+<p><strong>后台反复刷新摘要，怎么“蹭”主对话的 Prompt Cache、以及两种增量更新怎么切？</strong></p>
+
+<p>并发正确性稳住之后，上线前立刻会撞上一道账本难题：如果主对话每涨 2K 就在后台重跑一次全量摘要，省下了卡顿时间，却把 Token 账单烧穿了，这套方案依然没法进生产。</p>
+
+<p>真正的省钱诀窍分两层：<strong>先靠字节级前缀对齐“蹭”主对话刚写热的 Prompt Cache（以 1 折读取），再按窗口长度在两种滚动更新写法之间自动切换。</strong></p>
+
+<p><strong>1. 后台怎么以 1 折“蹭”到主对话的热缓存？</strong></p>
+
+<p>主对话每跑完一轮推理，服务端就已经把 [System Prompt + 历史对话消息] 写进了 KV Cache。后台摘要请求要想直接命中这份现成缓存，必须同时满足3个<strong>一致条件</strong>：</p>
+
+<ul>
+  <li><strong>System Prompt保持不变</strong> ：绝不能为了做摘要，在后台请求里把 System 换成“你是一个专业摘要助手”。哪怕开头改了一个字，前缀缓存直接清零；</li>
+  <li><strong>消息序列化结构完全一致</strong>：主对话和后台请求必须经过同一套归一化逻辑，把每条消息统一转换成相同的块列表格式，防止一侧发纯文本、一侧发结构块导致前缀失效；</li>
+  <li><strong>缓存断点贴在原对话最后一条 user 消息，摘要指令只能在末尾新追加</strong>：不改写任何历史条目，而是复用原对话末尾的缓存断点，把摘要指令作为一条全新的尾部 user 消息附在最后。断点左侧 100% 字节级重合，直接按 <strong>0.1×</strong> 缓存价读取，只有末尾几百 Token 的指令按原价计费。</li>
+</ul>
+
+<p><strong>2. 完整 Compact vs 两种具体滚动更新写法</strong></p>
+
+<p>围绕这条前缀对齐规则，系统在不同阶段一共会发出 <strong>3 种不同拼装结构的 Compact 请求</strong>：</p>
+
+<figure>
+  <img src="./images/figure-15.jpg" alt="Figure 15" loading="lazy">
+  <figcaption>图 15. 后台蹭主缓存机制与三种压缩更新形态对比</figcaption>
+</figure>
+
+<ul>
+  <li><strong>完整 Compact（首次建摘要 / 撞线同步兜底）</strong>手里还没有任何旧摘要时触发（首次越过 7.5K 预热线，或撞破 12K 被迫同步降级）。请求包拼装为 [原 System] + [全部历史 M1..Mk（贴断点）] + [首次建摘要指令]，借 1 折热缓存全盘通读一次，从 0 到 1 产出结构化的首版 6 栏基线摘要 S1（涵盖用户意图、已完成工作、报错与纠偏、当前进展、待办清单、关键精确锚点；生成前先在思考块里逐项盘点，落盘前将思考草稿剥离）。</li>
+  <li><strong>滚动更新 A：全前缀蹭缓存更新（适用区间：总前缀 &lt; 10 × 增量步长）</strong>手里已有旧摘要 S1，对话又新增了 Mk+1..Mn。此时依然发送 [原 System] + [完整历史快照 M1..Mn（贴断点）] + [旧摘要 S1 + 融合更新指令]。 它看起来发了全量历史，实则<strong>又省又准</strong>：前面的 M1..Mn 全部按 <strong>0.1× 缓存价</strong>读取；例如总窗口 12K、新增步长 2K 时，前缀折算仅 12K × 0.1 = 1,200 等效 Token，比按原价只读 2K 新增消息还省 <strong>40%</strong>；同时模型能回头核对全量原文，避免“摘要套摘要”导致信息逐代衰减。</li>
+  <li><strong>滚动更新 B：纯增量更新（适用区间：总前缀 ≥ 10 × 增量步长）</strong>一旦会话拉长、总前缀跨过 <strong>10 × 增量步长</strong> 这道数学拐点（以步长 2K 为例，拐点恰好在 20K），继续带全前缀哪怕打 1 折（例如 40K × 0.1 = 4,000）也已经贵过原价直读新增消息（2,000）。 此时 auto_10x 路由自动切入纯增量模式：彻底丢掉老历史 M1..Mk，只发送 [原 System] + [仅未总结的新增消息 Mk+1..Mn] + [旧摘要 S1 + 融合更新指令]，将单次后台更新的输入成本与会话总长度彻底解耦，稳稳封顶在常数级别。</li>
+</ul>
+
+<p>需要注意一个常见误解：<strong>无论是全前缀更新还是纯增量更新，模型输出的都不是碎片补丁，而是融合旧摘要与新消息后重新整理好的完整 6 栏摘要 S2</strong>，再整体覆写热备并原子替换磁盘。如果只是往旧摘要末尾机械追加文本，已经完成的旧待办和被用户推翻的旧方案会互相打架，摘要自身也会无限膨胀。</p>
+
+<p><strong>3. 精准窗口记账与 3 道协议地基</strong></p>
+
+<p>最后还要守住两处容易在上线后的细节：</p>
+
+<ul>
+  <li><strong>窗口水位记账不能算歪</strong>：缓存读虽然打 1 折，但它同样占满上下文窗口，因此统计水位必须把<strong>缓存读 + 缓存写 + 未命中输入</strong>三项全部加总；同时必须扣掉推理模型产生、却不会写进对话历史的<strong>思考 Token</strong>（漏算前者会晚压爆窗，多算后者会频繁误触发）。</li>
+  <li><strong>换血与落盘补齐 3 道协议地基</strong>：切片时绝不劈开成对的“工具调用与工具结果”；换血后若摘要消息与紧随其后的未总结用户消息连续出现，必须合并为单条用户消息以兼容严格交替的对话协议；摘要写盘采用“先写临时文件、刷盘落稳后再原子替换”，防止进程异常退出写坏半截文件。</li>
+</ul>
+
+<p><strong>把四个问题拼回同一条完整单轮闭环</strong></p>
+
+<p>把上面四个问题的解法全部装进同一台状态机后，每一轮对话都在按<strong>顺时针双轨闭环</strong>运转——上轨 ① → ⑤ 由主对话同步执行（始终毫秒级推进），下轨 ⑥ → ⑧ 由后台线程单飞异步完成：</p>
+
+<figure>
+  <img src="./images/figure-16.jpg" alt="Figure 16" loading="lazy">
+  <figcaption>图 16. 异步无感压缩完整单轮闭环状态机</figcaption>
+</figure>
+
+<p><strong>① 入口门禁</strong>：新消息到达，估算“当前水位 + 新消息”是否撞破 12K 硬上限；未撞线直接跳过换血。</p>
+
+<p><strong>② 瞬时换血（仅撞线触发）</strong>：热备就绪则 <strong>～0 ms</strong> 直接切换为 [摘要 + 未总结尾部]（护工具对、并相邻 user、版本 +1）；若无摘要则先限时等待，超时立刻同步降级并双 +1 隔离旧任务。</p>
+
+<p><strong>③ 主模型推理</strong>：主线程贴上缓存断点发出请求，拿到本轮回复并顺带写热 Prompt Cache。</p>
+
+<p><strong>④ 精准窗口记账</strong>：计入缓存读/写与未命中输入，扣减不入历史的思考 Token，刷新真实水位。</p>
+
+<p><strong>⑤ 异步触发判断</strong>：水位达标（首次 ≥ 7.5K 或增量 ≥ 2K）且单飞槽位空闲时，加锁拍下消息快照、记下位置与版本号 gen，拉起后台线程；否则直接跳过。</p>
+
+<p><strong>⑥ 后台生成 / 滚动更新摘要</strong>：后台按 6 栏模板生成摘要并剥离思考草稿；auto_10x 自动在“1 折蹭全前缀缓存”与“跨 10× 拐点切纯增量”之间择优路由。</p>
+
+<p><strong>⑦ 锁内代际校验</strong>：后台回来加锁计算 Δ = 当前版本 − gen，精准执行 Δ = 0 直接覆写、Δ = 1 并发变基平移坐标且保低基准、Δ ≥ 2 过期丢弃。</p>
+
+<p><strong>⑧ 热备更新 + 原子落盘</strong>：刷新内存热备并将摘要原子写盘，释放单飞槽位，静待未来撞线时为 <strong>② 瞬时换血</strong> 供货。</p>
+
+<p><strong>实验验证：60K 真机延迟、KV 缓存路由与真实权衡</strong></p>
+
+<p>为了在真实长窗口下验证这套异步状态机的延迟、服务端缓存命中、成本拐点与信息保真度，我们在 deepseek-chat（128K 窗口、temperature = 0.0）上跑了一套 <strong>16 轮生产级同负载对照实测</strong>：设定预热阈值 20K、更新步长 +4K（auto_10x 理论拐点 40K）、硬上限 60K，并用等长独立会话标记彻底隔离两组的服务端 KV Cache；前 15 轮持续灌入长篇架构评审语料，中途埋入 <strong>12 项精确锚点</strong>（包含 2 次用户中途纠偏覆盖旧草案），第 16 轮统一考核压后召回；同时配套运行 13 项覆盖并发竞态与故障注入的自动化单元测试。</p>
+
+<figure>
+  <img src="./images/figure-17.jpg" alt="Figure 17" loading="lazy">
+  <figcaption>图 17. DeepSeek 60K 真机实测</figcaption>
+</figure>
+
+<ul>
+  <li><strong>主链路换血卡顿下降 5 个数量级（14.00 s → 0.05 ms）</strong>： 两组均在第 14 轮撞上 60K 上限。传统同步压缩把前台主链路冻住 <strong>14.00 s</strong>（对应 Anthropic 公开基准 26.55 s）；异步预热直接切入内存热备，换血仅耗时 <strong>0.05 ms</strong>（提速 260,710×，第 14 轮前台总耗时 4.52 s vs 同步 17.84 s），窗口从 60.2K 压至 6.5K（-89.2%），并完成摘要原子落盘。</li>
+  <li><strong>服务端 KV 缓存实测命中 99.2%，auto_10x 反事实探针 5/5 命中最优</strong>： 后台首次预热（23.3K）实测前缀缓存命中率高达 <strong>99.2%</strong>，输入成本直降 <strong>89.3%</strong>；随后连续滚动更新按 40K 理论拐点自动从全前缀切入纯增量。我们在 28.3K 到 60.2K 之间打了 5 组同轮次 A/B 成本探针，<strong>5 / 5 全部命中更省路线</strong>：28.3K 处全前缀蹭缓存比纯增量省 <strong>27.4%</strong>，47.0K 附近完成实测交叉，到 60.2K 时纯增量反超省 <strong>12.6%</strong>。</li>
+  <li><strong>压后召回与两笔真实代价</strong>： 压后考核中，传统同步召回 <strong>12/12</strong>，异步方案召回 <strong>11/12（91.7%）</strong>（2 次中途纠偏全部保住，仅 1 个细节在十轮滚动改写后出现轻微漂移）。实测也摊开了异步方案的两项真实代价：一是<strong>拿约 1.97× 的累计后台输入算力，换取前台 14.00 s 阻塞归零</strong>；二是<strong>连续滚动重写难免产生微弱字面漂移</strong>，精确路径与关键参数依然需要第六节的 /memories 外存磁盘层兜底。</li>
+</ul>
+
+<h2 id="空间维度隔离-sub-agent-system">空间维度隔离【Sub-Agent System】</h2>
+
+<blockquote>
+  <p><em><strong>注: 在这里，我不会特别细致的解释sub-agent部分，在写完memory之后会写一个完整的Article讨论关于这个part的内容。</strong></em></p>
+</blockquote>
+
+<p>前面三章我们做的所有事情【<strong>Tool Clearing</strong>、<strong>Anchor Compaction + External Memory</strong>、<strong>Async Instant Swap】</strong>本质上都在同一条主线上做文章：沿着<strong>时间轴</strong>，治理<strong>单个上下文窗口</strong>里不断堆积的历史。脏数据先流进主窗口，我们再想办法清、压、外置、异步换血。</p>
+
+<p>这套时间维度治理在连续多轮任务里已经足够稳健，但它会撞上一道单窗口的天然天花板：<strong>高噪音的广度探索</strong>。</p>
+
+<p>比如你在一次真实排障里让 Agent 去干一件很常见的事：“把整个仓库里涉及支付重试的地方都搜一遍，顺着调用链排查十几个文件、跑几轮单测，告诉我根因和改动方案。” 如果主 Agent 亲自在自己的主窗口里干这件事，它一轮 grep 扫出几百行路径、连读十几份源码、踩进三四条死胡同、跑出几屏报错堆栈——短短几步之内，四五万 Token 的一次性过程垃圾就会瞬间灌满主窗口。即便后面靠 Tool Clearing 清掉、靠 Compaction 折叠，主 Agent 的注意力也已经被彻底搅浑，缓存前缀也被迫提前承压。可实际上，主线任务真正用得上的，只有最后那一份 <strong>1–2K 的排查结论</strong>，前面那 40K 试错过程毫无保留价值。</p>
+
+<p>既然单窗口沿着时间轴“先弄脏、再打扫”代价太高，破局的思路就必须切到<strong>空间维度</strong>：<strong>别让脏探索进主窗口，直接给它开一块独立沙箱——Sub-Agent。</strong></p>
+
+<p><strong>Core-Agent</strong> 只作为调度者<strong>(Orchestrator)</strong>，把“全域代码检索”“多份日志归因”“长文档交叉核对”这类高噪、自包含的广度任务派发给独立的 <strong>Sub-Agent</strong>。<strong>Sub-Agent</strong>在自己全新的独立窗口里去读 20 份源码、反复 grep、走弯路、烧掉 40K+ Token——<strong>这一切都发生在主窗口之外，对主 Agent 的上下文和前缀缓存零污染</strong>。等探索结束，<strong>Sub-Agent</strong>把那 40K 过程垃圾就地留在自己的窗口里直接进 Trash，只向<strong>Core-Agent</strong> 回传一份结构化的 <strong>1–2K 精炼报告</strong>（关键文件路径、精确行号、验证过的根因与结论）。更进一步，只要几个子探索彼此独立，多个 <strong>Sub-Agent</strong> 还可以同时并行跑，把原本串行的检索耗时直接压成并行模式。</p>
+
+<figure>
+  <img src="./images/figure-18.jpg" alt="Figure 18" loading="lazy">
+  <figcaption>图 18. 空间维度隔离（Sub-Agent）</figcaption>
+</figure>
+
+<p>当然，空间隔离也不是没有代价。工程上必须认清两条边界：</p>
+
+<ol>
+  <li><strong>每次跨 Agent 边界交接，本质上都是一次有损压缩</strong>：子代理没写进报告里的具体细节，主 Agent 无法拿到；</li>
+  <li><strong>启动子代理本身有冷启动成本</strong>：除非子代理复用完全一致的静态基座，否则它需要单独支付前缀计算开销。</li>
+</ol>
+
+<p>因此实践中的划分非常干脆：<strong>广度大、噪音高、边界清晰的只读探索与资料收集</strong>，交给 Sub-Agent 在空间外就地消化，从源头截断 Trash；<strong>前后强耦合、每一步都高度依赖上一步细微状态的连续编辑与决策</strong>，留在主窗口里，交给前文那套 Clearing → Compaction + Disk → Async Swap 的时间轴引擎护航。</p>
+
+<p><strong>把全篇拼成一张完整蓝图</strong></p>
+
+<p>走到这里，回头把第一部分到第八部分连起来看，你会发现上下文工程从来不是一堆零散的 Prompt 技巧，而是一套严丝合缝的<strong>三维系统架构</strong>：</p>
+
+<figure>
+  <img src="./images/figure-19.jpg" alt="Figure 19" loading="lazy">
+  <figcaption>图 19. 上下文工程完整三维架构（RAM × Disk × Space）</figcaption>
+</figure>
+
+<ul>
+  <li><strong>时间维度（主窗口 · RAM）</strong>：左半段靠 <strong>Prompt Caching</strong> 死守不可变静态基座，把重复输入压到 0.1× 成本；右半段按顺序串联 <strong>Tool Clearing</strong>（低频大清 Trash、粘性投影保缓存）→ <strong>Anchor Compaction</strong>（锚点折叠任务主线）→ <strong>Async Instant Swap</strong>（后台单飞预热、auto_10x 成本路由、Δ 代际变基）。</li>
+  <li><strong>存储维度（外部记忆 · Disk）</strong>：/memories 沙箱目录承担无损真值层，把精确路径、报错行号、关键参数与跨会话决策安全落盘，让主窗口敢大胆做减法而不陷入失忆死循环。</li>
+  <li><strong>空间维度（子Agent · Space）</strong>：用独立窗口隔离高噪音探索，把 40K+ 过程垃圾就地消化，只允许 1–2K 高信噪比结论回流主窗口。</li>
+</ul>
+
+<p><strong>写在最后</strong></p>
+
+<p>写到这里，这几天系统学习的上下文工程内容就全部讲完了。</p>
+
+<p>整篇文章基本覆盖了工程落地里需要掌握的大部分上下文治理方法：既完整梳理了文末参考资料中 Anthropic 几篇核心技术报告与 Cookbook 的主线思路，也把原型之外真正需要补齐的工程化细节——以及我自己动手做的几组真机实测整理了出来。</p>
+
+<p>完整读完这些资料、再亲手从零实现一遍，我最大的感受是：<strong>上下文工程本身并没有什么高深玄奥的理论，拆到底层来看其实都非常直观。</strong> 其中最让我觉得有意思的一个设计，就是做异步 Compact 时，摘要指令并不是通过改写 System Prompt 或另起一个独立摘要 Sub-Agent 来发，而是直接作为一条新消息追加在原对话的 user message 末尾——只为了保住前缀字节级一致，把主对话刚写热的 Prompt Caching 顺手“蹭”下来。整套体系里，真正精彩的大多正是这类贴着底层机制生长出来的工程巧思。</p>
+
+<p>接下来的下一篇文章，我会继续把 <strong>Memory（长期记忆系统）</strong> 的部分完整讲清楚。虽然 Anthropic 的公开文档并没有把记忆系统的全貌和盘托出，但顺着本文这几层上下文治理、外置文件工具与会话记忆的演进脉络往下看，其实已经能很清晰地看到 Claude Code 记忆系统的雏形长什么样子了。</p>
+
+<p>既然你已经看到了这里，相信你对上下文工程已经有了很扎实的把握。希望你喜欢这篇文章，也希望它带给你的是一套能串起来的真东西，而不只是泛泛而谈——我最讨厌零碎的知识点，那种碎片看再多也学不到什么，只会让脑袋越来越乱，这也是我写这样一篇文章的初衷。</p>
+
+<p>参考资料（References） [1] Anthropic. Effective Context Engineering for AI Agents. 核心观点：上下文工程定义、窗口注意力预算、Compaction 与 Sub-Agent 空间隔离。 <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents</a> [2] Anthropic Claude Cookbook. Session Memory Compaction. 核心参考：后台异步预热压缩、传统同步压缩 26.55 秒延迟基准、单飞守卫与并发变基机制。 <a href="https://platform.claude.com/cookbook/misc-session-memory-compaction" target="_blank" rel="noopener noreferrer">https://platform.claude.com/cookbook/misc-session-memory-compaction</a> [3] Anthropic. Managing Context on the Claude Developer Platform &amp; Context Editing Docs. 核心参考：Tool Result Clearing 原位占位清理策略与外部文件记忆（Memory Tool）联动。 <a href="https://www.anthropic.com/news/managing-context-on-the-claude-developer-platform" target="_blank" rel="noopener noreferrer">https://www.anthropic.com/news/managing-context-on-the-claude-developer-platform</a> <a href="https://platform.claude.com/docs/en/build-with-claude/context-editing" target="_blank" rel="noopener noreferrer">https://platform.claude.com/docs/en/build-with-claude/context-editing</a> [4] Anthropic Docs. Prompt Caching. 核心参考：前缀匹配规则、缓存断点机制及 0.1× 缓存读 / 1.25× 缓存写成本模型。 <a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching" target="_blank" rel="noopener noreferrer">https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching</a> [5] Manus. Context Engineering for AI Agents: Lessons from Building Manus. 核心参考：KV-Cache 命中率优先原则与 Append-Only 稳定前缀实践。 <a href="https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus" target="_blank" rel="noopener noreferrer">https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus</a> [6] Chroma Research. Context Rot: How Increasing Input Tokens Impacts LLM Performance. 核心参考：Context Rot（上下文腐烂）实证测评与长窗口性能退化曲线。 <a href="https://research.trychroma.com/context-rot" target="_blank" rel="noopener noreferrer">https://research.trychroma.com/context-rot</a> [7] Nelson F. Liu et al. Lost in the Middle: How Language Models Use Long Contexts (TACL / arXiv:2307.03172). 核心参考：大语言模型在长上下文中段出现的注意力衰退现象。 <a href="https://arxiv.org/abs/2307.03172" target="_blank" rel="noopener noreferrer">https://arxiv.org/abs/2307.03172</a> [8] DeepSeek API Documentation. Context Caching on Disk. 核心参考：本文真机在线消融实验（deepseek-chat）所依据的磁盘前缀缓存与命中计费机制。 <a href="https://api-docs.deepseek.com/" target="_blank" rel="noopener noreferrer">https://api-docs.deepseek.com</a></p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="元信息与采样说明">元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/xiangnong111/status/2131323608366764503</li>
+  <li><strong>原作者</strong>：ssldy (<code>@xiangnong111</code>)</li>
+  <li><strong>采样来源</strong>：Relevance（相关视图 48 条）+ Recency（最近视图 51 条）双视图合并去重</li>
+  <li><strong>样本规模</strong>：共 <strong>52 条</strong>唯一公开评论（未触达 100 条窗口上限，已完整覆盖当前评论区）</li>
+  <li><strong>采样时间跨度（UTC）</strong>：<code>2026-12-11T09:43:59Z</code> 至 <code>2026-12-12T22:53:10Z</code></li>
+</ul>
+
+<hr>
+
+<h3 id="总体概览与情绪分布">总体概览与情绪分布</h3>
+
+<p><strong>一句话核心结论</strong>：评论区整体高度认可本文「读完 Anthropic 原报告并亲手补齐工程细节与真机消融实验」的扎实方法，讨论聚焦于<strong>压缩触发阈值怎么定、静态前缀与工具 Schema 缓存优化、外部记忆与 Handover 开新会话的路线分歧</strong>，同时也出现了关于「AI 转写文风较重」与「单篇过长适合拆系列」的诚恳批评与作者坦诚回应。</p>
+
+<h4>精确分类统计（共 52 条）</h4>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>分类</th><th>条数</th><th>占比</th><th>说明</th></tr></thead>
+<tbody>
+  <tr><td>实质人类讨论</td><td>23</td><td>44.2%</td><td>含工程实测经验、阈值追问、架构分歧、文风/篇幅反馈</td></tr>
+  <tr><td>原作者回复</td><td>19</td><td>36.5%</td><td>作者积极互动答疑，披露压缩阈值经验与写作方式</td></tr>
+  <tr><td>简短互动 / 收藏赞叹</td><td>9</td><td>17.3%</td><td>如「学到很多」「先码住」「期待下一篇」</td></tr>
+  <tr><td>AI Bot 召唤指令</td><td>0</td><td>0.0%</td><td>本帖未出现 @grok 等机器人召唤</td></tr>
+  <tr><td>已剔除引流广告</td><td>1</td><td>1.9%</td><td>人工复核剔除 1 条伪装在讨论区的代理线路推广（<code>@Wilsonj0u</code> 推销 ClaudeYes），未计入技术讨论</td></tr>
+</tbody>
+</table>
+</div>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    Total[&quot;去重评论总计 52 条&quot;] --&gt; Human[&quot;实质人类讨论 23 条 (44.2%)&quot;]
+    Total --&gt; Author[&quot;原作者回复 19 条 (36.5%)&quot;]
+    Total --&gt; Short[&quot;简短赞叹/收藏 9 条 (17.3%)&quot;]
+    Total --&gt; Spam[&quot;已剔除引流广告 1 条 (1.9%)&quot;]
+    Human --&gt; Pos[&quot;工程共鸣与实操补充&quot;]
+    Human --&gt; Debate[&quot;架构路线分歧 (Memory vs Handover)&quot;]
+    Human --&gt; Critique[&quot;文风与长文篇幅批评&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<hr>
+
+<h3 id="原作者官方补充">原作者官方补充</h3>
+
+<p>作者 <code>ssldy</code>（<code>@xiangnong111</code>）在评论区非常活跃（共 19 条回复），给出了多条正文之外的关键实操与创作背景信息：</p>
+
+<ol>
+  <li><strong>Coding 场景的压缩阈值经验</strong>：在回答 <code>@PlayAIwithRon</code> 关于「窗口占比多少触发压缩」的提问时，作者明确给出个人实战参数——<strong>Coding 场景通常在上下文窗口达到 40% 左右就主动触发压缩</strong>，其他业务场景则需根据单轮工作集特征具体调优（<a href="https://x.com/xiangnong111/status/2131590595131170874" target="_blank" rel="noopener noreferrer">原评链接</a>）。</li>
+  <li><strong>坦诚回应「AI 味」争议</strong>：面对读者吐槽文章存在较多「不是……而是……」句式，作者直言本文是在 Anthropic 上下文工程系列专题基础上做的整合与工程化增强，<strong>部分段落是自己语音口述与 AI 对话转写而成</strong>，因此文风上确实可能存在问题并致歉（<a href="https://x.com/xiangnong111/status/2131341412121952584" target="_blank" rel="noopener noreferrer">原评链接</a>）。</li>
+  <li><strong>长文篇幅的取舍说明</strong>：回复 <code>@ob2fire</code> 建议拆成多篇时，作者承认确实偏长，但初衷是希望一次性体系化讲完整个系统架构，避免碎片化（<a href="https://x.com/xiangnong111/status/2131372023960195288" target="_blank" rel="noopener noreferrer">原评链接</a>）。</li>
+  <li><strong>肯定一线团队与同行的工程经验</strong>：认同「工程细节是真正的精华」（<a href="https://x.com/xiangnong111/status/2131337184548618745" target="_blank" rel="noopener noreferrer">原评链接</a>），并特别点赞了 <code>@VIFE_AI</code> 关于中间产物落盘的解读（<a href="https://x.com/xiangnong111/status/2131616873607315474" target="_blank" rel="noopener noreferrer">原评链接</a>）以及 <code>@zack6116</code> 的工具拆分实践（<a href="https://x.com/xiangnong111/status/2131495597215715794" target="_blank" rel="noopener noreferrer">原评链接</a>）。</li>
+</ol>
+
+<hr>
+
+<h3 id="核心讨论主题归类">核心讨论主题归类</h3>
+
+<h4>1. 静态前缀、工具 Schema 瘦身与 Prompt Cache 踩坑共鸣</h4>
+
+<p>多位正在落地 Agent 的开发者对文章中「严格前缀匹配」与「工具清理」产生强烈共鸣，并补充了一线生产踩坑：</p>
+
+<ul>
+  <li><strong>低频工具挪到 Sub-Agent 砍半 Token</strong>：独立开发者 <code>@zack6116</code> 分享亲身踩坑——主 Agent 塞入过多工具 Schema，一旦前缀微变就全量重算导致成本翻倍；后来<strong>将低频工具下沉到 Sub-Agent 按需挂载、主循环仅保留高频核心工具，Token 消耗直接砍掉一半以上</strong>（<a href="https://x.com/zack6116/status/2131471795362656653" target="_blank" rel="noopener noreferrer">原评链接</a>）。</li>
+  <li><strong>静态前缀不可随意改动</strong>：<code>@ai_earlybird</code> 强调「静态前缀这点太重要，改一行可能整段缓存就白攒了」（<a href="https://x.com/ai_earlybird/status/2131536748262092819" target="_blank" rel="noopener noreferrer">原评链接</a>）。</li>
+  <li><strong>脏历史拖垮推理质量</strong>：<code>@clark_kent44676</code> 指出「工具输出裁剪和上下文压缩确实最吃细节，很多 Agent 跑几轮变傻全是脏历史拖的」（<a href="https://x.com/clark_kent44676/status/2131353917384753210" target="_blank" rel="noopener noreferrer">原评链接</a>）。</li>
+</ul>
+
+<h4>2. 压缩阈值如何设定：工作集大小与会话轮数边界</h4>
+
+<p>如何避免「压太早丢细节 / 压太晚贵且慢 / 卡死重读死循环」是评论区最集中的技术探讨：</p>
+
+<ul>
+  <li><strong>单轮工作集决定下限</strong>：<code>@Libra826TH</code> 复盘文中「9K 触发线读 3 个文件占 15.8K 导致原地重读 12 轮」的案例，总结出阈值设置必须先测算<strong>单轮工具调用最大吐出量</strong>（<a href="https://x.com/Libra826TH/status/2131521875968983123" target="_blank" rel="noopener noreferrer">原评链接</a>）。</li>
+  <li><strong>短会话反收益边界</strong>：<code>@LewisLLL1</code> 补充了一个关键生产边界——工具清理和上下文压缩的收益通常在<strong>会话超过 20 轮后</strong>才显现；短会话里压缩开销反而会拖慢首 Token 延迟（TTFT），建议<strong>按会话长度阈值动态触发</strong>，不要每轮盲跑（<a href="https://x.com/LewisLLL1/status/2131341068142891355" target="_blank" rel="noopener noreferrer">原评链接</a>）。</li>
+  <li><strong>比例阈值实操提问</strong>：<code>@PlayAIwithRon</code> 追问窗口占比多少触发最合适（<a href="https://x.com/PlayAIwithRon/status/2131578595223195805" target="_blank" rel="noopener noreferrer">原评链接</a>），引出作者「Coding 场景约 40% 主动压缩」的经验值。</li>
+</ul>
+
+<h4>3. 架构路线分歧：外部记忆系统 vs 层级摘要 vs 直接 Handover 开新会话</h4>
+
+<p>围绕长程任务如何续命，评论区呈现出清晰的工程流派碰撞：</p>
+
+<ul>
+  <li><strong>支持中间产物落盘 + 外部笔记</strong>：<code>@VIFE_AI</code> 团队认为「上下文窗口这条线往往比模型本身更决定 Agent 能不能跑完」，主张将长文档、网页正文等中间产物落盘为文件，仅把摘要带回主上下文（<a href="https://x.com/VIFE_AI/status/2131572141904859284" target="_blank" rel="noopener noreferrer">原评链接</a>）；<code>@lyt7360</code> 也表示平时靠「外部笔记 + 交接条」给长任务续命（<a href="https://x.com/lyt7360/status/2131729572563693867" target="_blank" rel="noopener noreferrer">原评链接</a>）。</li>
+  <li><strong>强调可回读层级压缩与带时间戳决定清单</strong>：<code>@chunghochai</code> 提出更细粒度的防丢策略——压缩做成可回读层级比一次性摘要稳，尤其要<strong>留一份带时间戳的决定清单</strong>，因为摘要最容易丢掉「只被引用过一次的关键约束」；停用工具也应先记录停用清单再考虑移除（<a href="https://x.com/chunghochai/status/2131724179317653557" target="_blank" rel="noopener noreferrer">原评链接</a>）。</li>
+  <li><strong>质疑复杂记忆系统 / 偏爱 Handover 开新会话</strong>：<code>@su_shengka46416</code> 给出尖锐反方观点，认为「记忆系统绝大多数时候都是弊大于利」，自己写的上下文扩展完全不用记忆系统（<a href="https://x.com/su_shengka46416/status/2131553101236830414" target="_blank" rel="noopener noreferrer">原评链接</a>）；<code>@junthekey</code> 则表示尽管文中有不少工程黑魔法，实战中仍更偏爱直接 <strong>Handover 开 New Session</strong>（<a href="https://x.com/junthekey/status/2131667258803880036" target="_blank" rel="noopener noreferrer">原评链接</a>）。</li>
+</ul>
+
+<h4>4. 对「读报告 + 补实验」治学方式的高度肯定</h4>
+
+<p>大量技术读者特别赞赏作者没有停留在翻译或搬运 Anthropic 博文，而是自己搭建脚手架补齐并发、缓存与消融实验：</p>
+
+<ul>
+  <li><code>@feijiu613</code>：「光读报告不够，自己跑一遍实验才算真啃下来了」（<a href="https://x.com/feijiu613/status/2131324105651900637" target="_blank" rel="noopener noreferrer">原评链接</a>）。</li>
+  <li><code>@zack6116</code>：「你那套读完报告补实验的姿势才是真吃透」（<a href="https://x.com/zack6116/status/2131603264634487161" target="_blank" rel="noopener noreferrer">原评链接</a>）。</li>
+  <li><code>@mingyueyekong</code> 与 <code>@velpoow</code> 均称赞「补齐工程细节这步真扎实、有分量」（<a href="https://x.com/mingyueyekong/status/2131336055815332288" target="_blank" rel="noopener noreferrer">原评1</a> / <a href="https://x.com/velpoow/status/2131368519145304349" target="_blank" rel="noopener noreferrer">原评2</a>）。</li>
+  <li><code>@5tdgha</code> 表示被激发了动手意愿，也准备补做实验验证细节（<a href="https://x.com/5tdgha/status/2131330450845212828" target="_blank" rel="noopener noreferrer">原评链接</a>）。</li>
+</ul>
+
+<h4>5. 内容呈现批评：AI 转写文风与单篇篇幅过长</h4>
+
+<ul>
+  <li><strong>文风吐槽与声援</strong>：<code>@1gedahetao</code> 尖锐批评文章「一股 AI 味，各种不是……而是……」，影响阅读意愿（<a href="https://x.com/1gedahetao/status/2131339928240001275" target="_blank" rel="noopener noreferrer">原评链接</a>）；随后 <code>@QuantumTransf</code> 出面安慰作者不要太往心里去，认为整体质量已经非常出色（<a href="https://x.com/QuantumTransf/status/2131419146336530834" target="_blank" rel="noopener noreferrer">原评链接</a>）。</li>
+  <li><strong>篇幅拆分建议</strong>：<code>@ob2fire</code> 连续两条建议把万字内容拆分成系列文章连载，单篇太长容易让人读不下去（<a href="https://x.com/ob2fire/status/2131371318927143337" target="_blank" rel="noopener noreferrer">原评1</a> / <a href="https://x.com/ob2fire/status/2131372571606368707" target="_blank" rel="noopener noreferrer">原评2</a>）。</li>
+</ul>
+
+<hr>
+
+<h3 id="实操建议与共识提炼">实操建议与共识提炼</h3>
+
+<p>结合正文实测数据与评论区一线开发者的补充经验，落地 Agent 上下文工程可直接遵循以下 5 条共识：</p>
+
+<ol>
+  <li><strong>工具清单先瘦身，再谈清理</strong>：主 Agent 循环仅保留高频核心工具，低频重型工具下沉至 Sub-Agent 按需挂载，既减少静态前缀体积，又避免工具 Schema 变动打碎 Prompt Cache。</li>
+  <li><strong>按「工作集 + 轮数」双维度定压缩阈值</strong>：触发水位必须显著高于单轮并行工具调用的最大吐出量（防重读死循环）；短会话（如 &lt; 20 轮）尽量不启动重型压缩以保护首字延迟；Coding 类长任务可参考作者经验在窗口约 <strong>40%</strong> 处主动压缩。</li>
+  <li><strong>单次关键约束务必显式锚定</strong>：纯自然语言摘要最容易丢失「只出现过一次的硬约束」与精确数字，落地时应配合外部文件落盘、带时间戳的决定清单（Decision Log）或结构化 6 栏模板。</li>
+  <li><strong>轻重场景分治：不必对所有任务强上复杂 Memory</strong>：简单阶段性任务完全可以采用「外部笔记 + Handover 开新会话」的轻量范式；只有跨多阶段、高频精确数值回溯的长程 Agent 才值得引入完整的异步压缩 + <code>/memories</code> 外存架构。</li>
+  <li><strong>长技术干货宜先跑真机账单验证</strong>：涉及 Prompt Cache、清理阈值与压缩策略的调优，不同模型厂商计费模型和 KV Cache 策略差异明显，照搬参数容易适得其反，务必用真实 API 返回的缓存命中指标做小规模 A/B 对照。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: agent-context-engineering-zh.md ｜ ssldy (@xiangnong111)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
