@@ -4,12 +4,13 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（51 篇）
+## 已收录文章（53 篇）
 
-### 2026 年 12 月（27 篇）
+### 2026 年 12 月（28 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-12 | 主动式 Agent 平台：从个人助手迈向由智能体运营的公司 | Ashpreet Bedi（@ashpreetbedi，Agno 创始人） | [打开 HTML](./2026/12/the-proactive-agent-platform/the-proactive-agent-platform-zh.html) |
 | 2026-12-11 | Agent Context Engineering：AI Agent 上下文工程实战全解 | ssldy (@xiangnong111) | [打开 HTML](./2026/12/agent-context-engineering/agent-context-engineering-zh.html) |
 | 2026-12-11 | [译] 现实的 7 个层级：没人曾交给你的人生说明书 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/seven-levels-of-reality-life-manual/seven-levels-of-reality-life-manual-zh.html) |
 | 2026-12-10 | 从零设计一个 Agent Sandbox：沙箱背后的 Linux 底层知识 | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/agent-sandbox-linux/agent-sandbox-linux-zh.html) |
@@ -38,7 +39,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-02 | 倒置招聘：顶级创业公司如何“先找人、再定岗” | Erik Torenberg (@eriktorenberg)（与 Sarah Wang @sarahdingwang 合著） | [打开 HTML](./2026/12/upside-down-hiring/upside-down-hiring-zh.html) |
 | 2026-12-02 | 你的野心才是 Agent 的瓶颈 | Addy Osmani（@addyosmani） | [打开 HTML](./2026/12/your-ambition-is-your-agent-s-bottleneck/your-ambition-is-your-agent-s-bottleneck-zh.html) |
 
-### 2026 年 11 月（14 篇）
+### 2026 年 11 月（15 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
@@ -54,6 +55,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-11-23 | 假设熵增：生活与事业的本质是持续对抗衰退 | JA Westenberg（@jawestenberg） | [打开 HTML](./2026/11/assume-entropy/assume-entropy-zh.html) |
 | 2026-11-22 | 超级智能正在来临 | Alexandr Wang（@alexandr_wang） | [打开 HTML](./2026/11/superintelligence-is-arriving/superintelligence-is-arriving-zh.html) |
 | 2026-11-17 | Claude Code 团队如何思考「验证」 | Addy Osmani (@addyosmani，Claude Code 团队) | [打开 HTML](./2026/11/how-the-claude-code-team-thinks-about-verification/how-the-claude-code-team-thinks-about-verification-zh.html) |
+| 2026-11-16 | 超级智能体的黎明：用 Super Agent 统筹编程智能体来运营技术产品 | Ashpreet Bedi（@ashpreetbedi，Agno 创始人） | [打开 HTML](./2026/11/dawn-of-the-super-agent/dawn-of-the-super-agent-zh.html) |
 | 2026-11-10 | Prompt、Context、Harness、Loop、Graph：一门课讲透完整的 Agent 技术栈 | seeco (@seeconvm) | [打开 HTML](./2026/11/prompt-context-harness-loop-graph-the-full-agent-stack-in-one-course/prompt-context-harness-loop-graph-the-full-agent-stack-in-one-course-zh.html) |
 | 2026-11-03 | 当 AI Agent 替你干活时，如何保持批判性思维 | Addy Osmani（@addyosmani） | [打开 HTML](./2026/11/critical-thinking-when-agents-do-the-work/critical-thinking-when-agents-do-the-work-zh.html) |
 
