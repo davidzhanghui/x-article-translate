@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>主动式 Agent 平台：从个人助手迈向由智能体运营的公司</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-主动式-agent-平台架构与闭环流转" class="lvl-3">1.3 方法论：主动式 Agent 平台架构与闭环流转</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#主动式-agent-平台" class="lvl-2">主动式 Agent 平台</a>
+        <a href="#主动式-agent-平台-2" class="lvl-2">主动式 Agent 平台</a>
+        <a href="#一切始于-goal-目标" class="lvl-2">一切始于 Goal（目标）</a>
+        <a href="#routines-定时例程-与-subscriptions-事件订阅" class="lvl-2">Routines（定时例程）与 Subscriptions（事件订阅）</a>
+        <a href="#findings-洞察发现-与-tasks-任务" class="lvl-2">Findings（洞察发现）与 Tasks（任务）</a>
+        <a href="#super-agent-超级智能体" class="lvl-2">Super Agent（超级智能体）</a>
+        <a href="#用智能体运营一家公司需要什么" class="lvl-2">用智能体运营一家公司需要什么？</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#一-总体概览与情绪分布" class="lvl-3">一、总体概览与情绪分布</a>
+        <a href="#二-原作者官方补充" class="lvl-3">二、原作者官方补充</a>
+        <a href="#三-核心讨论主题归类" class="lvl-3">三、核心讨论主题归类</a>
+        <a href="#四-实操建议与共识提炼" class="lvl-3">四、实操建议与共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">主动式 Agent 平台：从个人助手迈向由智能体运营的公司</h1>
+        <p class="doc-subtitle">这是 Ashpreet Bedi 继《Dawn of the Super Agent》之后交出的完整系统架构蓝图：通过 CompanyOS（目标与任务状态层）+ Super Agent（统筹指挥官）+ Proactivity（周期巡检与事件订阅的主动发现机制） 三大支柱，将 AI 智能体从「服务个人、被动响应」升级为「代表整个公司、主动发现并闭环长尾工作」的组织级平台。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            the-proactive-agent-platform-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-12
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~22 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：The Proactive Agent Platform</p>
+    <p><strong>作者</strong>：Ashpreet Bedi（<code>@ashpreetbedi</code>，Agno 创始人）</p>
+    <p><strong>发布时间</strong>：2026-12-12T17:05:22Z</p>
+    <p><strong>原文链接</strong>：https://x.com/ashpreetbedi/status/2131797572226351178</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./the-proactive-agent-platform.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.png" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>这是 Ashpreet Bedi 继《Dawn of the Super Agent》之后交出的完整系统架构蓝图：通过 <strong>CompanyOS（目标与任务状态层）+ Super Agent（统筹指挥官）+ Proactivity（周期巡检与事件订阅的主动发现机制）</strong> 三大支柱，将 AI 智能体从「服务个人、被动响应」升级为「代表整个公司、主动发现并闭环长尾工作」的组织级平台。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>个人 Agent 救不了「公司级长尾工作」</strong>：即便公司里每个人都拥有世界顶级的个人智能体，诸如清理积压 GitHub Issue、发版后同步文档、把 Slack 重复提问沉淀成帮助文档这类「属于公司而非某个人、极其重要却永远排不上今日优先级」的苦差事，依然无人认领。</li>
+  <li><strong>范式核心原语是持续演进的 Goal（目标）</strong>：Goal 不是一次性跑完就结束的循环，而是伴随公司生命周期持续运转的责任领域；它绑定具体的数据源（Sources），在长期运行中持续衍生出成百上千个 Project 与数千个 Task。</li>
+  <li><strong>主动发现依赖双引擎——Routines + Subscriptions</strong>：通过 <strong>Routines</strong>（定时巡检的 Cron Agent）按节奏盘点高 ROI 事项并控制并发在制品（例如每次只聚焦 2 个 Issue）；通过 <strong>Subscriptions</strong>（事件订阅）在发版或客户报 Bug 时第一时间触发调查。</li>
+  <li><strong>把人从「全职编排器」解放为「产品决策者」</strong>：当平台运行着 50 个 Goal 和数千个 Task 时，如果仍由人来盯进度和派活，反而给自己造了份全职苦工。引入 <strong>Super Agent（Chief of Agents）</strong> 每 15 分钟巡检全局，只在需要人类判断时于 Slack 主动触达——人类只需做关键的产品决策，其余全部自动闭环。</li>
+</ol>
+
+<h3 id="1-3-方法论-主动式-agent-平台架构与闭环流转">1.3 方法论：主动式 Agent 平台架构与闭环流转</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart TD
+    Goal[&quot;1. Goal（持续性组织目标）&lt;br/&gt;如：每次发版同步文档 / 压降开放 Issue&quot;] --&gt; Sources[&quot;2. Sources（工作数据源）&lt;br/&gt;GitHub Repo · Slack #bugs / #feedback · 销售会话&quot;]
+    Sources --&gt; R[&quot;3a. Routines（定时巡检）&lt;br/&gt;如每日 9:00 挑高 ROI 项 / 16:00 跟进进展&quot;]
+    Sources --&gt; S[&quot;3b. Subscriptions（实时订阅）&lt;br/&gt;如新版本发布 / 客户在 Slack 报 Bug 立即触发&quot;]
+    R --&gt; Find[&quot;4. Findings（跨源洞察发现）&lt;br/&gt;串联孤立信息，主动上报值得关注的线索&quot;]
+    S --&gt; Find
+    Find --&gt; SA[&quot;5. Super Agent（智能体总管 · 每 15 分钟巡检）&lt;br/&gt;过滤噪音 · 决定何时触达人类 · 派发与跟进&quot;]
+    SA --&gt;|需人工确认或拍板| Human[&quot;人类在 Slack 做出产品决策&lt;br/&gt;（如审批 Task / 定夺默认开关）&quot;]
+    Human --&gt; Task[&quot;6. Tasks（可执行任务单元）&lt;br/&gt;分配给 Claude Code / 专业 Agent 团队 / Workflow&quot;]
+    SA --&gt;|低风险可自动推进| Task
+    Task --&gt; Ship[&quot;自动实现 · 补测 · 更新文档与示例 · 提交 PR&quot;]
+    Ship --&gt; CompanyOS[&quot;沉淀至 CompanyOS 状态层并持续闭环&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>核心原语</th><th>定位与职责</th><th>文中典型示例</th></tr></thead>
+<tbody>
+  <tr><td><strong>Goal</strong></td><td>定义持续存在的公司级责任领域</td><td>「每次发版保持文档与示例最新」「压降 Agno 仓库开放 Issue」</td></tr>
+  <tr><td><strong>Sources</strong></td><td>Agent 主动寻找工作线索的信息源</td><td>GitHub 仓库、Slack <code>#bugs</code> 与 <code>#feedback</code> 频道、销售沟通记录</td></tr>
+  <tr><td><strong>Routines</strong></td><td>按计划周期运行的 Agent（本质为带目标与指令的 Cron Job）</td><td>每天早 9 点筛选 2 个最高 ROI 的 Issue；下午 4 点跟进 PR 与验证关闭</td></tr>
+  <tr><td><strong>Subscriptions</strong></td><td>监听实时事件并即刻响应的触发器</td><td>发布新版 Agno 立即触发文档 Agent；客户在 Slack 报 Bug 趁其在线即刻排查</td></tr>
+  <tr><td><strong>Findings</strong></td><td>Agent 跨越信息孤岛后提炼出的高价值发现</td><td>串联「销售侧客户在等生产凭证」与「工程侧 Demo 环境已上线」，提示可提前开测</td></tr>
+  <tr><td><strong>Tasks</strong></td><td>可直接派发给单 Agent、团队或 Workflow 的工作单元</td><td>聚合 3 位客户报的同款 Bug，自动提议「复现 → 修复 → 提 PR」任务待审批</td></tr>
+  <tr><td><strong>Super Agent</strong></td><td>公司的「智能体总管（Chief of Agents）」</td><td>每 15 分钟检查全局，无事保持静默，有事在 Slack 汇报并调度 Claude Code 落地</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>严格限制在制品数量（WIP Limit）</strong>：文中特意约束早间 Routine <strong>每次只聚焦 2 个 Issue</strong>——「宁可让 Agent 每天彻底做成 2 件事，也不要同时铺开 20 个烂尾坑」，这是防止多 Agent 系统失控的核心工程纪律。</li>
+  <li><strong>跨孤岛关联（Connecting the Dots）是主动式 Agent 的杀手级红利</strong>：销售频道与研发频道的信息平时极少由同一人完整阅读，Agent 通过跨 Source 巡检生成 Finding，能释放出远超单点代码补全的组织协同红利。</li>
+  <li><strong>默认静默，按需打扰</strong>：Super Agent 每 15 分钟检查一次，但「无事发生就保持安静」，把交互收敛到 Slack 线程里的几次关键决策（例如“选 opt-in 而不是默认开启”），才能避免告警疲劳。</li>
+  <li><strong>所有权归属于「公司」而非「个人」</strong>：由于上下文、审批与决策都在 CompanyOS 与公共 Slack 线程中流转，团队里任何合适的人都可以顺手拍板，彻底打破单点人员瓶颈。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="主动式-agent-平台">主动式 Agent 平台</h2>
+
+<p>智能体（Agents）的实用价值正在迎来一次令人惊叹的飞跃：从<strong>被动式</strong>（等待人类指派工作）迈向<strong>主动式</strong>（自主发现并执行工作）。</p>
+
+<p>我还记得第一次使用 Claude Code 时的情景。尽管当时它还很粗糙，但一眼就能看出，这东西将永远改变软件工程。对于我们这批正在探索主动式智能体（proactive agents）的人来说，那种熟悉的感觉又回来了。</p>
+
+<p>在 Agno，我们积压了一长串 <a href="https://github.com/agno-agi/agno/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>。我们发版的速度远远超过更新<a href="https://docs.agno.com/" target="_blank" rel="noopener noreferrer">文档</a>的速度。同一个问题往往要在 Slack 里被反复回答五六遍，才会有人腾出手来写一篇正式指南。</p>
+
+<p>我很确定，如果我去问 Agno 里的任何一位同事，我们是不是该把这些事做得更好，得到的答案一定会是<strong>斩钉截铁的“是”</strong>。但我同样确定，如果我问他们今天手头在忙什么，这些事在优先级列表上连边都沾不上。</p>
+
+<p><strong>哪怕 Agno 里的每个人都拥有全世界最强的个人智能体，我们是不是依然得在这些任务后面疲于追赶？</strong></p>
+
+<p>那些「属于公司」的工作，该由谁的智能体来接手？</p>
+
+<p>个人主动式智能体的根本使命，是放大个人的产能。<strong>那么，我们该如何放大整个公司的产能？</strong></p>
+
+<h2 id="主动式-agent-平台-2">主动式 Agent 平台</h2>
+
+<p>如果我们赋予公司一个属于它自己的主动式智能体，会怎样？</p>
+
+<p>一个代表公司行事的智能体，专门承接那些具备以下特征的长尾工作：</p>
+
+<ol>
+  <li>归属于公司整体，而不专属于某一个特定的人。</li>
+  <li>必须有人去做，但通常枯燥繁琐、耗时费力。</li>
+</ol>
+
+<p>如果我们想打造一家「由智能体运营的公司」，这就是这段征程的第一步。</p>
+
+<p>今天，我可以同时让 10 个编程智能体并行干活，但<strong>我依然是那个编排者（orchestrator）</strong>。依然要由我来判断哪些事需要做、该交由谁去做，以及事情最后到底有没有真正做成。</p>
+
+<p>就拿「保持文档实时更新」来说吧。</p>
+
+<p>我可以叫一个编程智能体通读我们最新的发版内容，找出有哪些改动，然后去更新文档。它能完成得相当不错。</p>
+
+<p>但我真正想说的话其实是：</p>
+
+<blockquote>
+  <p>每次发布新版本时，都要让我们的文档和示例代码保持同步更新。</p>
+</blockquote>
+
+<p><strong>而且，这句话我只想说一次。</strong></p>
+
+<p>在 Agno 整个生命周期里，这将涉及对文档和示例的数千次修改、多个智能体的协同配合以及数百次版本发布。我希望这一切都能自动发生，只有在某个决策需要我们人类做出判断时，才把团队拉进来。</p>
+
+<p>现在想象一下，在工程研发、销售、市场、客户支持和运营各个条线上，一口气赋予智能体 10 项、20 项甚至 100 项这样的职责。</p>
+
+<p>打造一个能做到这一点的系统，需要些什么？</p>
+
+<p><strong>这就是我们正在 Agno 构建的主动式 Agent 平台。</strong></p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+  <figcaption>我们在 Agno 内部使用的 Agent 平台。</figcaption>
+</figure>
+
+<h2 id="一切始于-goal-目标">一切始于 Goal（目标）</h2>
+
+<p>这一新范式的核心基础原语，是 <strong>Goal（目标）</strong>。例如：“每次发布新版本时，让我们的文档和示例代码保持同步更新”。</p>
+
+<p>不过，当我提到 Goal 时，你脑海里浮现的可能是一个不断空转循环、试图达成目标的单个智能体。我想象的形态略有不同。</p>
+
+<p>我们是把一个 Goal 交给<strong>整个智能体平台</strong>，让整套系统围绕它持续运转。在一个 Goal 的生命周期里，平台可能会创建出数百个 Project（项目）和数千个 Task（任务），并交由各个智能体、智能体团队、工作流以及人类同事共同认领、协同完成。</p>
+
+<p>Goal 是持续进行、永不终结的。我们可以完成某一次发版对应的文档更新，但「保持文档最新」这件事本身永远没有终点。</p>
+
+<p>在 Agno，我们设定了诸如此类的 Goal：</p>
+
+<ul>
+  <li>减少 Agno 仓库中的开放 Issue 数量。</li>
+  <li>在安全漏洞出现时及时发现并修复。</li>
+  <li>将反复出现的客服支持问题沉淀为帮助文档。</li>
+  <li>每次发布新版本时，让我们的文档和示例代码保持同步更新。</li>
+</ul>
+
+<p>Goal 不必宏大高远，也不必充满野心才显得有用。它只需要界定出一块智能体能够相对可靠地接管下来的工作领域即可。随着底层模型越来越强，我们可以逐步把更具野心的 Goal 交给它们。</p>
+
+<p>每个 Goal 都配置了一组 <strong>Sources（数据源）</strong>，供智能体用来寻找工作线索。举例来说，如果我们的 Goal 是压降 Agno 仓库的开放 Issue 数，那么对应的 Sources 就是 GitHub 仓库，以及 Slack 上的 <code>#bugs</code> 和 <code>#feedback</code> 频道。</p>
+
+<p>至此，我们的智能体已经知道「我们要达成什么目标」以及「该去哪里找活干」。</p>
+
+<p>那么，它们应该在什么时候去找活干？找到之后又该怎么办？</p>
+
+<h2 id="routines-定时例程-与-subscriptions-事件订阅">Routines（定时例程）与 Subscriptions（事件订阅）</h2>
+
+<p>我希望我们的智能体通过两种方式来主动发现工作。</p>
+
+<p>第一种方式是周期性地主动巡查，我们称之为 <strong>Routines（定时例程）</strong>。</p>
+
+<p>例如，每天早上 9 点，一个 Routine 会自动扫描我们的 GitHub Issues，通读 Slack 里 <code>#bugs</code> 和 <code>#feedback</code> 频道的讨论，核查我们当前已经在推进的事项，然后提议接下来应该优先认领哪些 Issue。</p>
+
+<p>我们要求它聚焦在 ROI 最高的条目上：影响多名用户的痛点、已经接近收尾的修复，以及在待办池里躺了几个月却很容易拿下的「低垂果实」。</p>
+
+<p>我们还要求它<strong>同一时间只专注处理两个 Issue</strong>。我宁愿智能体每天稳稳当当地彻底做完两件事，也不希望它们同时铺开二十个摊子。</p>
+
+<p>到了下午 4 点，另一个 Routine 会自动跟进我们正在处理的 Issue：是不是已经有人提了 PR？有没有社区贡献者正在等我们做代码审查？我们能否验证某个修复并关闭对应的 Issue？</p>
+
+<p>说白了，Routine 就是一个按计划定期运行智能体的定时任务（cron job），它拥有访问某个 Goal、对应 Sources 的权限，以及明确的执行指令。</p>
+
+<p>第二种方式是赋予智能体实时监听事件的能力，在事情发生的当下即刻响应，我们称之为 <strong>Subscriptions（事件订阅）</strong>。</p>
+
+<p>比如，只要我们发布了 Agno 的新版本，我就希望文档智能体立刻开工；只要有客户在 Slack 里反馈了 Bug，我就希望智能体趁着客户还在线、方便追问细节的时候，马上开始排查。</p>
+
+<p>同一个 Goal 可以挂载多个 Routines 和多个 Subscriptions。</p>
+
+<p>那么，当智能体发现了值得关注的事情之后，接下来会发生什么？</p>
+
+<h2 id="findings-洞察发现-与-tasks-任务">Findings（洞察发现）与 Tasks（任务）</h2>
+
+<p>假设我们的某一个 Goal 是「推动客户试点项目（pilots）顺利落地」。</p>
+
+<p>一个正在通读销售沟通记录的智能体注意到，有位客户正在等待生产环境凭证才能启动测试。几天后，工程团队的某位同事提到演示（demo）环境已经部署上线。</p>
+
+<p>全公司有几个人会同时把这两边的对话都看完呢？</p>
+
+<p>我非常希望我们的智能体能够把这两条线索串联起来，主动告诉我们：</p>
+
+<blockquote>
+  <p><strong>该试点项目或许本周就能启动测试</strong>&lt;br&gt;销售侧提到客户正在等待生产环境凭证。工程侧刚刚确认演示环境已上线。客户或许可以在等待凭证期间，先在演示环境启动测试。</p>
+</blockquote>
+
+<p>我们把这种信息称为 <strong>Finding（洞察发现）</strong>——智能体在围绕某个 Goal 开展工作时挖掘出来、并认为值得提请我们关注的重要线索。</p>
+
+<p>有时候，我对一条 Finding 的回复可能只是简单的一句：“谢谢，知道了。”</p>
+
+<p>而另一些时候，我可能会说：“你能去跟销售团队确认一下再回复我吗？”</p>
+
+<p>于是，这就变成了一个 <strong>Task（任务）</strong>。</p>
+
+<p>但主动式智能体平台最妙的地方在于：<strong>智能体可以自己主动提议 Task</strong>。</p>
+
+<p>举例来说，如果智能体在 Slack 里发现三位客户都在反馈同一个 Bug，它就可以主动提议创建一个 Task：复现 Bug、完成修复并提交 PR。我所要做的，仅仅是点一下批准（approve）。</p>
+
+<p>Task 是一个独立的可执行工作单元，既可以分派给单个智能体，也可以交给一个智能体团队或一条工作流去执行。</p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+  <figcaption>CompanyOS 收件箱，展示等待审批的提议任务（Task）以及来自编程智能体的进展更新。</figcaption>
+</figure>
+
+<p>现在设想一下，整个公司里同时运转着 50 个 Goal、数百个 Routines 与 Subscriptions，以及数千个正由智能体推进的 Tasks。</p>
+
+<p>谁来把控这一切的全局？谁来决定哪些 Findings 值得推送、哪些 Tasks 应当立项推进，以及什么时候必须拉人类介入？</p>
+
+<p><strong>难道还是我来当那个编排者吗？</strong></p>
+
+<h2 id="super-agent-超级智能体">Super Agent（超级智能体）</h2>
+
+<p>如果还得由我来当编排者，那我就等于给自己硬生生造了一份全职苦工 :)</p>
+
+<p>是时候请出 <strong>Super Agent</strong> 了。</p>
+
+<p>Super Agent 是整个公司的<strong>「智能体总管（chief of agents）」</strong>，也是让整套智能体平台真正具备「主动性」的关键所在。它主要负责三件事：</p>
+
+<ol>
+  <li><strong>决定什么需要人类关注</strong>：它时刻掌握整个平台上正在发生的一切，只在出现真正值得知悉的进展或需要人类拍板的决策时，才主动联系我们。</li>
+  <li><strong>管理我们的各类智能体</strong>：它为每个 Task 挑选最合适的智能体、团队或工作流，把所需的上下文喂给它们，并一路跟进直到工作彻底完成。</li>
+  <li><strong>管理平台本身</strong>：我们可以直接让它设定新的 Goal、创建新的 Routine，甚至针对某一类特定工作从零构建一个新的智能体或工作流。</li>
+</ol>
+
+<p>在 Agno，每隔 15 分钟，Super Agent 就会巡检一次整个平台的运行状况，并问自己一个相当简单的问题：</p>
+
+<p><strong>现在有没有什么事需要团队关注？</strong></p>
+
+<p>如果有，它就在 Slack 上联系我们；如果没有，它就保持安静，绝不打扰。</p>
+
+<p>下面是我理想中与 Super Agent 的一段真实对话示例：</p>
+
+<blockquote>
+  <p><strong>Super Agent</strong></p>
+  <p>我发现了 3 个 GitHub Issues 和 <code>#bugs</code> 频道里的 2 段讨论，都在反馈同一个痛点：在 Slack 线程（thread）里每次回复智能体都必须重新 <code>@mention</code> 它。哪怕是智能体刚向用户提了个问题，用户回答时也得再重新艾特它一次。</p>
+  <p>要不要我让 Claude Code 加一个功能，允许在首次 <code>@mention</code> 之后直接继续对话？</p>
+</blockquote>
+
+<p>我回复道：</p>
+
+<blockquote>
+  <p><code>@Super</code> 去做吧</p>
+</blockquote>
+
+<p>Super Agent 随即创建一个 Task，将其指派给 Claude Code，并附带启动所需的全部上下文。</p>
+
+<p>过了一会儿，我在同一个 Slack 线程里收到了它的反馈：</p>
+
+<blockquote>
+  <p><strong>Super Agent</strong></p>
+  <p>Claude Code 已经新增了一个 <code>reply_to_thread_after_mention</code> 配置项。</p>
+  <p>只要艾特过一次智能体，之后就可以在这个线程里直接继续跟它对话，不用每次重复标记。</p>
+  <p>我们是应该默认开启这项功能，还是做成可选开启（opt-in）？我倾向于做成 opt-in，这样可以确保现有的 Slack 应用继续按各团队原本的预期运行。</p>
+</blockquote>
+
+<p>我回复道：</p>
+
+<blockquote>
+  <p><code>@Super</code> 做成 opt-in 吧。另外要确保当线程里只是团队成员之间在互相聊天时，智能体能保持安静。</p>
+</blockquote>
+
+<p>又过了一会儿：</p>
+
+<blockquote>
+  <p><strong>Super Agent</strong></p>
+  <p>PR 已经准备好等待审查了。我们已经把线程自动续聊做成了 opt-in，并且通过测试验证：智能体能够准确响应提问和纠偏，同时在其他人彼此交谈时保持静默。</p>
+  <p>我还顺手更新了相关文档并补充了一个使用示例。</p>
+</blockquote>
+
+<p>放在平时，我得要么自己撞上这个问题，要么恰好在 GitHub 上刷到它；接着我得自己把它和用户在 Slack 里的反馈关联起来，想清楚该怎么改，然后给编程智能体写一段 prompt；之后我还得紧盯进度、审查代码、反复提修改意见。</p>
+
+<p>而在上面这个例子里，这些杂活我一件都没干。</p>
+
+<p><strong>我只做了一个产品决策。</strong></p>
+
+<p>最棒的是，Agno 里的其他任何一位同事，其实也完全可以做出同样的决策。因为 Super Agent 代表的是整家公司在工作。</p>
+
+<h2 id="用智能体运营一家公司需要什么">用智能体运营一家公司需要什么？</h2>
+
+<p>我花了很多时间思考：如果我们真的用智能体来运营 Agno，那会是一番怎样的景象？</p>
+
+<p>如果我们的文档永远都是最新的，会怎样？如果每一个 GitHub Issue 都能得到彻底排查、每一个 PR 都能获得充分审查、每一位提交过 Bug 反馈的用户在问题修好时都能第一时间收到回音，又会怎样？</p>
+
+<p>在团队人数不变的情况下，作为一家公司，我们能多成就多少事？</p>
+
+<p>在 Agno，我们正在打造我们心目中「由智能体运营的公司」的三大基石：</p>
+
+<ol>
+  <li><strong>CompanyOS</strong>：让智能体能够理解公司的目标诉求、有序组织各项工作，并持续追踪已完成的所有进展。</li>
+  <li><strong>Super Agent</strong>：统筹调度围绕这些 Goal 协同运转的智能体、团队、工作流与人类成员。</li>
+  <li><strong>Proactivity（主动性）</strong>：赋予智能体自主发现工作、主动认领推进，并在需要人类判断时精准拉人介入的能力。</li>
+</ol>
+
+<p>把这三者合而为一，你就拥有了一套属于自己公司的主动式智能体平台。</p>
+
+<p>最让我心潮澎湃的是：随着智能体变得越来越强，我们能否把野心越来越大的 Goal 托付给它们？今天我们或许只是让它们维护文档更新，但未来，我们能不能把整个「开发者体验（Developer Experience）」全权交给它们来负责？</p>
+
+<p>这件事放到你们的工程团队会是什么模样？放到销售团队呢？放到客户支持团队呢？</p>
+
+<p>这条路究竟能走多远？我现在还不知道答案，但我们打算尽可能把 Agno 交由智能体来运转，亲自去探明边界。</p>
+
+<p>而且，我们也非常期待看到你们一起加入这场实践。</p>
+
+<p><strong>在你的公司里，有哪些事是全员都认同值得去做，却阴差阳错永远没人顾得上去做的？</strong></p>
+
+<p><a href="https://docs.agno.com/agent-platform/setup" target="_blank" rel="noopener noreferrer">搭建你自己的主动式 Agent 平台</a>，把这件事设为你的第一个 Goal 吧。</p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/ashpreetbedi/status/2131797572226351178</li>
+  <li><strong>作者</strong>：Ashpreet Bedi（<code>@ashpreetbedi</code>）</li>
+  <li><strong>采样说明</strong>：采集「相关（Relevance）」视图（有效回复数不足 20 条，自动跳过「最近（Recency）」视图），原始 DOM 共捕获 11 条推文；经人工复核剔除 X 页面底部「Discover more（发现更多）」混入的 4 条无关高流推荐推文后，共获得 <strong>7 条真实有效公开回复</strong>（未触达 100 条上限）</li>
+  <li><strong>真实回复时间跨度（UTC）</strong>：<code>2026-12-12T23:23:02Z</code> → <code>2026-12-14T06:27:34Z</code></li>
+</ul>
+
+<hr>
+
+<h3 id="一-总体概览与情绪分布">一、总体概览与情绪分布</h3>
+
+<p>本篇作为 Ashpreet Bedi 继《Dawn of the Super Agent》一个月后的平台化落地续作，评论区呈现出明显的<strong>「技术范式共振 + 华语圈强传播」</strong>特征：在 7 条真实回复中，高达 5 条来自中文读者（4 条直接召唤翻译/收藏 Bot、1 条第一时间制作了中文播客音频），英文技术读者则聚焦于「这是否会成为主流模型 Harness 的终局演进方向」。</p>
+
+<ul>
+  <li><strong>原作者回复</strong>：0 条（0%）</li>
+  <li><strong>实质人类讨论 / 深度互动</strong>：2 条（28.6%）</li>
+  <li><strong>简短赞叹 / 正向共鸣</strong>：1 条（14.3%）</li>
+  <li><strong>AI Bot / 工具召唤指令</strong>：4 条（57.1%，均为 <code>@bot</code> 翻译或归档至 Notion 指令）</li>
+  <li><strong>已剔除噪音</strong>：已人工排除页面底部「Discover more」推荐流 4 条无关推文（<code>@poteto</code>、<code>@trq212</code>、<code>@DavidSunok47</code>、<code>@thsottiaux</code>），未计入有效回复统计</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    Total[&quot;真实有效评论&lt;br/&gt;共 7 条&quot;] --&gt; Bot[&quot;AI Bot 召唤指令&lt;br/&gt;4 条 (57.1%)&quot;]
+    Total --&gt; Human[&quot;实质讨论与传播&lt;br/&gt;2 条 (28.6%)&quot;]
+    Total --&gt; Short[&quot;简短正向共鸣&lt;br/&gt;1 条 (14.3%)&quot;]
+    Human --&gt; H1[&quot;行业终局追问&lt;br/&gt;模型 Harness 趋同性&quot;]
+    Human --&gt; H2[&quot;二次内容创作&lt;br/&gt;译制中文音频传播&quot;]
+    Bot --&gt; B1[&quot;中文翻译与 Notion 归档&lt;br/&gt;反映华语开发者高关注度&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<blockquote>
+  <p><strong>一句话核心结论</strong>：社区高度认可「主动式企业 Agent 平台」切中当下痛点，且引发了对<strong>「独立编排平台 vs. 主流大模型官方 Harness」</strong>竞争终局的直接追问；同时华语技术社区对该文的翻译、音频化与知识库沉淀需求极为旺盛。</p>
+</blockquote>
+
+<hr>
+
+<h3 id="二-原作者官方补充">二、原作者官方补充</h3>
+
+<p>本次采样窗口内（截至 <code>2026-12-14T06:27:34Z</code>），原作者 <code>@ashpreetbedi</code> 尚未在评论区发表额外补充回复。</p>
+
+<hr>
+
+<h3 id="三-核心讨论主题归类">三、核心讨论主题归类</h3>
+
+<h4>1. 行业竞争格局追问：模型官方 Harness 会不会走向同一终局？</h4>
+
+<ul>
+  <li><strong><code>@realgeramats</code>（Gera Mats）</strong>（<a href="https://x.com/realgeramats/status/2132084430449807440" target="_blank" rel="noopener noreferrer">原评链接</a>）直击商业与架构本质：“Isn’t this likely where all the major model harnesses will take their products?”（这难道不正是所有主流模型厂商的官方 Harness 产品最终都会走向的方向吗？）。这一提问点出了独立 Agent 平台（如 Agno 的 CompanyOS + Super Agent）面临的关键护城河命题：当底层模型厂商自带长程主动执行与多 Agent 编排能力时，第三方平台的差异化价值将落在跨工具/跨模型中立性、企业级权限治理与组织上下文沉淀上。</li>
+</ul>
+
+<h4>2. 需求共鸣与时机判断：恰逢其时的组织提效方案</h4>
+
+<ul>
+  <li><strong><code>@robrt_mill</code>（Robert Mill）</strong>（<a href="https://x.com/robrt_mill/status/2131892614278553707" target="_blank" rel="noopener noreferrer">原评链接</a>）给出高度共鸣的评价：“Right what we needed at the right time. well done”（正好在最恰当的时机给出了我们最需要的东西，干得漂亮）。反映出许多团队在普及个人 Coding Agent 后，确实已经撞上了「公司级长尾运维无人认领」的现实墙。</li>
+</ul>
+
+<h4>3. 华语圈高密度收藏与二次传播信号</h4>
+
+<ul>
+  <li><strong><code>@MaiYangAI</code>（Mai Yang）</strong>（<a href="https://x.com/MaiYangAI/status/2132054781388620109" target="_blank" rel="noopener noreferrer">原评链接</a>）在文章发布不到 18 小时内便将其译制成了中文音频（“《主动式 Agent 平台》这篇我译成了中文音频，感兴趣可以听：”），获得 1,399 次浏览与转发互动。</li>
+  <li><strong><code>@alanbanana125</code></strong>、<strong><code>@N350020</code></strong>、<strong><code>@CharlesMeng888</code></strong>、<strong><code>@circleghost0723</code></strong> 等 4 位中文读者均在评论区召唤 <code>@bot</code> 执行简/繁中文翻译并同步至 Notion 知识库，印证该文在 AI 工程实践圈具备极高的长尾研读价值。</li>
+</ul>
+
+<hr>
+
+<h3 id="四-实操建议与共识提炼">四、实操建议与共识提炼</h3>
+
+<ol>
+  <li><strong>评估自建/选型时，正视「模型中立性」与「企业状态层」</strong>：回应 <code>@realgeramats</code> 的质疑，企业在引入主动式 Agent 平台时，不要只盯着单一模型厂商的 Harness，而应将核心资产沉淀在<strong>独立于模型的 CompanyOS（Goal / Sources / Findings / Tasks 状态层）</strong>上，以便随时切换 Claude、Codex 等底层执行器。</li>
+  <li><strong>用「全员认可但没人干的长尾活」做首个试点</strong>：与评论区共鸣一致，切入主动式 Agent 的最佳起点不是取代核心研发，而是从文档同步、Issue 积压清理、重复客服转 FAQ 等高共识低优先级的组织长尾工作开始。</li>
+  <li><strong>重视人机交互的「免打扰与决策聚焦」设计</strong>：把高频巡检藏在 Routine/Subscription 后台，只将高信噪比的 Finding 和需要人拍板的 Product Decision 推送到 Slack 等现有协作工具中，避免把管理者变成全职「Agent 保姆」。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: the-proactive-agent-platform-zh.md ｜ Ashpreet Bedi（@ashpreetbedi，Agno 创始人）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
