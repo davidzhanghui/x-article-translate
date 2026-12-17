@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>如何用 AI 将任意技能的学习速度提升 10 倍：实证驱动的私教实战指南</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-每日-6-步-ai-学习闭环-6-大可复用提示词" class="lvl-3">1.3 方法论（每日 6 步 AI 学习闭环 &amp; 6 大可复用提示词）</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译-10-页图解指南逐页完整版" class="lvl-2">第二部分：文章中文全文翻译（10 页图解指南逐页完整版）</a>
+        <a href="#第-1-页-共-10-页-封面与-第-01-节-导师难题" class="lvl-3">第 1 页（共 10 页）：封面与「第 01 节 · 导师难题」</a>
+        <a href="#第-2-页-共-10-页-第-02-节-一对一教学的魔力-与-第-03-节-哈佛实验" class="lvl-3">第 2 页（共 10 页）：「第 02 节 · 一对一教学的魔力」与「第 03 节 · 哈佛实验」</a>
+        <a href="#第-3-页-共-10-页-第-04-节-陷阱-答案不等于学习-与-第-05-节-把-ai-改造成导师" class="lvl-3">第 3 页（共 10 页）：「第 04 节 · 陷阱：答案不等于学习」与「第 05 节 · 把 AI 改造成导师」</a>
+        <a href="#第-4-页-共-10-页-第-06-节-第一步-先拆解技能地图-与-第-07-节-第二步-先挣扎再听讲解" class="lvl-3">第 4 页（共 10 页）：「第 06 节 · 第一步：先拆解技能地图」与「第 07 节 · 第二步：先挣扎再听讲解」</a>
+        <a href="#第-5-页-共-10-页-第-08-节-第三步-让-ai-考你" class="lvl-3">第 5 页（共 10 页）：「第 08 节 · 第三步：让 AI 考你」</a>
+        <a href="#第-6-页-共-10-页-第-09-节-第四步-拉开间隔复习-与-第-10-节-第五步-倒过来教它" class="lvl-3">第 6 页（共 10 页）：「第 09 节 · 第四步：拉开间隔复习」与「第 10 节 · 第五步：倒过来教它」</a>
+        <a href="#第-7-页-共-10-页-第-11-节-第六步-带即时反馈的刻意练习" class="lvl-3">第 7 页（共 10 页）：「第 11 节 · 第六步：带即时反馈的刻意练习」</a>
+        <a href="#第-8-页-共-10-页-第-12-节-结构化习惯胜过裸权限-与-第-13-节-核验它教给你的内容" class="lvl-3">第 8 页（共 10 页）：「第 12 节 · 结构化习惯胜过裸权限」与「第 13 节 · 核验它教给你的内容」</a>
+        <a href="#第-9-页-共-10-页-第-14-节-自欺欺人的五种方式" class="lvl-3">第 9 页（共 10 页）：「第 14 节 · 自欺欺人的五种方式」</a>
+        <a href="#第-10-页-共-10-页-第-15-节-每日学习闭环-终极底线-与-参考文献" class="lvl-3">第 10 页（共 10 页）：「第 15 节 · 每日学习闭环」「终极底线」与「参考文献」</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-总体概览与情绪分布" class="lvl-3">1. 总体概览与情绪分布</a>
+        <a href="#2-原作者官方补充" class="lvl-3">2. 原作者官方补充</a>
+        <a href="#3-核心讨论主题归类" class="lvl-3">3. 核心讨论主题归类</a>
+        <a href="#4-实操建议与社区共识提炼" class="lvl-3">4. 实操建议与社区共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">如何用 AI 将任意技能的学习速度提升 10 倍：实证驱动的私教实战指南</h1>
+        <p class="doc-subtitle">一套基于 13 篇教育心理学与随机对照实验文献打造的 10 页杂志风实操手册：核心铁律只有一句——不要把 AI 当搜索框直接要答案，而要用结构化提示词把它改造成“只提问、给最小提示、逼你自测与倒教”的私人导师。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            how-to-use-ai-to-learn-any-skill-10x-faster-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-16
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~31 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：How to use AI to learn any skill 10x faster:（图解手册副标题：<em>A field guide to tutoring, testing, spacing and feedback, built on what the research actually shows.</em>）</p>
+    <p><strong>作者</strong>：Hasan Toor（@hasantoxr）</p>
+    <p><strong>发布时间</strong>：2026-12-16T11:10:52.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/hasantoxr/status/2133157908733125089</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./how-to-use-ai-to-learn-any-skill-10x-faster.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>一套基于 13 篇教育心理学与随机对照实验文献打造的 10 页杂志风实操手册：核心铁律只有一句——<strong>不要把 AI 当搜索框直接要答案，而要用结构化提示词把它改造成“只提问、给最小提示、逼你自测与倒教”的私人导师</strong>。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>普通对话式用 AI 反而会损害学习</strong>：沃顿商学院主导的土耳其千名高中生数学实验（PNAS, 2025）证实，用普通 ChatGPT 做练习时成绩暴涨 +48%，但撤掉 AI 裸考时成绩竟然比从没用过 AI 的对照组<strong>低了 17%</strong>；因为学生把 AI 当成了拐杖，还高估了自己的掌握程度。</li>
+  <li><strong>启发式 AI 私教能实现“2 倍学习增益”</strong>：哈佛大学物理导论课的随机对照实验（Scientific Reports, 2025）表明，经过引导式设计的定制 AI 私教，让学生用更短时间学到了传统高水平“主动学习课堂”<strong>两倍以上</strong>的知识量，核心差别在于“只引导、不给答案”。</li>
+  <li><strong>测试效应与间隔重复完胜反复阅读</strong>：Roediger &amp; Karpicke（2006）经典研究表明，反复重读组一周后仅记住 40%，而主动提取自测组记住了 <strong>61%</strong>；结合艾宾浩斯遗忘曲线，用 AI 按 1/3/7 天节奏生成闪卡与测验，才能赢得长期记忆。</li>
+  <li><strong>结构化日常习惯胜过无限制的 AI 权限</strong>：世界银行在尼日利亚埃多州开展的 6 周课后实验显示，把 GPT-4 嵌入固定计划、结构化提示词和规律打卡中，短短 6 周就带来约 0.3 个标准差（相当于常规在校 1.5–2 年）的学习增益。</li>
+  <li><strong>戳破“流畅度幻觉”的唯一标准是脱机裸考</strong>：AI 讲得越丝滑，你越容易误以为自己懂了；每次学习结束前必须<strong>关掉对话框</strong>，完全独立解一道题、写一段话或复述一句结论。</li>
+</ol>
+
+<h3 id="1-3-方法论-每日-6-步-ai-学习闭环-6-大可复用提示词">1.3 方法论（每日 6 步 AI 学习闭环 &amp; 6 大可复用提示词）</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    S1[&quot;1. 拆解 Map&lt;br/&gt;把技能拆成 6-10 个子技能&lt;br/&gt;今日只挑 1 个&quot;] --&gt; S2[&quot;2. 尝试 Attempt&lt;br/&gt;先独立写出答案/代码/草稿&lt;br/&gt;绝不跳过思考&quot;]
+    S2 --&gt; S3[&quot;3. 私教 Tutor&lt;br/&gt;让 AI 指出最大错因&lt;br/&gt;仅给最小提示不代写&quot;]
+    S3 --&gt; S4[&quot;4. 自测 Quiz&lt;br/&gt;难易混合逐题盲测&lt;br/&gt;追踪错题反复回炉&quot;]
+    S4 --&gt; S5[&quot;5. 倒教 Teach Back&lt;br/&gt;让 AI 扮好奇 12 岁孩子&lt;br/&gt;遇逻辑漏洞就追问 Why&quot;]
+    S5 --&gt; S6[&quot;6. 裸考 Solo Test&lt;br/&gt;关掉对话框&lt;br/&gt;独立完成一道实战输出&quot;]
+    S6 -.-&gt;|&quot;1/3/7天间隔复习&quot;| S4
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>权威实证研究</th><th>样本与场景</th><th>关键结论</th><th>对学习者的核心启示</th></tr></thead>
+<tbody>
+  <tr><td><strong>Bloom (1984) &amp; VanLehn (2011)</strong></td><td>1 对 1 辅导 vs 常规课堂</td><td>人类 1 对 1 辅导平均提升 0.79–2 个标准差，阶梯式计算机辅导达 0.76 标准差</td><td>顶级学习的本质是自适应追问，直至你真正弄懂</td></tr>
+  <tr><td><strong>Harvard 物理实验 (2025)</strong></td><td>194 名大学生，AI 私教 vs 主动学习课</td><td>AI 私教学习增益超 2 倍、耗时更短、投入度更高</td><td>提前给 AI 注入权威参考解，并限制其只做引导</td></tr>
+  <tr><td><strong>Wharton 土耳其实验 (2025)</strong></td><td>近 1,000 名高中生数学练习</td><td>普通 ChatGPT 练习 +48%，撤去 AI 考试 <strong>-17%</strong>；GPT Tutor 练习 +127%，考试 ±0%</td><td>无护栏直接要答案是在“借用大脑”，撤掉拐杖立刻退步</td></tr>
+  <tr><td><strong>Roediger &amp; Karpicke (2006)</strong></td><td>反复阅读 vs 反复提取测验</td><td>一周后回忆率：反复阅读 40% vs 反复测验 <strong>61%</strong></td><td>多花时间回答问题，少花时间反复重读摘要</td></tr>
+  <tr><td><strong>世界银行尼日利亚实验 (2025)</strong></td><td>6 周课后配对使用 GPT-4</td><td>6 周带来约 0.3 个标准差增益（约合 1.5–2 年常规学业进度）</td><td>固定的时间、固定步骤与结构化 Prompt 才是放大器</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>五大自欺陷阱清单</strong>：① 复制粘贴完事 → 永远先动手再问；② 流畅度幻觉（听 AI 讲感觉懂了）→ 关掉聊天自己复述；③ 无休止读“总结的总结” → 改成做题自测；④ 临时抱佛脚学完就丢 → 改成短时、间隔复习（1/3/7 天）；⑤ 盲信 AI 自信胡说 → 粘贴权威教材/官方文档并要求 AI 严格基于原文作答并标注出处。</li>
+  <li><strong>廉价高频刻意练习</strong>：利用 AI 扮演苛刻的面试官、挑剔的 Code Reviewer、只说外语的店主、爱提异议的客户或严厉的文字编辑，一晚跑完 20 轮 10 分钟微演练，专攻你最弱的环节。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译-10-页图解指南逐页完整版">第二部分：文章中文全文翻译（10 页图解指南逐页完整版）</h2>
+
+<blockquote>
+  <p>原帖正文为一句话导语搭配 10 张高密度英文杂志排版卡片。下文保留全部 10 张高清原图，并将每页的双栏正文、图表数据、Prompt 模板（附英文原句便于直接复制）、核心铁律（Rule）及第 10 页全部 13 条学术参考文献逐字完整翻译呈现。</p>
+</blockquote>
+
+<p><strong>原帖导语</strong>：如何用 AI 将任意技能的学习速度提升 10 倍：</p>
+
+<hr>
+
+<h3 id="第-1-页-共-10-页-封面与-第-01-节-导师难题">第 1 页（共 10 页）：封面与「第 01 节 · 导师难题」</h3>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+</figure>
+
+<h4>封面主标题</h4>
+
+<p><strong>如何用 AI 将任意技能的学习速度提升 10 倍</strong> <em>一份基于真实教育实证研究的私教、测试、间隔重复与反馈实战指南。</em></p>
+
+<h4>导言</h4>
+
+<p>大多数人用 AI 学习的方式，和过去用搜索引擎一模一样：提一个问题，得到一个答案，点点头，然后接着往下走。一周之后，脑子里几乎什么也没留下。</p>
+
+<p>那不是学习，那是<strong>借用</strong>。答案活在聊天窗口里，而不是活在你自己的脑子里。</p>
+
+<p>同一个工具其实能做到强大得多的事：充当一位极有耐心的私人导师——向你提问、对你测验、纠正你的错误。在人类历史的大多数时间里，拥有这样一位导师一直是一种奢侈品。</p>
+
+<h4>第 01 节 · 导师难题（The Tutor Problem）</h4>
+
+<p>1984 年，教育心理学家本杰明·布鲁姆（Benjamin Bloom）报告称，接受一对一导师辅导的学生，其学业表现比常规课堂教学的学生高出约<strong>两个标准差</strong>。[1]</p>
+
+<p>普通学生在一对一辅导下的平均成绩，超过了常规课堂组约 <strong>98%</strong> 的学生。布鲁姆将其称为 <strong>2-Sigma 问题（2 sigma problem）</strong>：一对一辅导效果惊人，但世界上永远没有足够多的导师。</p>
+
+<blockquote>
+  <p><strong>铁律（RULE）</strong>&lt;br&gt;不要把 AI 当作搜索框；把它当作你从未拥有过的私人导师。</p>
+</blockquote>
+
+<hr>
+
+<h3 id="第-2-页-共-10-页-第-02-节-一对一教学的魔力-与-第-03-节-哈佛实验">第 2 页（共 10 页）：「第 02 节 · 一对一教学的魔力」与「第 03 节 · 哈佛实验」</h3>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+</figure>
+
+<h4>第 02 节 · 一对一教学究竟做了什么（What One-to-One Teaching Does）</h4>
+
+<p>一位真正的导师会围绕你动态调整。他们能敏锐察觉你哪里没听懂，在恰如其分的难度上抛出下一个问题，并且在你真正掌握之前绝不轻易翻篇。</p>
+
+<p><em>【图表：布鲁姆 2-Sigma 效应示意图（Bloom's 2 Sigma Effect / Illustrative）】</em></p>
+
+<ul>
+  <li><em>两条正态分布曲线对比：「常规课堂（CLASSROOM）」与「一对一辅导（TUTORED）」，后者整体向右平移两个标准差（two standard deviations）。[1]</em></li>
+</ul>
+
+<p>布鲁姆当年的结论来自小样本研究，后来的综述发现实际效应值会略小一些。库尔特·范莱恩（Kurt VanLehn）2011 年的综述指出，人类一对一辅导相比无辅导可提升约 <strong>0.79 个标准差</strong>，而分步引导式计算机导师紧随其后，达到了 <strong>0.76 个标准差</strong>。[13]</p>
+
+<p>这依然是极为巨大的收益。如今，AI 可以把其中绝大部分红利带给任何拥有一部手机的人。真正的问题在于：它在真实实践中到底管不管用？</p>
+
+<h4>第 03 节 · 哈佛实验（The Harvard Experiment）</h4>
+
+<p>在哈佛大学物理导论课程的一项随机对照试验中，格雷戈里·凯斯廷（Gregory Kestin）、凯莉·米勒（Kelly Miller）及同事将一款定制 AI 导师与<strong>主动学习课堂（active-learning class）</strong>进行了直接对比——而主动学习课堂本就已是公认最顶尖的课堂教学模式之一。[2]</p>
+
+<p>194 名学生分别用这两种方式各学习了一个主题。使用 AI 导师时，他们<strong>用更短的时间学到了超过两倍的内容</strong>，并且反馈自己的学习投入度更高。[2,3]</p>
+
+<p><em>【图表：学习增益对比（相对常规课堂 / Learning Gains Relative to Class）】</em></p>
+
+<ul>
+  <li><strong>主动学习课堂（Active-learning class）</strong>：<code>1×</code>（基准线）</li>
+  <li><strong>AI 导师（AI tutor）</strong>：<strong>超过 <code>2×</code></strong></li>
+  <li><em>注：发表于《Scientific Reports》（2025）。柱状图长度意在示意“超过两倍”，而非精确数值。</em></li>
+</ul>
+
+<p>诚然，这只是一门课程、两个主题和短期测试，因此如此幅度的效应未必在所有场景都成立。[2] 但最关键的一点在于：<strong>那位导师绝非原版 ChatGPT——它是为了“引导思考”而非“直接给答案”而专门构建的。</strong></p>
+
+<hr>
+
+<h3 id="第-3-页-共-10-页-第-04-节-陷阱-答案不等于学习-与-第-05-节-把-ai-改造成导师">第 3 页（共 10 页）：「第 04 节 · 陷阱：答案不等于学习」与「第 05 节 · 把 AI 改造成导师」</h3>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+</figure>
+
+<h4>第 04 节 · 陷阱：答案不等于学习（The Trap: Answers Are Not Learning）</h4>
+
+<p>一项由沃顿商学院主导的实地实验，在土耳其为近 1,000 名高中数学学生在练习阶段分别提供了两种基于 GPT-4 的工具：一种是标准聊天窗口（普通版），另一种是专门设计成“只给提示、不给答案”的 <strong>“GPT Tutor”</strong>。[4]</p>
+
+<p><em>【图表：相对无 AI 对照组的成绩变化（Score vs. Students with No AI）】</em></p>
+
+<ul>
+  <li><strong>练习阶段（可用 AI）</strong>：</li>
+  <li>普通聊天模式（Plain chat）：<code>+48%</code></li>
+  <li>导师模式（Tutor mode）：<code>+127%</code></li>
+  <li><strong>考试阶段（撤掉 AI 后）</strong>：</li>
+  <li>普通聊天模式（Plain chat）：<code>-17%</code></li>
+  <li>导师模式（Tutor mode）：<code>±0%</code>（与无 AI 对照组基本持平）[4,5]</li>
+</ul>
+
+<p>使用普通聊天工具的学生在练习阶段表现更好；但到了<strong>撤掉 AI 的正式考试中，他们的成绩却比从未接触过 AI 的学生低了 17%</strong>。[4]</p>
+
+<p>研究者发现，学生把普通聊天 AI 当成了拐杖。不仅如此，他们还严重高估了自己实际学到的东西。[5]</p>
+
+<h4>第 05 节 · 把它变成真正的导师（Turn It Into a Tutor）</h4>
+
+<p>决定成败的差异在于<strong>交互设计</strong>。给 AI 设定一个逼迫你亲自思考的角色。</p>
+
+<blockquote>
+  <p><strong>提示词模板（PROMPT）</strong>&lt;br&gt;<strong>中文</strong>：你是我的 [技能名称] 导师。永远不要直接给我完整答案。每次只问一个问题，等我先尝试作答，然后再给出能帮我推进的最小提示。只有当我靠自己答对时才予以确认。&lt;br&gt;<strong>英文原句</strong>：<code>You are my tutor for [skill]. Never give me the full answer. Ask one question at a time, wait for my attempt, then give the smallest hint that helps. Only confirm when I get it right myself.</code></p>
+</blockquote>
+
+<blockquote>
+  <p><strong>铁律（RULE）</strong>&lt;br&gt;如果是 AI 在替你思考，那你就没有在学习。让它发问，而不是作答。</p>
+</blockquote>
+
+<hr>
+
+<h3 id="第-4-页-共-10-页-第-06-节-第一步-先拆解技能地图-与-第-07-节-第二步-先挣扎再听讲解">第 4 页（共 10 页）：「第 06 节 · 第一步：先拆解技能地图」与「第 07 节 · 第二步：先挣扎再听讲解」</h3>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+</figure>
+
+<h4>第 06 节 · 第一步：先拆解技能地图（Map the Skill First）</h4>
+
+<p>每一项技能，本质上都是一组更小子技能的集合。初学者之所以浪费大量时间，是因为不知道最先该抓什么重点。先让 AI 把目标技能拆解开来，再按照<strong>“每个子技能能解锁多少后续能力”</strong>进行排序。</p>
+
+<p><em>【示例表格：以学习 SQL 为例（Example: Learning SQL，示意性拆解）】</em></p>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>子技能（Sub-Skill）</th><th>第一项实战演练（First Drill）</th></tr></thead>
+<tbody>
+  <tr><td><code>SELECT</code>, <code>WHERE</code></td><td>用 10 种不同条件过滤同一张数据表</td></tr>
+  <tr><td><strong><code>JOINs</code></strong></td><td><strong>合并两张表，并在运行前先预测输出结果</strong></td></tr>
+  <tr><td><code>GROUP BY</code></td><td>按月汇总销售额数据</td></tr>
+  <tr><td><code>Subqueries</code>（子查询）</td><td>把一条 <code>JOIN</code> 查询改写为子查询</td></tr>
+</tbody>
+</table>
+</div>
+
+<blockquote>
+  <p><strong>提示词模板（PROMPT）</strong>&lt;br&gt;<strong>中文</strong>：把 [技能名称] 拆解为 6–10 个子技能，按每个子技能对后续能力的解锁杠杆高低排序，并为排第一的子技能给我设计一项 20 分钟的专项演练。&lt;br&gt;<strong>英文原句</strong>：<code>Break [skill] into 6–10 sub-skills. Rank them by how much each one unlocks. Give me one 20-minute drill for the first.</code></p>
+</blockquote>
+
+<h4>第 07 节 · 第二步：先挣扎，再听讲解（Struggle Before the Explanation）</h4>
+
+<p>哈佛实验中的 AI 导师并不是从“讲课”开始的。与它对标的主动学习课堂一样，学生会<strong>先亲自动手解题</strong>，AI 则一步一步在旁引导，而不是直接把解法端上来。[2,3]</p>
+
+<p><strong>“挣扎”本身才是关键。</strong> 先自己尝试——哪怕最后做错了——也能让随后到来的讲解真正烙进你的脑子里。</p>
+
+<blockquote>
+  <p><strong>铁律（RULE）</strong>&lt;br&gt;先尝试，再提问。你每跳过一次尝试，就跳过了一次真正的学习。</p>
+</blockquote>
+
+<p>实操做法：在向 AI 展示任何东西之前，先写出你自己的答案、代码或初稿。然后让它帮你找出错误，而不是替你重写。</p>
+
+<blockquote>
+  <p><strong>提示词模板（PROMPT）</strong>&lt;br&gt;<strong>中文</strong>：这是我的尝试。不要替我重写。请指出最关键的那一个错误，并向我提一个能帮我自己找到修复方法的问题。&lt;br&gt;<strong>英文原句</strong>：<code>Here is my attempt. Don't rewrite it. Point to the one mistake that matters most and ask me a question that helps me find the fix.</code></p>
+</blockquote>
+
+<hr>
+
+<h3 id="第-5-页-共-10-页-第-08-节-第三步-让-ai-考你">第 5 页（共 10 页）：「第 08 节 · 第三步：让 AI 考你」</h3>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
+</figure>
+
+<h4>第 08 节 · 第三步：让 AI 考你（Make AI Quiz You）</h4>
+
+<p>反复重读会让人觉得很充实，但<strong>自我测试</strong>才是真正有效的学习。在一项经典研究中，两组学生要么反复阅读同一篇短文多次，要么针对这篇短文反复进行回忆测试。[6]</p>
+
+<p><em>【图表：一周后的记忆回忆率（Recall One Week Later）】</em></p>
+
+<ul>
+  <li><strong>反复阅读组（Repeated reading）</strong>：<code>40%</code></li>
+  <li><strong>反复测试组（Repeated testing）</strong>：<strong><code>61%</code></strong></li>
+  <li><em>注：Roediger &amp; Karpicke（2006）。阅读组平均读了约 14 遍；测试组仅读了约 3.4 遍。[6,7]</em></li>
+</ul>
+
+<p>这里有一个极具迷惑性的反转：学完仅仅五分钟后，反复阅读组的测试成绩其实更好；但测试组的巨大优势，会在<strong>几天后的延迟测试</strong>中彻底显现出来。[6] <strong>反复重读赢得的是短期游戏；自我测试赢得的才是真正重要的长期游戏。</strong></p>
+
+<p>阅读组读的次数多得多，记住的却更少——而且他们还<strong>更加自信</strong>地以为自己记得很牢。[6]</p>
+
+<p>这就是心理学上的<strong>测试效应（testing effect）</strong>：把信息从记忆中“往外提取”，比反复把信息“往里硬塞”对记忆的强化作用大得多。</p>
+
+<p>AI 是完美的出题陪练。它可以无限量生成契合你当前水平的题目、批改你的作答，并精准指出你究竟漏掉了哪里。</p>
+
+<blockquote>
+  <p><strong>提示词模板（PROMPT）</strong>&lt;br&gt;<strong>中文</strong>：就 [主题名称] 对我进行测验。每次只出一道题，难易穿插。在我回复之前不要公布答案。记录我答错的知识点，并在稍后重新考我。&lt;br&gt;<strong>英文原句</strong>：<code>Quiz me on [topic]. One question at a time, mixing easy and hard. Don't show answers until I reply. Track what I get wrong and bring it back later.</code></p>
+</blockquote>
+
+<blockquote>
+  <p><strong>铁律（RULE）</strong>&lt;br&gt;花在“回答问题”上的时间，要多于花在“阅读答案”上的时间。</p>
+</blockquote>
+
+<hr>
+
+<h3 id="第-6-页-共-10-页-第-09-节-第四步-拉开间隔复习-与-第-10-节-第五步-倒过来教它">第 6 页（共 10 页）：「第 09 节 · 第四步：拉开间隔复习」与「第 10 节 · 第五步：倒过来教它」</h3>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
+</figure>
+
+<h4>第 09 节 · 第四步：拉开间隔复习（Space It Out）</h4>
+
+<p>初次学完新东西后，记忆会迅速消退。赫尔曼·艾宾浩斯（Hermann Ebbinghaus）早在 19 世纪 80 年代就绘制出了这条著名的“遗忘曲线（forgetting curve）”。[8] 按逐渐拉长的时间间隔进行复习，延缓遗忘的效果远胜于把同样时长一口气死记硬背。[9]</p>
+
+<p><em>【图表：记忆随时间变化示意图（Memory Over Time / Illustrative）】</em></p>
+
+<ul>
+  <li><em>虚线「只读一次（READ ONCE）」：几天内迅速跌向谷底（趋近 0%–10%）。</em></li>
+  <li><em>实线「间隔 AI 测验（SPACED AI QUIZZES）」：在第 1、3、7、16 天节点进行复习，每次都将记忆拉回高位且衰减越来越缓，30 天后仍保持在 85% 以上。</em></li>
+</ul>
+
+<p>实操招式：让 AI 把每次学习的内容自动提炼成闪卡，然后按计划表回来复习。</p>
+
+<blockquote>
+  <p><strong>提示词模板（PROMPT）</strong>&lt;br&gt;<strong>中文</strong>：把我们刚才学过的内容做成 10 张闪卡，最难的排在最前面。并安排我在第 1 天、第 3 天和第 7 天复习它们。&lt;br&gt;<strong>英文原句</strong>：<code>Turn what we covered into 10 flashcards. Put the hardest first. Remind me to review them in 1, 3 and 7 days.</code></p>
+</blockquote>
+
+<h4>第 10 节 · 第五步：倒过来教它（Teach It Back）</h4>
+
+<p>如果你没法把一个概念简单地讲清楚，说明你还没有真正理解它。把角色彻底反转过来：让 AI 扮演一个一头雾水的初学者，由你来当老师。</p>
+
+<blockquote>
+  <p><strong>提示词模板（PROMPT）</strong>&lt;br&gt;<strong>中文</strong>：请扮演一个充满好奇心的 12 岁孩子。我来向你讲解 [概念名称]。只要我的解释里出现任何逻辑缺口，就随时打断我追问“为什么？”。&lt;br&gt;<strong>英文原句</strong>：<code>Act as a curious 12-year-old. I'll explain [concept]. Interrupt with &quot;why?&quot; whenever my explanation has a gap.</code></p>
+</blockquote>
+
+<blockquote>
+  <p><strong>铁律（RULE）</strong>&lt;br&gt;AI 替你挑出的每一个知识漏洞，都是你刚刚亲手补上的漏洞。</p>
+</blockquote>
+
+<hr>
+
+<h3 id="第-7-页-共-10-页-第-11-节-第六步-带即时反馈的刻意练习">第 7 页（共 10 页）：「第 11 节 · 第六步：带即时反馈的刻意练习」</h3>
+
+<figure>
+  <img src="./images/figure-07.jpg" alt="Figure 7" loading="lazy">
+</figure>
+
+<h4>第 11 节 · 第六步：带即时反馈的刻意练习（Practice With Instant Feedback）</h4>
+
+<p>安德斯·埃里克森（Anders Ericsson）针对顶尖专家的研究表明，真正让技能突飞猛进的是<strong>刻意练习（deliberate practice）</strong>：针对特定薄弱环节投入高度专注的努力，伴随及时反馈，且难度恰好略高于你当前的水平。[10]</p>
+
+<p>长期以来，刻意练习最大的瓶颈一直是<strong>反馈</strong>。当你半夜独自练习时，教练或老师不可能守在你身旁——但 AI 可以。</p>
+
+<p><em>【对照表：按技能为 AI 分配实战陪练角色（Practice Partners by Skill）】</em></p>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>目标技能（Skill）</th><th>让 AI 扮演的角色（Have AI Play）</th></tr></thead>
+<tbody>
+  <tr><td>外语学习（A language）</td><td>一位只说该目标语言的店主</td></tr>
+  <tr><td>编程（Coding）</td><td>一位极其严格的代码审查员（Code Reviewer）</td></tr>
+  <tr><td><strong>销售（Sales）</strong></td><td><strong>一位充满怀疑、爱提反对意见的挑剔买家</strong></td></tr>
+  <tr><td>写作（Writing）</td><td>一位毫不留情删掉每一句废话的文字编辑</td></tr>
+  <tr><td>面试（Interviews）</td><td>一位棘手犀利的招聘经理</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>角色扮演让实战演练变得极其廉价。你可以在一个晚上模拟 20 场销售电话或求职面试，而且每一场结束都有复盘总结。</p>
+
+<blockquote>
+  <p><strong>提示词模板（PROMPT）</strong>&lt;br&gt;<strong>中文</strong>：请扮演一位难缠的 [角色名称]，全程保持入戏。10 分钟后喊停，从三个维度给我打 1–10 分，并为每个维度给出一条具体的改进措施。&lt;br&gt;<strong>英文原句</strong>：<code>Play a tough [role]. Stay in character. After 10 minutes, stop and score me 1–10 on three things, with one specific fix for each.</code></p>
+</blockquote>
+
+<p>让每一轮练习保持短小精悍，只死磕一个弱点。写下你下一轮要立刻应用的那<strong>唯一一条改进点</strong>，然后马上再来一轮。</p>
+
+<blockquote>
+  <p><strong>铁律（RULE）</strong>&lt;br&gt;练你最差的那一部分，而不是你最享受的那一部分。</p>
+</blockquote>
+
+<p>AI 给出的反馈并不完美。但<strong>一百次快速而够用的反馈，完胜一个月才等来一次的完美反馈。</strong></p>
+
+<hr>
+
+<h3 id="第-8-页-共-10-页-第-12-节-结构化习惯胜过裸权限-与-第-13-节-核验它教给你的内容">第 8 页（共 10 页）：「第 12 节 · 结构化习惯胜过裸权限」与「第 13 节 · 核验它教给你的内容」</h3>
+
+<figure>
+  <img src="./images/figure-08.jpg" alt="Figure 8" loading="lazy">
+</figure>
+
+<h4>第 12 节 · 结构化习惯胜过无限制权限（Structure Beats Raw Access）</h4>
+
+<p>在尼日利亚埃多州（Edo State），世界银行的一项实地试验开展了一个为期六周的课后项目：学生两两结对使用 GPT-4，遵循结构化的引导提示词，并由老师在旁巡回指导。[11]</p>
+
+<blockquote>
+  <p><strong>6 周（6 wks）</strong> —— <em>研究者测算其学习增益相当于 <strong>1.5–2 年的常规学校教育</strong>。[11]</em></p>
+</blockquote>
+
+<p>实测提升幅度约为 <strong>0.3 个标准差</strong>，使该项目跻身研究者所见过的最具性价比的教育干预方案之列。[11,12]</p>
+
+<p>请注意真正让它奏效的要素：<strong>一套学习计划、结构化引导提示词、真人的过程跟进，以及规律的出勤打卡。</strong> 参加场次越多的学生，收获越大。[12]</p>
+
+<p><strong>无限制地使用 AI 并不是计划；一套固定日常习惯才是。</strong></p>
+
+<blockquote>
+  <p><strong>铁律（RULE）</strong>&lt;br&gt;把 AI 嵌入固定日常流程：每天同一时间、执行同一套步骤。</p>
+</blockquote>
+
+<h4>第 13 节 · 核验它教给你的内容（Verify What It Teaches You）</h4>
+
+<p>AI 可以一本正经地自信胡说。哈佛团队规避这一风险的方法，是<strong>提前把正确答案喂给 AI 导师</strong>。[3]</p>
+
+<p>你也可以照做：把一份可信的权威资料——比如教材章节或官方文档——粘贴进去，并明确指示 AI <strong>仅基于这份资料来教你</strong>。</p>
+
+<blockquote>
+  <p><strong>铁律（RULE）</strong>&lt;br&gt;把权威信源喂给 AI，并要求它注明每一个回答的出处。</p>
+</blockquote>
+
+<hr>
+
+<h3 id="第-9-页-共-10-页-第-14-节-自欺欺人的五种方式">第 9 页（共 10 页）：「第 14 节 · 自欺欺人的五种方式」</h3>
+
+<figure>
+  <img src="./images/figure-09.jpg" alt="Figure 9" loading="lazy">
+</figure>
+
+<h4>第 14 节 · 自欺欺人的五种方式（Five Ways to Fool Yourself）</h4>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>常见陷阱（Trap）</th><th>典型表现（What It Looks Like）</th><th>破解之道（Fix）</th></tr></thead>
+<tbody>
+  <tr><td><strong>复制粘贴（Copy-paste）</strong></td><td>直接向 AI 要答案，拿到就接着往下走</td><td>永远先自己尝试</td></tr>
+  <tr><td><strong>流畅度幻觉（Fluency illusion）</strong></td><td>AI 解释的时候听着完全明白</td><td>关掉聊天窗口，靠自己复述一遍</td></tr>
+  <tr><td><strong>无止境阅读（Endless reading）</strong></td><td>一遍遍看“总结的总结”</td><td>改成自测做题，不要反复重读</td></tr>
+  <tr><td><strong>没有节奏计划（No schedule）</strong></td><td>突击学完很长一节，之后再也不碰</td><td>改为短时、拉长间隔的周期复习</td></tr>
+  <tr><td><strong>盲目轻信（Blind trust）</strong></td><td>把 AI 自信说出的错误当真理背下来</td><td>锚定在权威一手资料上</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>最危险的陷阱，就是<strong>流畅度幻觉（fluency illusion）</strong>。当 AI 把某个概念解释得清晰无比时，你会产生一种自己已经彻底懂了的感觉。但<strong>“感觉懂了”绝不等于“真正掌握”</strong>。</p>
+
+<p>两条独立的研究脉络都指向了同一个结论：反复重读的学生感觉更自信，记住的却更少 [6]；依赖普通版 ChatGPT 的学生，同样误以为自己学到的比实际多得多 [5]。</p>
+
+<blockquote>
+  <p><strong>铁律（RULE）</strong>&lt;br&gt;唯一真正的检验标准，是在没有 AI 的情况下独立做出来。</p>
+</blockquote>
+
+<p>把这项检验直接写进你每一次学习的结尾：结束前<strong>关掉聊天窗口</strong>，完全靠自己解出一道题、写完一段话，或者开口说出一句完整表达。</p>
+
+<hr>
+
+<h3 id="第-10-页-共-10-页-第-15-节-每日学习闭环-终极底线-与-参考文献">第 10 页（共 10 页）：「第 15 节 · 每日学习闭环」「终极底线」与「参考文献」</h3>
+
+<figure>
+  <img src="./images/figure-10.jpg" alt="Figure 10" loading="lazy">
+</figure>
+
+<h4>第 15 节 · 每日学习闭环（The Daily Learning Loop）</h4>
+
+<ol>
+  <li><strong>拆解（Map）</strong>：今天只挑选一个子技能。</li>
+  <li><strong>尝试（Attempt）</strong>：在开口求助之前先自己动手试。</li>
+  <li><strong>私教（Tutor）</strong>：只拿提示，不要完整答案。</li>
+  <li><strong>自测（Quiz）</strong>：把更多时间花在答题，而不是阅读。</li>
+  <li><strong>倒教（Teach back）</strong>：把它讲给一个“初学者”听。</li>
+  <li><strong>裸考（Solo test）</strong>：关掉聊天窗口，完全独立做一遍。</li>
+</ol>
+
+<h4>终极底线（The Bottom Line）：让 AI 提问，而非作答</h4>
+
+<p>AI 既可以成为你这辈子遇到过最好的私人导师，也可以成为最快让你自欺欺人的工具。两者之间唯一的分界线在于：<strong>你是否允许它替你完成思考。</strong></p>
+
+<h4>参考文献（References）</h4>
+
+<ul>
+  <li>[1] Bloom, B. S. (1984). The 2 Sigma Problem. <em>Educational Researcher</em>, 13(6).</li>
+  <li>[2] Kestin, G., Miller, K. et al. (2025). AI tutoring outperforms in-class active learning. <em>Scientific Reports</em>, 15.</li>
+  <li>[3] Harvard Gazette (2024); The Hechinger Report (2024).</li>
+  <li>[4] Bastani, H. et al. (2025). Generative AI without guardrails can harm learning. <em>PNAS</em>, 122(26).</li>
+  <li>[5] Knowledge at Wharton (2024). Without guardrails, generative AI can harm education.</li>
+  <li>[6] Roediger, H. L. &amp; Karpicke, J. D. (2006). Test-enhanced learning. <em>Psychological Science</em>, 17(3).</li>
+  <li>[7] Washington University in St. Louis news release (2006).</li>
+  <li>[8] Ebbinghaus, H. (1885). <em>Memory: A Contribution to Experimental Psychology</em>.</li>
+  <li>[9] Cepeda, N. J. et al. (2006). Distributed practice in verbal recall tasks. <em>Psychological Bulletin</em>, 132(3).</li>
+  <li>[10] Ericsson, K. A. et al. (1993). The role of deliberate practice. <em>Psychological Review</em>, 100(3).</li>
+  <li>[11] De Simone, M. et al. (2025). From Chalkboards to Chatbots. <em>World Bank Policy Research Working Paper 11125</em>.</li>
+  <li>[12] World Bank blogs (2025).</li>
+  <li>[13] VanLehn, K. (2011). The relative effectiveness of human tutoring, intelligent tutoring systems, and other tutoring systems. <em>Educational Psychologist</em>, 46(4).</li>
+</ul>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/hasantoxr/status/2133157908733125089</li>
+  <li><strong>作者</strong>：Hasan Toor（@hasantoxr）</li>
+  <li><strong>采样说明</strong>：采集「相关（Relevance）」视图共 <strong>16 条</strong>有效公开评论（因总量 &lt; 20 条，按流程跳过最近视图重复加载；未触达 100 条窗口上限）</li>
+  <li><strong>评论时间跨度（UTC）</strong>：<code>2026-12-16T13:36:05Z</code> → <code>2026-12-17T12:36:27Z</code></li>
+</ul>
+
+<hr>
+
+<h3 id="1-总体概览与情绪分布">1. 总体概览与情绪分布</h3>
+
+<p>在全部 16 条去重评论中，经复核将 <code>#14 @shaiYamin1</code>（虽 <code>@grok</code> 但提出了将方法论转化为可运行 Prompt 的具体需求）保留在实质人类讨论或计入工具指令（按预分类口径归入实质人类讨论 9 条，并在说明中标注其调用了 <code>@grok</code>），精确分布如下：</p>
+
+<ul>
+  <li><strong>原作者回复</strong>：0 条（0.0%）</li>
+  <li><strong>实质人类讨论</strong>：9 条（56.3%，其中 1 条通过 <code>@grok</code> 索要可落地 Prompt）</li>
+  <li><strong>简短赞叹 / 打卡互动</strong>：1 条（6.3%）</li>
+  <li><strong>AI Bot / 工具召唤指令</strong>：6 条（37.5%，<code>@grok</code> 5 条、<code>@bot</code> 1 条）</li>
+  <li><strong>已剔除的疑似引流广告</strong>：0 条（0.0%）</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    Total[&quot;总去重评论 (16条)&quot;] --&gt; Human[&quot;实质人类讨论 (9条 / 56.3%)&quot;]
+    Total --&gt; Bot[&quot;AI Bot 召唤 (6条 / 37.5%)&quot;]
+    Total --&gt; Short[&quot;简短赞叹 (1条 / 6.3%)&quot;]
+    Total --&gt; Auth[&quot;原作者回复 (0条 / 0%)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<p><strong>一句话核心结论</strong>：这篇以 10 页杂志风图解卡片呈现的实证指南获得了高度认可，评论区最突出的三大信号分别是——<strong>中文读者对“流畅度幻觉/费曼讲授自测”的深度共鸣与自发翻译</strong>、<strong>读者对 PDF/可复用 Prompt 的强烈衍生需求</strong>，以及<strong>围绕“AI 时代还有无必要亲自动手学技能”的轻度理念碰撞</strong>。</p>
+
+<hr>
+
+<h3 id="2-原作者官方补充">2. 原作者官方补充</h3>
+
+<p>本次采样时间窗口内，原作者 <code>@hasantoxr</code> 尚未在评论区发表额外回复或补充链接。</p>
+
+<hr>
+
+<h3 id="3-核心讨论主题归类">3. 核心讨论主题归类</h3>
+
+<h4>主题一：对“流畅度幻觉”与“费曼倒教法”的切身共鸣</h4>
+
+<ul>
+  <li><strong>真实体验印证</strong>：<a href="https://x.com/amigolu_/status/2133516496399946239" target="_blank" rel="noopener noreferrer">@amigolu_</a> 不仅翻译了中文版，还结合自身使用 AI 学习的痛点分享道：“自己用 AI 学习时也常产生幻觉，以为都会了；但真正讲给完全不懂 AI 的小白听时就会暴露一堆问题——讲不清楚，就说明自己其实没真正掌握。”这与卡片第 6 页“Teach It Back（倒教给 12 岁孩子）”和第 9 页“Fluency Illusion（流畅度幻觉）”高度契合。</li>
+</ul>
+
+<h4>主题二：图解形态受捧，中文翻译与 PDF/Prompt 衍生需求旺盛</h4>
+
+<ul>
+  <li><strong>图解卡片体验好</strong>：<a href="https://x.com/AkashElhan37908/status/2133505596259442809" target="_blank" rel="noopener noreferrer">@AkashElhan37908</a> 称赞“看这种幻灯片卡片学起来非常轻松”；<a href="https://x.com/CodeByPoonam/status/2133194453158666484" target="_blank" rel="noopener noreferrer">@CodeByPoonam</a> 补充指出用 AI 生成讲解视频也能成为极佳的辅助学习方式。</li>
+  <li><strong>中文社区二次搬运高赞</strong>：<a href="https://x.com/ZhengHaoQVQ/status/2133390290241335559" target="_blank" rel="noopener noreferrer">@ZhengHaoQVQ</a> 直接在评论区贴出中文译图版，斩获全场最高的 <strong>16 个点赞</strong>，说明非英语读者对这套高密度图文指南有强烈阅读需求。</li>
+  <li><strong>求 PDF 与实操 Prompt</strong>：<a href="https://x.com/luisiyx7/status/2133370488647033203" target="_blank" rel="noopener noreferrer">@luisiyx7</a> 询问能否提供 PDF 版本（另有用户在 <code>@grok</code> 指令中同样请求生成 PDF）；<a href="https://x.com/shaiYamin1/status/2133252539068076522" target="_blank" rel="noopener noreferrer">@shaiYamin1</a> 希望获得可直接套用的完整 Prompt（以学习“loop engineering”为例）；<a href="https://x.com/schulz_ignacio/status/2133541837176512896" target="_blank" rel="noopener noreferrer">@schulz_ignacio</a> 则追问这套方法具体如何用于学英语。</li>
+</ul>
+
+<h4>主题三：AI 时代的“学习虚无主义”质疑</h4>
+
+<ul>
+  <li><strong>质疑学技能的价值</strong>：<a href="https://x.com/GbellOz/status/2133316017086738489" target="_blank" rel="noopener noreferrer">@GbellOz</a> 提出反方观点：“如今我看不出‘学习任何技能’还有多大意义”；<a href="https://x.com/AnalyticaGG/status/2133518031544357165" target="_blank" rel="noopener noreferrer">@AnalyticaGG</a> 也调侃称这套方法还是“旧人类技术，朋友该进化了”。</li>
+  <li><strong>对 AI 灌水（AI Slop）的警惕</strong>：在 6 条 Bot 召唤中，<a href="https://x.com/jayeshpatila15/status/2133491774047850723" target="_blank" rel="noopener noreferrer">@jayeshpatila15</a> 直接问 <code>@grok</code>：“这是 AI 垃圾水文（AI slop）吗？”——侧面反映 X 读者面对高赞图文干货时已习惯先做真伪核验（实际上本指南引用了 13 篇真实学术文献，含 Bloom 1984、Harvard Scientific Reports 2025、Wharton PNAS 2025 等，含金量扎实）。</li>
+</ul>
+
+<h4>主题四：高频 AI Bot 召唤（占总评论 37.5%）</h4>
+
+<ul>
+  <li>超过三分之一的评论直接调用 <code>@grok</code> 或 <code>@bot</code> 要求总结、简化、解释、转 PDF 或翻译成西语/中文，表明对于<strong>纯图片承载正文</strong>的长图文帖，读者普遍存在“想要可检索、可复制、母语化文本版”的强痛点。</li>
+</ul>
+
+<hr>
+
+<h3 id="4-实操建议与社区共识提炼">4. 实操建议与社区共识提炼</h3>
+
+<ol>
+  <li><strong>用“讲给外行听”戳破 AI 流畅度幻觉</strong>：呼应 <code>@amigolu_</code> 的实测经验，在 AI 讲完一个概念后立刻合上对话框，尝试用大白话向零基础对象复述，卡壳处就是真正的知识盲区。</li>
+  <li><strong>把图解里的 6 条 Prompt 直接做成个人模板库</strong>：针对 <code>@shaiYamin1</code> 与 <code>@schulz_ignacio</code> 的落地需求，可将卡片内自带的 6 条英文 Prompt（技能拆解、拒绝改写只指最大错因、随机出题、1/3/7 天闪卡、12 岁好奇学生反问、10 分钟严格角色扮演）直接套入英语学习或编程训练中。</li>
+  <li><strong>图文并茂 + 可复制文本归档最具长期价值</strong>：评论区大量求 PDF 与求中文版的反馈证明，将高密度英文图解卡片完整转译为结构化中文 Markdown / HTML / EPUB，能够直接解决图片不可搜索、不可复制 Prompt 的痛点。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: how-to-use-ai-to-learn-any-skill-10x-faster-zh.md ｜ Hasan Toor（@hasantoxr）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>

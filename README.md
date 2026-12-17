@@ -4,12 +4,14 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（55 篇）
+## 已收录文章（58 篇）
 
-### 2026 年 12 月（30 篇）
+### 2026 年 12 月（32 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-16 | ok,这是我关于上下文压缩所知道的一切 | chengyongru (@chengyongru) | [打开 HTML](./2026/12/everything-i-know-about-context-compression/everything-i-know-about-context-compression-zh.html) |
+| 2026-12-16 | 如何用 AI 将任意技能的学习速度提升 10 倍：实证驱动的私教实战指南 | Hasan Toor（@hasantoxr） | [打开 HTML](./2026/12/how-to-use-ai-to-learn-any-skill-10x-faster/how-to-use-ai-to-learn-any-skill-10x-faster-zh.html) |
 | 2026-12-15 | 我如何用 Claude Code 构建应用 | Addy Osmani (@addyosmani) | [打开 HTML](./2026/12/how-i-use-claude-code-to-build-apps/how-i-use-claude-code-to-build-apps-zh.html) |
 | 2026-12-13 | 我30岁了：如果你在20多岁感到迷茫，请读读这篇 | DAN KOE (@thedankoe) | [打开 HTML](./2026/12/i-m-30-if-you-feel-lost-in-your-20s-read-this/i-m-30-if-you-feel-lost-in-your-20s-read-this-zh.html) |
 | 2026-12-12 | 主动式 Agent 平台：从个人助手迈向由智能体运营的公司 | Ashpreet Bedi（@ashpreetbedi，Agno 创始人） | [打开 HTML](./2026/12/the-proactive-agent-platform/the-proactive-agent-platform-zh.html) |
@@ -76,10 +78,11 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-09-27 | 万字长文（含配图），讲清楚育儿的第一性原理 | 龙海（@longhaiqwe123｜节选编排自陈行甲《你，是孩子的前传》“缘起”第 01–04 节，新增《认知觉醒》风格 AI 配图） | [打开 HTML](./2026/09/parenting-first-principles/parenting-first-principles-zh.html) |
 | 2026-09-12 | 如果 AGI 早已降临，而且它是由无数“子体”构成的呢？ | Pascio（@IAmPascio） | [打开 HTML](./2026/09/what-if-agi-is-already-here-and-it-s-made-of-children/what-if-agi-is-already-here-and-it-s-made-of-children-zh.html) |
 
-### 2026 年 8 月（1 篇）
+### 2026 年 8 月（2 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-08-30 | 学得更快的七大原则 | Hades（@0xHvdes） | [打开 HTML](./2026/08/the-principles-of-learning-faster/the-principles-of-learning-faster-zh.html) |
 | 2026-08-08 | 神经可塑性：重复如何悄悄决定你成为谁 | alexei（@alexeixbt） | [打开 HTML](./2026/08/neuroplasticity-how-repetition-quietly-decides-who-you-become/neuroplasticity-how-repetition-quietly-decides-who-you-become-zh.html) |
 
 ### 2026 年 4 月（1 篇）
