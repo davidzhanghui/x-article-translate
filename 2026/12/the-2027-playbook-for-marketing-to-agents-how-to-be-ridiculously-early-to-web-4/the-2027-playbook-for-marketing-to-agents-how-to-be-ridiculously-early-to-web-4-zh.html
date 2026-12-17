@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>2027 年面向 Agent 的营销实操手册：如何抢跑 Web 4.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-agent-led-growth-8-步闭环架构" class="lvl-3">1.3 方法论（Agent-Led Growth 8 步闭环架构）</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#2027-年面向-agent-的营销实操手册-如何抢跑-web-4-0" class="lvl-2">2027 年面向 Agent 的营销实操手册：如何抢跑 Web 4.0</a>
+        <a href="#1-允许-agent-访问你的网站" class="lvl-2">1. 允许 Agent 访问你的网站</a>
+        <a href="#2-搭建以下约-30-个核心页面" class="lvl-2">2. 搭建以下约 30 个核心页面</a>
+        <a href="#3-为-agent-编写清晰的文档" class="lvl-2">3. 为 Agent 编写清晰的文档</a>
+        <a href="#4-植入-agent-偏爱的页面要素" class="lvl-2">4. 植入 Agent 偏爱的页面要素</a>
+        <a href="#5-为内容注入-信息增量-information-gain-资产" class="lvl-2">5. 为内容注入「信息增量（Information Gain）」资产</a>
+        <a href="#6-如何面向-agent-写作" class="lvl-2">6. 如何面向 Agent 写作</a>
+        <a href="#7-程序化自动更新你的页面" class="lvl-2">7. 程序化自动更新你的页面</a>
+        <a href="#8-追踪结果并逆向拆解有效打法" class="lvl-2">8. 追踪结果并逆向拆解有效打法</a>
+        <a href="#乘风破浪吧" class="lvl-2">乘风破浪吧！！</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#一-总体概览与情绪分布" class="lvl-3">一、总体概览与情绪分布</a>
+        <a href="#二-原作者官方补充" class="lvl-3">二、原作者官方补充</a>
+        <a href="#三-核心讨论主题归类" class="lvl-3">三、核心讨论主题归类</a>
+        <a href="#四-实操建议与共识提炼" class="lvl-3">四、实操建议与共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">2027 年面向 Agent 的营销实操手册：如何抢跑 Web 4.0</h1>
+        <p class="doc-subtitle">一篇面向 2027 年「Web 4.0 / 智能体互联网（Agentic Web）」的 8 步全链路增长实操手册：结合 Peec AI 每月分析超 1 亿次 AI 对话与 8,000 万网页的数据洞察，以及 beehiiv、ClickFunnels、Automattic 等头部科技公司的实战经验，系统拆解如何从底层技术、核心页面、文档体系、页面结构、信息增量、写作风格、程序化更新到数据逆向工程，让</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            the-2027-playbook-for-marketing-to-agents-how-to-be-ridiculously-early-to-web-4-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-16
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~56 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：The 2027 Playbook for Marketing to Agents: How to be ridiculously early to Web 4.0</p>
+    <p><strong>作者</strong>：Rob Hoffman (<code>@RobHoffman_</code>)</p>
+    <p><strong>发布时间</strong>：2026-12-16T19:59:06.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/RobHoffman_/status/2133290842538279117</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./the-2027-playbook-for-marketing-to-agents-how-to-be-ridiculously-early-to-web-4.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>一篇面向 2027 年「Web 4.0 / 智能体互联网（Agentic Web）」的 8 步全链路增长实操手册：结合 Peec AI 每月分析超 1 亿次 AI 对话与 8,000 万网页的数据洞察，以及 beehiiv、ClickFunnels、Automattic 等头部科技公司的实战经验，系统拆解如何从底层技术、核心页面、文档体系、页面结构、信息增量、写作风格、程序化更新到数据逆向工程，让 AI Agent 读懂你的网站、信任你的品牌并主动替用户下单。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ul>
+  <li><strong>史上最大的增长套利窗口</strong>：Bot 与 AI Agent 已经占据了超过人类的互联网流量，但研究显示 <strong>97% 的网站尚未做好 Agent 适配</strong>。率先完成改造的 3% 企业将建立起「来源忠诚度（Source Loyalty）」，吃下早期爆发红利。</li>
+  <li><strong>Agent 没有眼睛，只吞吐代码与 Token</strong>：依赖客户端 JavaScript 渲染的组件、藏在图片里的参数、缺少语义标签的按钮，对不运行浏览器引擎的 AI 爬虫而言完全隐形；同时，AI 实验室高度看重 <strong>Token 效率</strong>与<strong>事实准确性</strong>，你的内容必须与平台激励对齐。</li>
+  <li><strong>漏斗底部（BOFU）决定交易归属</strong>：人类讨厌选择困难，越来越多采购决策将交给个人 Agent；而 Agent 高度依赖约 30 个客观、结构化的「最佳 / 对比 / 替代品 / 垂直场景」页面来做出推荐。</li>
+  <li><strong>信息增量（Information Gain）+ 事实新鲜度 = 引用护城河</strong>：在 AI 洗稿泛滥的时代，只有包含全网独有的一手数据、真实测评、计算工具与实证案例的页面才会被引用；且约 50% 高引用 URL 在 90 天内更新过，必须用「单一事实源 + Agent 定时任务」实现程序化保鲜。</li>
+</ul>
+
+<h3 id="1-3-方法论-agent-led-growth-8-步闭环架构">1.3 方法论（Agent-Led Growth 8 步闭环架构）</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart TD
+    S1[&quot;1. 技术准入与可读性&lt;br/&gt;无障碍树 + SSR 原始HTML + robots.txt 放行检索Bot&quot;] --&gt; S2[&quot;2. 搭建 ~30 个漏斗底部页&lt;br/&gt;Best / VS / Alternatives / ICP / Use Case / Reviews&quot;]
+    S2 --&gt; S3[&quot;3. 打造三类 Agent 文档&lt;br/&gt;产品与API文档(Markdown/MCP) + 事实源页 + llms.txt&quot;]
+    S3 --&gt; S4[&quot;4. 植入 Agent 偏爱的页面要素&lt;br/&gt;直接作答Meta / 快答区 / HTML对比表 / 低偏见 / 关联Schema&quot;]
+    S4 --&gt; S5[&quot;5. 注入 12 类信息增量资产&lt;br/&gt;一手数据 / 实测对比 / 案例 / 工具 / 创始人视频&quot;]
+    S5 --&gt; S6[&quot;6. 面向 Agent 的高实体密度写作&lt;br/&gt;短段落 / 自包含句 / 消灭指代词 / 首句即答&quot;]
+    S6 --&gt; S7[&quot;7. 程序化自动保鲜&lt;br/&gt;以 llms.txt 为事实源 + Claude 定时任务同步变量&quot;]
+    S7 --&gt; S8[&quot;8. 追踪归因与逆向迭代&lt;br/&gt;GA4 AI流量 + Peec AI 提示词追踪 → 补齐排名要素&quot;]
+    S8 -.-&gt;|&quot;持续循环补齐差距&quot;| S4
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>阶段</th><th>核心动作</th><th>关键产出物 / 验收标准</th></tr></thead>
+<tbody>
+  <tr><td><strong>底层准入</strong></td><td>补齐 ARIA 标签、核心信息服务端渲染（Raw HTML）、配置 <code>robots.txt</code></td><td>定价/规格用鼠标可划选；放行 <code>OAI-SearchBot</code>、<code>Claude-SearchBot</code>、<code>PerplexityBot</code></td></tr>
+  <tr><td><strong>内容矩阵</strong></td><td>覆盖 8 类漏斗底部意图页 + 3 类官方事实文档</td><td>每页 80%+ 原创信息；建立 <code>About Us</code>/<code>AI-info</code> 页与 <code>llms.txt</code></td></tr>
+  <tr><td><strong>页面与文风</strong></td><td>钩子 Meta + 95 词快答 + HTML 对比表 + 关联 Schema + 实体化写作</td><td>清除每页 15–20 个模糊指代词（this/that/above）；附带 <code>As of</code> 时间戳</td></tr>
+  <tr><td><strong>护城河与闭环</strong></td><td>注入一手数据/实测/工具 + Agent 定时同步 + 每周追踪逆向迭代</td><td>核心页至少 90 天内保鲜（理想 30 天内）；跨页价格与数据 100% 一致</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>区分「检索爬虫」与「训练爬虫」</strong>：切勿用老旧 <code>robots.txt</code> 一刀切屏蔽 AI；放行检索/索引爬虫（如 <code>OAI-SearchBot</code>、<code>Claude-SearchBot</code>）直接关系到引用与流量，训练爬虫（<code>GPTBot</code>、<code>ClaudeBot</code>）如需限流应交由 Cloudflare 等 CDN/防火墙处理。</li>
+  <li><strong>HTML 表格绝不用截图替代</strong>：快速自检法——用鼠标尝试划选对比表或定价区文字，如果选不中，AI 大概率也看不见。</li>
+  <li><strong>大胆写竞品，释放「低偏见信号」</strong>：刻意隐藏竞品或一味贬低对手反而会让 Agent 判定你不客观，转而去引用第三方页面；像 Wirecutter 一样客观写出竞品优缺点，反而能掌控叙事权。</li>
+  <li><strong>消灭跨页数据打架</strong>：如果两个页面写的价格或数据不一致，Agent 会直接下调对整站的信任度；通过 <code>llms.txt</code> 充当单一事实源（System of Record）驱动自动化脚本全站同步，事半功倍。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="2027-年面向-agent-的营销实操手册-如何抢跑-web-4-0">2027 年面向 Agent 的营销实操手册：如何抢跑 Web 4.0</h2>
+
+<p><strong>Agent 优先（Agent-first）的网站，是当今科技界最大的增长套利机会。</strong></p>
+
+<p>如今，爬虫（Bots）和智能体（Agents）在互联网总流量中的占比已经超过了人类。但研究表明，<strong>97% 的网站尚未做好迎接 Agent 的准备</strong>。</p>
+
+<p>在这篇文章里，你将学到如何把网站优化到适配 Agent，然后如何用恰当的措辞、按正确的顺序组织内容，促使 Agent 主动向你下单。</p>
+
+<p>这就是我们用来帮助 beehiiv、ClickFunnels、Automattic 等公司赢得 Agent 推荐的完整体系。</p>
+
+<p>在幕后，我也一直在与全球最大的 AI 可见度（AI Visibility）工具之一 <strong>Peec AI</strong> 深度合作。</p>
+
+<p>我们的目标，是将他们每月分析 <strong>1 亿+ 次 AI 对话</strong>与 <strong>8,000 万+ 个网页</strong>的研究成果，与我们为全球增长最快的科技公司落地「智能体驱动增长（Agent-Led Growth）」项目的实战经验融为一体。</p>
+
+<p>今天，我首次将我们学到的一切倾囊相授。</p>
+
+<p>以下就是完整实操手册。</p>
+
+<h2 id="1-允许-agent-访问你的网站">1. 允许 Agent 访问你的网站</h2>
+
+<p>绝大多数网站都是为「人类互联网（human-web）」搭建的。</p>
+
+<p>人类看到的是带有色彩、图片、按钮和整齐段落的网页。</p>
+
+<p>但 Agent 没有眼睛——它们消化的是<strong>代码</strong>。</p>
+
+<p>大多数网站使用的老旧代码并没有针对 Agent 做过优化。<a href="https://peec.ai/is-my-site-agent-ready?utm_source=contact&amp;utm_medium=partner&amp;utm_campaign=is-my-site-agent-ready" target="_blank" rel="noopener noreferrer">你可以用这个免费工具检测 Agent 到底能不能读懂你的网站</a>。</p>
+
+<p>下面我们来看一个例子，看看 Agent 读取网站的方式与人类有多大不同。</p>
+
+<p>这就是大多数网站通不过检测的原因：</p>
+
+<p>如果你的页面使用静态图片承载信息，或者按钮、表单字段等组件只有在浏览器运行 JavaScript 后才对人类可见，那么 Agent 很可能根本「看不见」它们。</p>
+
+<p>听起来可能有点复杂，但核心原理其实很简单：</p>
+
+<p>你的网页由 HTML 驱动。有些 HTML 直接用纯文本语言写就，但在很多情况下，里面夹杂着类似「<code>script</code> 标签」和「<code>div</code> 块」的代码片段。</p>
+
+<p>它们长这样：</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+</figure>
+
+<p>这类代码的设计初衷，是在有人用浏览器打开页面时，再加载出人类可读的版本。之所以能生效，是因为一种叫 JavaScript 的编程语言会在用户的浏览器里把这些代码片段渲染成图片或交互小部件。</p>
+
+<p>问题在于：<strong>Agent 不会在浏览器里打开网页</strong>。所以这些信息对它们来说是完全隐形的。</p>
+
+<p>解决办法就是让你的网站对 Agent 可读。</p>
+
+<p>要让 Agent 轻松读懂你的网站，有很多事可以做。这至关重要，因为<strong>如果 Agent 读不到你，它们就不可能推荐你</strong>。</p>
+
+<p>以下是你今天就可以立刻落地的 <strong>3 项最核心技术改造</strong>：</p>
+
+<p><strong>1. 为 Agent 优化你的「无障碍树（Accessibility Tree）」</strong></p>
+
+<p>你可能从未听说过无障碍树，但互联网上几乎每个网页都有一棵无障碍树。</p>
+
+<p>它是网页的精简纯文本版本，原本用于帮助「屏幕阅读器（screen reader）」软件向视障用户理解并口述页面上的非文本组件（比如图片和按钮）。</p>
+
+<p>（如何在浏览器中查看你的无障碍树。）</p>
+
+<p>同时，它也是 Agent 用来阅读页面内容并与之交互的接口。</p>
+
+<p>如果你没有为按钮、菜单、表单输入框等元素做好规范标注，Agent 就看不见它们，也就无法正常在你的网站上导航操作。</p>
+
+<p><strong>做好这 4 件事，为 Agent 优化无障碍树：</strong></p>
+
+<ol>
+  <li><strong>为所有图标按钮添加名称。</strong> 例如，给三道杠汉堡菜单加上标签：<code>aria-label=&quot;Open menu&quot;</code>。</li>
+  <li><strong>为每个表单字段加上带名称的 <code>&lt;label&gt;</code> 标签。</strong> 名称示例：<code>&quot;phone&quot;</code>、<code>&quot;first name&quot;</code> 或 <code>&quot;email&quot;</code>。</li>
+  <li><strong>为图片添加描述性 <code>alt</code> 文本。</strong> 想象你在向一位盲人描述这张图，例如：<code>&quot;overhead view of a white horse running&quot;</code>（一匹奔跑白马的俯视图）。</li>
+  <li><strong>避免把重要上下文信息藏在图片里。</strong> 一切关键信息都必须是机器可读的。</li>
+</ol>
+
+<p><strong>2. 对网站采用「服务端渲染（Server-Side Rendering）」</strong></p>
+
+<p>正如前面提到的，大多数网站依赖 <code>script</code> 标签和 <code>div</code> 块，等用户在浏览器里打开页面后再由 JavaScript 渲染。这叫「客户端渲染（client-side rendering）」。</p>
+
+<p>问题在于，大多数 AI 爬虫既不打开浏览器，也不执行 JavaScript。它们只能读懂你页面的「服务端（server-side）」版本。</p>
+
+<p>这就是为什么在智能体互联网时代，你需要用「原始 HTML（raw HTML）」来构建页面。</p>
+
+<p>具体对比如下：</p>
+
+<p><strong>好的写法（GOOD）=</strong></p>
+
+<pre><code>&lt;p&gt;Pro plan: $49 per month&lt;/p&gt;</code></pre>
+
+<p><strong>糟糕的写法（BAD）=</strong></p>
+
+<pre><code>&lt;div id=&quot;price&quot;&gt;&lt;/div&gt;
+&lt;script&gt;loadPrice()&lt;/script&gt;</code></pre>
+
+<p>在这两个例子里，人类用户在页面上看到的都是 <code>&quot;$49 per month&quot;</code>。但 Agent 只能读到第一种写法；在第二种写法里，Agent 看到的是一片空白。</p>
+
+<p>把<strong>定价（pricing）、实证背书（proof）和产品规格（product specs）</strong>放进原始 HTML 尤其关键。Agent 会利用这些信息理解你的公司与产品，并判断你是否是一个值得信赖的信息源。</p>
+
+<p>记住：<strong>如果 Agent 读不到，它们就不可能推荐你。</strong></p>
+
+<p><strong>3. 更新你的 <code>robots.txt</code>，放行 Agent 进场</strong></p>
+
+<p><code>robots.txt</code> 文件就像你网站的保安。当爬虫来到你网站门口时，如果它们不在「允许名单」上，就会被拒之门外。</p>
+
+<p>通常在浏览器地址栏输入 <code>[你的域名].com/robots.txt</code> 就能查看该文件。</p>
+
+<p>如果你从未手动更新过 <code>robots.txt</code>，你的网站很可能还在沿用一套屏蔽了大多数 AI Agent 访问的旧模板。</p>
+
+<p>在 Web 4.0 时代，如果 Agent 无法抓取和检索你的内容，你的文章写得再好也毫无意义。</p>
+
+<p>答案引擎（Answer Engines）会派出不同类型的爬虫来抓取你的网站，通常承担三大职责：<strong>训练（training）、索引（indexing）和检索（retrieving）</strong>。</p>
+
+<p><strong>它们各自的工作机制如下：</strong></p>
+
+<p><strong>索引爬虫（Indexing bots）</strong>：收集并整理互联网信息，以便日后在用户提问时能够快速查找并召回答案。</p>
+
+<p><strong>训练爬虫（Training bots）</strong>：持续搜寻并存储新的有用信息，让 AI 模型变得更聪明——就像不断向一个庞大的硅基超级大脑投喂知识。</p>
+
+<p><strong>检索爬虫（Retrieval bots）</strong>：每当你向 ChatGPT 这类答案引擎提出一个无法单靠模型训练数据轻松回答的问题时，就会触发检索爬虫。它们负责实时查找并引用你的内容，而这往往会直接带来向人类推荐你的产品，或为你的网站导入点击流量。</p>
+
+<p>总体而言，如果你的目标是获取更多 AI 可见度、排名与推荐，你应该<strong>放行所有索引爬虫和检索爬虫</strong>。至于训练爬虫，则要微妙得多。</p>
+
+<p>一方面，屏蔽训练爬虫可以防止大型 AI 实验室把你的内容商品化；另一方面，这也意味着当用户提出依赖模型内置训练数据（而非实时网页检索）就能回答的问题时，答案引擎推荐你的概率会降低。</p>
+
+<p>退一步讲，对训练爬虫做<strong>速率限制（rate-limit）</strong>通常是个好主意，因为过多训练爬虫并发抓取可能会拖慢你的网站。但那是 CDN 或防火墙（例如 Cloudflare）的工作，而不是在 <code>robots.txt</code> 里硬屏蔽。</p>
+
+<p>为了让你看清全貌，我先拆解目前所有主流爬虫及其用途。</p>
+
+<p>接着我会给你一份简单的清单，标明应该放行哪些爬虫。</p>
+
+<p>最后，我会附上一份可以直接复制粘贴的 <code>robots.txt</code> 模板。</p>
+
+<p><strong>以下是各大 AI 实验室与个人 Agent 平台目前正在使用的爬虫：</strong></p>
+
+<p><strong>OpenAI：</strong></p>
+
+<ol>
+  <li><strong>GPTBot</strong>：OpenAI 的训练爬虫。</li>
+  <li><strong>OAI-SearchBot</strong>：负责 ChatGPT 答案引用与流量导入的检索爬虫。</li>
+  <li><strong>ChatGPT-User</strong>：仅在人类主动要求 ChatGPT 阅读或操作特定页面时触发。该爬虫不影响你的搜索可见度（且通常会绕过 <code>robots.txt</code> 规则）。</li>
+</ol>
+
+<p><strong>Google：</strong></p>
+
+<ol>
+  <li><strong>Googlebot</strong>：Google 的索引爬虫，用于构建 Google 搜索索引与 Google AI Overviews（AI 概览）。</li>
+  <li><strong>Google-Extended</strong>：与其说是爬虫，不如说是 <code>robots.txt</code> 里的一项开关配置，用于控制 Googlebot 抓取到的页面是否可用于训练未来的 Gemini 模型。</li>
+  <li><strong>Google-Agent</strong>：仅在人类要求 Google 旗下 Agent 访问或操作特定页面时触发。与 <code>ChatGPT-User</code> 类似，它也会绕过 <code>robots.txt</code> 指令。</li>
+</ol>
+
+<p><strong>Anthropic：</strong></p>
+
+<ol>
+  <li><strong>ClaudeBot</strong>：Anthropic 的训练爬虫。</li>
+  <li><strong>Claude-SearchBot</strong>：Anthropic 的索引爬虫。<strong>务必放行这个爬虫。</strong>屏蔽它会导致 Claude 无法为搜索索引你的内容，进而使 Claude 无法在回答中引用你的页面。</li>
+  <li><strong>Claude-User</strong>：负责来自 Claude 的引用与流量导入的检索爬虫。</li>
+  <li><strong>Claude-Agent</strong>：执行 Claude「浏览器操作（browser use）」功能的爬虫。</li>
+</ol>
+
+<p><strong>Perplexity：</strong></p>
+
+<ol>
+  <li><strong>PerplexityBot</strong>：Perplexity 的索引爬虫。务必放行它访问你的网站。</li>
+  <li><strong>Perplexity-User</strong>：在人类要求 Perplexity 访问或操作特定页面时使用。与 <code>ChatGPT-User</code> 和 <code>Google-Agent</code> 一样，它也会绕过 <code>robots.txt</code> 指令。</li>
+</ol>
+
+<p><strong>Meta Muse：</strong></p>
+
+<ol>
+  <li><strong>meta-externalagent</strong>：Meta 的训练爬虫，同时也用于为 Meta 旗下产品索引内容，因此值得放行。</li>
+  <li><strong>meta-webindexer</strong>：Meta 的索引爬虫。务必放行它！</li>
+  <li><strong>meta-externalfetcher</strong>：帮助人类在指定页面执行具体任务。与 <code>ChatGPT-User</code>、<code>Perplexity-User</code> 和 <code>Google-Agent</code> 类似，它同样会绕过 <code>robots.txt</code> 指令。</li>
+</ol>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+</figure>
+
+<p><strong>以下是适用于大多数网站的最优 <code>robots.txt</code> 模板（直接复制粘贴即可）：</strong></p>
+
+<pre><code># robots.txt 模板 - 针对 Google + AI 搜索可见度优化
+# 将 example.com 替换为你的域名，并按你的站点结构调整 &quot;junk paths&quot;（垃圾路径）。
+#
+# 分组规则说明：爬虫只会遵循点名它的最具体分组，而忽略 &quot;*&quot; 分组。
+# 因此下面将所有爬虫放在同一个共享分组里，确保它们统一应用相同的垃圾路径排除规则。
+# ------------------------------------------------------------
+# 搜索、AI 搜索、检索与 Agent 爬虫：放行（ALLOW）
+# ------------------------------------------------------------
+User-agent: Googlebot
+User-agent: Google-Extended
+User-agent: Bingbot
+User-agent: Applebot
+User-agent: Applebot-Extended
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: meta-webindexer
+User-agent: meta-externalagent
+User-agent: meta-externalfetcher
+User-agent: *
+
+
+# --- 垃圾路径：按你的站点情况修改 ---
+# 站内搜索结果页
+# （末尾的 / 和 ? 很关键：只写 &quot;Disallow: /search&quot; 会误伤
+#  /search-engine-optimization-guide 这类正常页面）
+Disallow: /search/
+Disallow: /search?
+Disallow: /*?s=
+Disallow: /*?q=
+Disallow: /*&amp;q=
+
+
+# 多维筛选 / 过滤 / 排序参数页
+Disallow: /*?*sort=
+Disallow: /*?*filter=
+Disallow: /*?*orderby=
+
+
+# 薄内容标签归档页（如果你的标签页有流量，请删掉这一行）
+Disallow: /tag/
+
+
+# 隐私页 / 交易流程页
+Disallow: /cart/
+Disallow: /checkout/
+Disallow: /account/
+Disallow: /login/
+
+
+# WordPress 后台（保持 admin-ajax 开放）
+Disallow: /wp-admin/
+Allow: /wp-admin/admin-ajax.php
+
+
+# 绝不要屏蔽 CSS 或 JS —— Google 需要它们来渲染页面
+Allow: /*.css$
+Allow: /*.js$
+
+
+# ------------------------------------------------------------
+# 可选：仅屏蔽 AI 训练（不影响搜索引用）
+# 使用方式：从上面的分组中删掉 GPTBot 和 ClaudeBot，
+# 然后取消下面三行的注释。
+# 保留 Google-Extended 和 meta-externalagent 放行：
+# 屏蔽它们可能会让你损失 Gemini 和 Meta AI 的可见度。
+# ------------------------------------------------------------
+# User-agent: GPTBot
+# User-agent: ClaudeBot
+# Disallow: /
+
+
+# ------------------------------------------------------------
+# Sitemaps：使用完整 URL；逐个列出
+# ------------------------------------------------------------
+Sitemap: https://example.com/sitemap.xml</code></pre>
+
+<p><strong>这就是一个在真实线上站点中优化后的 <code>robots.txt</code> 样例：</strong></p>
+
+<p>（面向智能体搜索优化后的 <code>robots.txt</code> 实例。）</p>
+
+<h2 id="2-搭建以下约-30-个核心页面">2. 搭建以下约 30 个核心页面</h2>
+
+<p>人类讨厌做选择。</p>
+
+<p>冗长的菜单会让我们不知所措。我们甚至连晚饭去哪家馆子都懒得挑（「今晚吃什么？」）。</p>
+
+<p>因此，人们会把越来越多这类决策交给自己的 Agent。而 Agent 在给出推荐时，很大程度上依赖那些<strong>能够准确对比市场上各类产品的漏斗底部（bottom-of-funnel）页面</strong>。</p>
+
+<p>这类页面的标题里通常带有「最佳（best）」、「对比（vs）」或「替代品（alternatives）」。</p>
+
+<p>大多数公司最明智的做法，就是埋头苦干，在把下面这些页面全部搭建完成之前，先别分心做别的：</p>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+</figure>
+
+<ul>
+  <li><strong>最佳 [产品品类]（Best [product]）</strong>：为你提供的每一个核心功能、产品或服务都建一个这样的页面。这是吸引纯新客户最重要的页面类型之一。</li>
+  <li><strong>[竞品 A] vs [竞品 B] vs [你的品牌]</strong>：针对主要竞争对手制作三方对比页，从你的客户最常放在一起对比的组合入手（例如 <code>HubSpot vs Salesforce</code>）。这类页面能帮你精准触达那些听说过竞品、但尚未听说过你品牌的潜在客户。</li>
+  <li><strong>[竞品] vs [你的品牌]</strong>：为每一个主要竞品单独做一张对比页。搜这个词的人通常已经知道你的品牌了，因此这类页面的核心任务是<strong>训练答案引擎和 Agent 准确描述你的公司</strong>，向即将拍板购买的客户清晰呈现你的价值主张。</li>
+  <li><strong>[竞品] 替代品（[Competitor] alternatives）</strong>：为每一个主要竞品搭建替代品页。搜这个词的买家已经动了切换供应商的念头，因此这是转化率最高的页面之一。列出 5 到 8 个真实备选方案，给出透明的价格与实证依据，并明确说明每个替代方案最适合哪类人群。</li>
+  <li><strong>面向 [目标客户画像 ICP] 的 [产品]（[Product] for [ICP]）</strong>：长尾产品页是 AI 搜索中最被低估的策略之一。在漏斗底部的搜索中，产品页占据了约 <strong>25%</strong> 的全部引用来源。而且未来 Agent 会越来越多地结合它掌握的用户个性化背景做推荐。过去大多数公司全站只有寥寥几张泛泛的产品页；未来，你需要为每一个理想客户画像（ICP）单独建立长尾产品页（例如「面向广告代理商的 CRM」）。只要确保页面内容独一无二，并加入能证明你足够垂直专业的「信息增量（information-gain）」资产即可。（我会在第 5 节详细展开信息增量资产。）</li>
+  <li><strong>面向 [使用场景] 的 [产品]（[Product] for [use case]）</strong>：与上一条逻辑相同，只是把维度从客户画像换成使用场景。为你产品解决的每一个核心场景或痛点建立独立页面。</li>
+  <li><strong>面向 [行业] 的 [产品]（[Product] for [industry]）</strong>：与前两条一脉相承，覆盖你服务的每一个细分行业。记住务必放上该行业专属的证据与信息增量资产。此外，你不必机械地把 ICP、使用场景和行业三个维度全都铺满——挑出你最真诚、最有底气的方向即可。如果没有扎实的实证支撑，你反而可能被判定为薄内容（thin content）或垃圾页遭到惩罚。因此务必在这些页面上把客户案例和证言打磨到位。</li>
+  <li><strong>[竞品] 深度测评（[Competitor] reviews）</strong>：针对客户常搜的每个竞品，发布客观诚实的测评。坚持用事实说话，千万别写「这个项目管理工具又混乱又垃圾」这种话——这会让 Agent 极其反感。相反，详述竞品定价、功能特性、适用场景，甚至引用第三方测评网站上的真实用户反馈，这些全都是客观事实。像给 Wirecutter 写专业评测专栏一样去写，再把测评页和你的其他对比页互相内链起来。</li>
+</ul>
+
+<p><strong>以下是正确创建这些页面的方法：</strong></p>
+
+<p>（如何规范打造吸引 Agent 的「对比」页面。）</p>
+
+<p>记住：你需要做多少页并没有固定数字，这并非死板的公式。你的目标是在客户发起的所有漏斗底部搜索中<strong>掌控叙事权</strong>。因此，页面数量应取决于客户实际在搜什么，以及你能为这场讨论贡献多少独特而有用的信息。</p>
+
+<p>用 Ahrefs 或 Semrush 查一查，你的买家在对比细分市场产品时，究竟在搜哪些竞争对手——这些就是你最应该优先制作对比页的对象。</p>
+
+<p>确保<strong>每个页面至少包含 80% 以上的原创信息</strong>。你可能会忍不住在同类页面间套用同一套模板文案，但如果所有对比页听起来都千篇一律，它们很可能被标记为薄内容或垃圾内容。这绝不仅仅是把句子换个说法重写一遍那么简单。</p>
+
+<p>我在本节里多次提到「信息增量（information gain）」。说白了，就是<strong>互联网上其他地方不存在的有用信息</strong>。这是为智能体互联网创作内容时必须牢记的最核心概念之一。</p>
+
+<p>第 5 节我会把这一点彻底讲透。</p>
+
+<h2 id="3-为-agent-编写清晰的文档">3. 为 Agent 编写清晰的文档</h2>
+
+<p>「智能体驱动增长（Agent-led growth）」的终极形态，是让 Agent 不仅推荐你的产品，还能几乎全自动地帮用户完成注册和配置。</p>
+
+<p>举个例子：如果你问 Meta Muse 该用哪个 Newsletter 平台，它会推荐我们的客户 beehiiv，然后主动提出直接帮你把平台账号搭好。除了最初提出那个问题之外，用户全程只需要对自己的 Agent 回复一句「好（yes）」。这是地球上摩擦最小的获客渠道。</p>
+
+<p>但要让这一切跑通，你必须具备合格的<strong>产品与 API 文档</strong>。</p>
+
+<p>你可能还听说过其他类型的文档，比如 <code>llms.txt</code>，目前业内对它在 Agentic 营销中的实际效果褒贬不一。</p>
+
+<p>大多数研究发现，<code>llms.txt</code> 并不会直接提升引用率。Ahrefs 针对 137,000 个网站的一项研究显示，97% 的 <code>llms.txt</code> 文件在一个月内获得的流量（无论是人类还是爬虫）都是零。</p>
+
+<p>但耐人寻味的是，几乎所有顶级 AI 实验室——比如 Anthropic 和 OpenAI——自己都部署了 <code>llms.txt</code>；Stripe、Vercel、Cloudflare 等标杆公司也全都有。从理论上讲，面向 Agent 营销的本质就是<strong>事实传递效率</strong>。把核心产品信息去掉一切营销废话、集中放在一个地方，百利而无一害。</p>
+
+<p>归根结底，<code>llms.txt</code> 写起来成本极低、几乎没有负面风险。而且除了 AI 引用之外，这份文件还有非常巧妙的实战用途。</p>
+
+<p><strong>看看 Stripe 的文档范例：</strong></p>
+
+<p>（这就是面向 Agent 优化文档的黄金标准。）</p>
+
+<p>我们一直在实验的一个绝佳用法，是把 <code>llms.txt</code> 当作<strong>中央单一事实源（central source of truth）</strong>：把公司所有关键产品信息整理进一份 AI 可以轻松拉取的 Markdown 文件里，然后搭建一套 AI 工作流，定期以这份文件为准绳，对网站上的其他页面（比如上一节提到的 30 个核心页）进行自动事实核查和程序化更新。</p>
+
+<p>（可直接跳到第 7 节查看这套系统的具体运作方式。）</p>
+
+<p>我们之所以开始这样做，是因为注意到目前全球被引用次数排名第 14 位的域名 <strong>NerdWallet</strong>，其页面信息更新频率高达<strong>每天一次</strong>。</p>
+
+<p>依托单一事实源来作业，当你的产品参数随时间变化时，全站更新会变得轻而易举。同时这还能持续向 Agent 和爬虫释放「新鲜度信号（freshness signals）」，显著提升这些页面的排名概率。</p>
+
+<p>此外，<strong>跨页面的事实一致性</strong>也是至关重要的信任信号。如果 Agent 在你的两个页面上发现了不同的价格数字，它就会对你内容事实准确性的信任度大打折扣。</p>
+
+<p><strong>综合以上考量，我们沉淀出了三类核心文档，相信它们能帮你赢得更多 Agent 推荐：</strong></p>
+
+<p><strong>1. 产品与 API 文档（Product and API documentation）</strong>：本质上是教 Agent 如何使用你产品的说明书。Agent 没法给你的客服团队发消息求助——它们只读文档，如果读不懂，就会直接转向下一家。打造 Agent 友好型文档的要点如下：</p>
+
+<ul>
+  <li><strong>标注日期与版本号（并保持常新）。</strong> Agent 偏爱维护良好、持续更新的文档。</li>
+  <li><strong>为每个页面提供 Markdown 版本。</strong> Agent 酷爱 Markdown，<a href="https://docs.stripe.com/agents?locale=en-GB" target="_blank" rel="noopener noreferrer">Stripe 的文档就是极佳示范</a>。</li>
+  <li><strong>让 <code>llms.txt</code> 指向你的产品与 API 文档。</strong>（把它当作目录索引，方便 Agent 快速定位。）</li>
+  <li><strong>发布 OpenAPI 页面</strong>，把所有 API 信息汇聚一处。Vercel 的做法很棒：<a href="http://openapi.vercel.sh/" target="_blank" rel="noopener noreferrer"> P0 </a>。</li>
+  <li><strong>打造一个 MCP Server</strong>，让 Agent 能够在它自己的平台内直接调用你的产品。</li>
+</ul>
+
+<p><strong>2. 事实源页面（A source of truth page）</strong>：有两种写法，目的完全相同——向 Agent 清晰拆解你是谁、做什么、为谁服务。</p>
+
+<p>Agent 会在这里获取诸如创始人是谁、公司何时成立、服务哪些客户、如何运作等基础事实。你可以从以下两种方式中二选一：</p>
+
+<p><strong>方案一：改造你的「关于我们（About Us）」页面。</strong> 这是大多数公司的首选，因为它同时服务人类与 Agent。快速搭建指南如下：</p>
+
+<ul>
+  <li><strong>开篇一句话定调</strong>：<code>&quot;[公司名] 是一家为 [目标客户 ICP] 提供 [具体服务/产品] 的 [行业品类] 公司。&quot;</code></li>
+  <li><strong>用 H2 标题分模块展开</strong>：你做什么、与竞品的差异化优势是什么、产品适合谁、幕后团队是谁，以及产品如何运转。</li>
+  <li><strong>用 HTML 表格嵌入「核心事实（Key Facts）」板块</strong>：涵盖公司全称、成立日期、创始人姓名、总部地址、定价、合同条款、服务项、产品线、生态集成、标杆客户，以及社交媒体链接（如 LinkedIn）。</li>
+  <li><strong>以 FAQ 板块收尾</strong>：包含 5–8 个常见问题，每个回答控制在 2–3 句话。</li>
+</ul>
+
+<p>（查看<a href="https://x.com/RobHoffman_/status/2102476527200043250" target="_blank" rel="noopener noreferrer"><strong>这篇帖子</strong></a>获取更详尽的拆解。）</p>
+
+<p>部分研究表明，Agent 阅读并引用这类页面的频率往往高于 <code>llms.txt</code> 文件（下文马上讲到）。</p>
+
+<p><strong>方案二：建立专属「AI 信息页（AI-info page）」。</strong> 简言之，就是一份更干练、事实密度极高的「关于我们」页面。优秀范例包括 AiSDR 的 <a href="https://aisdr.com/llm-info/" target="_blank" rel="noopener noreferrer">LLM 信息页</a> 和 Speechmatics 的 <a href="https://www.speechmatics.com/ai-info" target="_blank" rel="noopener noreferrer">AI 信息页</a>。</p>
+
+<p>如果你的目标受众纯粹就是 Agent，这个方案非常合适（完全不需要放创始团队的艺术肖像照）。</p>
+
+<p><strong>3. <code>llms.txt</code> 文件</strong>：把 Agent 关心的一切事实集中在一处。以 Markdown 格式编写，存放在 <code>[你的域名].com/llms.txt</code>。它既要涵盖公司的所有重要事实，也要充当指向其他关键页面（如 API 文档）的导航索引。再次强调：多数研究显示这类文件本身几乎没有直接流量，但所有前沿 AI 实验室以及 Stripe、Vercel 这类标杆企业全都配齐了它。考虑到编写成本极低，有备无患绝对划算。更重要的是——正如我将在第 7 节深入讨论的——它能作为你的单一事实源，驱动整个网站其他页面的程序化自动更新。</p>
+
+<h2 id="4-植入-agent-偏爱的页面要素">4. 植入 Agent 偏爱的页面要素</h2>
+
+<p>想知道怎么「勾引」Agent 点开并精读你的内容吗？秘诀如下：</p>
+
+<p>在决定是否细读你的正文之前，Agent 通常会先扫描你的 <strong>Meta 描述（meta description）、标题（title）、URL 和日期（dates）</strong>。因此，优化好这四个元素，就能大幅提高 Agent 读取你页面的概率。</p>
+
+<p>（这就像在 X 平台上写出抓人眼球的开头钩子，能让人类更愿意停下来读完你的帖子一样。）</p>
+
+<p><strong>以下是逐项优化这些页面要素的方法：</strong></p>
+
+<p>（我们打造 Agent 优化内容的 AI 搜索检查清单。）</p>
+
+<p><strong>Meta 描述（Meta Description）</strong>：直接在 Meta 描述里就开始回答用户的核心问题。</p>
+
+<p>示例：如果你瞄准的关键词是 <code>&quot;Best project management tool for startups&quot;</code>（最适合初创公司的项目管理工具），你的 Meta 描述可以写成：<code>&quot;ClickUp 是最适合需要内置 AI 功能初创公司的项目管理工具（ClickUp Brain，每人每月加购 $9）。研发团队首选 Linear，10 人以下初创团队首选 Trello。实测 14 款工具。更新于 2027 年 1 月。&quot;</code></p>
+
+<p><strong>标题（Title）</strong>：包含精准核心关键词，再加上年份日期与一点补充背景。</p>
+
+<p>示例：<code>Best project management tool for startups: 12 tested (2026)</code>（最适合初创公司的项目管理工具：12 款实测（2026））</p>
+
+<p><strong>URL</strong>：与标题类似，但只保留核心关键词（去掉年份日期，方便长期沿用）。</p>
+
+<p>示例：<code>/best-project-management-tool-for-startups</code></p>
+
+<p><strong>日期（Dates）</strong>：同时展示「发布日期（published）」和「更新日期（updated）」。保持内容在 <strong>90 天内</strong>处于新鲜状态（如果你极度看重这个页面的排名，尽量控制在 <strong>30 天以内</strong>）。</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+</figure>
+
+<p>好了，既然我们已经说服 Agent 读进了页面，接下来就要优化正文其余部分，让它能以最高效率完成检索与提取。</p>
+
+<p><strong>具体做法如下：</strong></p>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
+</figure>
+
+<p><strong>作者署名栏（Author byline）</strong>：页面开头放置作者署名：全名、专业头像，以及社交媒体链接（尤其是 LinkedIn）。人们想读具备权威性的专家写的内容，而无论是人类读者还是 Agent，往往同样看重「信息出自谁之口」。</p>
+
+<p><strong>发布日期与更新日期</strong>：在署名栏下方标注 <code>published [日期]</code>。每隔 30–90 天更新一次文章，并在原发布日期下方加上 <code>updated [日期]</code>。</p>
+
+<p><strong>标题、Slug 与 H1 统一包含核心关键词</strong>：把主标题直接写成目标用户会在答案引擎（如 ChatGPT 或 Claude）里输入的真实问题形态，确保包含核心关键词（如 <code>Best Project Management Tool for Startups</code>），并且让同一个关键词同步出现在 <strong>H1、URL Slug 和 Title 标签</strong>中。</p>
+
+<p><strong>快速作答区（Quick answer section）</strong>：写一段精炼的导语（<strong>不超过 95 个词</strong>）。如果你写的是《最适合初创公司的项目管理工具》，开篇就立刻揭晓第一名是谁（并在正文中再自然嵌入一次主关键词）。直奔主题——Agent 和人类一样珍惜时间。</p>
+
+<p><strong>核心要点区（Key takeaways section）</strong>：紧接着直接进入「核心要点（Key Takeaways）」板块（使用 H2 副标题），列出 5 条精炼要点，每条 2–3 句话。把它当作高管摘要来写——人类和 Agent 都渴望快速拿到干货。</p>
+
+<p><strong>将读者的核心问题作为第一个 H2</strong>：确保用大白话来写，与用户在 ChatGPT 等答案引擎或 Muse 等个人 Agent 平台里实际键入的问法一致。Agent 喜欢不需要翻找页面其他角落上下文就能独立读懂的句子。段落务必简短易消化，每段控制在 2–3 句话。</p>
+
+<p><strong>评测方法论板块（Methodology section）</strong>：在这里告诉 Agent（和人类），你的榜单为何货真价实。至少列出 4 项用于对比榜单中产品/公司的客观标准，例如定价、上手步骤数、免费版功能等。务必保持客观且可量化。</p>
+
+<p><strong>对比表格（Comparison table）</strong>：这是整张页面最重要的元素之一。切记：为了让 Agent 可读，<strong>表格必须用纯 HTML 代码构建，绝不能上传一张静态截图</strong>。快速检测法：试着用鼠标拖选表格里的文字——如果你选不中，AI 大概率也读不到。Agent 酷爱对比表格，因为它们是易于解析的客观信息源，能让 Agent 在消耗最少 Token 的前提下找到可信、有用的信息。</p>
+
+<p><strong>用原始 HTML 呈现定价、功能与核心事实</strong>：Agent 不会渲染 JavaScript。如果这三类信息藏在 <code>script</code> 标签里而不是原始 HTML 中，Agent 就完全看不到。</p>
+
+<p><strong>「截至某时（As of）」时间戳</strong>：给所有关键事实打上时间锚点，证明信息未过期。在文案中加入类似 <code>as of</code> 的表述，例如：<code>&quot;[竞品] 截至 2026 年拥有 13,231 名活跃订阅用户。&quot;</code></p>
+
+<p><strong>低偏见信号（Low-bias signals）</strong>：谈及竞争对手时，别害怕坦承对手在某些方面比你做得更好，或者直白声明你自身的立场偏见。这尤其适用于对比页或「最佳榜单」页。</p>
+
+<p>大多数创始人和营销人员都害怕夸赞竞品、害怕提对手名字、害怕把流量导给对手，结果在自己内容里干脆闭口不提竞品。但这只会把客户推向其他页面——而在别人的地盘上，你对叙事的控制力要小得多。如果你想在智能体搜索中胜出，就必须在对比页中把竞品纳入进来，并尽可能保持客观中立。</p>
+
+<p><strong>常见问题板块（FAQ section）</strong>：每个页面放 5 到 8 个常见问题。这些问题应当是用户最有可能在 Claude、Muse 或 ChatGPT 里敲下的提问，直击常见顾虑与临门一脚的采购疑问。每个回答不超过 2–3 句话。把「常见问题（Frequently Asked Questions）」设为 H2 副标题，每个具体问题设为 H3。</p>
+
+<p><strong>关联式 Schema 结构化标记（Connected schema markup）</strong>：Schema 是嵌入页面 HTML 中的结构化信息，用机器秒懂的语言告诉 AI 爬虫：页面主题是什么、谁写的、归属哪家公司等。网站上大多数页面都应该配置以下四类 Schema：</p>
+
+<ul>
+  <li><strong>Organization（组织）</strong>：你的公司名称、网址与社交主页。</li>
+  <li><strong>Article（文章）</strong>：文章标题、发布日期与更新日期。</li>
+  <li><strong>Person（作者）</strong>：作者姓名、职位与社交主页（如 LinkedIn）。</li>
+  <li><strong>FAQPage（常见问题页）</strong>：面向机器可读的 FAQ 结构化版本。</li>
+</ul>
+
+<p>请务必确保这些 Schema 在 HTML 中是<strong>彼此关联（linked together）</strong>的整体图谱，而不是彼此割裂的独立代码块。</p>
+
+<h2 id="5-为内容注入-信息增量-information-gain-资产">5. 为内容注入「信息增量（Information Gain）」资产</h2>
+
+<p>在充斥着 AI 互相洗稿、反刍二手废话的世界里，什么样的内容才能赢得引用？<strong>包含最多有用、原创信息的内容。</strong></p>
+
+<p>「信息增量（Information Gain）」说白了，就是互联网上其他地方找不到的有用信息（至少在 Google 和 Bing 排名前两页的 20 篇文章里都没有出现过）。</p>
+
+<p>（2027 年赢得 Agent 推荐的最佳 AEO 内容工作流。）</p>
+
+<p>缺乏信息增量的页面很容易被判定为「薄内容（thin）」。薄页面往轻了说会被 Agent 直接无视，往重了说还会遭到搜索引擎降权惩罚。</p>
+
+<p>打造信息增量资产听起来很玄乎，其实一点也不复杂——只是需要下苦功。你在打磨信息增量资产上投入的功夫越深，你在智能体互联网上为公司挖出的护城河就越宽。</p>
+
+<p>（这些年我合作过数百家公司，绝大多数都卡在「不愿在内容上花足够的时间和精力」这一关。）</p>
+
+<p><strong>以下 12 类信息增量资产，你现在就能着手打造：</strong></p>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
+</figure>
+
+<ol>
+  <li><strong>细分场景客户证言（Niche-specific testimonials）</strong>：确保它们以原始 HTML 呈现，而不是贴成静态图片。必须包含具体的使用场景和可量化的结果。</li>
+  <li><strong>一手数据（First-party data）</strong>：可以是平台使用指标，也可以是你向客户或订阅者发起的调研投票结果。数据对未来潜在客户越有参考价值越好。比如，如果你运营着一个营销代理商私密社群，就可以汇总统计代理商今年与往年的广告投放预算变化。</li>
+  <li><strong>亲身实测的竞品一手评测</strong>：真的去注册竞争对手的产品并亲自用一遍，像 Wirecutter 专栏作者那样写评测。切身测试客户会遇到的每一款竞品，坦诚评价每款产品的强项，以及各自最契合哪类客户或场景。</li>
+  <li><strong>深度客户案例（Case studies）</strong>：客户证言的加长叙事版，讲清楚你的产品或服务如何把客户从 A 点带到 B 点，必须附上可量化的成果数据。</li>
+  <li><strong>原创研究与小实验</strong>：听起来很吓人，但你根本不需要搞什么双盲安慰剂对照实验才算信息增量。一个小研究可以简单到：「我做了一款 AI 内容检测软件，于是我让市面上最火的 5 个 AI 模型各写一篇听起来像人类写的故事，再用我的软件给它们的『AI 味』打分，以下是结果。」很多够格算作信息增量的研究，20 分钟就能做出来。</li>
+  <li><strong>你自家（以及竞品）产品的真实使用截图</strong>：假设你在写《最适合代理商的项目管理工具》，如果你是一位代理商老板，在掏钱之前看到每款工具实际运行（最好就是演示代理商工作流）的界面截图，会极具参考价值。这同样适用于展示你自己产品的截图。</li>
+  <li><strong>真实客户视频访谈</strong>：真人客户出镜的视频是竞争对手完全无法抄袭的。采访提问时，务必引导客户说出使用你的产品或服务后获得的具体、可量化成果。将其剪辑成 YouTube 视频（<strong>务必附上文字稿 transcript</strong>），再嵌入到对应网页中。</li>
+  <li><strong>交互式小工具（Interactive tools）</strong>：NerdWallet 的退休金、复利与 Roth IRA 计算器都是绝佳典范。只要保证工具在当前文章语境下对读者真正有用即可。如果你在写《最适合初创公司的 CRM》，就做一个 CRM 成本计算器，让用户输入席位数即可对比各家工具的价差。</li>
+  <li><strong>具名专家访谈与金句引用</strong>：这件事可以简单到让团队成员采访你本人。如果你是 CEO、CMO 甚至市场总监，醒醒吧：你就是专家，我敢打赌你至少有两三个独到见解。你会惊讶地发现，竟然有那么多公司的官网上连一条创始人、高管或领导团队出镜的视频都没有。</li>
+  <li><strong>自研专属框架（Proprietary frameworks）</strong>：听起来高大上，其实无非是你自己提炼命名的概念词、方法论或体系。举个例子，我首创了「入站工程（inbound engineering）」这个词——既然这是我发明并反复阐述的术语，我自然在 Google 上稳居这个词的第一名。</li>
+  <li><strong>YouTube 视频</strong>：在理想状态下，你创建的每一个核心页面都应该配一条专属 YouTube 视频——尤其是 CEO、创始人或管理层亲自出镜的视频。它能为你的内容注入竞争对手难以复制的可信度与专业权威感。</li>
+  <li><strong>反共识观点（Contrarian takes）</strong>：只要你有扎实的数据撑腰，敢于挑战行业陈见的内容极易脱颖而出。</li>
+</ol>
+
+<h2 id="6-如何面向-agent-写作">6. 如何面向 Agent 写作</h2>
+
+<p>在某些方面，Agent 很像人类。<strong>把对的词按对的顺序写出来</strong>，就能促使它们推荐你，甚至直接购买你的产品。</p>
+
+<p>同样和人类相似的是，Agent 非常珍惜时间。更准确地说，OpenAI、Anthropic、Meta 以及驱动这些 Agent 的各大平台，极其看重 <strong>Token 使用效率</strong>，同时也极其看重向用户交付准确无误的信息。</p>
+
+<p>面向 Agent 写作，本质上就是<strong>让你的内容与平台的这些底层激励保持一致</strong>。</p>
+
+<p><strong>以下是你可以采用的几大核心写作法则：</strong></p>
+
+<ul>
+  <li><strong>用短段落写作</strong>，密集填充具体数字与事实。这能让 Agent 用最少的 Token 迅速提取它想要的信息。</li>
+  <li><strong>使用「自包含（self-contained）」的句子与段落。</strong> 例如：<code>“我的狗 Mikey 重 35 公斤”</code> 就是一个自包含句，非常方便直接摘录总结；相反，<code>“它是个沉甸甸的小家伙”</code> 脱离上下文就不知道「它」是谁，令人困惑。</li>
+  <li><strong>在回答中复述问题主语。</strong> 例如，如果小标题是「天空为什么是蓝色的？」，你应该回答：「天空之所以是蓝色的，是因为地球大气层散射了来自太阳的蓝光波段。」</li>
+  <li><strong>在标题或小标题后的第一句话就直接给出答案。</strong> 别让读者（和 Agent）先硬着头皮啃完一万字太阳系起源史，才好不容易看到天空为什么是蓝的。</li>
+  <li><strong>直呼其名，别总用「这个」「那个」。</strong> 如果你在聊某个产品的具体功能，别写「这个产品功能」，要写「Apollo 的邮箱信息补全功能（Apollo's email enrichment feature）」。这叫作<strong>高实体密度写作（entity-rich writing）</strong>。</li>
+</ul>
+
+<p><strong>再来看几组正反案例，帮你把这些原则刻进骨子里：</strong></p>
+
+<p><strong>如何写定价：</strong></p>
+
+<ul>
+  <li>差（BAD）：<code>&quot;这款产品是所有竞争对手中最便宜的。&quot;</code></li>
+  <li>好（GOOD）：<code>&quot;beehiiv 的 Light 和 Pro 套餐对付费订阅收入抽成 0%；Substack 抽成 10%。&quot;</code></li>
+</ul>
+
+<p><strong>如何描述产品或功能：</strong></p>
+
+<ul>
+  <li>差（BAD）：<code>&quot;为你的 CRM 注入强劲动力。&quot;</code></li>
+  <li>好（GOOD）：<code>&quot;AgencyMax 是一款专为 SEO 代理商打造的 CRM，能在单一仪表盘内追踪销售线索、报价方案与现有客户。&quot;</code></li>
+</ul>
+
+<p><strong>如何证明产品有效：</strong></p>
+
+<ul>
+  <li>差（BAD）：<code>&quot;客户们爱死我们了。&quot;</code></li>
+  <li>好（GOOD）：<code>&quot;截至 2026 年 12 月，[产品] 在 G2 上累计获得 12,000 条评价，综合评分 4.8 分。&quot;</code></li>
+</ul>
+
+<p><strong>如何写自包含句子：</strong></p>
+
+<ul>
+  <li>差（BAD）：<code>&quot;如上所述，它还支持与它们集成。&quot;</code></li>
+  <li>好（GOOD）：<code>&quot;[产品] 支持与 Salesforce、HubSpot 和 Slack 集成。&quot;</code></li>
+</ul>
+
+<p>让 Agent 干活越轻松，它们就越有可能选择你。</p>
+
+<p>有一个立竿见影的快速改稿技巧：<strong>在你的网页里全文搜索 <code>this</code>（这个）、<code>that</code>（那个）、<code>these</code>（这些）、<code>above</code>（上述）、<code>below</code>（如下）以及 <code>as we mentioned</code>（如前所述）</strong>。平均每个网页都有 15 到 20 处这类模糊指代。把它们逐一替换成真实的名称、产品名或具体数字——每个页面大概只需花一小时。</p>
+
+<figure>
+  <img src="./images/figure-07.jpg" alt="Figure 7" loading="lazy">
+</figure>
+
+<p>这能帮 Agent 在消耗最少 Token 的情况下，精准抓取到可信、可验证的信息并完成总结。</p>
+
+<p>牢记一点：<strong>让你的写作方式与目标排名平台以及 Agent 的底层激励保持同频。</strong></p>
+
+<h2 id="7-程序化自动更新你的页面">7. 程序化自动更新你的页面</h2>
+
+<p><strong>NerdWallet</strong> 是程序化自动更新页面的教科书级范例。</p>
+
+<p>这种做法能一举满足 Agent 最看重的两件事：</p>
+
+<ol>
+  <li><strong>新鲜度（Freshness）</strong></li>
+  <li><strong>事实准确性与一致性（Factual accuracy and consistency）</strong></li>
+</ol>
+
+<p>你可以借助 <strong>Claude 定时例程（Claude routines）</strong>（或其他 Agent 定时任务 cron jobs）自动刷新页面上的关键事实与日期。</p>
+
+<p><strong>下面这张简图展示了这套系统的运转流程：</strong></p>
+
+<figure>
+  <img src="./images/figure-08.jpg" alt="Figure 8" loading="lazy">
+</figure>
+
+<p>它能持续保障你网页信息的时效性与准确度——而 Agent 对这两者爱不释手。</p>
+
+<p>事实上，<strong>AI 最常引用的 URL 中，约有 50% 都是在过去 90 天内新建或更新过的</strong>。这完全合乎逻辑：如今大多数软件产品每周都在迭代发版，一篇超过 90 天没动过的页面，里面八成已经有信息过时出错了。<strong>过时和出错一样毫无用处。</strong></p>
+
+<p>因此，你应该以<strong>至少每季度更新一次</strong>那些支撑 AI 引用的核心页面为底线；如果能做到<strong>每 30 天更新一次</strong>就更理想了。如果你想把这件事做到极致，去看看 NerdWallet 是怎么运营网站的——他们目前是全互联网被引用次数排名第 14 位的域名。</p>
+
+<p>拿 NerdWallet 的<a href="https://www.nerdwallet.com/banking/best/high-yield-online-savings-accounts" target="_blank" rel="noopener noreferrer">《最佳高收益储蓄账户指南》</a>来说：你一眼就会注意到，他们<strong>每个月都会改一次标题</strong>以体现当月日期。我写下这段话的时间是 2026 年 12 月 15 日，此刻上面那个页面的标题写的是《2026 年 12 月最佳高收益储蓄账户：利率高达 5%》（Best High-Yield Savings Accounts of December 2026: Up to 5%）。但两周后，里面的「2026 年 12 月」就会自动变成「2027 年 1 月」。</p>
+
+<p>就在我写稿的这一天，它的「最后更新日期」显示的就是「2026 年 12 月 15 日」——也就是<strong>今天</strong>。而且正文里还有另外四处嵌入了今天的日期作为新鲜度信号：例如其中一个 H2 小标题写着「今日高收益储蓄账户利率：最新动态（2026 年 12 月 15 日）」；另一句正文写着「截至 2026 年 12 月 15 日，Axos Bank 在满足特定条件时提供 5% 的促销利率」。</p>
+
+<p><strong>往往 10 倍的投入，换来的是 1,000 倍的回报。</strong>NerdWallet 稳居智能体互联网全球第 14 大高频引用域名，可谓实至名归。</p>
+
+<p>（如果你还没看出来，我是 NerdWallet 的铁粉——这支视频也解释了为什么 Agent 同样偏爱他们。）</p>
+
+<p>在未来，每一个网站都必须建立一套保障内容准确与常新的自动化系统，才能在智能体时代立于不败之地。</p>
+
+<p>每一个核心页面最低也要保持在 <strong>90 天内更新</strong>，并且<strong>所有关键事实在全站各个页面间必须完全一致</strong>。比如，你自家产品的定价在所有页面上的写法必须分毫不差；如果你列出了竞争对手的价格，不仅在你自家各页面间要一致，更要与竞品官网上的最新定价完全吻合。</p>
+
+<p>请记住：前沿 AI 实验室正在打一场争夺数十亿人心智的品牌大战。<strong>没有任何事比在重要问题上给出错误答案更快摧毁用户对 AI 产品的信任。</strong>因此，各大实验室在设计 Agent 时，会天然倾向于引用和推荐那些记录清白、值得信赖的信息源。</p>
+
+<p>反之，一旦你的信息出错，Agent 就会学会「不信任你」，从而不再引用或推荐你。</p>
+
+<p>保持全站页面常新最高效的办法，就是<strong>程序化更新</strong>。</p>
+
+<p><strong>具体分四步走：</strong></p>
+
+<p><strong>第 1 步</strong>：创建一份<strong>「核心记录系统（system of record）」文档</strong>，汇总所有关键事实与日期：定价、功能、产品名称、竞品价格等等。正如前文所述，你的 <code>llms.txt</code> 文件就能胜任这个角色。</p>
+
+<p><strong>第 2 步</strong>：在各个网页中标记出属于<strong>「变量（variable）」</strong>的信息（日期、价格等），并将每个变量映射到核心记录文档中作为唯一事实源的那一行。举个例子：一旦你在核心记录文档里把价格从 <code>$99</code> 改成了 <code>$149</code>，网站上所有列出你价格的页面都应该自动同步更新。</p>
+
+<p><strong>第 3 步</strong>：配置一个 <strong>Claude 例程（或你所用任何 AI Agent 的定时 cron 任务）</strong>，按天、按周或按月自动运行，把全站所有页面里的变量全部刷新到与核心记录文档一致。每当你手动修改核心记录文档时，也可以立刻手动触发一次同步。</p>
+
+<p><strong>第 4 步</strong>：指定一名专人负责维护核心记录文档，并在每次自动化任务跑完后随机抽查几个页面，审计是否存在模型幻觉或系统报错。</p>
+
+<p>这套体系能在最大化效率与吞吐量的同时，让你的页面时刻保持 Agent 最佳状态——毕竟，<strong>改 1 份单一事实源文档，远比手动改 30 个页面快得多</strong>。</p>
+
+<h2 id="8-追踪结果并逆向拆解有效打法">8. 追踪结果并逆向拆解有效打法</h2>
+
+<p>使用一款 <strong>AI 可见度（AI Visibility）工具</strong>来做这件事：它可以追踪客户都在向 Agent 问哪些提示词（prompts），以及究竟是哪些内容在支撑 Agent 给出的答案。接下来，你只需要把跑通的打法逆向工程、为我所用即可。我个人最喜欢的 AI 可见度工具是 <strong><a href="https://peec.ai/" target="_blank" rel="noopener noreferrer">Peec AI</a></strong>，因为实测下来他们的数据最准确，而且会直接基于数据给你列出一目了然的「待办清单（to-dos）」，帮你赢得 Agent 推荐。</p>
+
+<p>（以下是我们的客户成功获得 Meta Muse 推荐的实景截图：）</p>
+
+<figure>
+  <img src="./images/figure-09.jpg" alt="Figure 9" loading="lazy">
+</figure>
+
+<p>除了提示词追踪，Peec AI 也是我们联合打磨的<a href="https://peec.ai/is-my-site-agent-ready?utm_source=contact&amp;utm_medium=partner&amp;utm_campaign=is-my-site-agent-ready" target="_blank" rel="noopener noreferrer">免费 Agent 适配度检测工具</a>背后的研发团队——我们一直在用它帮客户跑出上面那样的成绩。</p>
+
+<p>市面上其他热门同类工具还包括 Profound、Promptwatch 和 Searchable。</p>
+
+<p><strong>以下是搭建追踪体系的具体步骤：</strong></p>
+
+<p><strong>第 1 步：先看哪些 AI 平台已经在给你导流</strong></p>
+
+<p>这能直接告诉你，你的目标客户最常用哪几款大模型和个人 Agent。下面我会演示如何直接在 GA4 里查到这组数据；你也可以直接把 GA4 接入大多数 AI 可见度工具，在清爽的仪表盘里一目了然地查看。</p>
+
+<p>以 Peec 为例，在左侧栏的「Website」下找到「AI Referrals」板块，直接绑定你的 GA4 即可。</p>
+
+<p><strong>工具内部界面如下：</strong></p>
+
+<figure>
+  <img src="./images/figure-10.png" alt="Figure 10" loading="lazy">
+</figure>
+
+<p><strong>如何在 GA4 中查看这组数据：</strong></p>
+
+<p>打开 GA4，依次点击 <strong>Reports（报告） → Acquisition（获客） → Traffic acquisition（流量获取）</strong>，找到 <strong>「AI Assistant」</strong> 渠道。</p>
+
+<p>然后把表格维度切换为 <strong>Session source / medium（会话来源/媒介）</strong>，即可看到具体是哪些 AI 助手在给你送流量（ChatGPT、Gemini、Claude、Perplexity 等）。列表里可能还会混杂社交媒体与其他网站的引荐流量，你只需在最左侧那一列里往下翻找类似 <a href="https://claude.ai/" target="_blank" rel="noopener noreferrer"> P0 </a><code> / ai-assistant</code> 或 <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer"> P2 </a><code> / ai-assistant</code> 的条目即可。</p>
+
+<p>当然，这前提是你目前已经开始收到 AI 流量了。如果暂时还没有多少数据，就根据你对理想客户画像（ICP）的了解做个合理推断：比如你的客户是科技公司 CEO，他们大概率在用 Claude；如果你的客户是 50–60 岁的会计师，他们可能更多在用 ChatGPT。</p>
+
+<p>你的最终目标是：<strong>在目标客户最常用的前 3–5 个 AI 平台上，持续追踪他们会问的提示词。</strong></p>
+
+<p><strong>第 2 步：挑选正确的追踪提示词</strong></p>
+
+<p>回到本文第 2 节提到的那约 30 个漏斗底部页面，把每一篇的文章标题全部作为待追踪提示词，录进你的 AI 可见度工具里。</p>
+
+<p>再把这批标题全部喂给 Claude 或 ChatGPT，向它提问：<code>&quot;请生成 15–30 个 [我们的目标客户画像 ICP] 可能会在大模型里搜索的问题，并且这些问题的答案会引用上述类型的页面。&quot;</code>把生成出来的提示词也一并加入追踪列表。</p>
+
+<p><strong>第 3 步：复盘数据并制定优化路线图</strong></p>
+
+<p><strong>每周复盘一次这组数据</strong>，看看在你希望大模型和 Agent 推荐你的那些提示词下，目前被引用最多的究竟是哪些页面。</p>
+
+<p>把这些高引用竞品页面逐一拆解，记下<strong>它们拥有、而你页面上缺失的所有要素</strong>——可能是客户证言、交互式计算器，甚至是一条专属 YouTube 视频。</p>
+
+<p>这份差距清单，就是你下一阶段迭代页面的行动路线图。</p>
+
+<p><strong>第 4 步：更新页面，然后循环重复第 1 到第 3 步</strong></p>
+
+<p>持续打磨更新你的页面，直到你的页面所具备的排名要素<strong>超过品类里的每一个竞争对手</strong>。你可以用我们的 <a href="https://go.contact.so/ai-search-checklist-x" target="_blank" rel="noopener noreferrer">AI 搜索检查清单（AI Search Checklist）</a>作为速查表来跟踪进度。</p>
+
+<p>在你的页面技术底座扎实、写作与结构均符合 Agent 友好规范的前提下（也就是走完了本指南的全部步骤），想赢得 Agent 推荐，你能做的最棒的事就是<strong>发布所在品类里最顶尖的内容</strong>。不过因为「最顶尖」不是一个客观可衡量的指标，我更喜欢把它重新定义为：<strong>在你的细分品类里，创作出包含最多 AI 排名要素（AI ranking factors）的内容。</strong></p>
+
+<h2 id="乘风破浪吧">乘风破浪吧！！</h2>
+
+<p>此时此刻，Agent 已经在扫描你的网站，并决定要不要推荐你了。</p>
+
+<p>而率先行动的公司将赢得<strong>「来源忠诚度（source loyalty）」</strong>：在反复检索过程中，Agent 会不断回到那些曾给它提供清晰、一致、可信答案的网站。</p>
+
+<p>目前全网只有大约 <strong>3%</strong> 的网站针对 Agent 做过优化——而他们将在 2027 年乘上一波波澜壮阔的增长巨浪。</p>
+
+<p>感谢你的阅读（以及可能的观看）！</p>
+
+<p>如果你读到了这篇文章，说明你依然<strong>早得离谱</strong>。</p>
+
+<p>现在就先<a href="https://peec.ai/is-my-site-agent-ready?utm_source=contact&amp;utm_medium=partner&amp;utm_campaign=is-my-site-agent-ready" target="_blank" rel="noopener noreferrer">用这个免费工具测一测你的网站是否已经做好 Agent 准备</a>。然后照着这份手册一步步落地，不仅要让 Agent 读懂你的网站，更要主动说服它们买下你的产品。</p>
+
+<p>希望能帮到你！</p>
+
+<p>附言（P.S.）：如果你想和我及我的团队合作，把你的网站全面优化为 Agent 友好型，<a href="https://www.contact.so/?utm_source=x&amp;utm_medium=organic&amp;utm_campaign=contact-organic&amp;utm_content=ai-search-post#call" target="_blank" rel="noopener noreferrer">欢迎预约通话；只要符合条件，我们将免费为你定制一份智能体驱动增长（Agent-Led Growth）战略方案</a>。</p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/RobHoffman_/status/2133290842538279117</li>
+  <li><strong>原作者</strong>：Rob Hoffman (<code>@RobHoffman_</code>)</li>
+  <li><strong>采样说明</strong>：合并「相关（Relevance，30 条）」与「最近（Recency，34 条）」双视图去重后共获得 <strong>34 条</strong>有效公开评论（未触达 100 条窗口上限）</li>
+  <li><strong>采样时间跨度（UTC）</strong>：<code>2026-12-16T20:15:52Z</code> → <code>2026-12-17T15:01:51Z</code></li>
+</ul>
+
+<hr>
+
+<h3 id="一-总体概览与情绪分布">一、总体概览与情绪分布</h3>
+
+<p>本帖作为一篇近 7,000 词、配图全由设计师手绘的深度实操手册，在 SEO/AEO 从业者、营销人与独立开发者圈层引发高度共鸣。评论区几乎一边倒地呈现<strong>「高赞赏 + 立即实操落地」</strong>的积极氛围，且原作者 Rob Hoffman 极为活跃（亲自回复 11 条，占总评论近三分之一），进一步补充了关于「97% 网站未适配 Agent 的套利窗口」以及「免费深度内容引流新商业模式」的延伸思考。</p>
+
+<ul>
+  <li><strong>精确分类统计（共 34 条，疑似引流广告 0 条）</strong>：</li>
+  <li><strong>原作者回复</strong>：11 条（32.4%）</li>
+  <li><strong>实质人类讨论</strong>：18 条（52.9%，含 1 条配图互动及 1 条以调侃语气提及 <code>@bot</code> 的互动）</li>
+  <li><strong>简短赞叹 / 互动</strong>：4 条（11.8%）</li>
+  <li><strong>AI Bot / 工具召唤指令</strong>：1 条（2.9%，<code>@bot</code> 1 条）</li>
+  <li><strong>疑似引流 / 广告</strong>：0 条（已复核，无漏网广告）</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    A[&quot;有效评论总数: 34条&quot;] --&gt; B[&quot;实质人类讨论: 18条 (52.9%)&quot;]
+    A --&gt; C[&quot;原作者回复: 11条 (32.4%)&quot;]
+    A --&gt; D[&quot;简短赞叹互动: 4条 (11.8%)&quot;]
+    A --&gt; E[&quot;AI Bot 召唤: 1条 (2.9%)&quot;]
+    B --&gt; B1[&quot;实操反馈/立刻落地: 5条&quot;]
+    B --&gt; B2[&quot;内容质量与免费干货赞叹: 9条&quot;]
+    B --&gt; B3[&quot;转为 Agent Skill / 新概念讨论: 4条&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<blockquote>
+  <p><strong>一句话核心结论</strong>：一线从业者验证了「让网站对 Agent 可操作后流量暴涨」的实战红利，许多人已准备直接把本文改造成可执行的 Agent Skill 或在 Vibe Coding 建站时照单落地，并热议这种级别的长文免费公开正在加速传统付费信息产品（Info Products）的消亡。</p>
+</blockquote>
+
+<hr>
+
+<h3 id="二-原作者官方补充">二、原作者官方补充</h3>
+
+<p>原作者 Rob Hoffman（<code>@RobHoffman_</code>）在评论区非常活跃，贡献了多条有价值的背景与商业洞见：</p>
+
+<ol>
+  <li><strong>红利套利窗口的紧迫性</strong>：<a href="https://x.com/RobHoffman_/status/2133301736374734855" target="_blank" rel="noopener noreferrer"> P0 </a> 强调目前约 97% 的网站尚未做好 Agent 适配，而互联网上 Agent 流量已经超过人类，行动最快的 3% 玩家将在早期鲸吞巨量 Agentic 流量并实现业务爆发；在另一条回复 <a href="https://x.com/RobHoffman_/status/2133302687114334452" target="_blank" rel="noopener noreferrer"> P1 </a> 中直言「如果你一直想抢跑一个巨大的增长渠道，我们此刻就正身处这个历史节点」。</li>
+  <li><strong>「免费干货 + SaaS 界面 + 代理式交付」的新漏斗演进</strong>：回应关于付费课程消亡的讨论时，<a href="https://x.com/RobHoffman_/status/2133302378744999955" target="_blank" rel="noopener noreferrer"> P0 </a> 指出行业正走向一个新世界——用<strong>免费</strong>的高密度知识产品作为流量入口，引流至电商化落地页与转化漏斗，最终成交具备 SaaS 式交互界面、底层由专业团队（Agency）履约交付的高客单服务。</li>
+  <li><strong>纯人工手写与定制配图</strong>：<a href="https://x.com/RobHoffman_/status/2133418180961771793" target="_blank" rel="noopener noreferrer"> P0 </a> 透露整篇文章几乎全为纯手工撰写，连配图也是自家设计师一张张手绘完成的。</li>
+  <li><strong>预判读者会将其「Skill 化」</strong>：<a href="https://x.com/RobHoffman_/status/2133325816419491976" target="_blank" rel="noopener noreferrer"> P0 </a> 笑称自己一直等着评论区出现「bot，帮我把这篇文章变成一个 skill 然后直接跑在我们网站上」的留言。</li>
+</ol>
+
+<hr>
+
+<h3 id="三-核心讨论主题归类">三、核心讨论主题归类</h3>
+
+<h4>1. 一线实测验证与立即落地行动</h4>
+
+<p>多位实战派从业者分享了自身的正面数据或表态将直接套用本手册：</p>
+
+<ul>
+  <li><strong>Agent 流量暴涨实证</strong>：<a href="https://x.com/noahW____/status/2133299518833856561" target="_blank" rel="noopener noreferrer"> P0 </a>（获 3 赞）证实：「在我们把自家页面彻底改造成对 Agent 完全可操作后，已经看到了 Agent 流量的巨大跃升！迫不及待想看 2027 年还会发生什么。」</li>
+  <li><strong>Vibe Coding 建站现学现用</strong>：<a href="https://x.com/heyElenor/status/2133305793026134335" target="_blank" rel="noopener noreferrer"> P0 </a> 表示自己正在 Vibe Coding 搭建新网站，准备直接按这份手册逐项落地。</li>
+  <li><strong>抢跑先发优势共鸣</strong>：<a href="https://x.com/ellalrussell/status/2133301251311858044" target="_blank" rel="noopener noreferrer"> P0 </a> 总结道：「在 Agent-first 赛道上这么早入场，本身就是全部的领先优势！」</li>
+</ul>
+
+<h4>2. 技术细节共鸣：<code>robots.txt</code> 精细分流策略</h4>
+
+<ul>
+  <li><a href="https://x.com/akolo1/status/2133352924810232313" target="_blank" rel="noopener noreferrer"> P0 </a> 特别点赞了 <code>robots.txt</code> 章节，并提炼出一条极易踩坑的实操忠告：「如果你的页面没有出现在 ChatGPT 搜索结果中，在重写任何内容之前，先检查是不是误封了 <code>OAI-SearchBot</code>。你完全可以放行搜索检索爬虫，同时屏蔽用于模型训练的 <code>GPTBot</code>。」</li>
+</ul>
+
+<h4>3. 将长文直接转化为可执行的 Agent Skill</h4>
+
+<ul>
+  <li>SEO/AEO 知名研究者 <a href="https://x.com/metehan777/status/2133315865173004421" target="_blank" rel="noopener noreferrer"> P0 </a> 明确表示：「我要把这篇帖子改造成一个 Skill（I'm turning this post as a skill）」，随后还在回复中调侃调用 <code>@bot</code> 能否自动完成这件事（<a href="https://x.com/metehan777/status/2133332173944209778" target="_blank" rel="noopener noreferrer"> P2 </a>），侧面印证了这份 8 步指南具备极高的结构化与自动化执行潜力。</li>
+</ul>
+
+<h4>4. 「免费顶级干货」冲击传统付费知识产品</h4>
+
+<ul>
+  <li><a href="https://x.com/dibratto/status/2133295063652557177" target="_blank" rel="noopener noreferrer"> P0 </a>（获 4 赞，全场最高赞人类讨论）感叹：「像这样的文章让我确信传统信息产品（info products）已经死了。我发誓，放到两年前这绝对是要放进付费墙里的东西。」</li>
+  <li><a href="https://x.com/Leoniscreative/status/2133494293226491925" target="_blank" rel="noopener noreferrer"> P0 </a> 同样惊讶于如此高含金量的 Agentic Commerce 实战手册竟然全部免费公开。</li>
+</ul>
+
+<h4>5. 对内容密度与视觉品质的一致肯定</h4>
+
+<ul>
+  <li><a href="https://x.com/cenarron/status/2133483612653662487" target="_blank" rel="noopener noreferrer"> P0 </a> 评价这是其读过「关于如何为 Agent 优化的最佳实操文章」。</li>
+  <li><a href="https://x.com/TheAutomotivepb/status/2133316381294879221" target="_blank" rel="noopener noreferrer"> P0 </a> 赞叹除了 A+ 级别的内容之外，文章的手绘配图也极其出彩；<a href="https://x.com/harshsmhs2003/status/2133498823955951876" target="_blank" rel="noopener noreferrer"> P1 </a> 则表示这是自己第一次听说 Web 4.0 概念，收获颇丰。</li>
+</ul>
+
+<hr>
+
+<h3 id="四-实操建议与共识提炼">四、实操建议与共识提炼</h3>
+
+<ol>
+  <li><strong>优先排查 <code>robots.txt</code> 与检索 Bot 放行</strong>：在投入大量人力改写文案前，先核查站点是否误伤了 <code>OAI-SearchBot</code>、<code>Claude-SearchBot</code>、<code>PerplexityBot</code> 等实时检索爬虫，按「放行检索/索引、按需屏蔽训练」做精细化配置。</li>
+  <li><strong>将本文转化为团队自动化巡检 Skill</strong>：如评论区多位从业者所做的那样，可把文中的无障碍树检查、SSR 原始 HTML 校验、元信息与结构化表格规范、变量自动同步机制封装为内部 Agent Skill 或 CI 检查清单，定期对核心落地页自动审计。</li>
+  <li><strong>抓住 3% 早期窗口期</strong>：在绝大多数竞争对手尚未意识到客户端 JS 渲染和营销废话对 AI Agent 几乎不可见之前，优先改造定价页、竞品对比页与「关于我们 / Source of Truth」页，率先赢得 Agent 的「来源忠诚度（source loyalty）」。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: the-2027-playbook-for-marketing-to-agents-how-to-be-ridiculously-early-to-web-4-zh.md ｜ Rob Hoffman (@RobHoffman_)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
