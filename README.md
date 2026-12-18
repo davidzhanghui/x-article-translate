@@ -4,12 +4,16 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（65 篇）
+## 已收录文章（70 篇）
 
-### 2026 年 12 月（39 篇）
+### 2026 年 12 月（44 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-17 | 从零设计一个 Agent Sandbox：一条命令的完整沙箱生命周期 | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/build-agent-sandbox-from-scratch/build-agent-sandbox-from-scratch-zh.html) |
+| 2026-12-17 | 一切皆无意义，而这正是你的自由 | JA Westenberg (@jawestenberg) | [打开 HTML](./2026/12/everything-is-pointless/everything-is-pointless-zh.html) |
+| 2026-12-17 | 如何用第一性原理解决难题 | 龙海 (@longhaiqwe123) | [打开 HTML](./2026/12/first-principles-problem-solving/first-principles-problem-solving-zh.html) |
+| 2026-12-17 | [译] 未来 5 年如何赚到 100 万美元：4 条路径的残酷算账 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/how-to-make-1m-next-5-years-4-paths/how-to-make-1m-next-5-years-4-paths-zh.html) |
 | 2026-12-17 | 如何运用二阶思维领先 99% 的人 | BookNote (@BookNoteApp) | [打开 HTML](./2026/12/how-to-use-second-order-thinking-to-get-ahead-of-99-of-people/how-to-use-second-order-thinking-to-get-ahead-of-99-of-people-zh.html) |
 | 2026-12-17 | 大致谈谈我对persistent模式的理解 | chengyongru (@chengyongru) | [打开 HTML](./2026/12/understanding-openai-persistent-mode/understanding-openai-persistent-mode-zh.html) |
 | 2026-12-16 | 2027 年，我们在前沿领域最令人兴奋的几件事 | a16z Frontier 编辑团队（a16z Frontier editorial） | [打开 HTML](./2026/12/a-few-of-the-things-we-re-excited-about-at-the-frontier-2027/a-few-of-the-things-we-re-excited-about-at-the-frontier-2027-zh.html) |
@@ -33,6 +37,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-10 | 重塑 Agent 时代的软件技术栈 | phucld（@phucledien） | [打开 HTML](./2026/12/rethinking-the-software-stack-for-the-agent-era/rethinking-the-software-stack-for-the-agent-era-zh.html) |
 | 2026-12-10 | 用大五人格（OCEAN）框架捕获 AI Agent 的静默行为漂移 | Google Cloud Tech（@GoogleCloudTech / Amanda Fitch） | [打开 HTML](./2026/12/the-big-five-ocean-framework-for-catching-silent-drift-in-agents/the-big-five-ocean-framework-for-catching-silent-drift-in-agents-zh.html) |
 | 2026-12-10 | 50 万人想要怎样的 AI：Anthropic 覆盖 180 国的全球定性研究报告（概要总结 · 全文翻译 · 受访者原声洞察） | Societal Impacts, The Anthropic Institute（@AnthropicAI） | [打开 HTML](./2026/12/your-thoughts-on-ai/your-thoughts-on-ai-zh.html) |
+| 2026-12-09 | 礼品卡缺货？不！在苹果官网买从来不缺货！ | 鹏哥的AI (@Peng7799) | [打开 HTML](./2026/12/apple-official-gift-card-guide/apple-official-gift-card-guide-zh.html) |
 | 2026-12-09 | 如何用极小团队打造一家 AI 智能体优先的公司 | The Startup Ideas Podcast (SIP) 🧃 (@startupideaspod) | [打开 HTML](./2026/12/build-an-agent-first-company-with-a-tiny-team/build-an-agent-first-company-with-a-tiny-team-zh.html) |
 | 2026-12-09 | 如何构建一座能够自我进化的“软件工厂” | Ben Holmes（@BHolmesDev，Warp 团队） | [打开 HTML](./2026/12/how-to-build-a-software-factory-that-self-improves/how-to-build-a-software-factory-that-self-improves-zh.html) |
 | 2026-12-08 | 设计师的色彩指南 | Isaac（@isaacdsign） | [打开 HTML](./2026/12/color-for-designers/color-for-designers-zh.html) |
