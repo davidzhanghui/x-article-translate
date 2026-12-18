@@ -4,13 +4,14 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（61 篇）
+## 已收录文章（62 篇）
 
-### 2026 年 12 月（35 篇）
+### 2026 年 12 月（36 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
 | 2026-12-17 | 如何运用二阶思维领先 99% 的人 | BookNote (@BookNoteApp) | [打开 HTML](./2026/12/how-to-use-second-order-thinking-to-get-ahead-of-99-of-people/how-to-use-second-order-thinking-to-get-ahead-of-99-of-people-zh.html) |
+| 2026-12-16 | 2027 年，我们在前沿领域最令人兴奋的几件事 | a16z Frontier 编辑团队（a16z Frontier editorial） | [打开 HTML](./2026/12/a-few-of-the-things-we-re-excited-about-at-the-frontier-2027/a-few-of-the-things-we-re-excited-about-at-the-frontier-2027-zh.html) |
 | 2026-12-16 | ok,这是我关于上下文压缩所知道的一切 | chengyongru (@chengyongru) | [打开 HTML](./2026/12/everything-i-know-about-context-compression/everything-i-know-about-context-compression-zh.html) |
 | 2026-12-16 | 如何用 AI 将任意技能的学习速度提升 10 倍：实证驱动的私教实战指南 | Hasan Toor（@hasantoxr） | [打开 HTML](./2026/12/how-to-use-ai-to-learn-any-skill-10x-faster/how-to-use-ai-to-learn-any-skill-10x-faster-zh.html) |
 | 2026-12-16 | 2027 年面向 Agent 的营销实操手册：如何抢跑 Web 4.0 | Rob Hoffman (@RobHoffman_) | [打开 HTML](./2026/12/the-2027-playbook-for-marketing-to-agents-how-to-be-ridiculously-early-to-web-4/the-2027-playbook-for-marketing-to-agents-how-to-be-ridiculously-early-to-web-4-zh.html) |
