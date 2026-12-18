@@ -1,13 +1,8 @@
 name: Build EPUB Library & Catalog
 
+# 本地 publish 流水线已增量构建 EPUB（压缩图片）、更新 catalog.json（含 addedAt）并将 EPUB/原图上传至 Cloudflare R2。
+# 注意：epubs/ 与 YYYY/MM/<slug>/images/ 已从 Git 取消追踪并托管于 R2，本 workflow 仅保留手动刷新索引兜底（无法在 CI 打包缺失的本地图片）。
 on:
-  push:
-    branches: [main]
-    paths:
-      - "**/*-zh.md"
-      - "**/images/**"
-      - "scripts/build_library.py"
-      - "scripts/requirements.txt"
   workflow_dispatch:
 
 permissions:

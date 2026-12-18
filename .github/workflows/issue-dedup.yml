@@ -1,0 +1,102 @@
+name: Pre-check Duplicate Article Issues
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  dedup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout catalog.json
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            catalog.json
+          fetch-depth: 1
+
+      - name: Check URLs against catalog.json
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs");
+            const CF_BASE = "https://x-article-translate.zkf15138.workers.dev";
+            const issue = context.payload.issue;
+            const text = `${issue.title || ""}\n${issue.body || ""}`;
+            const rawUrls = text.match(/https?:\/\/[^\s)\]>,"'`]+/gi) || [];
+            const cleanUrl = (u) => u.replace(/[.,;:!?。，；：！？]+$/, "");
+            const urls = [];
+            const seen = new Set();
+            for (const r of rawUrls) {
+              const u = cleanUrl(r);
+              if (u && !seen.has(u)) {
+                seen.add(u);
+                urls.push(u);
+              }
+            }
+            if (!urls.length) return;
+
+            const toKey = (s) => {
+              const sm = s.match(/(?:(?:mobile|www)\.)?(?:x|twitter|vxtwitter|fxtwitter)\.com\/(?:i\/web\/|i\/|[^/?#\s]+\/)status(?:es)?\/(\d{10,22})/i);
+              if (sm) return `status:${sm[1]}`;
+              const am = s.match(/(?:(?:mobile|www)\.)?(?:x|twitter)\.com\/(?:i\/|[^/?#\s]+\/)article\/(\d{10,22})/i);
+              if (am) return `article:${am[1]}`;
+              const wm = s.match(/^https?:\/\/([^/?#\s]+)([^?#\s]*)/i);
+              if (wm) return `web:${wm[1].toLowerCase().replace(/^www\./, "")}${wm[2].replace(/\/+$/, "")}`;
+              return null;
+            };
+
+            if (!fs.existsSync("catalog.json")) return;
+            const catalog = JSON.parse(fs.readFileSync("catalog.json", "utf8"));
+            const byKey = new Map();
+            for (const item of catalog.items || []) {
+              if (!item.sourceUrl) continue;
+              const k = toKey(item.sourceUrl);
+              if (k && !byKey.has(k)) byKey.set(k, item);
+            }
+
+            const matched = [];
+            const pending = [];
+            for (const u of urls) {
+              const k = toKey(u);
+              const hit = k ? byKey.get(k) : null;
+              if (hit) matched.push({ url: u, item: hit });
+              else pending.push(u);
+            }
+            if (!matched.length) return;
+
+            const lines = [];
+            if (pending.length === 0) {
+              lines.push("检测到本 Issue 中的全部链接均已完成归档（由 GitHub Actions 自动前置判重），无需等待本地抓取：\n");
+            } else {
+              lines.push("检测到本 Issue 中部分链接已完成归档（由 GitHub Actions 自动前置判重），其余链接将保留待后续轮询处理：\n");
+            }
+            for (const { url, item } of matched) {
+              const webUrl = item.webUrl ? `${CF_BASE}/${item.webUrl}` : `${CF_BASE}/`;
+              const epubUrl = item.epub ? `${CF_BASE}/${item.epub}` : "";
+              lines.push(`- **${item.title || item.id}**（此前已归档）`);
+              lines.push(`  - 原文：${url}`);
+              lines.push(`  - 在线阅读：${webUrl}`);
+              if (epubUrl) lines.push(`  - EPUB：${epubUrl}`);
+            }
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              body: lines.join("\n")
+            });
+
+            if (pending.length === 0) {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                state: "closed",
+                state_reason: "completed"
+              });
+            }

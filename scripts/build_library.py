@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import html
+import io
 import json
 import mimetypes
 import os
@@ -27,6 +28,15 @@ from typing import Dict, List, Optional, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
 import markdown
+
+try:
+    from PIL import Image, ImageOps
+except ImportError:
+    Image = None
+    ImageOps = None
+
+EPUB_IMAGE_MAX_WIDTH = 1600
+EPUB_JPEG_QUALITY = 82
 
 ROOT = Path(__file__).resolve().parent.parent
 EPUBS_DIR = ROOT / "epubs"
@@ -841,7 +851,7 @@ def build_epub_for_article(meta: ArticleMeta, out_epub: Path) -> Tuple[str, int]
             write_zip_entry(zf, f"OEBPS/{ch.filename}", ch.xhtml.encode("utf-8"))
 
         for img_path in image_files:
-            write_zip_entry(zf, f"OEBPS/images/{img_path.name}", img_path.read_bytes())
+            write_zip_entry(zf, f"OEBPS/images/{img_path.name}", optimize_image_for_epub(img_path))
 
     raw_bytes = tmp_epub.read_bytes()
     sha256_hex = hashlib.sha256(raw_bytes).hexdigest()
@@ -854,6 +864,62 @@ def build_epub_for_article(meta: ArticleMeta, out_epub: Path) -> Tuple[str, int]
         tmp_epub.replace(out_epub)
 
     return sha256_hex, file_size
+
+
+def optimize_image_for_epub(img_path: Path) -> bytes:
+    """Resize oversized images and re-encode with balanced compression for EPUB."""
+    raw = img_path.read_bytes()
+    if Image is None:
+        return raw
+    ext = img_path.suffix.lower()
+    if ext not in {".jpg", ".jpeg", ".png", ".webp"}:
+        return raw
+    try:
+        with Image.open(io.BytesIO(raw)) as im:
+            im = ImageOps.exif_transpose(im)
+            if im.width > EPUB_IMAGE_MAX_WIDTH:
+                new_h = max(1, round(im.height * EPUB_IMAGE_MAX_WIDTH / im.width))
+                im = im.resize((EPUB_IMAGE_MAX_WIDTH, new_h), Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            if ext in {".jpg", ".jpeg"}:
+                if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
+                    bg = Image.new("RGB", im.size, (255, 255, 255))
+                    rgba = im.convert("RGBA")
+                    bg.paste(rgba, mask=rgba.split()[-1])
+                    im = bg
+                elif im.mode != "RGB":
+                    im = im.convert("RGB")
+                im.save(buf, format="JPEG", quality=EPUB_JPEG_QUALITY, optimize=True, progressive=True)
+            elif ext == ".png":
+                im.save(buf, format="PNG", optimize=True)
+            elif ext == ".webp":
+                im.save(buf, format="WEBP", quality=EPUB_JPEG_QUALITY, method=4)
+            optimized = buf.getvalue()
+            return optimized if 0 < len(optimized) < len(raw) else raw
+    except Exception:
+        return raw
+
+
+def resolve_added_at(meta: ArticleMeta, prev_item: Optional[dict], now_iso: str) -> str:
+    """Preserve existing addedAt; otherwise seed from git first-commit date or current UTC time."""
+    if prev_item and isinstance(prev_item.get("addedAt"), str) and prev_item["addedAt"].strip():
+        return prev_item["addedAt"].strip()
+    try:
+        rel_md = f"{meta.rel_dir}/{meta.slug}-zh.md"
+        res = subprocess.run(
+            ["git", "log", "--diff-filter=A", "--follow", "--format=%aI", "-n", "1", "--", rel_md],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        iso = res.stdout.strip()
+        if iso:
+            dt = datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(timezone.utc)
+            return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+    except Exception:
+        pass
+    return now_iso
 
 
 def inject_epub_links_into_index(metas: List[ArticleMeta]) -> bool:
@@ -914,7 +980,8 @@ def main() -> None:
     args = parse_cli_args()
     target_slugs = set(args.slug or [])
     incremental = bool(target_slugs)
-    prev_items_by_id = load_previous_catalog_items() if incremental else {}
+    prev_items_by_id = load_previous_catalog_items()
+    now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     article_dirs = discover_article_dirs(ROOT)
 
@@ -967,6 +1034,7 @@ def main() -> None:
                 "subtitle": meta.subtitle,
                 "author": meta.author,
                 "publishedAt": meta.published_at,
+                "addedAt": resolve_added_at(meta, prev_item, now_iso),
                 "summary": meta.summary,
                 "estimatedMinutes": meta.estimated_minutes,
                 "imageCount": meta.image_count,
