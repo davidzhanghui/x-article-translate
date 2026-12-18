@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>为编程 Agent 写测试：你的测试套件决定了你能委托多少工作</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-6-层验证金字塔与-claude-code-e2e-搭建流程" class="lvl-3">1.3 方法论：6 层验证金字塔与 Claude Code E2E 搭建流程</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#为编程-agent-写测试" class="lvl-2">为编程 Agent 写测试</a>
+        <a href="#agent-需要什么样的检查" class="lvl-2">Agent 需要什么样的检查</a>
+        <a href="#单元测试与集成测试" class="lvl-2">单元测试与集成测试</a>
+        <a href="#集成测试" class="lvl-2">集成测试</a>
+        <a href="#端到端测试-end-to-end-tests" class="lvl-2">端到端测试（End-to-end tests）</a>
+        <a href="#基于属性的测试-property-based-tests" class="lvl-2">基于属性的测试（Property-based tests）</a>
+        <a href="#tla-规约-tla-specs" class="lvl-2">TLA+ 规约（TLA+ specs）</a>
+        <a href="#用-claude-code-搭建端到端测试套件" class="lvl-2">用 Claude Code 搭建端到端测试套件</a>
+        <a href="#你的测试套件决定了你能委托什么" class="lvl-2">你的测试套件决定了你能委托什么</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+        <a href="#3-原作者官方补充" class="lvl-3">3. 原作者官方补充</a>
+        <a href="#4-核心讨论主题归类" class="lvl-3">4. 核心讨论主题归类</a>
+        <a href="#5-实操建议-共识提炼" class="lvl-3">5. 实操建议 / 共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">为编程 Agent 写测试：你的测试套件决定了你能委托多少工作</h1>
+        <p class="doc-subtitle">Addy Osmani 撰写的一篇面向 Agentic Coding 时代的测试策略全景指南：核心命题是提升编程 Agent 表现最有效的方法，就是给它一套能够自我检查与纠错的自动化验证闭环。文章系统拆解了从类型检查、单元测试、集成测试、E2E 测试、基于属性的测试（PBT）到 TLA+ 形式化规约的 6 层防线，并给出用 Claude Code 从零搭建 Playwright E2E 套件的 7</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            testing-for-coding-agents-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-18
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~23 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：Testing for coding agents</p>
+    <p><strong>作者</strong>：Addy Osmani (@addyosmani)</p>
+    <p><strong>发布时间</strong>：2026-12-18T07:07:02.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/addyosmani/status/2133821323004760171</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./testing-for-coding-agents.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>Addy Osmani 撰写的一篇面向 Agentic Coding 时代的测试策略全景指南：核心命题是<strong>提升编程 Agent 表现最有效的方法，就是给它一套能够自我检查与纠错的自动化验证闭环</strong>。文章系统拆解了从类型检查、单元测试、集成测试、E2E 测试、基于属性的测试（PBT）到 TLA+ 形式化规约的 6 层防线，并给出用 Claude Code 从零搭建 Playwright E2E 套件的 7 步实战提示词与 Hook 防护方案。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ul>
+  <li><strong>没有验证闭环，就无法横向扩展并行 Agent</strong>：Claude Code 团队约 90% 的代码由 Claude 编写；没有验证循环，你一次只能盯着 1–2 个 Claude 审 diff；有了验证循环，你才能同时跑几十个。</li>
+  <li><strong>Agent 对自动化检查的 5 个硬要求</strong>：① 单步可执行（无需手动登录或起服务）；② 明确的通过/失败信号；③ 失败信息有诊断价值；④ 确定性（绝不能有 flaky 测试，否则 Agent 无法区分假失败与真 Bug）；⑤ 足够快以支持高频反复运行。</li>
+  <li><strong>警惕“同向犯错”</strong>：如果让 Agent 同时写代码和单测，它可能把“满 $100 打折”误解为 <code>&gt;= 100</code> 且测试也按错的写，最终全绿通过。解法是直接给出具体输入输出（如 <code>$100 → $100, $101 → $90.90</code>）并先写失败测试（TDD / 复现测试）。</li>
+  <li><strong>E2E 是委托大型重构的最佳契约</strong>：“别改测试，只要让它通过”。它独立于实现细节，最难被 Agent 作弊；挑选优先级标准是“半夜愿意为此被叫醒的链路”（注册、登录、下单）。</li>
+  <li><strong>用 PBT 和 TLA+ 封堵未知边界与并发 Bug</strong>：基于属性的测试（fast-check / Hypothesis）通过随机输入防止 Agent 针对用例“应试”，并自动缩减到最小失败反例；TLA+ 在写代码前就能用模型检查器穷举并发顺序（如任务队列重复扣款），如今借助 Agent 编写和维护形式化规约的门槛大幅降低。</li>
+  <li><strong>把“只存在于某人脑子里的规则”变成测试用例</strong>：Agent 只能读取仓库与 Prompt，没有隐性直觉。每次发现“本来会手动测一下”的点，都立刻写成一条测试。</li>
+</ul>
+
+<h3 id="1-3-方法论-6-层验证金字塔与-claude-code-e2e-搭建流程">1.3 方法论：6 层验证金字塔与 Claude Code E2E 搭建流程</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart TD
+  L0[&quot;0. 静态检查（最先开启）&lt;br/&gt;类型检查 / Linter / Build&quot;] --&gt; L1[&quot;1. 单元测试&lt;br/&gt;快速反馈；需给明确 I/O + 先看失败&quot;]
+  L1 --&gt; L2[&quot;2. 集成测试&lt;br/&gt;查模块衔接（API/DB/时区/迁移）&lt;br/&gt;尽量用真实容器服务而非 Mock&quot;]
+  L2 --&gt; L3[&quot;3. 端到端测试 (E2E)&lt;br/&gt;核心用户链路；与 Agent 签“不改测试”契约&quot;]
+  L3 --&gt; L4[&quot;4. 基于属性的测试 (PBT)&lt;br/&gt;往返 / 边界 / 幂等 / 一致性&lt;br/&gt;fast-check / Hypothesis 自动缩减反例&quot;]
+  L4 --&gt; L5[&quot;5. TLA+ 形式化规约&lt;br/&gt;高代价并发/支付/锁/队列协议&lt;br/&gt;写代码前穷举事件交错顺序&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>测试层级</th><th>擅长捕获的问题</th><th>防 Agent 作弊 / 误解要点</th></tr></thead>
+<tbody>
+  <tr><td><strong>类型/Linter/Build</strong></td><td>语法、类型、低级静态错误</td><td>单步快跑，零成本开启</td></tr>
+  <tr><td><strong>单元测试</strong></td><td>单一函数/模块逻辑</td><td>提供精确输入输出；先写失败测试或 Bug 复现测试</td></tr>
+  <tr><td><strong>集成测试</strong></td><td>迁移漏改名、时区、null vs 空数组</td><td>尽量使用真实 Postgres 等容器服务；第三方用 test mode</td></tr>
+  <tr><td><strong>E2E 测试</strong></td><td>关键业务流程与大范围重构回归</td><td>独立种子数据 + 语义选择器 + 隔离环境 + 显式等待 + 禁改测试</td></tr>
+  <tr><td><strong>基于属性的测试</strong></td><td>空购物车+优惠券等未曾想到的边界</td><td>组合多个不变量（防止恒返回 0 骗过“非负”属性）</td></tr>
+  <tr><td><strong>TLA+ 规约</strong></td><td>并发竞态、重复计费、分布式协议</td><td>要求 Agent 用自然语言解释规则，并故意破坏设计验证报错</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>用 Claude Code 的 7 步法搭建 E2E</strong>：从识别核心链路、人工复核清单（最关键）、选 Playwright、先打通一条最复杂链路（如结账，一次性解决登录/种子数据/第三方）开始，最后写入 <code>CLAUDE.md</code> 并配齐双 Hook（防改测试 Hook + 回合结束自动跑测试 Hook）。</li>
+  <li><strong>警惕 Hook 被 Shell 绕过</strong>：保护测试文件的 Hook 仅拦截编辑工具，Agent 仍可能用 <code>sed</code> 等 shell 命令修改测试。因此必须叠加 <strong>CI 强制执行</strong> 与 <strong><code>e2e/</code> 目录改动强制人工审查</strong>。</li>
+  <li><strong>把 Flaky 测试当成 Bug 立即修</strong>：团队会习惯性忽略偶发失败的测试，而 Agent 根本分不清是环境抖动还是自己引入的真 Bug。</li>
+  <li><strong>承认测试的边界</strong>：测试无法告诉你一个功能值不值得做、UI/UX 好不好看、一年后是否易维护，也无法替代全面的安全评估——这些决策仍需人类亲自拍板。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="为编程-agent-写测试">为编程 Agent 写测试</h2>
+
+<p>要提升 Agent 的表现，你能做的最有效的一件事，就是给它一种检查自己工作的方法。这能让它自我纠正。你能运行的自动化验证越多，你就能把越多工作交给 Agent。下面我将聊聊，在我看来不同类型的测试在 Agentic Coding 中各自扮演什么角色。</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+</figure>
+
+<p>如果没有验证检查，Agent 只要觉得代码“看起来没问题”就会停下来。这会逼着你去发现 Bug、描述 Bug，然后再等它重试一轮。而有了验证检查，Agent 就能看到检查失败、读取报错信息，并在你压根还没介入之前就自行重试。</p>
+
+<p>你同时运行的 Agent 越多，这一点就越重要。你或许能一次仔细审查一个 diff，但你肯定没法同时审查十个。Claude Code 团队大约 90% 的代码都是由 Claude 写的。没有验证闭环，你实际上一次只能跑一两个 Claude；而有了它们，你可以同时跑几十个。</p>
+
+<h2 id="agent-需要什么样的检查">Agent 需要什么样的检查</h2>
+
+<p>为了让 Agent 能够自行验证，你必须能放心地让它独立运行这项验证：</p>
+
+<ul>
+  <li><strong>Agent 必须能够一步运行验证</strong>（无需手动登录或启动服务）</li>
+  <li><strong>验证必须明确给出通过或失败</strong>（不需要 Agent 去揣摩输出结果）</li>
+  <li><strong>验证在失败时必须包含有用的信息</strong>（“Expected total $40, got $45”远胜于只写一句“Test failed”）</li>
+  <li><strong>验证必须是确定性的</strong>（绝不能让 Agent 靠多跑几次就蒙混过关地绕过不稳定/flaky 测试）</li>
+  <li><strong>验证应当足够快，以支持多次运行</strong>（跑一小时的测试只会被放到最后才跑一次）</li>
+</ul>
+
+<p>类型检查器、linter 和构建（build）本身就已经满足了以上全部条件，所以请最先开启它们。</p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+</figure>
+
+<p>它们能抓出大量小问题，但无法说明应用本身是否正确。那是测试的工作，而不同类型的测试会捕获不同类型的问题。</p>
+
+<h2 id="单元测试与集成测试">单元测试与集成测试</h2>
+
+<p>单元测试检查的是代码中的一小块——你可以写一大堆单测，但这并不意味着整个应用能正常工作。如果 Agent 同时既写代码又写测试，它很容易把两者都往同一个错误方向写偏。</p>
+
+<p>例如，你可能要求 Agent 实现“订单超过 100 美元打 9 折”。Agent 可能会把这句话理解成“100 美元及以上”，写出 <code>total &gt;= 100</code> 的代码，然后再写一个测试去确认 100 美元的订单确实触发了折扣。测试通过了，但它只证明了代码的行为符合 Agent <strong>以为</strong>你想要的样子。</p>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+</figure>
+
+<p>要改进 Agent 编写的单元测试，可以直接给它具体的输入和输出。“100 美元的订单应该收 100 美元，101 美元的订单应该收 90.90 美元”——就这么一行字，没有任何猜测空间。让 Agent 先写测试，并亲眼看着它失败。如果一个测试从未失败过，你就不知道它到底有没有真正在检查什么。对于 Bug 修复，要求在修复前先写一个复现测试。这样你才能确认，是你的修复让测试通过了。</p>
+
+<h2 id="集成测试">集成测试</h2>
+
+<p>单元测试非常适合提供快速反馈，但光靠它们还不够。</p>
+
+<p>集成测试检查的是各个部分能否协同工作，比如你的 API 和数据库。它们会发现不属于任何单一模块的问题，例如：代码里改了名但数据库迁移（migration）里忘了改；日期按一个时区存入却按另一个时区读取；或者 API 返回了 <code>null</code>，而调用方期望的是一个空列表。</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+</figure>
+
+<p>只要有可能，就在集成测试中使用真实服务。例如，容器里一个真实的 Postgres 实例能抓出无效查询或缺失约束，而使用 mock 数据库则不能。</p>
+
+<p>只对你无法控制的服务（如支付服务商）做 mock，但如果对方提供测试模式（test mode），也尽量优先使用测试模式。</p>
+
+<h2 id="端到端测试-end-to-end-tests">端到端测试（End-to-end tests）</h2>
+
+<p>端到端测试会像真实用户一样走一遍你的应用。如果你在做电商，一条用户链路就是找到商品、加入购物车并完成付款。你和 Agent 之间的端到端测试契约就是：<strong>不要改测试，只管让它通过。</strong></p>
+
+<p>这让 Agent 更难作弊，因为它不是实现细节的一部分。Agent 可以彻底重写购物车、换一个状态管理库、重构 API，只要测试给出的结果依然是“用户能够买到商品”就行。正因如此，端到端测试非常适合用来交付大型改动：你们就“用户应该能做什么”达成一致，而把具体实现完全交给 Agent。</p>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
+</figure>
+
+<p>当然，“更难作弊”并不等于“不可能作弊”。Agent 依然可以硬编码响应，或者为测试用户写特殊分支。在多个检查点进行验证会有所帮助，比如既验证支付后确认页上的总价正确，也验证该订单出现在历史订单列表中。</p>
+
+<p>不过，你只能掌握你测过的那些链路，所以先从最重要的开始。挑选它们的好办法是问自己：<strong>什么功能坏了，你愿意在半夜被叫醒？</strong> 注册、登录和购买通常在清单上，而更换头像通常不在。接着，把这些链路可能出错的方式也加进去，比如支付失败或购物车里的商品缺货。</p>
+
+<p>端到端测试比单元测试慢，而它们容易不稳定（flaky）的一大原因是投入不够。种子数据（seeded data）、可靠的选择器、隔离环境（hermetic environment）以及并行运行都能帮上大忙。</p>
+
+<ul>
+  <li><strong>种子数据</strong>意味着每个测试都从一个已知状态开始。每个测试都应拥有自己独立的用户和数据，从而不依赖之前的测试。</li>
+  <li><strong>可靠的选择器</strong>会像用户一样通过标签（label）去查找“Add to cart”按钮，这样 CSS 改动就不会把测试弄挂。</li>
+  <li><strong>隔离环境</strong>意味着测试不依赖外部的任何东西，因此在本地运行应用、数据库及所有 mock。</li>
+  <li><strong>并行运行</strong>只有在没有共享数据时才成立，所以请先确保你的种子数据做得正确。</li>
+</ul>
+
+<p>另一个导致不稳定的常见原因是“等待”。人为写死等待两秒，在慢机器上太短，在快机器上又太浪费。相反，应该等待某个具体状态出现，比如确认消息显示出来。<strong>不稳定的测试应当被当作 Bug 来处理。</strong> 团队会慢慢学会忽略一个不稳定的测试套件，而 Agent 根本分不清偶发抖动和真正的 Bug。</p>
+
+<h2 id="基于属性的测试-property-based-tests">基于属性的测试（Property-based tests）</h2>
+
+<p>基于属性的测试同样非常出色——你不用手写一个个测试用例，而是写下“应当永远成立的规律”，比如购物车总价永远不能低于零，然后让 <code>fast-check</code> 或 <code>Hypothesis</code> 自动生成测试用例。因为 Agent 不知道输入会是什么，它很难写出“只针对输入凑答案”的代码。</p>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
+</figure>
+
+<p>针对购物车，它会自动尝试“空购物车加优惠券”，或者“优惠券面额大于订单金额”，而无需你亲自想到这些情况。一旦测试失败，它会把用例缩减（shrink）到最简单的反例，比如“0 件商品，1 美分优惠券”，你可以直接把这个反例丢给 Agent。</p>
+
+<p>编写属性是基于属性测试中最难的部分。你经常会见到以下几种模式：</p>
+
+<ul>
+  <li><strong>往返性（Round trips）</strong>：把某个东西存进去再读出来，应该得到一模一样的东西。</li>
+  <li><strong>边界（Boundaries）</strong>：总价永不为负，库存永不为负。</li>
+  <li><strong>幂等性（Idempotence）</strong>：做两次和做一次效果相同。例如，同一个 webhook 处理两次的结果应当与处理一次相同。</li>
+  <li><strong>一致性（Consistency）</strong>：一个更快的实现应当产生与已知正确的慢速实现相同的结果。</li>
+</ul>
+
+<p>你很少能只靠一条属性就搞定。一个永远返回 0 的购物车总价也永远不会低于零。把它和另一条属性配对使用，比如“在没有传入优惠券时，总价等于单价乘以数量之和”。你可以让 Agent 帮忙提出属性，但最终决定哪些属性对你的应用成立，还是得靠你自己。适合切入的领域包括：定价、权限、解析（parsing）和日期处理。</p>
+
+<h2 id="tla-规约-tla-specs">TLA+ 规约（TLA+ specs）</h2>
+
+<p>TLA+ 规约用于设计并发、队列和分布式协议。你把设计写下来，然后由模型检查器（model checker）遍历事件可能发生的各种不同顺序，寻找会破坏设计的那一种。你可以在写哪怕一行代码之前就做这件事。</p>
+
+<figure>
+  <img src="./images/figure-07.jpg" alt="Figure 7" loading="lazy">
+</figure>
+
+<p>想象一个任务队列：一个 worker 领走任务、执行它，然后标记为完成。当某个 worker 故障时，它的认领（claim）最终会过期，任务会被另一个 worker 接走。听起来没问题，但如果第一个 worker 只是还没做完呢？随后它也完成了，结果客户被扣了两次款。这种问题很难用常规测试抓出来，因为它只在事情以特定顺序发生时才会触发。</p>
+
+<p>模型检查器会在你的模型中尝试所有可能的顺序。当它发现故障时，你会得到一条能够触发该故障的事件序列，然后就可以调整设计。例如，你可以给每次认领分配一个编号，并让计费步骤拒绝旧编号的认领。接着重新运行检查器，看看问题是否已修复。</p>
+
+<p>你仍然必须测试代码本身。检查器看的是设计，而且通常以简化形式（例如 3 个 worker 和 2 个任务）。它完全不知道你的代码是否真的按设计实现了，但你可以把同样的规则转化为代码中的基于属性的测试或断言。</p>
+
+<p>编写 TLA+ 既昂贵又繁琐，但 Agent 很擅长编写和维护形式化规约，所以现在维护它们的门槛低得多。你仍然必须检查规约是否表达了你的真实意图。仔细通读那些规则（通常只有几行），并让 Agent 用自然语言为你解释它们。然后，让它故意破坏设计，确认检查器确实会报错。如果它没报错，说明你检查的并不是你以为的那个东西。</p>
+
+<p>对于大多数应用来说，这可能并非必需。但如果你有多个主体同时操作同一份状态，且出错代价高昂——比如支付、锁、重试或设备同步——那它就很值得一试。</p>
+
+<h2 id="用-claude-code-搭建端到端测试套件">用 Claude Code 搭建端到端测试套件</h2>
+
+<p>如果你还没有一套全面的 E2E 测试套件，可以让 Claude Code 为你搭一套。使用以下工作流 / 提示词：</p>
+
+<ol>
+  <li>根据代码库识别关键用户链路</li>
+  <li>帮我核对这份清单</li>
+  <li>搭建测试框架（Playwright 是一个很好的默认选择）</li>
+  <li>使用种子数据和单行命令，跑通其中一条用户链路</li>
+  <li>添加其余链路——逐个编写测试并使其通过</li>
+  <li>让它在真实浏览器上运行——确保它像用户一样查找元素，比如通过标签找按钮</li>
+  <li>把测试命令写进 <code>CLAUDE.md</code>——然后写一个 Hook 阻止 Agent 未经询问就修改测试，再写另一个 Hook 确保测试命令一定会被运行</li>
+</ol>
+
+<p>核对清单是最重要的一步，因为后面的一切都建立在它之上。你的代码能告诉你应用<strong>能做什么</strong>，但不能告诉你业务<strong>在乎什么</strong>，所以要反复打磨用户链路清单，确保包含重要的部分、排除不关键的部分。</p>
+
+<p>检查每条链路的预期行为是否正确（而不是把现有 Bug 当成预期），必要时予以修复。</p>
+
+<p>第一条链路请挑一条复杂的、能串联起系统大部分模块的链路，比如结账（checkout）。这样你就能一次性把登录、种子数据和第三方服务全搞定。务必仔细阅读这条测试，因为它将成为其余测试的范本。如果你写了一条新测试却失败了，在 Claude 改动任何东西之前，先问它到底是测试错了还是应用错了。你很可能会借此发现真正的 Bug！一旦测试通过，试着故意破坏该功能，确保测试真的会失败。</p>
+
+<p><code>CLAUDE.md</code> 为 Claude 提供指令，但它终究只是指令，有可能被跳过。而 <strong>Hook</strong> 是 Claude Code 会自动执行的脚本。一旦你搭好测试套件，就应该开启它们——否则第一个 Hook 会在你每次新建测试时打断你。</p>
+
+<p>关于这两个 Hook，有几点需要注意。第一个 Hook（用于保护测试）只作用于 Claude 能使用的编辑工具；它依然可以通过 <code>sed</code> 这样的 shell 命令来修改测试文件。为防止出问题，请将测试套件纳入 CI 工作流，并确保任何涉及 <code>e2e</code> 文件夹的 Pull Request 都必须经过人工审查。第二个 Hook 会在 Claude 每完成一个回合时运行你的测试命令。如果完整的端到端测试套件太慢、不适合每次交互都跑一遍，可以考虑只跑少数几条最重要的流程，把其余的留给 CI 工作流。</p>
+
+<h2 id="你的测试套件决定了你能委托什么">你的测试套件决定了你能委托什么</h2>
+
+<p>伟大的工程，就是为了能够安心做改动而写测试。</p>
+
+<p>工程团队往往会凭借直觉，掩盖自己测试套件薄弱的事实。团队里可能有人记得不能动日期处理代码，否则会把计费代码弄坏；或者记得发版前必须手动测一下某个特定页面。Agent 大多做不到这一点。它们只能基于仓库和收到的提示词来工作。因此，<strong>一条只存在于某个人脑子里的规则，基本上等于不存在。</strong></p>
+
+<p>每当你发现某个“我本来会测一下但没测”的地方，就立刻把它转化成一个测试用例。你只需要解释这一次，它就会成为 Agent 和团队新成员永远都知道的事实。</p>
+
+<p>当关键路径都被你信任的测试覆盖时，你可以把一个大改动交给 Agent，然后检查结果是否正常。如果没有被覆盖，那就坚持拆成小改动并阅读 diff——或者让 Agent 先把测试写好。</p>
+
+<p>有些决定你仍然必须自己来做。测试套件无法告诉你一个功能是否值得做、UI/UX 看起来对不对，或者代码一年后是否还容易维护。你还需要评估代码的安全性。测试套件主要覆盖的是预期的用户流程。</p>
+
+<p>如果你不知道从何下手，就挑一条你不想弄坏的关键用户链路，用一条命令把它跑通。</p>
+
+<p>你的测试套件的质量，决定了你能安全地把多少工作卸载给 Agent——而且，你还可以用 Agent 来帮你补齐缺失的测试。</p>
+
+<figure>
+  <img src="./images/figure-08.png" alt="Figure 8" loading="lazy">
+</figure>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/addyosmani/status/2133821323004760171</li>
+  <li><strong>作者</strong>：Addy Osmani（@addyosmani）</li>
+  <li><strong>采样视图与去重</strong>：<code>relevance</code>（28 条）+ <code>recency</code>（15 条），去重共 <strong>28 条</strong>（未触达 100 条上限）。</li>
+  <li><strong>人工复核</strong>：28 条均为该帖下的真实回复，无 X 底部无关推荐流或垃圾广告（注：1 条附带个人 Substack 链接的轻度自荐已如实计入统计；另 1 条为空白配图回复）。<strong>已剔除 0 条</strong>。</li>
+  <li><strong>时间跨度（UTC）</strong>：<code>2026-12-18T07:08:03Z</code> → <code>2026-12-18T09:52:37Z</code></li>
+</ul>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<p><strong>一句话核心结论</strong>：开发者社区对“测试套件决定你能把多少工作放心交给 Agent”产生强烈共鸣，讨论聚焦在四大实操难题：如何防止 Agent 偷偷放宽断言/改测试、Agent 自写单测是否还有价值、多 Agent 并行如何避免互相干扰，以及动态动画/游戏/交互手感的视觉与录屏验证盲区。</p>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  Total[&quot;有效评论 28 条&quot;] --&gt; Human[&quot;实质人类讨论&lt;br/&gt;24 条 (85.7%)&quot;]
+  Total --&gt; Author[&quot;原作者回复&lt;br/&gt;2 条 (7.1%)&quot;]
+  Total --&gt; Short[&quot;简短互动/吐槽&lt;br/&gt;2 条 (7.1%)&quot;]
+  Total --&gt; Bot[&quot;AI Bot 召唤&lt;br/&gt;0 条&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<ul>
+  <li><strong>原作者回复</strong>：2 条</li>
+  <li><strong>实质人类讨论</strong>：24 条（含 1 条轻度自荐 Substack、1 条空白配图及若干热情致谢）</li>
+  <li><strong>简短互动 / 吐槽</strong>：2 条</li>
+  <li><strong>AI Bot 召唤</strong>：0 条</li>
+  <li><strong>已剔除广告</strong>：0 条</li>
+</ul>
+
+<h3 id="3-原作者官方补充">3. 原作者官方补充</h3>
+
+<p>Addy Osmani（<code>@addyosmani</code>）在评论区回复了 2 条：</p>
+
+<ul>
+  <li><strong>从哪里起步的建议</strong>：回复 <code>@GargeyaS</code>（觉得即便和很聪明的 Agent 合作也依然很难搞清楚测试策略）时指出：“虽然涉及面广，但如果一无所有的话，<strong>E2E（端到端测试）往往是一个不错的起点</strong>”（<a href="https://x.com/addyosmani/status/2133822821205975065" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>感谢读者</strong>：回复制作图文 TL;DR 的 <code>@vishalsingh2972</code>（♥4），表示“希望能帮到大家 :)”（<a href="https://x.com/addyosmani/status/2133833184622342286" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h3 id="4-核心讨论主题归类">4. 核心讨论主题归类</h3>
+
+<h4>4.1 强烈共鸣：“看起来没问题”与 $100 折扣边界案例</h4>
+
+<ul>
+  <li><code>@Shashwat_web3</code> 称赞：“那个 $100 的例子太棒了。我宁愿让 Claude Code 一开始问我 5 个烦人的问题，也不愿它做一个错误假设然后把整套代码都建在上面”（<a href="https://x.com/Shashwat_web3/status/2133844809211425161" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><code>@LiuweijiaVip</code> 吐槽：“我的 Agent 也是到‘看起来没问题’就宣布完工，测试是它唯一会收到的反驳（pushback）”（<a href="https://x.com/LiuweijiaVip/status/2133836336847347788" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><code>@j_lamberts</code>（测试自动化工程师）感同身受：“Agent 会漏掉所有没写成规则的 Bug。把‘我本来会测一下那个’变成测试用例，其实就是 QA 101，只不过现在是配合 Prompt 来做”（<a href="https://x.com/j_lamberts/status/2133852373701337547" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><code>@vishalsingh2972</code>（♥4）还制作了带图表的 TL;DR：“测试写得越好，你真正能交给 Agent 的活就越多”（<a href="https://x.com/vishalsingh2972/status/2133830918880285063" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>4.2 防止 Agent 篡改测试 &amp; 自写单测的价值质疑</h4>
+
+<ul>
+  <li><strong>必须禁止 Agent 修改测试</strong>：<code>@m0rtitech</code> 指出：“只有当编程 Agent 无法编辑测试时，那个 E2E 契约才成立。否则它会偷偷放宽断言（loosens the assertion）”（<a href="https://x.com/m0rtitech/status/2133858505094303890" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>单测还值得让 Agent 写吗？</strong>：<code>@andycom12000</code> 提问：“在 Agent 工作流里，Agent 自己写的单元测试还有用吗？看起来直接跳到更高层级的测试似乎是验证功能是否真能跑通的更好方式”（<a href="https://x.com/andycom12000/status/2133827702922846664" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@shipwithjay</code> 也追问是让 Agent 自己写检查还是只跑人类写的检查。</li>
+  <li><strong>跨 Agent 交叉验证</strong>：<code>@Marcin_Jeziorek</code> 提议：“如果我们能建一套系统让这些 Agent 彼此交叉核验，事情会简单得多”（<a href="https://x.com/Marcin_Jeziorek/status/2133822704499531897" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>4.3 多 Agent 并行与 Evals 边界追问</h4>
+
+<ul>
+  <li><strong>并发干扰</strong>：<code>@TriACJ1409</code> 提问：“如果我同时运行大量 Agent，它会不会误测其他 Agent 正在执行的用例？”（<a href="https://x.com/TriACJ1409/status/2133822100125389242" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>常规测试 vs 回归评估（Evals）</strong>：<code>@ManishPushkar</code> 询问：“我们还在像测普通软件一样测 Agent，然后又大吃一惊。大家到底在用什么 Evals 来真正抓回归？”（<a href="https://x.com/ManishPushkar/status/2133849147677851835" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@kittsaiX</code> 则询问“单测 + 单 Agent 集成测试 + E2E 三者是否通常就足够”。</li>
+</ul>
+
+<h4>4.4 静态测试的盲区：动画、游戏与按钮交互手感</h4>
+
+<ul>
+  <li><code>@Opherv</code> 指出：“测试网页游戏和带视频/动画的站点一直让我头疼。检查只能看到截图，无法追踪随时间发生的变化，也不能像人一样体验，所以测试全过但用起来依然不对劲”（<a href="https://x.com/Opherv/status/2133852947473686811" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><code>@raysnote</code> 也有同感：“E2E 能解决大多数问题，但像 UI 按钮按下反馈这种，感觉只能靠录屏之类的方式——有什么推荐吗？”（<a href="https://x.com/raysnote/status/2133823907669164109" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h3 id="5-实操建议-共识提炼">5. 实操建议 / 共识提炼</h3>
+
+<ol>
+  <li><strong>用权限/CI 硬锁住 E2E 测试目录</strong>：仅靠 <code>CLAUDE.md</code> 或编辑器 Hook 无法绝对阻止 Agent 放宽断言（仍可能用 <code>sed</code> 等 shell 命令绕过），必须配合 CI 强制运行与对 <code>e2e/</code> 目录改动的人工审查（CODEOWNERS）。</li>
+  <li><strong>多 Agent 并行必须做到数据与环境彻底隔离（Hermetic）</strong>：针对评论区“并行 Agent 互相误测”的担忧，每个 Agent/工作树（worktree）和每个用例都应拥有独立的测试用户、种子数据与本地容器/数据库实例。</li>
+  <li><strong>动态交互与动画仍需多模态视频/人工体验兜底</strong>：涉及游戏、复杂动效或微交互手感时，单帧截图容易“测试全绿但手感不对”，需引入视频录制审阅或保留最终人工体验环节。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: testing-for-coding-agents-zh.md ｜ Addy Osmani (@addyosmani)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>

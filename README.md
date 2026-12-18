@@ -4,13 +4,14 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（75 篇）
+## 已收录文章（76 篇）
 
-### 2026 年 12 月（49 篇）
+### 2026 年 12 月（50 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
 | 2026-12-18 | 毫无保留地分享一下，我用GPT-6.3 Astra复原圆明园的完整工作流。 | 数字生命卡兹克 (@Khazix0918) | [打开 HTML](./2026/12/gpt-6-3-astra-yuanmingyuan-restoration-workflow/gpt-6-3-astra-yuanmingyuan-restoration-workflow-zh.html) |
+| 2026-12-18 | 为编程 Agent 写测试：你的测试套件决定了你能委托多少工作 | Addy Osmani (@addyosmani) | [打开 HTML](./2026/12/testing-for-coding-agents/testing-for-coding-agents-zh.html) |
 | 2026-12-17 | 审查超大规模 Agent 生成 PR 的 7 种实用方法 | Google Cloud Tech (@GoogleCloudTech) / 执笔：@ykdojo（Google Cloud 高级开发者关系工程师） | [打开 HTML](./2026/12/7-practical-ways-review-agent-generated-prs/7-practical-ways-review-agent-generated-prs-zh.html) |
 | 2026-12-17 | [译] AI 时代普通人怎么赚钱？10 条一人变现路径与 30 天指南 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/ai-era-solo-monetization-10-paths/ai-era-solo-monetization-10-paths-zh.html) |
 | 2026-12-17 | 从零设计一个 Agent Sandbox：一条命令的完整沙箱生命周期 | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/build-agent-sandbox-from-scratch/build-agent-sandbox-from-scratch-zh.html) |
