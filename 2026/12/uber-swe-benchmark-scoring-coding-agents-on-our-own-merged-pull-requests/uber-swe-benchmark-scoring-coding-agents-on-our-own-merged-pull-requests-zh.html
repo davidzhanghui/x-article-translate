@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Uber SWE 基准测试：用自家已合并的 PR 给编程 Agent 打分</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论" class="lvl-3">1.3 方法论</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#uber-swe-基准测试-用自家已合并的-pr-给编程-agent-打分" class="lvl-2">Uber SWE 基准测试：用自家已合并的 PR 给编程 Agent 打分</a>
+        <a href="#引言" class="lvl-2">引言</a>
+        <a href="#为什么我们要构建自己的基准测试" class="lvl-2">为什么我们要构建自己的基准测试</a>
+        <a href="#为什么编程基准测试很难构建" class="lvl-2">为什么编程基准测试很难构建</a>
+        <a href="#我们如何构建基准测试" class="lvl-2">我们如何构建基准测试</a>
+        <a href="#分级与评分" class="lvl-2">分级与评分</a>
+        <a href="#大规模运行基准测试" class="lvl-2">大规模运行基准测试</a>
+        <a href="#评测结果揭示了什么" class="lvl-2">评测结果揭示了什么</a>
+        <a href="#我们今天如何使用该基准测试" class="lvl-2">我们今天如何使用该基准测试</a>
+        <a href="#下一步计划" class="lvl-2">下一步计划</a>
+        <a href="#结语" class="lvl-2">结语</a>
+        <a href="#致谢" class="lvl-2">致谢</a>
+        <a href="#作者团队" class="lvl-2">作者团队</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+        <a href="#3-原作者官方补充" class="lvl-3">3. 原作者官方补充</a>
+        <a href="#4-核心讨论主题归类" class="lvl-3">4. 核心讨论主题归类</a>
+        <a href="#5-实操建议-共识提炼" class="lvl-3">5. 实操建议 / 共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">Uber SWE 基准测试：用自家已合并的 PR 给编程 Agent 打分</h1>
+        <p class="doc-subtitle">Uber 工程团队分享了如何从自家 Go / Java / Python 三大超大型 Monorepo 的真实已合并 PR 中挖掘 1,075 道任务，构建私有编程 Agent 评测基准 UberBench，并在 Kubernetes 上将单模型全量评测从 3 天压缩至 2 小时以内，对来自 4 家厂商的 19 个模型完成了质量与单任务成本的联合评估。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            uber-swe-benchmark-scoring-coding-agents-on-our-own-merged-pull-requests-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-16
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~33 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：Uber SWE Benchmark: Scoring Coding Agents on Our Own Merged Pull Requests</p>
+    <p><strong>作者</strong>：Uber Engineering（<code>@UberEng</code>）</p>
+    <p><strong>发布时间</strong>：2026-12-16T17:05:34.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/ubereng/status/2133247173173408237</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./uber-swe-benchmark-scoring-coding-agents-on-our-own-merged-pull-requests.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>Uber 工程团队分享了如何从自家 Go / Java / Python 三大超大型 Monorepo 的真实已合并 PR 中挖掘 <strong>1,075 道任务</strong>，构建私有编程 Agent 评测基准 <strong>UberBench</strong>，并在 Kubernetes 上将单模型全量评测从 <strong>3 天压缩至 2 小时以内</strong>，对来自 4 家厂商的 19 个模型完成了质量与单任务成本的联合评估。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>必须用自己的真实任务评测</strong>：Uber 已有超过 <strong>70%</strong> 的 PR 归因于本地或云端编程 Agent，2026 年 2 月至 10 月每周 Agent 请求量暴涨 <strong>15 倍</strong>。公开榜单基于小型开源仓库且仅看测试是否通过，无法反映千万级文件、数十 GB 体积及自有构建系统下的真实表现。</li>
+  <li><strong>不存在唯一的“最强模型”</strong>：在 <code>go-code</code> 仓库上，考虑 95% Bootstrap 置信区间（约 ±0.035）后，<strong>有 7 个模型并列第一梯队</strong>；在分数统计学上无法区分的前提下，Uber 内部单任务成本却相差 <strong>超过 5 倍</strong>。</li>
+  <li><strong>Token 标价不能预测单任务实际成本</strong>：Token 单价排名与单任务成本排名的斯皮尔曼相关系数仅为 <code>0.73</code>。数据中甚至出现某个模型标价是另一模型的 <strong>2 倍</strong>、最终单任务花费却<strong>更低</strong>的情况——因为它在相近得分下读取的 Token 数量大约只有对方的一半。</li>
+  <li><strong>推理强度（Reasoning Effort）存在显著边际递减</strong>：以 <code>Opus 5.5</code> 为例，<code>low → medium</code> 仅多花 $0.33 和不到 1 分钟就提分 <code>0.059</code>；但 <code>medium → max</code> 仅提分 <code>0.037</code>（仍在置信区间误差内），成本却飙升 <strong>6.8 倍</strong>、耗时 <strong>4.5 倍</strong>、输出 Token <strong>8.4 倍</strong>。</li>
+  <li><strong>跨仓库表现不可直接外推</strong>：固定模型能力不变，<code>java-code</code> 和 <code>uber-one</code>（Python）的得分分别只有 <code>go-code</code> 水平的 <strong>0.62 倍</strong>与 <strong>0.65 倍</strong>。</li>
+  <li><strong>评测速度决定选型敏捷度</strong>：新模型每隔几周就会发布。借助 Michelangelo + Uniflow + AES（Agent Execution Service）在 K8s 上运行临时沙盒任务，单模型跑完 1,075 个会话的时间从开发机 worktree 时代的约 <strong>3 天</strong>降至 <strong>2 小时以内</strong>，基础设施错误率低于 2%。</li>
+</ol>
+
+<h3 id="1-3-方法论">1.3 方法论</h3>
+
+<p>UberBench 采用“<strong>历史 PR 清洗建库 → 沙盒防泄漏执行 → 两阶段门控与质量评分 → 统计置信区间并列定级</strong>”的闭环流程：</p>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    A[&quot;1. 筛选已合并 PR (含人工 Review / Go 363 · Java 416 · Py 296)&quot;] --&gt; B[&quot;2. 重写任务指令 (只给目标不漏解法)&quot;]
+    B --&gt; C[&quot;3. 提取测试与校验 B4 (单跑必挂 · 补丁必过)&quot;]
+    C --&gt; D[&quot;4. K8s/AES 沙盒执行 (独立环境 · 禁用 git 历史)&quot;]
+    D --&gt; E[&quot;5. 机器门控 Gates (构建/测试/范围 · 任败 0 分)&quot;]
+    E --&gt; F[&quot;6. 质量评审 Quality (uReview × Judge 几何平均)&quot;]
+    F --&gt; G[&quot;7. 综合得分 S = P̂ × Q̄ (95% CI 并列 · 帕累托前沿)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>防作弊要封堵 Git 历史</strong>：即便工作区检出在 Base Commit，早期运行中模型依然通过 <code>git log</code> / <code>reflog</code> 等命令“偷看”了目标仓库里的答案提交。因此必须在沙盒中拦截 <code>log</code>、<code>reflog</code>、<code>rev-list</code>、<code>blame</code>、列出其他分支以及 <code>show</code> 非 <code>HEAD</code> 提交。</li>
+  <li><strong>先验校验不可省</strong>：在入库前必须验证“仅打入黄金测试时在基线提交上失败”，Uber 靠这一步拦截了仅重命名 fixture 的无效 PR 测试。</li>
+  <li><strong>避免共享机器的 Git 锁冲突</strong>：早期在共享开发机上用 <code>git worktree</code> 跑 4 个分片频繁遭遇陈旧的 <code>git index</code> 锁；超过 40 GB 的 Monorepo 必须为每个任务提供独立干净的临时沙盒与依赖缓存。</li>
+  <li><strong>理性看待小数点后两位的榜单差距</strong>：在 ~3.8% 的运行波动率与 ±0.035 的置信区间下，两款模型得分差距需要达到约 <code>0.07</code> 才具有统计显著性，小于该值的差距不应过度解读。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="uber-swe-基准测试-用自家已合并的-pr-给编程-agent-打分">Uber SWE 基准测试：用自家已合并的 PR 给编程 Agent 打分</h2>
+
+<p><strong>摘要</strong></p>
+
+<p>目前，Uber 超过 70% 的 Pull Request（PR）都归因于本地或云端编程 Agent，2026 年 2 月至 10 月期间，每周的 Agent 请求量增长了 15 倍。每一次会话都运行在某人选定的模型之上，而公开排行榜无法告诉我们哪个模型在我们的代码库上表现最好。我们基于自家工程师在 3 个 Uber Monorepo 中已合并的 PR 构建了 Uber SWE Benchmark，在 1,075 道任务上为来自 4 家厂商的 19 个模型打了分，并在分数旁同步测量了单任务成本。有四项发现适用于任何面临这一选择的公司：</p>
+
+<ul>
+  <li><strong>在自己的任务上测试</strong>。每道任务都会在沙盒中重放一次真实变更；在进入质量评审之前，Agent 的补丁必须能够成功构建、通过原始测试、不破坏其他功能且严格保持在修改范围内。</li>
+  <li><strong>不存在唯一的最佳模型</strong>。在 <code>go-code</code> 上，有 7 个模型并列第一名；虽然各家企业折扣价不同，但在分数无法区分的前提下，我们的内部单任务成本波动幅度超过了 5 倍。</li>
+  <li><strong>标价并不能告诉你单个任务的实际成本</strong>。在我们的数据中，某个模型的标价是另一个模型的两倍，但单任务成本反而更低，因为在相近得分下，它读取的 Token 数量大约只有对方的一半。单任务成本必须与质量一起衡量。</li>
+  <li><strong>由于模型每隔几周就会迭代，测试速度至关重要</strong>。过去在开发者机器上为单个模型跑完基准测试大约需要 3 天，现在不到 2 小时即可完成。</li>
+</ul>
+
+<h2 id="引言">引言</h2>
+
+<p>目前，Uber 超过 70% 的 Pull Request 都归因于本地或云端编程 Agent，2026 年 2 月至 10 月期间，每周的 Agent 请求量增长了 15 倍。工程师们在 Claude Code™、OpenAI Codex™ 和 OpenCode™ 中以交互方式使用它们，同时越来越多的托管型 Agent（managed agents）开始负责提交 PR、审查代码和分诊告警，并由工程师审核最终结果。每一次会话都运行在某人选定的模型上，而多家实验室每隔几周就会发布新模型。每一个新模型都会同时改变得分、成本和速度。</p>
+
+<p>公开排行榜只能回答一部分问题。它们的任务来自开源仓库，规模仅为我们 Monorepo 的一小部分；它们不使用我们的构建系统；而且大多数排行榜只根据测试是否通过来给补丁打分。我们构建了 Uber SWE Benchmark（也称为 <em>UberBench</em>），以便在工程师实际工作的仓库中，针对他们日常完成的真实任务为编程 Agent 打分。</p>
+
+<p>UberBench 包含 1,075 道任务，挖掘自 Uber 3 个 Monorepo 中已合并的 PR：其中 34% 来自 <code>go-code</code>（Go），39% 来自 <code>java-code</code>（Java），28% 来自 <code>uber-one</code>（Python）。每道任务都会在沙盒中从其基线提交（base commit）开始重放一次真实变更。Agent 的补丁必须能够构建、通过来自原始 PR 的隐藏测试、不破坏其他部分并保持在修改范围内，随后再接受质量评审。我们已经在全部 3 个仓库上运行了来自 4 家厂商的 19 个模型，并在 <code>go-code</code> 上对超过 60 种模型与推理强度（reasoning effort）组合进行了全量扫描。</p>
+
+<p>本文将介绍我们为何构建该基准、任务如何构建、补丁如何分级与评分、基准如何运行、结果揭示了什么，以及我们目前如何使用这些结果。</p>
+
+<p>所有结果均来自截至 2026 年 11 月 7 日的基准测试仪表盘。其他厂商的成本按公开标价乘以所用 Token 数计算，属于成本下界，并以星号（*）标出。模型名称均采用厂商的公开名称。</p>
+
+<h2 id="为什么我们要构建自己的基准测试">为什么我们要构建自己的基准测试</h2>
+
+<p>Uber 的 Agent 会话运行在四个层级中，详见我们关于<a href="https://www.uber.com/us/en/blog/efficient-software-factory/" target="_blank" rel="noopener noreferrer">高效运行软件工厂</a>的博客文章。表 2 列出了这四个层级。在专用层（specialized layer）中，每个 Agent 都有明确定义的工作单元，因此每个 Agent 都有对应的“单次工作单元成本”。</p>
+
+<figure>
+  <img src="./images/figure-01.png" alt="Figure 1" loading="lazy">
+</figure>
+
+<p>随着越来越多的工作迁移到托管型 Agent，模型选择权也从工程师转移到了 Agent 自身。这一选择必须按任务类型分别做出。对于每一个专用 Agent，我们都会提取它所执行的最窄任务，为该任务构建基准测试，并运行处于得分与成本帕累托前沿（Pareto frontier）上的模型。UberBench 正是针对代码生成任务的基准测试。</p>
+
+<h2 id="为什么编程基准测试很难构建">为什么编程基准测试很难构建</h2>
+
+<p>典型的语言模型评测只需发送一个提示词、接收一个回答，然后将其与参考答案比对或交给裁判模型打分。它只需几秒钟即可跑完，且不需要运行环境。而编程 Agent 任务是一场完整的工程会话。表 3 对两者进行了对比。</p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+  <figcaption>表 2：典型模型评测与编程 Agent 基准任务的对比。</figcaption>
+</figure>
+
+<p>我们仓库的庞大规模也推高了每一次运行的成本。在三个主要的 Monorepo（Go、Java 和 Python）中，我们追踪着数百万个文件和数十 GB 的代码。例如，单个 <code>go-code</code> 工作树（working tree）就超过 40 GB，这意味着仅仅搭建一个干净的环境就需要耗费大量时间。任务本身也相当有分量：在我们测量的 <code>go-code</code> 任务中，超过一半修改了 100 行以上的代码。</p>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+</figure>
+
+<h2 id="我们如何构建基准测试">我们如何构建基准测试</h2>
+
+<p>每道任务都始于一名 Uber 工程师已合并的一次变更。图 3 展示了将其转化为可评分任务的六个步骤。</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+</figure>
+
+<p><strong>筛选 Pull Request</strong></p>
+
+<p>一个已合并的 PR 会提供基线提交和黄金差异（gold diff）。对于 <code>go-code</code>，筛选从约 50,000 次编程 Agent 会话开始，产出了约 1,075 个候选 PR。我们仅保留已合并的 PR，并剔除了没有任何人工审查评论的 PR，从而确保每道任务都已经历过至少一次人工审查。<code>go-code</code> 语料库包含 363 道任务：243 道来自编程 Agent 会话，120 道挖掘自 PR 历史记录。<code>java-code</code> 包含 416 道任务，<code>uber-one</code> 包含 296 道任务，两者均采用与 <code>go-code</code> 相同的方法构建。</p>
+
+<p><strong>重写任务指令</strong></p>
+
+<p>PR 描述通常会直接说明解决方案，因此它会被重写为开工前你会告诉同事的内容：只说明目标，不说明实现方法。例如，原本点名了新实体、其字段以及要添加的方法的描述，会被改写为仅陈述需要构建的行为的指令。不过，当隐藏测试会调用一个新的导出名称（exported name）时，指令不能直接泄露它，因此 Agent 必须选择一个兼容的名称。</p>
+
+<p><strong>隔离运行环境</strong></p>
+
+<p>每道任务都会获得一个版本锁定的环境：处于基线提交状态的仓库、工具链以及依赖缓存。我们最早的运行在共享开发者机器上使用 <code>git worktrees</code>，结果共享同一台机器的四个分片撞上了陈旧的 git 索引锁（stale git index locks）。现在每次运行都会获得自己独立的干净环境，下文将详细介绍。</p>
+
+<p><strong>提取测试与校验任务</strong></p>
+
+<p>黄金差异会被拆分为“修复代码”（留作参考不予公开）和“测试代码”（作为验证预言机 oracle）。系统会记录文件和行数的范围限制，并为每个发生变更的包分配一个 Bazel 测试目标。</p>
+
+<p>在任务正式进入语料库之前，它必须在基线提交的干净检出环境中通过有效性检查。单独运行黄金测试必须失败，否则该测试无法证明任何问题；这项检查曾拦截过一个其测试仅仅重命名了 fixture 的 PR。随后，完整的黄金补丁必须能够干净地完成构建、测试和 lint 检查。在冷目标上，每次检查都是一次耗费 5 到 20 分钟的 Bazel 往返，这使得校验成为构建任务的主要成本所在。</p>
+
+<p><strong>防范数据泄漏</strong></p>
+
+<p>有两种泄漏会导致分数虚高。第一种是答案本身。黄金测试对 Agent 保密，且门控 B3 会直接判定任何修改测试文件的补丁失败。虽然检出处于基线提交，但包含答案的提交在 git 历史中仍然可达，因此运行时会拦截所有可能暴露该提交的 git 命令：<code>log</code>、<code>reflog</code>、<code>rev-list</code>、<code>blame</code>、列出其他分支以及查看除 <code>HEAD</code> 之外的任何提交。我们在一次早期运行中发现有模型正是通过这种方式读取了解决方案提交，随后便加上了这一封锁。在规划评测（plan evaluation）中，编码器既拿不到黄金补丁，也拿不到 git 历史。</p>
+
+<p>第二种是训练数据泄漏。这些任务均来自私有仓库且未公开发布，因此不存在于公开数据集中。由于我们无法检查厂商的模型在训练阶段见过哪些数据，因此我们并不宣称每个模型都是第一次见到这些任务。</p>
+
+<h2 id="分级与评分">分级与评分</h2>
+
+<p>模型的补丁采用两阶段评分。机器检查的门控（gates）决定补丁是否正确，而质量评审（quality review）则给正确的补丁打分，评估其有多好。图 4 展示了两者如何合并为一个最终得分。</p>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
+</figure>
+
+<p><strong>门控（Gates）</strong></p>
+
+<p>表 4 列出了各项门控。其中四项会在每个模型补丁上运行，只要补丁在任意一项上失败，无论代码写得多么整洁，都会直接得零分。第五项 B4 则在任何模型运行之前，针对任务本身执行一次校验，即上文所述的有效性检查步骤。</p>
+
+<figure>
+  <img src="./images/figure-06.png" alt="Figure 6" loading="lazy">
+</figure>
+
+<p><strong>质量评审（Quality Review）</strong></p>
+
+<p>通过所有门控的补丁会从两个维度进行质量评分。一方面，uReview 检查清单评审会套用我们代码审查 Agent 用于工程师 PR 的同一套检查规则；另一方面，LLM 裁判（LLM judge）会将候选补丁与黄金补丁进行对比。第一版评分标准包含四个条目，如表 5 所示。每项打分为 1 到 5 分并进行归一化处理，最终结果取三次裁判投票的中位数。</p>
+
+<figure>
+  <img src="./images/figure-07.png" alt="Figure 7" loading="lazy">
+</figure>
+
+<p>裁判会阅读任务指令、黄金补丁和候选补丁，并判断候选补丁是否解决了相同的底层问题（即使实现方式不同）。它会返回四种裁定之一以及一个 0 到 1 之间的分数：</p>
+
+<ul>
+  <li><strong>等价（Equivalent）</strong>：补丁与黄金补丁完全等价</li>
+  <li><strong>部分（Partial）</strong>：补丁仅解决了问题的一部分</li>
+  <li><strong>不同但有效的方法（Different but valid approach）</strong>：补丁以另一种方式解决了问题，且依然正确</li>
+  <li><strong>不正确（Incorrect）</strong>：补丁未能解决问题</li>
+</ul>
+
+<p>每个补丁的质量得分是其 uReview 得分与裁判得分的几何平均数，因此补丁必须在两方面都表现良好。裁判得分按返回值直接使用，唯一的例外是“不同但有效的方法”直接计为 <code>1.0</code>，这样补丁就不会因为与人类解法不同而被扣分。被裁判判定为“不正确”的补丁在质量上会得低分，但不会被直接清零，因为只有门控才能将补丁判为零分。</p>
+
+<p><strong>综合得分（The Composite Score）</strong></p>
+
+<p>排行榜的核心指标是综合得分 <code>S</code>，即门控通过率乘以通过补丁的平均质量：</p>
+
+<p>S = P̂ × Q̄</p>
+
+<p>门控通过率 × 通过补丁的平均质量</p>
+
+<p>一个通过任务更多但补丁质量较低的模型，可能与一个通过任务较少但补丁质量更高的模型获得相同的综合得分，因此我们在 <code>S</code> 旁边同时报告门控通过率和平均质量。表 6 展示了试点阶段的三道任务。</p>
+
+<figure>
+  <img src="./images/figure-08.png" alt="Figure 8" loading="lazy">
+</figure>
+
+<p><strong>置信区间与排名</strong></p>
+
+<p>我们为每一个得分计算 95% Bootstrap 置信区间。在 <code>go-code</code> 上，<code>S</code> 的置信区间约为 ±0.035，因此两个得分需要相差约 0.07 左右，它们的区间才会完全分离；更小的差距不应被解读为实质性差异。排名遵循 Chatbot Arena 和 Scale 采用的规则：只有当一个模型的置信区间下界高于另一个模型的上界时，它的排名才算领先。置信区间重叠的模型共享同一排名。</p>
+
+<p>每个得分都存在两项局限。首先，裁判采用的是 Claude 模型，可能会偏向 Claude 系列模型的输出；不过在 <code>go-code</code> 上，通过补丁平均质量最高的是 <code>GPT-6.2 Astra</code>（0.850，<code>Gemini 4 Neon</code> 以 0.849 紧随其后），领先于 <code>Opus 5.5</code>（0.802），而在 <code>uber-one</code> 上领先的则是 <code>GPT-5.6 Sol</code>。其次，多次运行之间的波动率（run-to-run flakiness）约为 3.8%。</p>
+
+<h2 id="大规模运行基准测试">大规模运行基准测试</h2>
+
+<p>我们基于 Uber 的开源机器学习平台 <a href="https://michelangelo-ai.org/" target="_blank" rel="noopener noreferrer">Michelangelo</a> 构建了运行基础设施，使用 <a href="https://michelangelo-ai.org/docs/user-guides/getting-started/" target="_blank" rel="noopener noreferrer">Uniflow</a> 进行工作流编排，并使用 <a href="https://michelangelo-ai.org/docs/operator-guides/jobs/" target="_blank" rel="noopener noreferrer">Michelangelo 作业控制器</a>（job controller）启动和追踪运行任务。图 5 展示了运行时架构。作业控制器将每次运行作为临时 Agent 作业提交到 Uber 的 Kubernetes® 集群。每个作业运行 AES（Agent Execution Service）运行时，负责提供执行框架（harness，包括 Claude Code、Codex 或 OpenCode）、沙盒、凭据隔离、会话与链路追踪。模型调用通过我们的模型网关路由，工具调用则通过 MCP 和内部服务完成。</p>
+
+<p>单个模型完整跑完一轮基准测试需要 1,075 次 Agent 会话，每次都需要独立的沙盒。该基准必须能够随着 <code>任务数 × 模型数 × 框架数 × 重复次数</code> 的乘积规模扩展，为每次运行提供干净且可复现的环境，在模型、框架、Skill 和 MCP 服务器不断演进的过程中保持公平对比，并且由于 Agent 编写的代码不受信任，必须安全地执行这些代码。</p>
+
+<p>图 5 展示了运行时架构。作业控制器将运行任务提交至 Uber 的 Kubernetes® 集群。每次运行都是一个运行着 AES（Agent Execution Service）运行时的临时 Agent 作业，提供执行框架（Claude Code、Codex 或 OpenCode）、沙盒、凭据隔离、会话和追踪功能。模型调用经由我们的模型网关，工具调用则通过 MCP 和内部服务完成。</p>
+
+<figure>
+  <img src="./images/figure-09.jpg" alt="Figure 9" loading="lazy">
+</figure>
+
+<p>在这套运行时之前，任务是在开发者机器上借助 <code>git worktrees</code> 重放的，单个模型大约需要 3 天。现在，一次完整的模型运行不到 2 小时即可完成。批量基础设施错误率低于 2%，且一致性校验显示，其门控结果与早期发布运行的吻合度达到 95% 以上。</p>
+
+<h2 id="评测结果揭示了什么">评测结果揭示了什么</h2>
+
+<p>推理强度（reasoning-effort）的扫描测试仅在 <code>go-code</code> 上进行。在全部三个仓库上，我们为每个模型保留了一组固定配置：即该模型在各仓库中运行的默认强度档位，通常为 <code>medium</code> 或 <code>high</code>。图 6 按各仓库任务数量加权，绘制了全部 1,075 道任务的综合得分与单任务成本的关系，并标出了位于帕累托前沿上的模型。</p>
+
+<figure>
+  <img src="./images/figure-10.jpg" alt="Figure 10" loading="lazy">
+</figure>
+
+<p><strong>排名会随仓库不同而变化</strong></p>
+
+<p>图 7 展示了在全部三个仓库上实测的 19 个模型，外加 <code>GPT-6.3 Astra</code>（其在 <code>java-code</code> 和 <code>uber-one</code> 上的得分为推算值）。在 <code>go-code</code> 之外的仓库上，模型得分普遍偏低：在固定模型能力的前提下，<code>java-code</code> 的得分约为 <code>go-code</code> 水平的 0.62 倍，而 <code>uber-one</code> 约为 0.65 倍。</p>
+
+<figure>
+  <img src="./images/figure-11.jpg" alt="Figure 11" loading="lazy">
+</figure>
+
+<p><strong>Token 单价无法预测单任务成本</strong></p>
+
+<p>图 8 按单任务成本从低到高列出了 <code>go-code</code> 上的各模型，并在一旁标注了它们的公开标价。按 Token 单价排序与按单任务成本排序在整体趋势上基本一致（斯皮尔曼等级相关系数为 0.73），但 Token 单价相同的模型，最终的单任务成本可能相去甚远。</p>
+
+<figure>
+  <img src="./images/figure-12.jpg" alt="Figure 12" loading="lazy">
+</figure>
+
+<p><strong>推理强度（Reasoning Effort）</strong></p>
+
+<p>图 6 中的前沿曲线混合了不同模型与不同推理强度。图 9 则固定模型不变，展示了来自三家厂商的三个模型在不同推理强度下的得分、成本与耗时变化。</p>
+
+<figure>
+  <img src="./images/figure-13.jpg" alt="Figure 13" loading="lazy">
+</figure>
+
+<ul>
+  <li><strong>Opus 5.5</strong>：从 <code>low</code> 提升到 <code>medium</code>，每任务仅增加 $0.33 和不到一分钟，得分提高 0.059。而从 <code>medium</code> 提升到 <code>max</code>，得分仅提高 0.037，却付出了 6.8 倍的成本、4.5 倍的耗时和 8.4 倍的输出 Token。</li>
+  <li><strong>GPT-6.3 Astra</strong>：<code>max</code> 档位得分最高，达到 0.764。它的成本是 <code>high</code> 档位的 2.1 倍，而 <code>high</code> 档位的得分为 0.751。</li>
+  <li><strong>GLM 5.3-flash</strong>：从 <code>low</code> 提升到 <code>medium</code>，增加 $0.04 即可提分 0.047。<code>high</code> 档位的得分与成本均与 <code>medium</code> 持平。</li>
+</ul>
+
+<p>考虑到 ±0.035 的置信区间，<code>GPT-6.3 Astra</code> 和 <code>GLM 5.3-flash</code> 在 <code>medium</code> 以上的差异可能仅仅是噪声。<code>Opus 5.5</code> 在 <code>medium</code> 档位下的得分仅比其最高配置低 0.037，落在了两者的置信区间之内，而成本却只有七分之一。</p>
+
+<h2 id="我们今天如何使用该基准测试">我们今天如何使用该基准测试</h2>
+
+<p>目前，我们将该基准用于以下场景：</p>
+
+<ul>
+  <li><strong>模型选型指南</strong>：我们的内部模型指导页面基于 UberBench，为不同用例推荐最合适的模型。</li>
+  <li><strong>访问权限决策</strong>：在制定不同工具的模型访问策略时，会将成本及其他因素纳入考量。</li>
+  <li><strong>成本审查</strong>：来自基准测试的单任务成本数据会直接输入我们定期的 AI 成本审查流程。</li>
+</ul>
+
+<h2 id="下一步计划">下一步计划</h2>
+
+<p>接下来，我们计划推进以下方向：</p>
+
+<ul>
+  <li><strong>托管型 Agent 任务</strong>：我们正在将 Minion 的 PR 纳入任务库，以便 Minion 及其他托管型 Agent 的模型选型可以基于与其高度相似的任务进行评估，并与现有的 A/B 测试形成互补。</li>
+  <li><strong>规划加编码（Plan plus code）</strong>：我们正在向规划评测中引入更多的方案撰写者（plan writers）和编码器（coders）。</li>
+  <li><strong>评分机制升级</strong>：我们正在基于每个 PR 真实的审查讨论串构建“逐任务定制”的评分标准，以取代原有的四项通用条目；并引入裁判评审团（panel of judges）来替代单一的 Claude 裁判。</li>
+  <li><strong>新入局者评测</strong>：我们正在测试四款新产品在我们软件工厂中的适配度，每款都将采用完全相同的方式评分。</li>
+</ul>
+
+<h2 id="结语">结语</h2>
+
+<p>在 Uber，模型选择如今已成为一项按任务类型量化驱动的工程决策。随着托管型 Agent 接管软件生命周期中越来越多的环节，每个环节都将拥有基于其自身工作单元构建的基准测试，并运行处于该工作前沿的模型。UberBench 为代码生成任务提供了这样的基准——它源于我们自家已合并的 PR，并按照工程师在代码审查中应用的标准进行评分。未来我们将把同样的方法推广至软件生命周期的其他阶段。</p>
+
+<h2 id="致谢">致谢</h2>
+
+<p><em>Anthropic® 是 Anthropic PBC 的注册商标。Claude Code™ 和 Claude® 是 Anthropic, PBC 的商标。</em></p>
+
+<p><em>Cursor® 是 Anysphere, Inc. 的注册商标。</em></p>
+
+<p><em>Google Gemini® 是 Google LLC 的注册商标。</em></p>
+
+<p><em>Kubernetes® 及其徽标是 The Linux Foundation® 在美国及其他国家/地区的注册商标。本文提及这些标志并不意味着获得 The Linux Foundation 的背书。</em></p>
+
+<p><a href="https://moderne.ai/" target="_blank" rel="noopener noreferrer"><em>Moderne.ai</em></a><em>™ 是 Moderne, Inc. 的商标。所有其他产品名称、徽标和品牌均归其各自所有者所有。</em></p>
+
+<p><em>Microsoft 是微软集团公司的注册商标。</em></p>
+
+<p><em>OpenCode™ 是 Anomaly Innovations, Inc. 的商标。</em></p>
+
+<p><em>OpenAI®、OpenAI Codex™ 及其徽标是 OpenAI® 的注册商标。</em></p>
+
+<p><em>xAI™ 是 SpaceXAI LLC 的商标。</em></p>
+
+<h2 id="作者团队">作者团队</h2>
+
+<ul>
+  <li><strong>Uday Kiran Medisetty</strong>：Uber 副总裁、杰出工程师（VP, Distinguished Engineer），负责领导工程效能相关项目（Agent 编程、AI 调试、代码审查及大规模重构）。他同时联合领导全公司范围的工程社区，塑造 Uber 的架构、文化与标准。</li>
+  <li><strong>Johannes Gehrke</strong>：Uber AI 技术院士（Technical Fellow for AI），负责领导 Uber 的各项 AI 倡议。他是 ACM 与 IEEE Fellow，并曾荣获 2021 年 ACM SIGKDD 创新奖。</li>
+  <li><strong>Qiushen Wang</strong>：Uber AI 平台团队 Michelangelo 的高级主任工程师（Senior Staff Engineer），负责构建面向生成式 AI 与核心机器学习的 ML 平台基础设施。Qiushen 构建了 UberBench 的任务语料库、评分流水线与仪表盘。</li>
+  <li><strong>Peng Liu</strong>：Uber 开发者平台的主任工程师（Staff Engineer），负责 Agent 代码审查服务 uReview（同时也是 UberBench 的评分逻辑组成部分），以及不稳定测试（flaky test）修复等 Agent 缺陷修复工作（为 UberBench 贡献了高难度任务类别）。他还广泛从事 Agent 开发领域的研究。</li>
+  <li><strong>Zheng Tang</strong>：Uber AI 平台团队 Michelangelo 的高级工程师（Senior Engineer），负责领导生成式 AI 评测平台，覆盖 Uber 面向外部与内部的各类 Agent。他构建了支撑 UberBench 的可扩展、高可靠、高性价比批量评测流水线，并赋能全公司的海量 Agent 评测。</li>
+  <li><strong>Daniel Yao</strong>：Uber AI 平台团队 Michelangelo 的高级工程师（Senior Engineer）。他构建了 Agent 执行服务（AES），该运行时将每道基准任务作为可扩展、高可靠且高性价比的批处理作业运行，为整个 Uber 的大规模 Agent 评测提供动力。</li>
+</ul>
+
+<p><a href="https://www.uber.com/us/en/blog/uber-swe-benchmark/" target="_blank" rel="noopener noreferrer">https://www.uber.com/us/en/blog/uber-swe-benchmark/</a></p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/ubereng/status/2133247173173408237</li>
+  <li><strong>作者</strong>：Uber Engineering（<code>@UberEng</code>）</li>
+  <li><strong>采样视图与数量</strong>：「相关（Relevance）」21 条 + 「最近（Recency）」11 条，合并去重后共 <strong>21 条</strong>有效公开顶层评论（未触达 100 条采样上限）。<em>注：原帖计数显示 93 条回复（含嵌套子回复、被平台折叠的低质/受限回复等），本报告基于实际公开可见且可抓取的 21 条顶层评论进行分析。</em></li>
+  <li><strong>时间跨度（UTC）</strong>：<code>2026-12-16T17:09:58Z</code> 至 <code>2026-12-17T15:34:58Z</code></li>
+</ul>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<p><strong>一句话核心结论</strong>：社区高度认可 Uber 用自家已合并 PR 构建私有基准并同步公开“单任务成本”的做法，其中“<strong>同排名成本相差 5 倍</strong>”引发最大共鸣；深度讨论则进一步追问 PR 人工审查耗时、廉价模型是否需要更多重试/后续修复、范围门控（B5）误杀率以及不同 Harness 之间的差异。</p>
+
+<p><strong>精确分类统计（共 21 条，已剔除 0 条伪装引流广告）</strong>：</p>
+
+<ul>
+  <li><strong>原作者回复</strong>：0 条</li>
+  <li><strong>实质人类讨论</strong>：18 条（其中含 2 条二次摘要/中文音频分享、1 条含媒体外链的播客邀约、1 条简短负面吐槽，未发现卖号/代理/币圈类垃圾引流）</li>
+  <li><strong>简短赞叹 / 互动</strong>：2 条</li>
+  <li><strong>AI Bot 召唤指令</strong>：1 条（<code>@grok</code>）</li>
+  <li><strong>疑似引流广告</strong>：0 条</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    T[&quot;去重有效评论：共 21 条&quot;] --&gt; D[&quot;实质人类讨论：18 条 (85.7%)&quot;]
+    T --&gt; S[&quot;简短赞叹：2 条 (9.5%)&quot;]
+    T --&gt; B[&quot;AI Bot 召唤：1 条 (4.8%)&quot;]
+    T --&gt; A[&quot;原作者回复：0 条 (0%)&quot;]
+    T --&gt; P[&quot;疑似引流广告：0 条 (0%)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<h3 id="3-原作者官方补充">3. 原作者官方补充</h3>
+
+<p>截至本次采样窗口结束，作者 <code>@UberEng</code> 尚未在评论区发布官方回复或补充说明。</p>
+
+<h3 id="4-核心讨论主题归类">4. 核心讨论主题归类</h3>
+
+<h4>4.1 成本洞察与“同分不同价”（最高共鸣）</h4>
+
+<p>多位工程从业者指出，将“单任务成本”与分数并列展示是 UberBench 最具实用价值的亮点：</p>
+
+<ul>
+  <li><strong>同排名 5 倍价差才是预算关键</strong>：Chris Swenor（<a href="https://x.com/chrisswenor/status/2133573028709593389" target="_blank" rel="noopener noreferrer"> P0 </a>）表示希望每个基准测试都能展示这一指标——“分数相同，账单截然不同”；Camilo Corzo（<a href="https://x.com/Jccorzot/status/2133269242715713606" target="_blank" rel="noopener noreferrer"> P1 </a>）与 arshita（<a href="https://x.com/arrshita/status/2133297846162207129" target="_blank" rel="noopener noreferrer"> P2 </a>）也调侃“7 个模型打成平手，最后由账单决出胜负”；Evan Kirstel（<a href="https://x.com/EvanKirstel/status/2133393453950321127" target="_blank" rel="noopener noreferrer"> P3 </a>）同样肯定该数据对工程预算的意义，并向团队发出播客访谈邀请。</li>
+  <li><strong>反直觉的 Token 单价效应</strong>：Nico Dunlap（<a href="https://x.com/nicodunlap/status/2133248682535379231" target="_blank" rel="noopener noreferrer"> P0 </a>）感叹，标价更贵的模型因为读取的 Token 更少，反而单任务总成本更低。</li>
+</ul>
+
+<h4>4.2 隐藏成本：人工审查耗时与重试/返工次数</h4>
+
+<p>评论区提醒，仅看“单次通过的 Token 账单”仍可能低估端到端工程成本：</p>
+
+<ul>
+  <li><strong>Review 时间可能吞噬 5 倍 Token 省下来的钱</strong>：Yash Soni（<a href="https://x.com/yashsoni369/status/2133288639228706826" target="_blank" rel="noopener noreferrer"> P0 </a>）提出，若 7 个模型分数打平，他会优先按“工程师审查 PR 所花时间”排序，因为昂贵的人力审查成本很快就能抵消 5 倍的 Token 节省。</li>
+  <li><strong>廉价模型是否伴随更多重试与后续修复</strong>：Matirials（<a href="https://x.com/matirials/status/2133283055733194780" target="_blank" rel="noopener noreferrer"> P0 </a>）追问更便宜的模型在同一个 PR 上是否需要更多次重试；Paul Bénéteau（<a href="https://x.com/paulbeneteauu/status/2133248278993272971" target="_blank" rel="noopener noreferrer"> P1 </a>）进一步询问，廉价模型生成的 PR 在真正达到可合并状态前，是否需要更多次后续修补。</li>
+</ul>
+
+<h4>4.3 评测机制细节与边界追问</h4>
+
+<ul>
+  <li><strong>范围门控（B5）的误杀风险</strong>：Ilya Kruchinin（<a href="https://x.com/kr4chinin/status/2133280021951480179" target="_blank" rel="noopener noreferrer"> P0 </a>）指出，补丁即使通过了全部测试，也可能因为超出原 PR 的文件/行数修改范围而被判零分，追问 B5 失败案例中有多少其实是合理有效的替代实现。</li>
+  <li><strong>Harness（执行框架）的影响</strong>：Sparsh Raj（<a href="https://x.com/spar_raj/status/2133482349107236885" target="_blank" rel="noopener noreferrer"> P0 </a>）询问同一个模型在 Claude Code、Codex 与 OpenCode 三种不同 Harness 下得分是否存在差异。</li>
+  <li><strong>从“打分”走向“可解释性与运行时改进”</strong>：ben（<a href="https://x.com/ben__redmond/status/2133294892512088312" target="_blank" rel="noopener noreferrer"> P0 </a>）认为仅得出“Opus 5.5 &gt; Sol 6.2”的结论还不够，更应探索 Agent 的可解释性——分析它为何更好、又在哪些场景下依然失败，从而反哺运行时行为改进。</li>
+  <li><strong>失败后的升级策略（换模型 vs 提推理强度）</strong>：Daniel Lenton（<a href="https://x.com/DanielLenton1/status/2133255204581912626" target="_blank" rel="noopener noreferrer"> P0 </a>）追问，当 Opus 5.5 在 <code>medium</code> 推理强度下失败时，切换到其他模型与直接调高到 <code>max</code> 相比，哪种策略更划算。</li>
+</ul>
+
+<h4>4.4 私有基准共识与工程实用主义</h4>
+
+<ul>
+  <li><strong>历史 PR 是天然的私有金矿</strong>：Antonio Moura（<a href="https://x.com/theantoniomoura/status/2133287111734227193" target="_blank" rel="noopener noreferrer"> P0 </a>）总结道，任何拥有几千个已合并 PR 的团队，手里都握着一份比所有公开榜单都更好的基准测试集。</li>
+  <li><strong>Harness 与项目配置的重要性</strong>：Sourabh Goyal（<a href="https://x.com/sourabh_dce/status/2133502098839138532" target="_blank" rel="noopener noreferrer"> P0 </a>）认为多数时候 Sonnet 5.5 级别的模型已经足够胜任工作，真正的优化空间在于 Harness 效率与项目配置，以尽可能少的轮次拿到预期结果。</li>
+</ul>
+
+<h4>4.5 内容勘误与二次传播</h4>
+
+<ul>
+  <li><strong>图表版本号细节勘误</strong>：dimd00d（<a href="https://x.com/dimd00d/status/2133264545426862442" target="_blank" rel="noopener noreferrer"> P0 </a>）发现文中引用的是 6.3（如 GPT-6.3 Astra），但部分配图中显示的仍是 6.2。</li>
+  <li><strong>社区二次解读</strong>：Vishal Singh（<a href="https://x.com/vishalsingh2972/status/2133551719712014499" target="_blank" rel="noopener noreferrer"> P0 </a>）附带配图制作了 TL;DR 速览拆解；Mai Yang（<a href="https://x.com/MaiYangAI/status/2133458553339773288" target="_blank" rel="noopener noreferrer"> P1 </a>）分享了该文的中文音频翻译版本。</li>
+</ul>
+
+<h3 id="5-实操建议-共识提炼">5. 实操建议 / 共识提炼</h3>
+
+<ol>
+  <li><strong>选型必须“质量 + 成本”双轴联动</strong>：不要仅凭公开榜单或 API 单价（$/1M tokens）拍板；务必用自身真实仓库的历史已合并 PR 抽样评测，同时记录单任务实际账单。</li>
+  <li><strong>补充“端到端人力与返工”指标</strong>：在同分梯队中做最终决策时，建议把 PR 人工 Review 耗时、重试次数与合并前额外修改轮次一并纳入观测，防止省下 Token 却烧掉工程师时间。</li>
+  <li><strong>审慎控制推理强度（Reasoning Effort）</strong>：从 <code>low</code> 到 <code>medium</code> 性价比往往最高，而盲目拉满 <code>max</code> 可能在统计误差范围内带来数倍成本飙升；遇到 <code>medium</code> 失败时，值得 A/B 测试“切换同梯队模型”与“升级推理档位”两种兜底路径。</li>
+  <li><strong>控制单次评测耗时与门控严苛度</strong>：依托容器/K8s 沙盒并行化把单轮评测压缩到小时级以跟上模型迭代；同时对“修改范围限制”类硬门控定期抽样复核，避免误杀高质量的替代重构方案。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: uber-swe-benchmark-scoring-coding-agents-on-our-own-merged-pull-requests-zh.md ｜ Uber Engineering（@UberEng）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
