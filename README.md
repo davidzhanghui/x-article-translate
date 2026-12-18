@@ -4,17 +4,22 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（70 篇）
+## 已收录文章（75 篇）
 
-### 2026 年 12 月（44 篇）
+### 2026 年 12 月（49 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-18 | 毫无保留地分享一下，我用GPT-6.3 Astra复原圆明园的完整工作流。 | 数字生命卡兹克 (@Khazix0918) | [打开 HTML](./2026/12/gpt-6-3-astra-yuanmingyuan-restoration-workflow/gpt-6-3-astra-yuanmingyuan-restoration-workflow-zh.html) |
+| 2026-12-17 | 审查超大规模 Agent 生成 PR 的 7 种实用方法 | Google Cloud Tech (@GoogleCloudTech) / 执笔：@ykdojo（Google Cloud 高级开发者关系工程师） | [打开 HTML](./2026/12/7-practical-ways-review-agent-generated-prs/7-practical-ways-review-agent-generated-prs-zh.html) |
+| 2026-12-17 | [译] AI 时代普通人怎么赚钱？10 条一人变现路径与 30 天指南 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/ai-era-solo-monetization-10-paths/ai-era-solo-monetization-10-paths-zh.html) |
 | 2026-12-17 | 从零设计一个 Agent Sandbox：一条命令的完整沙箱生命周期 | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/build-agent-sandbox-from-scratch/build-agent-sandbox-from-scratch-zh.html) |
+| 2026-12-17 | 如何用 GPT-6.3 Astra 和 Agent37 一夜搭起软件工厂（完整指南） | Movez (@0xMovez) | [打开 HTML](./2026/12/build-software-factory-gpt-6-3-astra-agent37/build-software-factory-gpt-6-3-astra-agent37-zh.html) |
 | 2026-12-17 | 一切皆无意义，而这正是你的自由 | JA Westenberg (@jawestenberg) | [打开 HTML](./2026/12/everything-is-pointless/everything-is-pointless-zh.html) |
 | 2026-12-17 | 如何用第一性原理解决难题 | 龙海 (@longhaiqwe123) | [打开 HTML](./2026/12/first-principles-problem-solving/first-principles-problem-solving-zh.html) |
 | 2026-12-17 | [译] 未来 5 年如何赚到 100 万美元：4 条路径的残酷算账 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/how-to-make-1m-next-5-years-4-paths/how-to-make-1m-next-5-years-4-paths-zh.html) |
 | 2026-12-17 | 如何运用二阶思维领先 99% 的人 | BookNote (@BookNoteApp) | [打开 HTML](./2026/12/how-to-use-second-order-thinking-to-get-ahead-of-99-of-people/how-to-use-second-order-thinking-to-get-ahead-of-99-of-people-zh.html) |
+| 2026-12-17 | Stripe 与未来的 API | Alex Immerman（@aleximm） | [打开 HTML](./2026/12/stripe-and-the-apis-of-the-future/stripe-and-the-apis-of-the-future-zh.html) |
 | 2026-12-17 | 大致谈谈我对persistent模式的理解 | chengyongru (@chengyongru) | [打开 HTML](./2026/12/understanding-openai-persistent-mode/understanding-openai-persistent-mode-zh.html) |
 | 2026-12-16 | 2027 年，我们在前沿领域最令人兴奋的几件事 | a16z Frontier 编辑团队（a16z Frontier editorial） | [打开 HTML](./2026/12/a-few-of-the-things-we-re-excited-about-at-the-frontier-2027/a-few-of-the-things-we-re-excited-about-at-the-frontier-2027-zh.html) |
 | 2026-12-16 | ok,这是我关于上下文压缩所知道的一切 | chengyongru (@chengyongru) | [打开 HTML](./2026/12/everything-i-know-about-context-compression/everything-i-know-about-context-compression-zh.html) |

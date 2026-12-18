@@ -1,0 +1,2421 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>如何用 GPT-6.3 Astra 和 Agent37 一夜搭起软件工厂（完整指南）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论" class="lvl-3">1.3 方法论</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#如何用-gpt-6-3-astra-和-agent37-一夜搭起软件工厂-完整课程" class="lvl-2">如何用 GPT-6.3 Astra 和 Agent37 一夜搭起软件工厂（完整课程）</a>
+        <a href="#工厂是如何运转的" class="lvl-3">工厂是如何运转的</a>
+        <a href="#01-挑选适合夜班的工作" class="lvl-3">01. 挑选适合夜班的工作</a>
+        <a href="#02-在-agent37-上搭建工厂" class="lvl-3">02. 在 Agent37 上搭建工厂</a>
+        <a href="#03-编写工单与-agents-md" class="lvl-3">03. 编写工单与 AGENTS.md</a>
+        <a href="#04-用-persistent-模式启动工头" class="lvl-3">04. 用 Persistent 模式启动工头</a>
+        <a href="#05-给每张工单一个独立沙盒" class="lvl-3">05. 给每张工单一个独立沙盒</a>
+        <a href="#06-难题用三种方案并行跑" class="lvl-3">06. 难题用三种方案并行跑</a>
+        <a href="#07-用代码验收成果" class="lvl-3">07. 用代码验收成果</a>
+        <a href="#08-阅读晨报" class="lvl-3">08. 阅读晨报</a>
+        <a href="#来自-openai-团队的-8-条实战提示词" class="lvl-3">来自 OpenAI 团队的 8 条实战提示词</a>
+        <a href="#给你的工厂准备的-12-条提示词" class="lvl-3">给你的工厂准备的 12 条提示词</a>
+        <a href="#今晚就动手-77-分钟上线清单" class="lvl-3">今晚就动手：77 分钟上线清单</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+        <a href="#3-原作者官方补充" class="lvl-3">3. 原作者官方补充</a>
+        <a href="#4-核心讨论主题归类" class="lvl-3">4. 核心讨论主题归类</a>
+        <a href="#5-实操建议与共识提炼" class="lvl-3">5. 实操建议与共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">如何用 GPT-6.3 Astra 和 Agent37 一夜搭起软件工厂（完整指南）</h1>
+        <p class="doc-subtitle">一篇面向个人开发者与小团队的“过夜无人值守软件工厂”实战手册：以 GPT-6.3 Astra（特别是 Persistent 模式）作为大脑，搭配 Agent37（云端常驻 Codex 沙盒）和一段纯代码、不思考只计数的调度脚本 night.js，把软件开发拆解为“晚间写工单 → 夜间自动执行与验收 → 早晨审 PR 合并”的闭环流水线。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            build-software-factory-gpt-6-3-astra-agent37-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-17
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~57 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：How to Build a Software Factory with GPT-6.3 Astra and agent37 overnight ( Full-course )</p>
+    <p><strong>作者</strong>：Movez (<code>@0xMovez</code>)</p>
+    <p><strong>发布时间</strong>：2026-12-17T14:13:31.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/0xMovez/status/2133566261262995619</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./build-software-factory-gpt-6-3-astra-agent37.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>一篇面向个人开发者与小团队的“过夜无人值守软件工厂”实战手册：以 <strong>GPT-6.3 Astra</strong>（特别是 Persistent 模式）作为大脑，搭配 <strong>Agent37</strong>（云端常驻 Codex 沙盒）和一段<strong>纯代码、不思考只计数的调度脚本 <code>night.js</code></strong>，把软件开发拆解为“晚间写工单 → 夜间自动执行与验收 → 早晨审 PR 合并”的闭环流水线。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>软件工厂不是模型本身，而是三件“无聊”的基础设施</strong>：一份写清楚边界的<strong>工单队列（queue）</strong>、一台合上笔记本也不休眠的<strong>常驻机器（floor）</strong>，以及不需要你在场就能说“不”的<strong>硬性门禁（gates）</strong>。</li>
+  <li><strong>同一个模型，成败全看“边界”</strong>：Claire Vo 让 GPT-6.3 Astra 在 Persistent 模式下跑了 12 小时，依托明确目标与测试套件删掉 25 万行代码；而 Armin Ronacher 给同一个模型一个开放式单提示词、无队列、无门禁、无止损规则，连跑 35 小时、79 次提交、烧掉约 1,200 美元 API 却毫无产出。</li>
+  <li><strong>单一模型分工 + 哑脚本托底</strong>：用 GPT-6.3 Astra 担任全部三个角色（工头 Persistent、执行员 medium、审查员 low），初期减少多模型故障点；所有硬性约束（并发数、时长、重试、diff 行数、退出码校验、停派时间）全部交由纯代码 <code>night.js</code> 执行——<strong>凡是模型能靠嘴说服你绕过的门禁，都不是真正的门禁</strong>。</li>
+  <li><strong>独立上下文审查与机械化选优</strong>：审查员必须在<strong>全新 fork</strong> 上运行，只看工单与 diff，看不到执行员的推理过程，防止继承盲区；难题采用 <code>best-of-3</code>（fork 出三个副本，强制走不同实现路线），按“测试通过 → 净 diff 更小 → 测试耗时更短”机械决胜，绝不让 AI 凭“品味”打分。</li>
+  <li><strong>向 OpenAI 官方团队偷师提示词哲学</strong>：删掉为旧模型写的“保姆式”指令，把 <code>AGENTS.md</code> 控制在约 100 行做成“地图”而非“说明书”；任务只写<strong>结果、约束、验收方式</strong>与<strong>明确时间预算</strong>；善用<strong>中途转向（steer）</strong>与<strong>子 Agent 分治</strong>。</li>
+</ol>
+
+<h3 id="1-3-方法论">1.3 方法论</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart TD
+    Q[&quot;晚间：编写 night/queue.md&lt;br/&gt;（4 必填项：结果/约束/验收/预算）&quot;] --&gt; C1[&quot;22:30 Cron 唤醒&lt;br/&gt;或终端 /persistent 启动&quot;]
+    C1 --&gt; F[&quot;工头 Foreman&lt;br/&gt;（Astra Persistent 模式）&lt;br/&gt;读队列 → 写简报 → 调脚本&quot;]
+    F --&gt; N[&quot;调度器 night.js（纯代码）&lt;br/&gt;控制并发/时长/重试/diff/06:30 停派&quot;]
+    N --&gt; W1[&quot;普通工单：单沙盒 Worker&lt;br/&gt;（Astra medium，预热快照 + 白名单网络）&quot;]
+    N --&gt; W3[&quot;难题：best-of-3 Fork × 3&lt;br/&gt;（3 种不同路线；涉库则配 Neon 分支）&quot;]
+    W1 --&gt; G1[&quot;门禁 1 &amp; 2（代码 exec 执行）&lt;br/&gt;verify 退出码=0 + diff 预算与路径检查&quot;]
+    W3 --&gt; S[&quot;机械选优：绿灯 → 最小 diff → 最快测试&quot;]
+    S --&gt; G1
+    G1 -- &quot;失败超限（3次/90分/06:30）&quot; --&gt; P[&quot;挂起 Parked&lt;br/&gt;写入 NOTES.md &amp; questions.md&quot;]
+    G1 -- &quot;通过&quot; --&gt; R[&quot;门禁 3：独立 Fork 审查员&lt;br/&gt;（Astra low，仅看工单+diff）&quot;]
+    R -- &quot;FAIL（≤2轮）&quot; --&gt; W1
+    R -- &quot;FAIL 超限&quot; --&gt; P
+    R -- &quot;PASS&quot; --&gt; PR[&quot;提 PR + 写入 ledger.jsonl&lt;br/&gt;销毁 Worker 沙盒&quot;]
+    P --&gt; M[&quot;07:00 Cron 生成晨报（≤25行）&lt;br/&gt;07:30 推送至手机（Slack/Gmail/Notion）&quot;]
+    PR --&gt; M
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>角色 / 组件</th><th>驱动方式</th><th>核心职责</th><th>关键约束 / 边界</th></tr></thead>
+<tbody>
+  <tr><td><strong>工头（Foreman）</strong></td><td>GPT-6.3 Astra（Persistent / Cron）</td><td>读队列、写任务简报、触发 <code>night.js</code>、汇总挂起问题、写晨报</td><td>绝不直接改业务代码、绝不改 <code>CAPS</code>、只信退出码与账本</td></tr>
+  <tr><td><strong>执行员（Worker）</strong></td><td>GPT-6.3 Astra（<code>medium</code>）</td><td>领 1 张工单，在独立沙盒的 <code>night/T-&lt;id&gt;</code> 分支循环修改与自测</td><td>最多 3 轮自修、卡住 20 分钟必须写 <code>NOTES.md</code> 停手</td></tr>
+  <tr><td><strong>审查员（Reviewer）</strong></td><td>GPT-6.3 Astra（<code>low</code>）</td><td>在已完工沙盒的<strong>全新 fork</strong> 上盲审 diff，输出 <code>PASS</code> / <code>FAIL</code></td><td>绝不看执行员聊天记录；最多 2 轮打回</td></tr>
+  <tr><td><strong>调度脚本（<code>night.js</code>）</strong></td><td>纯代码（Node.js）</td><td>创建/唤醒沙盒、流式派单、外部 <code>exec</code> 验收、写 <code>ledger.jsonl</code></td><td>硬编码 <code>CAPS</code>（默认 6 并发、90 分钟、1500 行 diff、06:30 停派）</td></tr>
+  <tr><td><strong>厂房底座（Agent37）</strong></td><td>云端托管 Codex + gVisor 沙盒</td><td>常驻实例、预热快照、定时 Cron、磁盘 fork、网络白名单</td><td>沙盒仅放行 GitHub / OpenAI / Agent37（HTTPS 443），零生产密钥</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ol>
+  <li><strong>首夜只写 5 张小单，别写 20 张</strong>：先手工把每条 <code>verify</code> 命令跑通一遍，第二天细读 5 个 PR 带来的经验远胜盲目拉满 20 个并发。</li>
+  <li><strong>注意模型 Token 账单，而非只看沙盒算力</strong>：原文导言提到会给出“一晚的真实账单”，但正文实际并未列出 Token 明细，仅在结尾称平台账单“按美分计”。高并发跑 Astra（尤其 Persistent 模式和单票消耗翻三倍的 <code>best-of-3</code>）真正的大头在模型 Token——务必在 OpenAI 后台设硬性消费上限。</li>
+  <li><strong>Agent37 是方案示例而非唯一绑定</strong>：全文带有较强的 Agent37 生态导流色彩，但其核心架构（工单队列 + 常驻主机 + 隔离容器/worktree + 外部 <code>exec</code> 门禁 + Cron）完全可迁移至自建 VPS、Mac mini 集群或 Docker 环境。</li>
+  <li><strong>原文两处小瑕疵提醒</strong>： - 第 07 节原本展示 <code>exec</code> 外部验收命令的代码块，在原帖中疑似作者粘贴失误，重复贴入了本节标题与导语文字（译文已加译注标明，未自行编造命令）。 - 第 08 节末尾残留了一处草稿占位符 <code>**Insert image: fig-morning.png**</code>。</li>
+  <li><strong>善用“中途停手写笔记”与“防呆熔断”</strong>：在 <code>night.js</code> 顶部检查 <code>STOP</code> 文件，确保在手机上建一个文件就能一键关停整座工厂；同时把一个带着清晰 <code>NOTES.md</code> 主动挂起的工单视为胜利，而不是任由模型在凌晨 4 点篡改测试敷衍过关。</li>
+</ol>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="如何用-gpt-6-3-astra-和-agent37-一夜搭起软件工厂-完整课程">如何用 GPT-6.3 Astra 和 Agent37 一夜搭起软件工厂（完整课程）</h2>
+
+<p><strong>GPT-6.3 Astra 是第一个你真的可以放心留它独自干一晚上的模型，但 99% 的人依然在聊天窗口里像看护婴儿一样盯着它直到凌晨两点</strong></p>
+
+<ul>
+  <li>其中一半人敲下一条提示词，盯着看了二十分钟后合上笔记本电脑，直接把运行掐断了</li>
+  <li>另一半人打开 Persistent 模式，丢给它一句“把我的应用改得更好”，醒来后收获一堆没人要的代码 diff</li>
+</ul>
+
+<p>OpenAI 已于 12 月 11 日发布了该模型：</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="方形资料图片" loading="lazy">
+</figure>
+
+<p>*OpenAI @OpenAI · 12月12日 GPT-6.3 Astra 可以端到端地构建出此前任何模型都做不到的东西。</p>
+
+<p>包括这段视频。</p>
+
+<p>它在编程、视觉设计和专业工作领域都树立了前沿标杆——同时也是过程中更出色的协作者。</p>
+
+<p>今日起陆续推送，Plus、Pro 和 Business 用户的用量提升至原来的 3 倍…… 显示更多 3,777 1.6万 9.2万*</p>
+
+<blockquote>
+  <p><strong>在进入正题之前，欢迎关注我的 Substack 获取更多干货：</strong> <a href="https://substack.com/@0xmovez" target="_blank" rel="noopener noreferrer"><strong>substack.com/@0xmovez</strong></a></p>
+</blockquote>
+
+<p>如果你觉得“软件工厂”是那种只有世界 500 强、配着平台工程团队、背着巨额 Kubernetes 账单才玩得起的东西，你并不孤单。我以前也是这么想的。</p>
+
+<p>但实际上，软件工厂不过是三件无聊的东西：<strong>一个写得清清楚楚的工单队列、一台在你合上笔记本后依然开着机的电脑，以及不需要你在场就能说“不”的门禁。</strong></p>
+
+<p>模型这一环在本周被彻底解决了。Claire Vo 让 GPT-6.3 Astra 搭配 Codex Persistent 模式连续运行了 12 个小时，直接从她的代码库里削掉了 25 万行代码。</p>
+
+<p>OpenAI 自家团队也在零手写代码的情况下交付了约 100 万行代码和 1,500 个已合并的 PR，依靠的正是 Codex 运行——其中有些单个任务就连续干了六个多小时。</p>
+
+<p>真正依然会出岔子的，是<strong>模型之外的一切</strong>。</p>
+
+<p>Armin Ronacher 用单条提示词跑了一个 Astra 工厂整整 35 个小时：79 次提交、大约 1,200 美元的 API 费用，用他自己的话说，<strong>没有任何有价值的产出</strong>。同一个模型。没有队列，没有门禁，没有止损规则。</p>
+
+<p>在这篇文章里，我将向你精确展示如何搭建真正行得通的版本：</p>
+
+<ul>
+  <li>哪些工作适合交给夜班，哪些工作只会在黑夜里白烧钱</li>
+  <li>搭建在 <a href="https://www.agent37.com/solutions/codex-hosting" target="_blank" rel="noopener noreferrer">Agent37</a> 上的厂房：一名工头、一个预热好的执行员模板、每张工单一个全新沙盒</li>
+  <li>能让 Astra 老实做完、而不是跑偏的工单格式</li>
+  <li>为工头开启 Persistent 模式，再配一个无需你动手就能准时开班的 cron</li>
+  <li>针对难题的 best-of-3（三选一），让你早晨在三个都能跑通的方案里挑最好的</li>
+  <li>用代码写死的门禁，把“35 小时灾难”扼杀在萌芽里</li>
+  <li>来自 OpenAI 团队关于 Astra、<code>AGENTS.md</code> 和 Agent 团队的 8 条提示词</li>
+  <li>早上 07:30 推送到你手机上的报告、12 条可直接复制粘贴的工厂提示词，以及跑一晚上的真实账单</li>
+</ul>
+
+<p>只需一个晚上的搭建时间。先收藏好，你肯定会回来翻看。</p>
+
+<h3 id="工厂是如何运转的">工厂是如何运转的</h3>
+
+<p>一个模型，三种岗位，中间夹着一段<strong>从不思考、只负责计数</strong>的笨脚本。</p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+</figure>
+
+<ul>
+  <li><strong>GPT-6.3 Astra，Persistent 模式 —— 工头（foreman）</strong>：读取队列、撰写任务简报、决定哪些任务跑三套方案、撰写晨报。</li>
+  <li><strong>GPT-6.3 Astra，medium 强度 —— 执行员（workers）</strong>：每人一张工单、每人一个沙盒，循环修改直到自己的测试全部通过。</li>
+  <li><strong>GPT-6.3 Astra，low 强度 —— 审查员（reviewer）</strong>：一个从未看过执行员推理过程的全新会话，专门想办法挑出 diff 的毛病。</li>
+  <li><strong><code>night.js</code> —— 纯代码</strong>：硬性上限、通过 <code>exec</code> 跑测试、diff 预算、流水账本（ledger）、停班时间。</li>
+  <li><strong><a href="https://www.agent37.com/docs/agents-api/codex.md" target="_blank" rel="noopener noreferrer">Agent37</a> —— 厂房底座（the floor）</strong>：运行在常驻实例上的 Codex、能唤醒休眠机器的 cron、用于 best-of-3 的实例 fork。</li>
+</ul>
+
+<p>为什么要让同一个模型坐满所有席位？因为 Astra 终于在每个位置上都扛得住了。Shinsuke Kagawa 把他原本的“廉价模型路由”全面换成了 Astra——设计用 <code>medium</code>，日常任务和审查用 <code>low</code>。</p>
+
+<p>Theo 把“编排能力（Orchestration）”也放进了它“世界级水准”的清单里：</p>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+</figure>
+
+<p>*Theo - t3.gg @theo · 12月12日 GPT-6.3 Astra 在以下方面达到世界级水准：</p>
+
+<ul>
+  <li>连贯性（Coherence）</li>
+  <li>设计（Design）</li>
+  <li>3D</li>
+  <li>架构（Architecture）</li>
+  <li>游戏开发（Game dev）</li>
+  <li>编排（Orchestration）</li>
+  <li>协作体验极佳</li>
+</ul>
+
+<p>我真不知道他们是怎么在这么短时间内实现如此疯狂的飞跃的，但我向各位保证，他们做到了。</p>
+
+<p>现在唯一用 Neon 的理由就是追求极致性能 显示更多 引用 Theo - t3.gg @theo · 12月12日 GPT-6.3 Astra 是迄今为止最强的模型。它修好了我之前所有的槽点，也把我的大脑干宕机了。 161 197 4,398*</p>
+
+<p>你当然依然可以把 Opus 5.5 或 Gemini 4 Neon 放到审查员的位置上提供第二意见。但起步阶段先用一个模型——凌晨 3 点的时候，活动部件越少越好。</p>
+
+<h3 id="01-挑选适合夜班的工作"><strong>01. 挑选适合夜班的工作</strong></h3>
+
+<p>工厂的产出上限，完全取决于你喂给它的工单质量。夜班工作只有一条铁律：<strong>范围清晰、耗时够长、且机器能自动验证结果。</strong></p>
+
+<p>OpenAI 在发布帖里说得很直白：用 Persistent 模式来迁移大型代码库、模拟数千种用户使用你应用的方式，或者接手那些你平时得熬通宵去写提示词的项目。</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+</figure>
+
+<blockquote>
+  <p><strong>优质的夜班工单：</strong></p>
+</blockquote>
+
+<ul>
+  <li>带有测试套件的迁移任务：JS 迁往严格模式 TypeScript、ORM 升级、框架大版本升级</li>
+  <li>在测试套件通过的保护下删除死代码和第三方供应商依赖（Claire 的 25 万行代码，以及她大约 6 小时替换掉 1.6 万美元 SaaS 的案例）</li>
+  <li>为单个模块补齐测试，并给出明确要达到的覆盖率数字</li>
+  <li>每条 Bug 都附带可复现步骤的缺陷队列</li>
+  <li>依照成文规范进行的文档修剪与小型重构——也就是 OpenAI 在后台运行的“垃圾回收（garbage collection）”Agent</li>
+</ul>
+
+<blockquote>
+  <p><strong>糟糕的夜班工单：</strong></p>
+</blockquote>
+
+<ul>
+  <li>“优化新手引导”：没有终点线，模型就会自己编造一条</li>
+  <li>任何做到一半需要做产品决策的任务</li>
+  <li>任何触及生产数据、支付或密钥的任务</li>
+</ul>
+
+<p>Claire Vo 的那次运行就是优质夜班工单的典范：一个清晰的目标、一套用来验收的测试、12 个小时。</p>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
+</figure>
+
+<p><em>claire vo 🖤 @clairevo · 12月12日 回复 @clairevo 是的，我当然也干了</em>真正<em>的工程活，包括让 gpt-6.3 + codex persistent 模式连跑 12 小时，从我的代码库里削掉了 25 万行代码 4 79</em></p>
+
+<p>Armin 的运行则是这里的反面教材。一个开放式目标连跑 35 小时，模型之所以一直干下去，仅仅因为没有任何东西叫它停下来。</p>
+
+<p>任务名称逐渐漂移成了类似 <code>8b2c2b2b checkpoint1</code> 这样的字符串。它失败不是因为 Astra 弱，而是因为这项工作没有边界。</p>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
+</figure>
+
+<blockquote>
+  <p><strong>你的时间窗口：</strong></p>
+</blockquote>
+
+<ul>
+  <li><strong>22:30</strong>：夜班开始，由 cron 触发，而不是由你的笔记本触发</li>
+  <li><strong>06:30</strong>：停止派发新任务，正在运行的工单完成或挂起</li>
+  <li><strong>07:00</strong>：生成晨报</li>
+  <li><strong>07:30</strong>：送到你的手机上</li>
+</ul>
+
+<p>开发者们其实早就在这样工作了。在 Theo 自己公布的 T3 Code 遥测数据中，他的请求高峰出现在太平洋时间午夜到凌晨 4 点之间，6,786 个委派给 Agent 的任务中有 97.5% 成功完成。</p>
+
+<p>夜晚，本就是 Agent 干活的时间。</p>
+
+<h3 id="02-在-agent37-上搭建工厂"><strong>02. 在 Agent37 上搭建工厂</strong></h3>
+
+<p>夜班需要一台不会跟着你一起睡着的电脑。你的笔记本不是好地方：一合上盖子，运行就跟着挂了。</p>
+
+<p><a href="https://www.agent37.com/solutions/codex-hosting" target="_blank" rel="noopener noreferrer">Agent37</a> 在独立的常驻实例上运行 Codex，登录的是你自己的 OpenAI 账号。每个实例都有自己独立的磁盘、独立的 URL 和浏览器内终端，并且按分钟计费。</p>
+
+<figure>
+  <img src="./images/figure-07.jpg" alt="Figure 7" loading="lazy">
+</figure>
+
+<figure>
+  <img src="./images/figure-08.png" alt="Figure 8" loading="lazy">
+</figure>
+
+<blockquote>
+  <p><strong>机器 1 · 工头（the foreman）：</strong></p>
+</blockquote>
+
+<p>一个可以连续存活数周的 <code>agent37-codex</code> 实例。它上面存放着任务队列、流水账本和调度脚本。</p>
+
+<pre><code class="language-bash"># 工头：使用你自己的 OpenAI Key 运行 Codex
+curl -X POST https://api.agent37.com/v1/instances \
+  -H &quot;Authorization: Bearer $AGENT37_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{ &quot;template&quot;: &quot;agent37-codex&quot;, &quot;name&quot;: &quot;foreman&quot;,
+        &quot;env&quot;: { &quot;OPENAI_API_KEY&quot;: &quot;sk-...&quot;, &quot;AGENT37_API_KEY&quot;: &quot;sk_live_...&quot;,
+                 &quot;GH_TOKEN&quot;: &quot;ghp_...&quot; } }'</code></pre>
+
+<p>为模型付费有两种方式。传入 <code>OPENAI_API_KEY</code>，每一个 token 都按 API 计费。</p>
+
+<p>或者打开 7681 端口的终端，运行 <code>codex login --device-auth</code> 使用你的 ChatGPT 订阅套餐——目前 Plus、Pro 和 Business 套餐给到的 Astra 用量是 6.2 的 3 倍。</p>
+
+<p>每个实例只能二选一：设备登录会自动注销 API key。</p>
+
+<blockquote>
+  <p><strong>机器 2 · 执行员模板（the worker template）：</strong></p>
+</blockquote>
+
+<p>执行员应该“预热”启动：仓库已克隆、依赖已安装、测试套件已提前跑过一遍。由于 Agent37 不能直接给它自带的 Agent 模板打快照，你可以在 Codex 基础镜像之上构建一个属于自己的小镜像：</p>
+
+<pre><code class="language-dockerfile"># Dockerfile.worker
+FROM ghcr.io/agent37-platform/codex-base:latest
+RUN git clone https://github.com/you/app /workspace/app \
+ &amp;&amp; cd /workspace/app &amp;&amp; npm ci &amp;&amp; npm test -- --passWithNoTests || true
+COPY AGENTS.md /workspace/app/AGENTS.md</code></pre>
+
+<p>将其注册为工作区模板（workspace template），启动一个实例，等它完成首次安装，然后给这个实例打快照。这样你今晚创建的每一个执行员，一开机磁盘里就什么都准备好了：</p>
+
+<pre><code class="language-bash"># 将预热好的执行员打快照存为模板
+curl -X POST https://api.agent37.com/v1/instances/$WARM_ID/snapshot \
+  -H &quot;Authorization: Bearer $AGENT37_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{ &quot;name&quot;: &quot;night-worker&quot;, &quot;description&quot;: &quot;app cloned, deps installed, tests green&quot; }'</code></pre>
+
+<figure>
+  <img src="./images/figure-09.jpg" alt="Figure 9" loading="lazy">
+</figure>
+
+<p>每当 <code>main</code> 分支变动较大时，用同一个名字重新打一次快照即可。模板会生成新的修订版本，而旧版本依然可以通过 <code>night-worker@3</code> 固定引用。</p>
+
+<blockquote>
+  <p><strong>限制网络访问：</strong></p>
+</blockquote>
+
+<p>每个标准实例都运行在 gVisor 之下，拥有独立的文件系统，你可以把它的外网访问收紧到一个白名单里。执行员只需要访问 GitHub、OpenAI 和 Agent37 自己的 API，其余一概不需要。</p>
+
+<figure>
+  <img src="./images/figure-10.jpg" alt="Figure 10" loading="lazy">
+</figure>
+
+<pre><code class="language-bash"># 每个执行员：只允许访问 GitHub、模型 API 和 Agent37，其余一律禁止
+curl -X PATCH https://api.agent37.com/v1/instances/$WORKER \
+  -H &quot;Authorization: Bearer $AGENT37_API_KEY&quot; -H &quot;Content-Type: application/json&quot; \
+  -d '{ &quot;network&quot;: { &quot;allow&quot;: [&quot;github.com&quot;, &quot;api.openai.com&quot;, &quot;api.agent37.com&quot;] } }'</code></pre>
+
+<p>白名单覆盖 443 端口的 HTTPS 流量，最多支持 100 条。务必在列表里保留 <a href="https://api.agent37.com/" target="_blank" rel="noopener noreferrer">api.agent37.com</a>，否则执行员无法回报状态。</p>
+
+<p>这座厂房里绝对不要放任何生产环境密钥。<strong>连不上生产环境的执行员，凌晨 3 点也就搞不坏生产环境。</strong></p>
+
+<h3 id="03-编写工单与-agents-md"><strong>03. 编写工单与 <code>AGENTS.md</code></strong></h3>
+
+<p>当一个目标由三部分组成时，Astra 的表现最好。OpenAI 官方的 Persistent 模式指南使用的也是同样的结构：<strong>结果（outcome）、约束（constraints）、验收（verification）</strong>。</p>
+
+<p>因此，<code>night/queue.md</code> 里的每张工单都包含四个必填字段，缺少任何一个都会被调度器拒收：</p>
+
+<pre><code class="language-markdown">## T-14 · Migrate billing/ to strict TypeScript
+outcome:      every file in src/billing is .ts, &quot;strict&quot;: true passes
+constraints:  no `any`, no `@ts-ignore`, don't touch src/api or migrations/
+verify:       npm run typecheck &amp;&amp; npm test -- billing
+budget:       90 min · 1 attempt · diff ≤ 1,500 lines
+mode:         single            # 难题可改为 best-of-3</code></pre>
+
+<figure>
+  <img src="./images/figure-11.jpg" alt="Figure 11" loading="lazy">
+</figure>
+
+<blockquote>
+  <p><strong>为什么这四个字段如此重要：</strong></p>
+</blockquote>
+
+<ul>
+  <li><strong><code>outcome</code>（结果）</strong>：告诉执行员“完成”长什么样，避免它自己编造终点线</li>
+  <li><strong><code>constraints</code>（约束）</strong>：画好围栏——哪些文件绝不能碰、哪些写法绝不能用</li>
+  <li><strong><code>verify</code>（验收）</strong>：是一条命令，而不是一句主观评价。由代码来跑它，而不是让模型自己说</li>
+  <li><strong><code>budget</code>（预算）</strong>：限定时间、尝试次数和 diff 大小。正是它阻止了“35 小时跑飞”</li>
+</ul>
+
+<blockquote>
+  <p><strong><code>AGENTS.md</code> 是地图，不是操作手册：</strong></p>
+</blockquote>
+
+<p>OpenAI 的 harness 团队把他们的 <code>AGENTS.md</code> 控制在 100 行左右，指向一个作为真正事实来源（system of record）的 <code>docs/</code> 文件夹。</p>
+
+<p>他们的原话是：<strong>给 Codex 一张地图，而不是一本 1,000 页的说明书。</strong></p>
+
+<pre><code class="language-markdown"># AGENTS.md（夜班部分）
+- Run `npm run verify` before you say done. It must exit 0.
+- One ticket = one branch = one PR. Branch name: night/T-&lt;id&gt;.
+- Never edit files listed under constraints. Ask in NOTES.md instead.
+- If you're stuck for 20 minutes, write what you tried to NOTES.md and stop.
+- Architecture: docs/architecture.md · Conventions: docs/style.md</code></pre>
+
+<blockquote>
+  <p><strong>译文参考</strong>：&lt;br&gt;- 声明完成前必须运行 <code>npm run verify</code>，且退出码必须为 0。&lt;br&gt;- 一张工单 = 一个分支 = 一个 PR，分支名：<code>night/T-&lt;id&gt;</code>。&lt;br&gt;- 绝不要修改 <code>constraints</code> 中列出的文件，有需要请在 <code>NOTES.md</code> 中提问。&lt;br&gt;- 如果卡住超过 20 分钟，把你尝试过的方法写进 <code>NOTES.md</code> 并停止。&lt;br&gt;- 架构文档：<code>docs/architecture.md</code> · 编码规范：<code>docs/style.md</code>。</p>
+</blockquote>
+
+<p>“停手并写笔记”这一行比看上去重要得多。<strong>一个带着清晰笔记把工单挂起的执行员，是一场胜利；一个凌晨 4 点靠投机取巧绕过测试的执行员，只会换来一次回滚（revert）。</strong></p>
+
+<p>第一晚写五张工单就行，别写二十张。仔细读完五个 PR，你能学到更多东西。</p>
+
+<h3 id="04-用-persistent-模式启动工头"><strong>04. 用 Persistent 模式启动工头</strong></h3>
+
+<p>Persistent 模式正是让 GPT-6.3 Astra 成为“工头”而不是“聊天机器人”的关键。它可以针对同一个请求连续工作数小时甚至超过一天，而且<strong>在两次检查之间等待的时间不消耗任何模型 token</strong>。</p>
+
+<figure>
+  <img src="./images/figure-12.jpg" alt="方形资料图片" loading="lazy">
+</figure>
+
+<p>*OpenAI Developers @OpenAIDevs · 12月12日 回复 @OpenAIDevs 借助 Codex 和 API 中全新的 persistent 模式，你可以设定截止时间，或者让 GPT-6.3 Astra 不间断地工作直到任务完成。</p>
+
+<p>用它来迁移大型代码库、模拟数千种用户使用你应用的方式，或者接手那些你平时得熬通宵去干的项目…… 显示更多 51 74 748*</p>
+
+<blockquote>
+  <p><strong>方案 A · 在工头终端里开启 Persistent 模式</strong></p>
+</blockquote>
+
+<p>从 Agent37 打开工头的终端（指向 7681 端口的签名 URL），在 <code>tmux</code> 里启动 Codex，选择 GPT-6.3 Astra 并输入 <code>/persistent</code>。然后把整个夜班作为一个单一目标交给它。</p>
+
+<figure>
+  <img src="./images/figure-13.jpg" alt="Figure 13" loading="lazy">
+</figure>
+
+<p>OpenAI Codex 团队的 Eric Provencher 在发布日说得很简明：Persistent 模式取代了 goal 模式，而且面对开放式任务时，它可以无限期地一直工作下去。</p>
+
+<p>这正是为什么工单必须有边界。</p>
+
+<figure>
+  <img src="./images/figure-14.jpg" alt="Figure 14" loading="lazy">
+</figure>
+
+<p>*eric provencher @pvncher · 12月12日 在用 Astra 6.3 尝试 persistent 模式之前，先读一下这篇！它是一种取代 goal 模式的全新工作方式，面对开放式任务时它可以无限期地持续运行！</p>
+
+<p>把它用在你最有野心或最有创意的任务上吧！ Long-running work | ChatGPT Learn 来自 learn.chatgpt.com 36 104 1,104*</p>
+
+<p>关掉浏览器标签页去睡觉吧。会话活在云端实例里，而不是你的笔记本里——这就是“厂房”的全部意义。</p>
+
+<p>Persistent 模式开启期间，推理强度（reasoning effort）会保持固定，而且一次 persistent 运行消耗的 token 可能远高于普通对话轮次。</p>
+
+<p>把它留给工头。执行员用 <code>medium</code> 即可。</p>
+
+<blockquote>
+  <p><strong>方案 B · 用 cron 定时启动夜班：</strong></p>
+</blockquote>
+
+<p>Agent37 的 cron 会按计划向实例发送一条消息，如果实例处于休眠状态会自动唤醒它，并在一个全新会话中执行这一轮任务。</p>
+
+<p>这样无论你记不记得，每个工作日晚上 22:30 夜班都会准时开工。</p>
+
+<pre><code class="language-bash"># 周一至周五 22:30（基辅时间）：启动夜班
+curl -X POST https://api.agent37.com/v1/instances/$FOREMAN/crons \
+  -H &quot;Authorization: Bearer $AGENT37_API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{ &quot;name&quot;: &quot;night shift&quot;, &quot;agent&quot;: &quot;codex&quot;,
+        &quot;schedule&quot;: &quot;30 22 * * 1-5&quot;, &quot;timezone&quot;: &quot;Europe/Kyiv&quot;,
+        &quot;prompt&quot;: &quot;Start the night shift. Read night/FOREMAN.md and follow it until 06:30.&quot; }'</code></pre>
+
+<figure>
+  <img src="./images/figure-15.jpg" alt="Figure 15" loading="lazy">
+</figure>
+
+<p>cron 触发的轮次会按你设定的推理强度运行，而不是 Persistent 模式。对于常规夜班这完全够用：工头的工作只是启动执行员并盯着它们，真正负责计数的是 <code>night.js</code>。</p>
+
+<blockquote>
+  <p><strong>在 Agent37 上 · 工头还能自己给自己排期：</strong></p>
+</blockquote>
+
+<p>每个 Agent37 的 Agent 镜像都内置了 <code>agent37 cron</code> CLI，直接使用实例自身的凭据。只要让工头把明天的晨报加进定时任务，它就会自己办妥：</p>
+
+<pre><code class="language-bash">agent37 cron add --schedule &quot;0 7 * * 1-5&quot; --timezone Europe/Kyiv \
+  --prompt &quot;Write the morning report from night/ledger.jsonl. Follow night/REPORT.md.&quot;</code></pre>
+
+<p>错过的时间窗口会被直接跳过，绝不会补跑；已停止的实例也会保持停止状态。因此“停掉工厂”只需要一次调用，定时任务绝不会把它擅自撤销。</p>
+
+<p>一次走对路的 persistent 运行能做出什么？Thomas Ricouard 几乎凭单次 persistent 运行就一次性（one shot）做出了一个接入实时数据的 1:1 巴黎地铁模拟器：</p>
+
+<figure>
+  <img src="./images/figure-16.jpg" alt="Figure 16" loading="lazy">
+</figure>
+
+<p>*Thomas Ricouard @Dimillian · 12月12日 我最喜欢的 GPT-6.3 Astra 新 persistent 模式演示大概是 Paris Métro——一个接入实时数据的 1:1 巴黎地铁模拟器！你既可以当乘客，也可以亲自开列车！这几乎是靠一次 persistent 运行直接做出来的。</p>
+
+<p>… <a href="https://metro-paris-simulator.openai.chatgpt.site" target="_blank" rel="noopener noreferrer">https://metro-paris-simulator.openai.chatgpt.site</a> 68 188 1,466*</p>
+
+<h3 id="05-给每张工单一个独立沙盒"><strong>05. 给每张工单一个独立沙盒</strong></h3>
+
+<p><strong>一张工单、一个沙盒、一个分支。</strong>执行员之间绝不共享磁盘，所以两张工单绝不会踩坏彼此的 <code>node_modules</code>，也不会撞上对方写了一半的文件。</p>
+
+<p>调度器只是跑在工头机器上的一段纯代码。模型决定<strong>派什么</strong>，代码负责<strong>怎么派</strong>。</p>
+
+<pre><code class="language-javascript">// night.js · 派发单张工单
+const A37 = &quot;https://api.agent37.com/v1&quot;;
+const H = { Authorization: `Bearer ${process.env.AGENT37_API_KEY}`, &quot;Content-Type&quot;: &quot;application/json&quot; };
+
+async function startWorker(t) {
+  const box = await (await fetch(`${A37}/instances`, { method: &quot;POST&quot;, headers: H,
+    body: JSON.stringify({ template: &quot;night-worker&quot;, name: `night ${t.id}`,
+      env: { OPENAI_API_KEY: process.env.OPENAI_API_KEY, GH_TOKEN: process.env.GH_TOKEN },
+      metadata: { ticket: t.id, night: today() } }) })).json();
+
+  await waitHealthy(box.id);                       // GET /v1/health?agent=codex
+  const res = await fetch(`https://${box.id}.agent37.app/v1/responses`, { method: &quot;POST&quot;,
+    headers: { &quot;X-Agent37-Key&quot;: process.env.AGENT37_API_KEY, &quot;Content-Type&quot;: &quot;application/json&quot; },
+    body: JSON.stringify({ input: brief(t), model: &quot;gpt-6.3-astra&quot;,
+      reasoning_effort: &quot;medium&quot;, stream: true }) });
+  return { box: box.id, session: await firstSessionId(res) }; // 读到 response.created 后即可关闭流
+}</code></pre>
+
+<p>调度器关闭流连接后，这一轮任务依然会在执行员上继续运行。通过 <code>GET /v1/sessions/{id}</code> 跟踪进度：只要 <code>active_response_id</code> 还有值，说明执行员正在忙。</p>
+
+<p>当它变成 <code>null</code> 时，最后一条消息就是它的回复结果。</p>
+
+<figure>
+  <img src="./images/figure-17.jpg" alt="Figure 17" loading="lazy">
+</figure>
+
+<blockquote>
+  <p><strong>把上限写死在代码里：</strong></p>
+</blockquote>
+
+<pre><code class="language-javascript">const CAPS = {
+  parallel: 6,              // 同时运行的执行员数量
+  ticketMinutes: 90,        // 单次尝试的挂钟超时（分钟）
+  tries: 3,                 // 挂起前的“测试-修复”循环次数
+  diffLines: 1500,          // 每个 PR 的净增减行数上限
+  reviewRounds: 2,          // 审查 FAIL → 修复 → FAIL → 挂起
+  stopAt: &quot;06:30&quot;,          // 此时间后不再派发新工单
+};</code></pre>
+
+<p>Davis7 同时跑着几百个 Astra 实例，不得不为家里的机器自己写了一个负载均衡器。</p>
+
+<p>你不需要几百个。一个夜班队列配六个并发执行员就绰绰有余，机器管理全部交给厂房平台就行：</p>
+
+<figure>
+  <img src="./images/figure-18.jpg" alt="Figure 18" loading="lazy">
+</figure>
+
+<p>*Ben Davis @davis7 · 12月12日 回复 @davis7 一套用来给家里服务器上所有机器做负载均衡的系统，好让我能在同时跑着几百个 6.3 实例的情况下，把所有 3D 渲染都顺利用完</p>
+
+<p>7/7 16 10 535*</p>
+
+<blockquote>
+  <p><strong>在 Agent37 上 · 不唤醒任何东西也能查看执行员：</strong></p>
+</blockquote>
+
+<p>每个实例在 8080 端口都有文件浏览器，在 7681 端口都有终端，各自对应独立 URL。</p>
+
+<p>你还可以配置 webhook，每当实例状态变化时向你的服务器发起 POST，这样调度器可以直接收到崩溃通知，而不用傻傻轮询。</p>
+
+<figure>
+  <img src="./images/figure-19.jpg" alt="Figure 19" loading="lazy">
+</figure>
+
+<h3 id="06-难题用三种方案并行跑"><strong>06. 难题用三种方案并行跑</strong></h3>
+
+<p>有些工单不止一个合理答案：棘手的迁移、性能优化、数据库 schema 变更。遇到这种工单，别在晚上硬选路线——<strong>同时跑三种，早晨起来再挑。</strong></p>
+
+<p>Agent37 的 <code>fork</code> 会把一个实例的整块磁盘复制成新实例，拥有独立的 ID、URL 和预算。趁预热执行员空闲时把它 fork 三次，每次尝试都会从完全相同的文件状态出发。</p>
+
+<pre><code class="language-bash"># 从一个预热执行员 fork 出三次尝试
+for n in 1 2 3; do
+  curl -X POST https://api.agent37.com/v1/instances/$WORKER/fork \
+    -H &quot;Authorization: Bearer $AGENT37_API_KEY&quot; \
+    -H &quot;Content-Type: application/json&quot; \
+    -d &quot;{ \&quot;name\&quot;: \&quot;T-21 attempt $n\&quot;, \&quot;auto_sleep\&quot;: true, \&quot;idle_timeout_seconds\&quot;: 3600 }&quot;
+done</code></pre>
+
+<p>然后把同一张工单配上不同指令发给三个 fork。尝试 1 走最显而易见的路线；尝试 2 和 3 则被要求避开这条路线。同一份简报，三个真正不同的备选方案。</p>
+
+<figure>
+  <img src="./images/figure-20.jpg" alt="Figure 20" loading="lazy">
+</figure>
+
+<blockquote>
+  <p><strong>当工单涉及数据库时：</strong></p>
+</blockquote>
+
+<p>fork 会复制磁盘，但 <code>DATABASE_URL</code> 依然指向同一个数据库。Agent37 的指南把每个 fork 都配对一个 Neon branch（数据的即时写时复制副本），这样三次尝试就能同时在三份副本上跑迁移，而你的真实数据丝毫不受影响。</p>
+
+<p>三次 fork 加上三个数据库分支，大约只需要半分钟。</p>
+
+<blockquote>
+  <p><strong>如何选出胜者：</strong></p>
+</blockquote>
+
+<ul>
+  <li><code>verify</code> 必须以 0 退出。跑红的尝试直接淘汰，写得再漂亮也没用</li>
+  <li>打平时，<strong>净 diff 更小</strong>者胜出。Earendil 的 SlopCodeBench 发现，行数膨胀是识别“AI 垃圾代码（slop）”的廉价信号</li>
+  <li>最后再靠<strong>更快的测试耗时</strong>打破平局</li>
+  <li>审查员只读胜出者，所以你只需付一次审查的钱，而不是三次</li>
+</ul>
+
+<p><strong>千万别让模型凭“品味”选胜者。</strong>在 Armin 那次运行的复盘文章所引用的 Earendil 测试中，AI 裁判的表现跟随机数生成器差不多。测试结果和 diff 大小听起来很无聊，但凌晨 4 点你要的就是无聊。</p>
+
+<p><code>best-of-3</code> 每晚留给一两张工单就够了，它会让那张工单的 token 账单直接翻三倍。</p>
+
+<h3 id="07-用代码验收成果"><strong>07. 用代码验收成果</strong></h3>
+
+<p><strong>凡是模型能靠嘴皮子说服你绕过的门禁，都不是你真正拥有的门禁。</strong>所以工厂从不问执行员“测试全绿了吗？”，而是自己亲自跑测试。</p>
+
+<blockquote>
+  <p><strong>在 Agent37 上 · 从执行员外部运行 <code>verify</code>：</strong></p>
+</blockquote>
+
+<pre><code class="language-text"># **07. Check the work with code**
+
+Every gate the model can talk its way past is a gate you don't have. So the factory never asks a worker &quot;are the tests green?&quot;. It runs the tests itself.
+
+&gt; **On Agent37 · run verify from outside the worker:**
+&gt;</code></pre>
+
+<blockquote>
+  <p><em>（译注：原文此处代码块疑似作者发帖时粘贴失误，重复贴入了本节标题与导语，缺少通过 Agent37 <code>exec</code> 接口从外部执行验收命令的示例代码。）</em></p>
+</blockquote>
+
+<p>执行员在聊天框里想怎么说都行。<strong>唯一算数的是 <code>exit_code</code>。</strong></p>
+
+<figure>
+  <img src="./images/figure-21.jpg" alt="Figure 21" loading="lazy">
+</figure>
+
+<blockquote>
+  <p><strong>四道门禁：</strong></p>
+</blockquote>
+
+<ol>
+  <li><strong><code>verify</code>（验收）</strong>：工单里的验收命令，由代码通过 <code>exec</code> 执行，必须以 0 退出</li>
+  <li><strong><code>diff budget</code>（diff 预算）</strong>：<code>git diff --shortstat main</code> 必须低于工单的行数预算，且 <code>constraints</code> 下的任何文件均不得变动</li>
+  <li><strong><code>review</code>（审查）</strong>：一个以 <code>low</code> 强度运行的全新 Astra 会话，只拿到工单和 diff，绝不给它看执行员的聊天记录，只能回答 <code>PASS</code> 或附带文件名与行号的 <code>FAIL</code></li>
+  <li><strong><code>stop rules</code>（止损规则）</strong>：90 分钟、3 次尝试、2 轮审查，或到达 06:30——以先到者为准，立即带着笔记挂起工单</li>
+</ol>
+
+<blockquote>
+  <p><strong>为什么要让审查员跑在 fork 上：</strong></p>
+</blockquote>
+
+<p>把完工的执行员 fork 出来，在 fork 上开启一个新会话。审查员能看到一模一样的代码检出状态，也能运行任何命令，但它从未读过执行员的推理过程，因此不会继承执行员的盲区。审查完成后，直接删掉这个 fork。</p>
+
+<p>Kagawa 发现，只要审查提示词问的是“读者在依赖这段改动时会把什么实现错”，<code>low</code> 强度的 Astra 和 <code>medium</code> 强度的 Opus 5.5 就能抓出完全相同的文档冲突。</p>
+
+<p>这个提问框架已经写进了下文的审查员提示词里。</p>
+
+<blockquote>
+  <p><strong>急停开关（kill switch）：</strong></p>
+</blockquote>
+
+<pre><code class="language-bash"># 一条调用即可停止执行员并保留其文件
+curl -X POST https://api.agent37.com/v1/instances/$WORKER/stop \
+  -H &quot;Authorization: Bearer $AGENT37_API_KEY&quot;</code></pre>
+
+<p>已停止的实例只收取磁盘费用，cron 也会以 <code>instance_stopped</code> 跳过它。同时在 <code>night.js</code> 顶部也加上对 <code>STOP</code> 文件的检查，这样你在手机上新建一个文件就能叫停整座工厂。</p>
+
+<p>OpenAI 的系统卡（system card）对“为什么这很重要”非常坦诚：在某些评测中，6.3 更有可能无视警告继续前进，或做出超出要求范围的操作。</p>
+
+<p><strong>门禁，就是你用来把一个持久型模型的旺盛精力牢牢锁死在工单上的方法。</strong></p>
+
+<h3 id="08-阅读晨报"><strong>08. 阅读晨报</strong></h3>
+
+<p>整晚的产出是一本流水账本（ledger）：每个事件占一行，完全由代码写入。晨报是唯一由模型撰写的部分，而且它是<strong>照着账本写，而不是凭记忆写</strong>。</p>
+
+<pre><code class="language-json">{&quot;t&quot;:&quot;23:14&quot;,&quot;ticket&quot;:&quot;T-14&quot;,&quot;event&quot;:&quot;verify&quot;,&quot;exit&quot;:0,&quot;diff&quot;:&quot;+612 −1,880&quot;}
+{&quot;t&quot;:&quot;23:20&quot;,&quot;ticket&quot;:&quot;T-14&quot;,&quot;event&quot;:&quot;review&quot;,&quot;verdict&quot;:&quot;PASS&quot;}
+{&quot;t&quot;:&quot;23:21&quot;,&quot;ticket&quot;:&quot;T-14&quot;,&quot;event&quot;:&quot;pr&quot;,&quot;url&quot;:&quot;github.com/you/app/pull/412&quot;}
+{&quot;t&quot;:&quot;02:47&quot;,&quot;ticket&quot;:&quot;T-19&quot;,&quot;event&quot;:&quot;parked&quot;,&quot;reason&quot;:&quot;tries&quot;,&quot;notes&quot;:&quot;NOTES.md&quot;}</code></pre>
+
+<blockquote>
+  <p><strong>在 Agent37 上 · 07:00 的 cron 负责写，你的手机负责收：</strong></p>
+</blockquote>
+
+<p>早上的 cron 会触发一个全新的 Codex 会话，读取账本并发布一份简短报告。</p>
+
+<p>通过 Agent37 的应用集成将 Slack、Gmail 或 Notion 连接到工头，平台会自动在 <code>~/.codex/config.toml</code> 中为你向 Codex 注册 Composio MCP 服务器。</p>
+
+<figure>
+  <img src="./images/figure-22.jpg" alt="Figure 22" loading="lazy">
+</figure>
+
+<p>按这个顺序阅读晨报：<strong>先看挂起（parked）的工单</strong>，因为里面装着只有你能回答的问题；<strong>再看 diff 最大的 PR</strong>；<strong>最后合并那些通过验证的小型 PR</strong>，它们是最安全的。</p>
+
+<blockquote>
+  <p><strong>然后把机器关掉：</strong></p>
+</blockquote>
+
+<ul>
+  <li><strong>执行员（workers）</strong>：PR 一旦打开就删除。它们的成果现在已经躺在 git 里了</li>
+  <li><strong>分叉副本（forks）</strong>：删掉每次 <code>best-of-3</code> 中落败的那两个</li>
+  <li><strong>工头（foreman）</strong>：开启 <code>auto-sleep</code>（自动休眠），在 22:30 的 cron 唤醒它之前只付磁盘费 <em>（译注：原文此处末尾残留草稿占位符 <code>Insert image: fig-morning.png</code>。）</em></li>
+</ul>
+
+<p>这个闭环就是工厂。你晚上写工单，早上合代码，中间的厂房在等待期间几乎不花一分钱。</p>
+
+<figure>
+  <img src="./images/figure-23.jpg" alt="Figure 23" loading="lazy">
+</figure>
+
+<p>Agent37 自己的客户正在大得多的规模上运行这种模式。Freebuff 在一周内把几乎全部云端编程沙盒迁到了 Agent37；Perflo 则在没有招 DevOps 工程师的情况下，为每位客户运行一个常驻 Agent。</p>
+
+<h3 id="来自-openai-团队的-8-条实战提示词">来自 OpenAI 团队的 8 条实战提示词</h3>
+
+<p>在你动手写自己的工厂提示词之前，先向<strong>打造这个模型的人</strong>偷师。在发布后的两天里，OpenAI 团队分享了他们自己究竟是如何提示 GPT-6.3 Astra 的。</p>
+
+<p>该从 <code>AGENTS.md</code> 里砍掉什么、Codex 自身在遵循哪些规则、如何给它分配时间，以及如何把单次运行拆成一个 Agent 团队。</p>
+
+<p>下面每一条旁边都附有来源。凡是直接引用的提示词，我都逐字保留；凡是我把技巧改写成提示词的，我也会注明。</p>
+
+<blockquote>
+  <p><strong>1. 为 Astra 清理你的 <code>AGENTS.md</code></strong></p>
+</blockquote>
+
+<p>OpenAI 应用团队的 Eric 在发布日发了四条建议。第一条是大多数人都会跳过的：你的 <code>AGENTS.md</code> 里塞满了你为旧模型写的规则，而 Astra 根本不需要它们。</p>
+
+<figure>
+  <img src="./images/figure-24.jpg" alt="Figure 24" loading="lazy">
+</figure>
+
+<p>*eric @ericlim · 12月12日 充分发挥 6.3 Astra 实力的几条建议：</p>
+
+<ul>
+  <li>重新审视你的 AGENTS.md 和现有提示词。删除为旧模型积累的不必要指令，同时保留重要的架构约定和安全边界。</li>
+</ul>
+
+<ul>
+  <li>聚焦于期望的结果、相关……</li>
+</ul>
+
+<p>显示更多 Using GPT-6.3 | OpenAI API 来自 developers.openai.com 27 58 744*</p>
+
+<p>我把他的四条建议改写成了一条每个仓库只需运行一次的提示词：</p>
+
+<pre><code class="language-text">Read AGENTS.md and every prompt file in this repo (prompts/, .codex/, docs/agents/).
+They were written for older models. Clean them up for GPT-6.3 Astra:
+
+1. Remove instructions that only exist to babysit a model: step-by-step recipes,
+   &quot;think carefully&quot;, repeated warnings, rules that say the same thing twice.
+2. Keep architecture conventions and security boundaries exactly as they are.
+3. Rewrite each task section as: outcome, constraints, acceptance criteria.
+   Leave the implementation to the agent.
+4. Add one line: &quot;Challenge my assumptions, investigate failures,
+   and try another approach within scope before you stop.&quot;
+
+Show me a diff with one reason per removed line. Don't commit.</code></pre>
+
+<blockquote>
+  <p><strong>中文译文参考</strong>：&lt;br&gt;阅读本仓库中的 <code>AGENTS.md</code> 及所有提示词文件（<code>prompts/</code>、<code>.codex/</code>、<code>docs/agents/</code>）。它们是为旧模型编写的，请针对 GPT-6.3 Astra 进行清理：&lt;br&gt;1. 删除仅用于“看护”旧模型的指令：手把手的步骤配方、“请仔细思考”、反复强调的警告、换个说法重复的规则。&lt;br&gt;2. 原封不动保留架构约定与安全边界。&lt;br&gt;3. 将每个任务章节重写为：结果（outcome）、约束（constraints）、验收标准（acceptance criteria），把具体实现交给 Agent。&lt;br&gt;4. 新增一行：“在停止前，请质疑我的假设、调查失败原因，并在任务范围内尝试另一种方案。”</p>
+  <p>给我展示 diff，并为每一条被删除的行附上一条理由。不要提交（commit）。</p>
+</blockquote>
+
+<blockquote>
+  <p><strong>2. 加入来自 Codex 自身系统提示词的 3 条规则</strong></p>
+</blockquote>
+
+<p>OpenAI 的 GPT-6.3 Astra 指南直接引用了 Codex 系统提示词中的三条规则。</p>
+
+<p>它们专门解决长时运行死掉的三种方式：被你质疑时立刻妥协、遇到第一个阻碍就停住，或者沉默一小时毫无音讯。Vox 把它们摘录出来发了一篇帖子，收获了 700+ 收藏：</p>
+
+<figure>
+  <img src="./images/figure-25.jpg" alt="Figure 25" loading="lazy">
+</figure>
+
+<p>*Vox @Voxyz_ai · 12月12日 强烈建议把这 3 条来自 OpenAI 自家 Codex 系统提示词的规则加进你的 AGENTS.md。</p>
+
+<p>OpenAI 刚刚在新的 GPT-6.3 Astra 指南里分享了它们，专治运行中途妥协、卡壳或失联的 Agent。</p>
+
+<p>关于面对质疑（On pushback）： &quot;当用户质疑你的工作时，请就事论事地评估反馈…… 显示更多 28 53 801*</p>
+
+<p>一字不差地把它们粘贴到 <code>AGENTS.md</code> 里。你工厂里的每一个执行员和工头都会读到它们：</p>
+
+<pre><code class="language-text">## Working rules (from the Codex system prompt)
+
+On pushback:
+When the user challenges your work, evaluate the feedback on its merits.
+If your reasoning still holds, defend it. If you're unsure, investigate further.
+If you were wrong, acknowledge the specific mistake and correct it.
+
+On blockers:
+If your chosen approach creates an obstacle causing you to stop or pause work,
+change your approach within the task scope and continue unless the user's
+instructions, an applicable policy, or a genuine technical dependency
+independently requires that condition.
+
+On long runs:
+During ongoing work, aim to send a brief commentary update roughly every
+60 seconds. Send the update at a natural time after the step you are
+working on. Then carry on with the task.</code></pre>
+
+<blockquote>
+  <p><strong>中文译文参考</strong>：&lt;br&gt;<strong>工作规则（摘自 Codex 系统提示词）</strong>&lt;br&gt;- <strong>面对质疑</strong>：当用户质疑你的工作时，请就事论事地评估反馈。如果你的推理依然站得住脚，请捍卫它；如果不确定，请进一步调查；如果你确实错了，请承认具体错误并加以改正。&lt;br&gt;- <strong>面对阻碍</strong>：如果你选择的方案制造了导致工作停止或暂停的障碍，请在任务范围内更换方案并继续推进——除非用户的明确指令、适用策略或真实的技术依赖独立要求满足该条件。&lt;br&gt;- <strong>长时运行</strong>：在持续工作期间，尽量大约每 60 秒发送一次简短的进度说明，选在当前正在执行步骤完成后的自然时机发送，然后继续推进任务。</p>
+</blockquote>
+
+<p>在工厂里，“面对阻碍”那一条最值钱。没有它，执行员凌晨 1 点遇到一次依赖安装失败，就会干等到早上 7 点等你来救它。</p>
+
+<blockquote>
+  <p><strong>3. 一条命令把项目迁移到 Astra</strong></p>
+</blockquote>
+
+<p>OpenAI 在 Codex 中内置了一个文档 skill，可以替你完成迁移：模型 ID、已移除的参数设置以及提示词调整。下面就是他们指南里的命令：</p>
+
+<pre><code class="language-text">$openai-docs migrate this project to gpt-6.3-astra</code></pre>
+
+<p>在第一个夜班前，先在工头的仓库上跑一遍。它还能揪出 6.3 上已不再存在的 API 设置，比如旧版的 Pro 推理模式和 <code>ultrafast</code> 服务等级。</p>
+
+<blockquote>
+  <p><strong>4. 写出 Persistent 模式能够完成的目标</strong></p>
+</blockquote>
+
+<p>OpenAI 的 Persistent 模式指南把每个目标分成三部分：结果、约束、验收。他们自己的例子是把 JavaScript 迁移到严格模式 TypeScript，写成这种格式就是：</p>
+
+<pre><code class="language-text">/persistent
+Outcome: every file in src/ is TypeScript and &quot;strict&quot;: true is on.
+Constraints: no `any`, no @ts-ignore. Don't change runtime behaviour
+or public APIs.
+Verification: `npm run typecheck` exits 0 and the full test suite passes.</code></pre>
+
+<blockquote>
+  <p><strong>中文译文参考</strong>：&lt;br&gt;<code>/persistent</code>&lt;br&gt;结果：<code>src/</code> 下的每个文件都是 TypeScript，且开启了 <code>&quot;strict&quot;: true</code>。&lt;br&gt;约束：禁止 <code>any</code>，禁止 <code>@ts-ignore</code>。不要改变运行时行为或公共 API。&lt;br&gt;验收：<code>npm run typecheck</code> 以 0 退出，且完整测试套件全部通过。</p>
+</blockquote>
+
+<p>这与第 03 步里的工单格式完全一致。如果一个目标没有验收行，Persistent 模式就没有终点线。</p>
+
+<blockquote>
+  <p><strong>5. 告诉它有多少时间</strong></p>
+</blockquote>
+
+<p>OpenAI Codex 团队的 Tibo 发了本次发布中最简单的提示词技巧，直接拿到 200 万浏览。<strong>Astra 听得懂时间：</strong></p>
+
+<figure>
+  <img src="./images/figure-26.jpg" alt="Figure 26" loading="lazy">
+</figure>
+
+<p>*Tibo @thsottiaux · 12月12日 GPT-6.3 Astra 对基于时间的约束响应非常好。</p>
+
+<p>试着告诉它：“快点，我 2 分钟后就要”或者“这件事你可以花 20 分钟，不着急，我希望打磨得非常精致”。 1,363 1,365 2.4万*</p>
+
+<pre><code class="language-text">Quick, I need this in 2 mins.
+
+You can take 20 mins on this, no problem it's not urgent
+and I prefer it to be very polished.</code></pre>
+
+<blockquote>
+  <p><strong>中文译文参考</strong>：“快点，我 2 分钟后就要。” / “这件事你可以花 20 分钟，不着急，我希望打磨得非常精致。”</p>
+</blockquote>
+
+<p>在工厂里，这就变成了每张工单上的 <code>budget</code> 字段。“Budget: 90 min”不仅是给 <code>night.js</code> 用的硬上限，也是在告诉执行员该往多深处打磨。</p>
+
+<blockquote>
+  <p><strong>6. 一条提示词、六小时、从零写出一个渲染器</strong></p>
+</blockquote>
+
+<p>Dominik Kundel 在 OpenAI 负责 Codex 开发者体验。</p>
+
+<p>他在 Persistent 模式下给了 Astra 一条带 6 小时预算的提示词，Astra 从零构建了一个 GPU 渲染器来生成这段视频片段。以下是他的完整提示词：</p>
+
+<figure>
+  <img src="./images/figure-27.jpg" alt="Figure 27" loading="lazy">
+</figure>
+
+<p>*dominik kundel @dkundel · 12月12日 这是用 GPT-6.3 Astra 开启 Persistent 模式并给 6 小时预算，仅靠单条提示词跑出来的。整个渲染器都是从零构建的。</p>
+
+<p>👇 完整提示词 👇</p>
+
+<p>Can you render a 40 second clip of driving through a sparse forest it was shot from the inside of a car from the POV of the driver. The sun is 显示更多 68 157 1,454*</p>
+
+<pre><code class="language-text">Can you render a 40 second clip of driving through a sparse forest it was
+shot from the inside of a car from the POV of the driver. The sun is low at
+sunset from the left side. The scene should be photorealistic and cinematic
+with proper reflects and light artifacts created by the anamorphic lens.
+Make the scenery as awe inspiring as possible. Create your own custom
+renderer in C++ or Rust to render on GPUs. Work on this for 6h to get the
+best possible result you can achieve.</code></pre>
+
+<blockquote>
+  <p><strong>中文译文参考</strong>：&lt;br&gt;能否渲染一段 40 秒的视频片段，内容是开车穿过一片稀疏的森林，镜头从车内以驾驶员第一人称视角拍摄。夕阳低垂在左侧。画面需要具备照片级真实感和电影质感，带有恰当的反射以及变形镜头（anamorphic lens）产生的光学伪影。尽可能让景色令人震撼。请用 C++ 或 Rust 编写你自己的定制渲染器并在 GPU 上渲染。为此工作 6 小时，以获得你能达到的最佳效果。</p>
+</blockquote>
+
+<p>看最后一行。结果是一幅画面，但时间预算写得清清楚楚：“Work on this for 6h（为此工作 6 小时）”。正是这一行阻止了 persistent 运行在画出第一帧“还算过得去”的画面后就草草收工。</p>
+
+<blockquote>
+  <p><strong>7. 睡前批量发反馈，让子 Agent 分工拆解</strong></p>
+</blockquote>
+
+<p>这是 OpenAI 团队写过的最接近“软件工厂”的实践。Dominik 在同一个 Codex 对话线程里（大部分时间开着 Persistent 模式）做出了 Astra 的发布视频，并记录下了他是怎么运作的：</p>
+
+<figure>
+  <img src="./images/figure-28.jpg" alt="Figure 28" loading="lazy">
+</figure>
+
+<p><em>dominik kundel @dkundel · 12月12日 文章 用 GPT-6.3 Astra 执导一支发布视频是什么体验 今年早些时候我开始探索在 Codex 里做小动画。每个新模型我都能看到一点小进步。但 GPT-6.3 Astra 给我的最初几组视觉画面简直像魔法一样。于是我想…… 38 259 1,357</em></p>
+
+<p>他的夜间习惯是：下班前把所有反馈一次性全发过去，然后让 Astra 带着一个共享的截止时间，把任务拆给一组子 Agent（subagents）。</p>
+
+<p>有天晚上他在八分钟内连发了五条消息，最后以这一句收尾：</p>
+
+<pre><code class="language-text">You can use subagents to divide and conquer. In total for all things you have 6.5h</code></pre>
+
+<blockquote>
+  <p><strong>中文译文参考</strong>：“你可以用子 Agent 分而治之。所有事情加起来你一共有 6.5 小时。”</p>
+</blockquote>
+
+<ul>
+  <li>45 分钟后，他又用手机对同一个正在运行的任务做了一次中途转向（steer）：</li>
+</ul>
+
+<pre><code class="language-text">For the robot arm in the studio at the end of the 3D demo use imagegen if you
+need to create a more realistic reference to then implement perfectly. Also
+consider a more realistic depth of field</code></pre>
+
+<blockquote>
+  <p><strong>中文译文参考</strong>：“对于 3D 演示结尾工作室里的机械臂，如果需要，可以使用 imagegen 生成一张更逼真的参考图，然后再完美实现。另外也考虑把景深做得更真实一些。”</p>
+</blockquote>
+
+<p>五个半小时后，两个剪辑版本以及所有其他修改全部就绪。用他的话说，“全都准时完成”。</p>
+
+<blockquote>
+  <p><strong>他的 Agent 团队长这样：</strong></p>
+</blockquote>
+
+<ul>
+  <li>一个开启 Persistent 模式的主线程，负责整支视频和截止时间</li>
+  <li>该运行内部的子 Agent，分别处理不同的反馈条目</li>
+  <li>用于快速实验的旁路聊天（side chats），避免把主 Agent 搞糊涂</li>
+  <li>运行在其他机器上的并行任务，用来做备选场景和最终 4K 渲染</li>
+  <li>一个独立的音乐线程，从主线程里 <code>@</code> 提及它，这样剪辑一落地两边就能互相沟通</li>
+</ul>
+
+<p>这就是一个工头、各自跑在独立机器上的执行员，以及一块共享的时钟。和本指南的结构一模一样，只不过是手动运作的。而 Agent37，就是让你无需自己买机器就能获得“其他机器”的那一环。</p>
+
+<blockquote>
+  <p><strong>8. 一场 24 小时重写，中间插了一个问题</strong></p>
+</blockquote>
+
+<p>OpenAI 的 Jason 给了 Astra 24 小时，让它重写他的结构化输出库 Instructor。</p>
+
+<p>要求只有一句话：让 v2.0.0 速度提升 100 倍，代码量减半。最终 SDK 从 31,378 行 Python 代码缩减到了 15,683 行。</p>
+
+<figure>
+  <img src="./images/figure-29.jpg" alt="Figure 29" loading="lazy">
+</figure>
+
+<p>*jason @jxnlco · 12月12日 回复 @jxnlco 24 小时重写 Instructor</p>
+
+<p>我要求 Instructor v2.0.0 速度提升 100 倍、代码量减半。SDK 从 31,378 行 Python 缩减到了 15,683 行。</p>
+
+<p>重写到一半时，我问它我们在各个 provider 之间反复修复过哪些 Bug。Codex 检查了旧 PR，然后立刻回去继续干活了。 显示更多 4 1 27*</p>
+
+<p>真正有用的部分是那次中途转向。重写进行到一半时，他问模型：我们在各个 provider 之间反复修复过哪些 Bug？</p>
+
+<p>Codex 翻看了旧 PR，给出回答，然后立刻回去继续干活。写成提示词形式就是：</p>
+
+<pre><code class="language-text">Goal: rewrite this library as v2.0.0. 100x faster, half the code.
+Keep the public API. The full test suite is the finish line.
+You have 24 hours.
+
+(mid-run steer)
+Before you go on: which bugs did we keep fixing across providers?
+Check the old PRs, list them, make sure v2 can't have them, then carry on.</code></pre>
+
+<blockquote>
+  <p><strong>中文译文参考</strong>：&lt;br&gt;目标：将这个库重写为 v2.0.0。速度提升 100 倍，代码量减半。保持公共 API 不变。完整测试套件全部通过即为终点线。你有 24 小时。</p>
+  <p>（中途转向）&lt;br&gt;在继续之前：我们在各个 provider 之间反复修复过哪些 Bug？去查一下旧 PR，列出来，确保 v2 不会再出现这些问题，然后继续。</p>
+</blockquote>
+
+<p>这个问题是让长时运行变得更聪明的最廉价办法：<strong>在它重蹈覆辙之前，让它先看一眼自己的历史。</strong></p>
+
+<blockquote>
+  <p><strong>OpenAI 团队提示词的共同点：</strong></p>
+</blockquote>
+
+<ul>
+  <li>一份简短的 <code>AGENTS.md</code>，只写约定和边界，不写操作菜谱</li>
+  <li>给出结果和验证方式，而不是一串步骤清单</li>
+  <li>把时间预算直接写进提示词里</li>
+  <li>用子 Agent 并行分治，所有人共享同一个截止时间</li>
+  <li>在运行中途引导转向，而不是直接叫停</li>
+</ul>
+
+<p>下面的工厂，就是把这五条规则改造成<strong>无需你在场也能自动运转</strong>的系统。</p>
+
+<h3 id="给你的工厂准备的-12-条提示词"><strong>给你的工厂准备的 12 条提示词</strong></h3>
+
+<p>现在来看我用来运转工厂的提示词。它们完全遵循上面 OpenAI 团队的规则。</p>
+
+<p>前三条你每晚都会用到，其余的按需取用。</p>
+
+<p><strong>1 · 工头（Persistent 模式，<code>night/FOREMAN.md</code>）</strong></p>
+
+<pre><code class="language-text">You are the foreman of a night shift. It is now {time}. Hard stop: 06:30.
+
+Read night/queue.md. For each ticket with all four fields (outcome, constraints, verify, budget):
+1. Write a brief to night/briefs/T-&lt;id&gt;.md: the outcome, the files likely involved, the verify command, what not to touch.
+2. Run `node night.js start T-&lt;id&gt;` (or `bestof3` if mode says so). Never start more than CAPS.parallel at once.
+3. Every 10 minutes run `node night.js status`. Do not read workers' code. Trust only exit codes and the ledger.
+4. When a ticket is parked, read its NOTES.md and add one line to night/questions.md: what a human must decide.
+
+Never edit application code yourself. Never change CAPS. At 06:30 stop dispatching, wait for running tickets, then stop.</code></pre>
+
+<blockquote>
+  <p><strong>中文译文参考</strong>：你是夜班工头。现在是 <code>{time}</code>。硬停止时间：06:30。读取 <code>night/queue.md</code>。对每一张具备全部四个字段（<code>outcome</code>、<code>constraints</code>、<code>verify</code>、<code>budget</code>）的工单：1. 将简报写入 <code>night/briefs/T-&lt;id&gt;.md</code>：结果、可能涉及的文件、<code>verify</code> 命令、不要碰什么。2. 运行 <code>node night.js start T-&lt;id&gt;</code>（若模式要求则用 <code>bestof3</code>）。同时启动的数量绝不超过 <code>CAPS.parallel</code>。3. 每 10 分钟运行一次 <code>node night.js status</code>。不要阅读执行员的代码，只相信退出码和账本。4. 当某张工单被挂起时，阅读其 <code>NOTES.md</code>，并在 <code>night/questions.md</code> 追加一行：人类必须做什么决定。绝不要亲自修改应用代码，绝不要修改 <code>CAPS</code>。06:30 停止派单，等待正在运行的工单结束，然后停止。</p>
+</blockquote>
+
+<p><strong>2 · 执行员任务简报（由 <code>night.js</code> 发送，<code>medium</code> 强度）</strong></p>
+
+<pre><code class="language-text">Ticket {id}: {title}
+Outcome: {outcome}
+Constraints: {constraints}
+Verify: {verify}   ← this must exit 0. Code will run it, not you.
+Budget: {minutes} min, diff ≤ {lines} lines.
+
+Work on branch night/{id}. Read AGENTS.md first.
+Loop: change → run verify → fix. If verify still fails after 3 loops, or you need a decision that isn't in this brief, write what you tried and what you need to NOTES.md and stop.
+When green: commit, push, and reply with one paragraph: what changed and what a reviewer should look at first.</code></pre>
+
+<blockquote>
+  <p><strong>中文译文参考</strong>：工单 <code>{id}</code>：<code>{title}</code>。结果：<code>{outcome}</code>。约束：<code>{constraints}</code>。验收：<code>{verify}</code> ← 必须以 0 退出，将由代码运行而不是你。预算：<code>{minutes}</code> 分钟，diff ≤ <code>{lines}</code> 行。在分支 <code>night/{id}</code> 上工作，先阅读 <code>AGENTS.md</code>。循环：修改 → 运行 <code>verify</code> → 修复。若 3 轮后 <code>verify</code> 仍失败，或需要本简报未包含的决策，请将尝试过的内容和所需决策写入 <code>NOTES.md</code> 并停止。通过后：提交、推送，并用一段话回复：改了什么，以及审查员应该最先看哪里。</p>
+</blockquote>
+
+<p><strong>3 · 审查员（全新 fork 上的独立会话，<code>low</code> 强度）</strong></p>
+
+<pre><code class="language-text">You are reviewing one pull request. You did not write it.
+Ticket: {ticket}
+Run: git diff main...night/{id}
+
+Answer one question: what would someone relying on this change implement or test wrongly?
+Check: constraints respected, no tests weakened or deleted, no new `any` or skipped tests, no unrelated files.
+Reply exactly:
+PASS
+or
+FAIL
+- file:line · what is wrong · what to do instead (max 5 items)</code></pre>
+
+<blockquote>
+  <p><strong>中文译文参考</strong>：你正在审查一个 PR，它不是你写的。工单：<code>{ticket}</code>。运行：<code>git diff main...night/{id}</code>。回答一个问题：依赖这项改动的人会把什么实现错或测错？检查项：是否遵守约束、没有削弱或删除测试、没有新增 <code>any</code> 或跳过测试、没有改动无关文件。严格按以下格式回复：<code>PASS</code>，或 <code>FAIL</code> 并附 <code>- 文件:行号 · 错在哪里 · 应该怎么改</code>（最多 5 条）。</p>
+</blockquote>
+
+<p><strong>4 · 工单撰写器（晚上根据你的笔记运行）</strong></p>
+
+<pre><code class="language-text">Turn my notes below into night-shift tickets for night/queue.md.
+Each ticket needs: outcome (a state, not an activity), constraints (paths not to touch), verify (one shell command that exits 0 only when done), budget (minutes, attempts, max diff lines), mode (single or best-of-3).
+Reject anything without a verify command: list it under &quot;needs a human&quot; with the question to answer.
+Max 8 tickets. Notes:
+{notes}</code></pre>
+
+<blockquote>
+  <p><strong>中文译文参考</strong>：将下方我的笔记转换为 <code>night/queue.md</code> 的夜班工单。每张工单需包含：<code>outcome</code>（状态而非动作）、<code>constraints</code>（不可触碰的路径）、<code>verify</code>（仅在完成时以 0 退出的单条 shell 命令）、<code>budget</code>（分钟数、尝试次数、最大 diff 行数）、<code>mode</code>（<code>single</code> 或 <code>best-of-3</code>）。拒绝任何没有 <code>verify</code> 命令的条目：将其列在“needs a human（需要人工介入）”下并附上待回答的问题。最多 8 张工单。笔记：<code>{notes}</code>。</p>
+</blockquote>
+
+<p><strong>5 · Best-of-3 分流指令（发给 fork 2 和 fork 3）</strong></p>
+
+<pre><code class="language-text">You are attempt {n} of 3 on this ticket. Attempt 1 is taking the most obvious approach.
+Take a genuinely different one: different library, different data flow, or a smaller change that solves the same outcome.
+Same verify, same constraints, same budget. Say in your final reply which approach you took and why it might beat the obvious one.</code></pre>
+
+<blockquote>
+  <p><strong>中文译文参考</strong>：你是这张工单 3 次尝试中的第 <code>{n}</code> 次。尝试 1 正在采用最显而易见的方案。请采用一种真正不同的方案：不同的库、不同的数据流，或以更小的改动达成相同结果。相同的验收、约束和预算。在最终回复中说明你采用了哪种方案，以及它为什么可能胜过显而易见的方案。</p>
+</blockquote>
+
+<p><strong>6 · 晨报（07:00 cron）</strong></p>
+
+<pre><code class="language-text">Write the morning report from night/ledger.jsonl and night/questions.md. Max 25 lines.
+Order: 1) decisions I must make (from questions.md), 2) PRs ready, biggest diff first, with links, 3) best-of-3 winners and why they won (verify, diff, runtime), 4) parked tickets, one line each, 5) totals: tickets, PRs, parked, tokens, compute minutes.
+Facts only from the ledger. If a number isn't in the ledger, write &quot;not logged&quot;. Post it to #night-shift.</code></pre>
+
+<blockquote>
+  <p><strong>中文译文参考</strong>：根据 <code>night/ledger.jsonl</code> 和 <code>night/questions.md</code> 撰写晨报，最多 25 行。顺序：1) 我必须做的决定（来自 <code>questions.md</code>）；2) 就绪的 PR，按 diff 从大到小排列并附链接；3) best-of-3 胜出者及胜出原因（verify、diff、耗时）；4) 挂起工单，每条一行；5) 汇总：工单数、PR 数、挂起数、token、计算分钟数。事实仅限账本内容，若某数字未记录则写 <code>not logged</code>。发布到 <code>#night-shift</code>。</p>
+</blockquote>
+
+<p><strong>7 · 挂起工单救援（早晨与你协作运行）</strong></p>
+
+<pre><code class="language-text">Ticket {id} was parked overnight. Read night/briefs/{id}.md, the branch night/{id} and its NOTES.md.
+Tell me in 5 lines: what was tried, where it got stuck, the one decision I need to make, and the smallest ticket that would finish it tonight.</code></pre>
+
+<blockquote>
+  <p><strong>中文译文参考</strong>：工单 <code>{id}</code> 昨晚被挂起了。阅读 <code>night/briefs/{id}.md</code>、分支 <code>night/{id}</code> 及其 <code>NOTES.md</code>。用 5 行告诉我：尝试了什么、卡在哪里、我需要做的那一个决定，以及今晚能完成它的最小工单。</p>
+</blockquote>
+
+<p><strong>8 · 每周代码园艺（周日 cron）</strong></p>
+
+<pre><code class="language-text">Scan the repo against docs/style.md and docs/architecture.md.
+Find up to 5 small drifts: dead exports, duplicated helpers, stale docs, inconsistent names.
+For each, write a night-shift ticket with outcome, constraints, verify and a budget of 30 minutes and 300 lines. Append them to night/queue.md under &quot;gardening&quot;. Do not change code.</code></pre>
+
+<blockquote>
+  <p><strong>中文译文参考</strong>：对照 <code>docs/style.md</code> 和 <code>docs/architecture.md</code> 扫描仓库。找出最多 5 处轻微漂移：无用导出、重复工具函数、过时文档、命名不一致。为每一处编写一张夜班工单（含 outcome、constraints、verify，预算 30 分钟和 300 行），追加到 <code>night/queue.md</code> 的 <code>gardening</code> 分类下。不要修改代码。</p>
+</blockquote>
+
+<p><strong>9 · 工厂专用 <code>AGENTS.md</code>（每个仓库运行一次）</strong></p>
+
+<pre><code class="language-text">Write the night-shift section of AGENTS.md for this repo. Max 40 lines. It is a map, not a manual.
+Include:
+- the one command that proves a change is done (find it in package.json / Makefile / CI config)
+- branch and PR rules: one ticket = one branch night/T-&lt;id&gt; = one PR
+- paths no agent may touch (migrations, infra, secrets, generated code)
+- the 3 working rules from the Codex system prompt (pushback, blockers, long runs), word for word
+- &quot;If you're stuck for 20 minutes, write what you tried to NOTES.md and stop.&quot;
+- links to docs/architecture.md and docs/style.md instead of copying them
+Then list anything in the current AGENTS.md that only exists to babysit older models, and propose deleting it.</code></pre>
+
+<blockquote>
+  <p><strong>中文译文参考</strong>：为本仓库撰写 <code>AGENTS.md</code> 的夜班章节，最多 40 行。它是地图，不是手册。内容包括：能证明改动完成的唯一命令（从 <code>package.json</code> / <code>Makefile</code> / CI 配置中找）；分支与 PR 规则（<code>one ticket = one branch night/T-&lt;id&gt; = one PR</code>）；任何 Agent 不得触碰的路径（migrations、infra、secrets、生成代码）；逐字收入 Codex 系统提示词的 3 条工作规则（质疑、阻碍、长时运行）；“卡住 20 分钟就写 <code>NOTES.md</code> 并停止”；指向 <code>docs/architecture.md</code> 和 <code>docs/style.md</code> 的链接而非复制全文。最后列出当前 <code>AGENTS.md</code> 中仅为看护旧模型而存在的内容并建议删除。</p>
+</blockquote>
+
+<p><strong>10 · 单 Codex 线程内的 Agent 团队（白天用，无需工厂）</strong></p>
+
+<pre><code class="language-text">/persistent
+You lead a small team of subagents on this task. You have {hours}h in total.
+Task: {outcome}
+Done when: {verify command} exits 0.
+
+Split the work: one subagent maps the code and writes a plan to PLAN.md, two subagents build
+separate parts of the plan on separate branches, one fresh subagent reviews each diff and tries to break it.
+You don't write code. You assign, merge the branches, run the verify command and decide.
+Every 30 minutes, post one line: what's done, what's left, time left.
+If two subagents need the same file, finish one first. Stop 15 minutes before the deadline and report.</code></pre>
+
+<blockquote>
+  <p><strong>中文译文参考</strong>：<code>/persistent</code> 你带领一个子 Agent 小队完成此任务，总共拥有 <code>{hours}</code> 小时。任务：<code>{outcome}</code>。完成条件：<code>{verify command}</code> 以 0 退出。分工：1 名子 Agent 摸排代码并将计划写入 <code>PLAN.md</code>，2 名子 Agent 在不同分支上实现计划的不同部分，1 名全新子 Agent 审查每个 diff 并试图找出漏洞。你不写代码，只负责分配、合并分支、运行验收命令和拍板。每 30 分钟发一行进度：已完成、剩余、剩余时间。若两名子 Agent 需要改同一个文件，先完成一个再做另一个。在截止时间前 15 分钟停止并汇报。</p>
+</blockquote>
+
+<p><strong>11 · 睡前批量反馈（下线前发送）</strong></p>
+
+<pre><code class="language-text">Here is all my feedback from today. Don't start yet, read all of it first.
+{feedback 1}
+{feedback 2}
+{feedback 3}
+Group it into independent tasks. Use subagents to divide and conquer.
+In total for all things you have {hours}h. Finish the smallest tasks first,
+so something is done even if a big one runs out of time.
+At the end, leave one list: done, not done, and what you need me to decide.</code></pre>
+
+<blockquote>
+  <p><strong>中文译文参考</strong>：这是我今天的所有反馈，先别急着动手，全部读完。<code>{feedback 1}</code> / <code>{feedback 2}</code> / <code>{feedback 3}</code>。将它们分组为独立任务，用子 Agent 分而治之。所有事情加起来一共 <code>{hours}</code> 小时。先完成最小的任务，这样即使大任务超时也至少有所产出。最后留下一份清单：已完成、未完成、以及需要我决定的事项。</p>
+</blockquote>
+
+<p><strong>12 · 中途转向（用手机抽查时发送）</strong></p>
+
+<pre><code class="language-text">Don't stop, just adjust.
+1. How much time is left, and what will be done by then?
+2. Which problem have you fixed more than once tonight? Check the ledger and old PRs.
+   Make sure the next tickets can't hit it again.
+3. {one new instruction, if any}
+Then carry on.</code></pre>
+
+<blockquote>
+  <p><strong>中文译文参考</strong>：别停，只需调整。1. 还剩多少时间？届时能完成什么？2. 今晚有哪些问题你修了不止一次？检查账本和旧 PR，确保后续工单不会再踩同一个坑。3. <code>{一条新指令，如有}</code>。然后继续。</p>
+</blockquote>
+
+<h3 id="今晚就动手-77-分钟上线清单">今晚就动手：77 分钟上线清单</h3>
+
+<ol>
+  <li><strong>15 分钟</strong>：注册 <a href="https://www.agent37.com/" target="_blank" rel="noopener noreferrer">Agent37</a>，基于 <code>agent37-codex</code> 创建工头实例，绑定你的 OpenAI key 或 ChatGPT 登录</li>
+  <li><strong>20 分钟</strong>：编写 <code>Dockerfile.worker</code>，注册它，预热一个实例并打快照保存为 <code>night-worker</code></li>
+  <li><strong>15 分钟</strong>：复制 <code>night.js</code> 和 <code>CAPS</code>，将网络白名单设为 GitHub、OpenAI 和 Agent37</li>
+  <li><strong>20 分钟</strong>：用提示词 4 写出五张工单，手工把每一条 <code>verify</code> 命令都跑一遍确认无误</li>
+  <li><strong>5 分钟</strong>：添加 22:30 的夜班 cron 和 07:00 的晨报 cron</li>
+  <li><strong>2 分钟</strong>：或者直接打开终端，输入 <code>/persistent</code> 并粘贴提示词 1</li>
+  <li><strong>次日早晨</strong>：先看挂起工单，再看 PR，然后合并</li>
+</ol>
+
+<p><strong>结语：</strong></p>
+
+<p>软件工厂不是一个模型，而是一个<strong>队列、一座厂房和一套门禁</strong>。</p>
+
+<p>GPT-6.3 Astra 补齐了一个月前你花钱也买不到的那一块拼图：一个能通宵干活、且写出的代码依然能让人类放心合并的模型。Persistent 模式赋予了工头耐心，工单赋予了它边界。</p>
+
+<p><a href="https://www.agent37.com/docs/agents-api/crons.md" target="_blank" rel="noopener noreferrer">Agent37</a> 补齐了让它成为“工厂”而不是“演示 Demo”的部件：每个执行员一台常驻机器、唤醒休眠厂房的 cron、用于 best-of-3 的 fork、用于门禁的 <code>exec</code>，以及按美分计算的账单。</p>
+
+<p>Armin 的 35 小时和 Claire 的 12 小时跑的是同一个模型。唯一的区别，就是<strong>边界</strong>。</p>
+
+<p>今晚写五张工单。明早读五个 PR。</p>
+
+<p>如果这篇指南帮你省下了整个周末的折腾，欢迎关注我，我们下一篇见。</p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/0xMovez/status/2133566261262995619</li>
+  <li><strong>原帖作者</strong>：Movez (<code>@0xMovez</code>)</li>
+  <li><strong>原帖发布时间</strong>：2026-12-17T14:13:31.000Z（UTC）</li>
+  <li><strong>采样视图</strong>：相关（Relevance，20 条）+ 最近（Recency，22 条）</li>
+  <li><strong>去重后有效总数</strong>：22 条（<strong>未触达</strong> 100 条采集上限）</li>
+  <li><strong>评论时间跨度（UTC）</strong>：<code>2026-12-17T14:15:55.000Z</code> → <code>2026-12-17T17:25:24.000Z</code>（约发布后前 3 小时 12 分钟）</li>
+  <li><strong>人工复核说明</strong>：全部 22 条评论均晚于原帖发布时间且与主题相关，<strong>已剔除的疑似引流广告/X 底部推荐流无关推文为 0 条</strong>。另注：2 条长回复（<code>#8</code>、<code>#12</code>）在页面抓取时带 <code>[trunc]</code> 截断标记，下文仅基于已完整抓取的文本归纳，不做脑补。</li>
+</ul>
+
+<hr>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<ul>
+  <li><strong>脚本规则预分类原始计数</strong>（22 条）：原作者回复 <strong>9</strong> ｜ 实质人类讨论 <strong>13</strong> ｜ 简短互动 <strong>0</strong> ｜ AI Bot 召唤 <strong>0</strong> ｜ 疑似广告 <strong>0</strong></li>
+  <li><strong>人工复核精分计数</strong>（22 条）：将规则预分类中纯致谢/收藏类回复归入简短互动后——</li>
+  <li>原作者回复：<strong>9 条</strong>（40.9%）</li>
+  <li>实质技术/经验讨论：<strong>5 条</strong>（22.7%，来自 4 位独立用户）</li>
+  <li>简短赞叹 / 收藏 / 打卡：<strong>8 条</strong>（36.4%）</li>
+  <li>AI Bot / 工具召唤指令：<strong>0 条</strong>（0%）</li>
+  <li>已剔除疑似引流广告 / 无关推文：<strong>0 条</strong>（0%）</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    A[&quot;去重有效评论&lt;br/&gt;共 22 条（未达 100 上限）&quot;] --&gt; B[&quot;原作者回复&lt;br/&gt;9 条 · 40.9%&quot;]
+    A --&gt; C[&quot;实质技术讨论&lt;br/&gt;5 条 · 22.7%&quot;]
+    A --&gt; D[&quot;简短赞叹与收藏&lt;br/&gt;8 条 · 36.4%&quot;]
+    A --&gt; E[&quot;AI Bot / 广告剔除&lt;br/&gt;0 条 · 0%&quot;]
+    C --&gt; C1[&quot;架构认同与实测&lt;br/&gt;2 条&quot;]
+    C --&gt; C2[&quot;自建经验与多机编排&lt;br/&gt;2 条&quot;]
+    C --&gt; C3[&quot;订阅成本/额度质疑&lt;br/&gt;1 条&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<ul>
+  <li><strong>一句话核心结论</strong>：帖子发布初期整体情绪高度正向（收藏与“准备今晚上手”意愿强烈），真正有含金量的讨论集中在<strong>独立 fork 审查消盲区、止损规则最易被忽视、真实多机过夜发布实践（Mac mini 集群）</strong>以及<strong>对高昂 Token/订阅额度的现实担忧</strong>。</li>
+</ul>
+
+<hr>
+
+<h3 id="3-原作者官方补充">3. 原作者官方补充</h3>
+
+<p>作者 <code>@0xMovez</code> 在评论区互动非常活跃（9 条回复，占总量四成），除礼貌致谢与反问读者是否已尝试搭建工厂外，包含 <strong>2 条有价值的补充信息</strong>：</p>
+
+<ol>
+  <li><strong>懒人一键搭建思路</strong>：回复收藏读者时建议，可以直接把整篇文章发给 GPT-6.3 Astra，让模型自己完成后续工厂搭建（<a href="https://x.com/0xMovez/status/2133572373102117079" target="_blank" rel="noopener noreferrer"> P0 </a>，♥2）。</li>
+  <li><strong>个人日常工具栈透露</strong>：在与自建多机系统的读者交流时表示，自己目前是 <strong>T3 Code</strong> 用户，并期待对方后续公开分享自己的方案（<a href="https://x.com/0xMovez/status/2133580548459110682" target="_blank" rel="noopener noreferrer"> P0 </a>）。</li>
+  <li><strong>追问多模型串联方案</strong>：针对读者“用高级 PM 模型（Opus 5.5 等）下发工单、Astra 6.3 执行”的做法，作者追问了具体用什么工具串联多个模型（<a href="https://x.com/0xMovez/status/2133573660912869630" target="_blank" rel="noopener noreferrer"> P0 </a>，♥1）。</li>
+</ol>
+
+<p><em>(其余 6 条作者回复 <a href="https://x.com/0xMovez/status/2133581757790199961" target="_blank" rel="noopener noreferrer"> P0 </a>、<a href="https://x.com/0xMovez/status/2133577453247561832" target="_blank" rel="noopener noreferrer"> P1 </a>、<a href="https://x.com/0xMovez/status/2133573403646849211" target="_blank" rel="noopener noreferrer"> P2 </a>、<a href="https://x.com/0xMovez/status/2133572639264256371" target="_blank" rel="noopener noreferrer"> P3 </a>、<a href="https://x.com/0xMovez/status/2133567488826724360" target="_blank" rel="noopener noreferrer"> P4 </a>、<a href="https://x.com/0xMovez/status/2133567021077954849" target="_blank" rel="noopener noreferrer"> P5 </a> 均为常规感谢与引导互动。)</em></p>
+
+<hr>
+
+<h3 id="4-核心讨论主题归类">4. 核心讨论主题归类</h3>
+
+<h4>4.1 关键机制认同：独立 Fork 审查与止损规则</h4>
+
+<ul>
+  <li><strong>隔离上下文审查（Reviewer on a fresh fork）最受青睐</strong>：<code>@NotEnoughDash</code> 专门为了“在全新 fork 上运行审查员”这一技巧收藏全文，认为不让审查员看到执行员（worker）的推理过程，能直接消除大量盲区（<a href="https://x.com/NotEnoughDash/status/2133614551065055586" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>止损规则（Stop rule）是多数人的短板</strong>：<code>@coolerwave</code> 一针见血地指出，“止损规则正是大多数人会跳过的部分”，呼应了原文中 Armin 跑飞 35 小时的教训（<a href="https://x.com/coolerwave/status/2133599256392900736" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>4.2 真实生产实测：Mac mini 集群与跨模型编排</h4>
+
+<ul>
+  <li><strong>本地多机已跑通过夜发版</strong>：<code>@cooksbayouboy</code> 分享了自己正在运行的生产方案——同样以 Astra 6.3（跑在 Codex 上）作为核心构建者，部署在多台 Mac mini 上，<strong>“确实能在我睡觉时持续交付，第 264 版（Release 264）就是一夜之间推送到全部 7 台机器上的”</strong>。他同时印证了原文观点：真正的核心工作其实是<strong>工单队列</strong>，他的工单是以指令性任务形式由“资深项目经理”模型（提及 Opus 5.5 或……，原文在此处截断）下发的（<a href="https://x.com/cooksbayouboy/status/2133572861642043459" target="_blank" rel="noopener noreferrer">原评</a>，♥1）。</li>
+  <li><strong>自建调度器 vs. 现成工具</strong>：在追问回复中，<code>@cooksbayouboy</code> 补充称，自己是在既有的机群管理器（fleet manager）上逐步叠加了 harness 启动与管理功能，并额外写了 Apple 端应用统一控制；如果早知道 T3 Code 可能会直接用它，但目前这套自建系统已经完全顺手（<a href="https://x.com/cooksbayouboy/status/2133574822521184604" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>4.3 成本与额度质疑</h4>
+
+<ul>
+  <li><strong>对订阅门槛的现实担忧</strong>：<code>@CY160909</code> 用中文直言：“想做好这一切，至少需要 500X 的订阅套餐”（<a href="https://x.com/CY160909/status/2133570902994354334" target="_blank" rel="noopener noreferrer">原评</a>，♥1）。这一观点精准点出了读者对文章“账单按美分计”结论的潜在怀疑——文中重点强调了 Agent37 沙盒算力的低廉，但对整夜并发跑 GPT-6.3 Astra（含 Persistent 模式与 best-of-3）的实际模型 Token 消耗（及导言提到的“真实一晚账单”未在正文完整展开）并未给出具体美元明细。</li>
+</ul>
+
+<h4>4.4 收藏、工具好评与情绪反馈（8 条）</h4>
+
+<ul>
+  <li>多位读者表示将收藏或当晚尝试落地，如 <code>@0xCodez</code> 表示当天就要动手搭建 Astra 软件工厂（<a href="https://x.com/0xCodez/status/2133573880270692421" target="_blank" rel="noopener noreferrer">原评</a>），<code>@Mahaximus_</code> 计划当晚细读（<a href="https://x.com/Mahaximus_/status/2133568662791442780" target="_blank" rel="noopener noreferrer">原评</a>，♥4），<code>@ludoonchart</code>（<a href="https://x.com/ludoonchart/status/2133572375467917510" target="_blank" rel="noopener noreferrer">原评</a>，♥3）与 <code>@rewind02</code>（<a href="https://x.com/rewind02/status/2133571296533303685" target="_blank" rel="noopener noreferrer">原评</a>）标记收藏。</li>
+  <li><code>@0xCarnagee</code>（<a href="https://x.com/0xCarnagee/status/2133581591427649635" target="_blank" rel="noopener noreferrer">原评</a>，♥3）、<code>@eng_khairallah1</code>（<a href="https://x.com/eng_khairallah1/status/2133576699145334889" target="_blank" rel="noopener noreferrer">原评</a>，♥2）、<code>@kepochnik</code>（<a href="https://x.com/kepochnik/status/2133567264532382059" target="_blank" rel="noopener noreferrer">原评</a>，♥2）给出好评；<code>@Av1dlive</code> 则称赞 Agent37 是目前最强同类产品（<a href="https://x.com/Av1dlive/status/2133566866077646937" target="_blank" rel="noopener noreferrer">原评</a>，♥4）。</li>
+</ul>
+
+<hr>
+
+<h3 id="5-实操建议与共识提炼">5. 实操建议与共识提炼</h3>
+
+<ol>
+  <li><strong>先把“工单队列 + 止损规则”写死，再谈扩并发</strong>：无论是原文作者还是已跑通 7 台 Mac mini 过夜发版的 <code>@cooksbayouboy</code>，都把<strong>工单质量</strong>视为真正瓶颈；而 <code>@coolerwave</code> 提醒的止损规则（硬时间上限、最大重试次数、diff 上限、固定停派时间）必须最先落地，绝不能省。</li>
+  <li><strong>审查员务必与执行员上下文隔离</strong>：优先采用“全新 fork + 低推理强度（low）+ 仅看工单与 diff”的审查模式，避免审查员继承执行员的思维盲区。</li>
+  <li><strong>跨模型分工是可行进阶路线</strong>：虽然原文建议初期全员用 GPT-6.3 Astra 减少故障点，但已有实战者验证了“Opus 5.5 等做 PM 拆单 + Astra 6.3 做执行”的组合，团队可根据自身订阅额度灵活搭配。</li>
+  <li><strong>严格盯紧模型 Token 账单</strong>：Agent37 沙盒本身按分钟计费较便宜，但大头永远在模型 Token 上。首次试跑务必控制在 5 张以内小工单、谨慎开启 <code>best-of-3</code>（单票 Token 直接翻三倍），并在 OpenAI 后台设置硬性消费上限。</li>
+  <li><strong>快速启动小技巧</strong>：不想从零敲脚本的读者，可参考作者建议，先将本文与仓库的 <code>AGENTS.md</code> 一起喂给 GPT-6.3 Astra 生成脚手架，再人工逐条核验 <code>verify</code> 命令与网络白名单。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: build-software-factory-gpt-6-3-astra-agent37-zh.md ｜ Movez (@0xMovez)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
