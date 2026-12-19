@@ -4,9 +4,9 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（80 篇）
+## 已收录文章（82 篇）
 
-### 2026 年 12 月（53 篇）
+### 2026 年 12 月（55 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
@@ -35,6 +35,8 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-13 | 我30岁了：如果你在20多岁感到迷茫，请读读这篇 | DAN KOE (@thedankoe) | [打开 HTML](./2026/12/i-m-30-if-you-feel-lost-in-your-20s-read-this/i-m-30-if-you-feel-lost-in-your-20s-read-this-zh.html) |
 | 2026-12-12 | 主动式 Agent 平台：从个人助手迈向由智能体运营的公司 | Ashpreet Bedi（@ashpreetbedi，Agno 创始人） | [打开 HTML](./2026/12/the-proactive-agent-platform/the-proactive-agent-platform-zh.html) |
 | 2026-12-11 | Agent Context Engineering：AI Agent 上下文工程实战全解 | ssldy (@xiangnong111) | [打开 HTML](./2026/12/agent-context-engineering/agent-context-engineering-zh.html) |
+| 2026-12-11 | GPT-6.3 Astra Agent 工程实战全教程：搭建属于你的 AI 开发团队 | beamnxw (@beamnxw) | [打开 HTML](./2026/12/gpt-6-3-astra-agent-engineering-build-your-own-ai-development-team-full-course/gpt-6-3-astra-agent-engineering-build-your-own-ai-development-team-full-course-zh.html) |
+| 2026-12-11 | GPT-6.3 Astra 终极提示词课程：如何榨干 OpenAI 最强模型的 101% 实力 | Codez（@0xCodez） | [打开 HTML](./2026/12/gpt-6-3-astra-how-to-get-101-of-the-best-openai-model-full-prompting-course/gpt-6-3-astra-how-to-get-101-of-the-best-openai-model-full-prompting-course-zh.html) |
 | 2026-12-11 | [译] 现实的 7 个层级：没人曾交给你的人生说明书 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/seven-levels-of-reality-life-manual/seven-levels-of-reality-life-manual-zh.html) |
 | 2026-12-10 | 从零设计一个 Agent Sandbox：沙箱背后的 Linux 底层知识 | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/agent-sandbox-linux/agent-sandbox-linux-zh.html) |
 | 2026-12-10 | AI 并没有泛化到不可验证领域，我们只是在将「测量」工业化 | Christian Catalini（@ccatalini） | [打开 HTML](./2026/12/ai-isn-t-generalizing-to-the-unverifiable-we-re-just-industrializing-measurement/ai-isn-t-generalizing-to-the-unverifiable-we-re-just-industrializing-measurement-zh.html) |

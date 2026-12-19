@@ -1,0 +1,2433 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>GPT-6.3 Astra 终极提示词课程：如何榨干 OpenAI 最强模型的 101% 实力</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论" class="lvl-3">1.3 方法论</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#gpt-6-3-astra-如何榨干-openai-最强模型的-101-实力-完整提示词课程" class="lvl-2">GPT-6.3 Astra：如何榨干 OpenAI 最强模型的 101% 实力（完整提示词课程）</a>
+        <a href="#gpt-6-3-astra-到底变了什么" class="lvl-3">GPT-6.3 Astra 到底变了什么</a>
+        <a href="#01-配置并上手-gpt-6-3-astra" class="lvl-3">01. 配置并上手 GPT-6.3 Astra</a>
+        <a href="#02-为-astra-重写你的-agents-md" class="lvl-3">02. 为 Astra 重写你的 AGENTS.md</a>
+        <a href="#03-用-结果导向-给-astra-写提示词" class="lvl-3">03. 用“结果导向”给 Astra 写提示词</a>
+        <a href="#04-驾驭-persistent-持久化-模式" class="lvl-3">04. 驾驭 Persistent（持久化）模式</a>
+        <a href="#05-在长跑中实时纠偏-steering" class="lvl-3">05. 在长跑中实时纠偏（Steering）</a>
+        <a href="#06-善用原生音频与视频输入" class="lvl-3">06. 善用原生音频与视频输入</a>
+        <a href="#07-打造网站-3d-作品与视频大片" class="lvl-3">07. 打造网站、3D 作品与视频大片</a>
+        <a href="#08-用-gpt-6-3-astra-构建与编排-agents" class="lvl-3">08. 用 GPT-6.3 Astra 构建与编排 Agents</a>
+        <a href="#10-套-gpt-6-3-astra-实战提示词模板" class="lvl-3">10 套 GPT-6.3 Astra 实战提示词模板</a>
+        <a href="#astra-目前依然会翻车的地方" class="lvl-3">Astra 目前依然会翻车的地方</a>
+        <a href="#你与-astra-的第一个晚上-75-分钟上手计划" class="lvl-3">你与 Astra 的第一个晚上（75 分钟上手计划）</a>
+        <a href="#结语" class="lvl-3">结语</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+        <a href="#3-原作者官方补充" class="lvl-3">3. 原作者官方补充</a>
+        <a href="#4-核心讨论主题归类" class="lvl-3">4. 核心讨论主题归类</a>
+        <a href="#5-实操建议与共识提炼" class="lvl-3">5. 实操建议与共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">GPT-6.3 Astra 终极提示词课程：如何榨干 OpenAI 最强模型的 101% 实力</h1>
+        <p class="doc-subtitle">这是一份面向 Codex、ChatGPT Work 与 OpenAI API 用户的 GPT-6.3 Astra 全链路实操指南：系统拆解了从环境升级、清理过时 AGENTS.md 规则、以“结果 + 验收标准”重构提示词、驾驭最长 24 小时的 Persistent（持久化）长程模式、运行中实时纠偏（Steering）、原生音视频自检，到多子代理（Subagents）并行开发与 10 套即拿即用</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            gpt-6-3-astra-how-to-get-101-of-the-best-openai-model-full-prompting-course-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-11
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~63 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：GPT-6.3 Astra - how to get 101% of the best OpenAI model ( full prompting course)</p>
+    <p><strong>作者</strong>：Codez（<code>@0xCodez</code>）</p>
+    <p><strong>发布时间</strong>：2026-12-11T19:11:38.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/0xCodez/status/2131667061084446925</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./gpt-6-3-astra-how-to-get-101-of-the-best-openai-model-full-prompting-course.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>这是一份面向 Codex、ChatGPT Work 与 OpenAI API 用户的 <strong>GPT-6.3 Astra 全链路实操指南</strong>：系统拆解了从环境升级、清理过时 <code>AGENTS.md</code> 规则、以“结果 + 验收标准”重构提示词、驾驭最长 24 小时的 Persistent（持久化）长程模式、运行中实时纠偏（Steering）、原生音视频自检，到多子代理（Subagents）并行开发与 10 套即拿即用提示词模板的完整工作流。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>GPT-6.3 Astra 不是“跑分更高的 6.2”，而是长程自治与原生多模态协作者</strong>：它能接收一个明确目标、原生“看”和“听”自己的产出，并持续自我验证迭代最长 24 小时。在 Terminal-Bench 4.1 上以每任务 $4.40 拿到 67.3%（对比 Claude Fable 5.2 的 65.8% / $49.98，成本低约 11 倍），且 Plus/Pro/Business 订阅额度提升至 6.2 的 3 倍。</li>
+  <li><strong>给 6.3 写提示词，首先做“减法”</strong>：为旧模型堆砌的数百行 <code>AGENTS.md</code>（泛化格式约束、编码风格说教、前端审美细则、动辄停下请示等）反而会拉低 6.3 的上限；应直接让 Astra 对照 OpenAI 官方最新指南自我审计、逐条删测，只保留架构规范、安全边界、解析格式和既有设计 Token，同时补回 OpenAI Codex 系统提示词中防“盲从、卡死、失联”的 3 条核心工作纪律。</li>
+  <li><strong>从“写步骤清单”转向“写结果 + 硬约束 + 自动验收”</strong>：与其把实现细节和工具参数写死，不如明确 <code>GOAL / CONTEXT / OUTPUT / BOUNDARY / VERIFY</code>（目标、上下文、产出、边界、验收），在设计/3D/动画中描述感受与参考图，让 Astra 自主挑选工具并自己运行测试或用 Playwright/录屏做视觉验收。</li>
+  <li><strong>Persistent 模式威力巨大但必须绑定客观终点</strong>：在 KernelGen 1P 上 Persistent 模式把准确率从 max effort 的 60.8% 拉升到 76.5%，但它会快速消耗额度；必须配有自动化检查（单测、编译、帧率）或明确的时间预算（如 30 分钟 / 6 小时），否则模型会无止境烧 Token。</li>
+  <li><strong>长跑中实时转向（Steer），并用原生音视频与多子代理放大上限</strong>：无需等任务跑完再返工，可在运行中按 <code>Enter</code>（或 API 的 <code>ws.response.steer</code>）随时注入新约束；利用原生音频/视频 Token 理解让它“先听音频定位、再高帧率细看画面”，并强制它在交付前观看自己的渲染结果排查抽帧与音画同步；面对方案抉择时，直接开两个独立 Git worktree 子代理并行做出双版本并排打分。</li>
+  <li><strong>正视短板，用结构化提示词兜底</strong>：结合重度测试者 Matt Shumer（一周消耗 450B Token）的冷静反馈——Astra 在软件工程、3D、沟通和设计品味上极强，但作为个人 Agent 仍可能偏离目标、把问题过度简化或缺乏推动时偷懒；而“书面目标 + Verify 验收 + 同线程生产级自审”正是对症解药。</li>
+</ol>
+
+<h3 id="1-3-方法论">1.3 方法论</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart TD
+    S0[&quot;1. 环境与档位选型&lt;br/&gt;升级 Codex/CLI · 默认 medium 档 · 按任务分流 6.3/6.2/6.1&quot;]
+    S1[&quot;2. 审计与瘦身 AGENTS.md&lt;br/&gt;删旧模型补丁规则 · 迁除 Pro/Ultrafast · 补回 3 条反卡死/反盲从纪律&quot;]
+    S2[&quot;3. 结果导向提示词&lt;br/&gt;GOAL + CONTEXT + OUTPUT + BOUNDARY + VERIFY&quot;]
+    S3{&quot;任务复杂度与耗时评估&quot;}
+    S4[&quot;常规复杂任务&lt;br/&gt;medium/high 档单程推进&quot;]
+    S5[&quot;长程难题 / 视觉创作&lt;br/&gt;开启 Persistent (∞ / /goal) + 客观验收或时间预算&quot;]
+    S6[&quot;运行中实时纠偏 (Steer)&lt;br/&gt;CLI Enter / 手机端追加约束 · 不重启保上下文&quot;]
+    S7[&quot;原生音视频与多子代理&lt;br/&gt;看/听自研产出 QA · 独立 worktree 并行对比方案&quot;]
+    S8[&quot;同线程生产级自审&lt;br/&gt;按影响排 Top 10 问题 · 实证修复 Top 3&quot;]
+
+    S0 --&gt; S1 --&gt; S2 --&gt; S3
+    S3 -- &quot;单次可收敛&quot; --&gt; S4 --&gt; S7
+    S3 -- &quot;多轮迭代/数小时&quot; --&gt; S5 --&gt; S6 --&gt; S7
+    S7 --&gt; S8
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>模型 / 运行模式</th><th>核心适用场景</th><th>上下文与成本特点</th><th>使用关键要点</th></tr></thead>
+<tbody>
+  <tr><td><strong>GPT-6.3 Astra（medium 档）</strong></td><td>日常主力：跨服务 Bug、系统迁移、视觉设计、文档与深度调研</td><td>Codex 默认 272K 上下文（API 达 1.05M）；付费计划额度为 6.2 的 3 倍；性价比最高</td><td>首选默认档位；非必要不拉到 high/max</td></tr>
+  <tr><td><strong>GPT-6.3 Astra（Persistent ∞）</strong></td><td>单一宏大目标、需反复试错数小时（API 最长 24h）的硬骨头</td><td>Token 消耗极快，易提前打满周额度</td><td><strong>必须</strong>带自动化检查或硬性时间预算；绝不用于无终点的模糊任务</td></tr>
+  <tr><td><strong>GPT-6.3 Astra（Ultra / Subagents）</strong></td><td>大型任务拆解、AB 方案并行实现、多模块同时推进</td><td>并行提速，缩短端到端交付墙钟时间</td><td>每个并行子代理必须隔离在独立 Git <code>worktree</code>，切勿同写一套文件</td></tr>
+  <tr><td><strong>GPT-6.2 Sol</strong></td><td>单文件小改、起草报告、日常轻量杂活</td><td>OpenAI 官方推荐的“低价快车道”</td><td>常规琐事分流到此，省下 Astra 额度</td></tr>
+  <tr><td><strong>GPT-6.1 Terra</strong></td><td>快速文案、截屏交互、Computer Use</td><td>极致响应速度</td><td>面向轻量操作与极速响应场景</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>踩坑 1：直接沿用旧 API 参数导致硬报错</strong>：6.3 已移除 <code>reasoning: {&quot;mode&quot;: &quot;pro&quot;}</code> 和 <code>service_tier: &quot;ultrafast&quot;</code>，不会静默降级而是直接失败；Agents API 更新已保存 Agent 时，必须在<strong>同一个请求</strong>里同步修改 <code>model</code> 与 <code>service_tier</code>（改为 <code>&quot;fast&quot;</code> 或 <code>&quot;auto&quot;</code>）。</li>
+  <li><strong>踩坑 2：在 Codex 里硬塞超大 Monorepo</strong>：API 支持 1.05M Token 上下文，但 Codex 默认上限为 272,000 Token；超大库倾倒应改走 API 或做好线程拆分。</li>
+  <li><strong>踩坑 3：无验收标准的 Persistent 空转烧额度</strong>：如果不告诉 Astra 什么叫“达标”，它会一直自我折腾直到烧光额度；要么写死客观测试（<code>tsc --strict</code>、单测、60fps），要么针对审美类任务显式写入时间预算（如 <code>6h budget</code>）。</li>
+  <li><strong>踩坑 4：让视频模型整段硬啃帧画面</strong>：处理视频时应利用“音频先行定位 + 高帧率局部放大”策略，既省 Token 又精准；做渲染/动画任务务必加上“完整回看带音轨视频并核查帧率错配与穿模”的 QA 指令。</li>
+  <li><strong>踩坑 5：开新对话做代码审查</strong>：不要另起干净线程做 Code Review，而应在<strong>保留完整上下文的同一线程</strong>让 Astra 以生产环境负责人身份自审，往往能连带挖出需求文档漏掉的产品逻辑缺口。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="gpt-6-3-astra-如何榨干-openai-最强模型的-101-实力-完整提示词课程">GPT-6.3 Astra：如何榨干 OpenAI 最强模型的 101% 实力（完整提示词课程）</h2>
+
+<p>GPT-6.3 Astra 是 OpenAI 迄今发布的最强模型，但 99% 的人仍在拿对待 GPT-6.2 的方式去给它写提示词：</p>
+
+<ul>
+  <li>一半人原封不动粘贴了旧的 <code>AGENTS.md</code>——整整 400 行当初为较弱模型打补丁写下的规矩——然后纳闷为什么 Astra 干起活来显得“缩手缩脚”；</li>
+  <li>另一半人随手敲一行含糊不清的指令，不管三七二十一全开 Persistent（持久化）模式，结果还没到周日就把一整周的额度烧光了。</li>
+</ul>
+
+<p>OpenAI 于 12 月 11 日正式发布了它：</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="方形资料图片" loading="lazy">
+  <figcaption>OpenAI（@OpenAI · 12月11日）</figcaption>
+</figure>
+
+<p><em>GPT-6.3 Astra 能够端到端构建出此前任何模型都无法完成的成果——包括这段视频本身。它在编程、视觉设计和专业工作领域全面刷新前沿上限，同时在协作过程中也表现得更加出色。今日起陆续推送，Plus、Pro 和 Business 用户的可用额度提升至此前版本的 3 倍……（3,782 回复 · 1.6万 转发 · 9.2万 点赞）</em></p>
+
+<blockquote>
+  <p>进入核心干货之前，欢迎关注我的 Substack 获取更多深度内容：<a href="https://substack.com/@0xmovez" target="_blank" rel="noopener noreferrer">substack.com/@0xmovez</a></p>
+</blockquote>
+
+<p>如果你觉得 Astra 只是“跑分高一点的 6.2”，你并不是一个人。上手头一个小时我也是这么想的。</p>
+
+<p>但 6.3 的设计初衷并不是“把单轮提示词答得更好”。它是为了接住一个目标、亲眼“看”并亲耳“听”自己的产出，然后持续推进长达 24 小时，直到目标真正达成。</p>
+
+<p>在 Terminal-Bench 4.1 基准测试中，它拿到了 <strong>67.3%</strong> 的成绩，单任务平均成本仅 <strong>$4.40</strong>。作为对比，Claude Fable 5.2 的成绩是 <strong>65.8%</strong>，单任务成本高达 <strong>$49.98</strong>。干同样的活，便宜了大约 <strong>11 倍</strong>。</p>
+
+<p>而提前一周拿到内测权限的人，早就把整套工作流都迁移过来了。Matt Shumer 一周内烧了 4500 亿（450B）Token 来狂测它；另一位开发者在一次 12 小时的连续运行中，直接从自己的代码仓库里精简删掉了 25 万行代码。</p>
+
+<p>在这篇文章里，我会手把手带你掌握以下全部实战细节：</p>
+
+<ul>
+  <li>在哪里运行 Astra（Codex、ChatGPT Work、API）以及各档位的真实成本；</li>
+  <li>你的 <code>AGENTS.md</code> 里哪 3 类旧规则正在把 6.3 变笨，以及如何让 Astra 自己动手删掉它们；</li>
+  <li>如何把提示词写成“结果 + 验收标准”，而不是冗长的“步骤清单”；</li>
+  <li>Persistent 模式详解：<code>∞</code> 按钮、<code>/persistent</code>、API 中的 24 小时上限，以及<strong>什么时候绝不要开它</strong>；</li>
+  <li>如何在任务跑了一半时从手机端实时纠偏（Steer），而且不破坏原有上下文；</li>
+  <li>原生音频与视频能力：把真实录音喂给它，并让它亲自“观看”自己的渲染成品做质检；</li>
+  <li>催生发布日刷屏级 Demo 的设计、3D 与视频提示词写法；</li>
+  <li>10 套即拿即用的复制粘贴提示词、真实成本账单，以及你的首个晚上上手行动计划。</li>
+</ul>
+
+<p>只需花一个晚上配置完毕。建议先收藏这篇，你之后一定会反复翻看。</p>
+
+<hr>
+
+<h3 id="gpt-6-3-astra-到底变了什么">GPT-6.3 Astra 到底变了什么</h3>
+
+<p>有三项核心变化，每一项都直接改变了你写提示词的方式。本指南剩下的全部内容，都建立在下面这张图的基础上。</p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+</figure>
+
+<ul>
+  <li><strong>GPT-6.3 Astra（medium 档思考力度）</strong>——高难度工作的日常主力：跨多文件 Bug 排查、视觉设计、文档撰写与深度调研；</li>
+  <li><strong>GPT-6.3 Astra（Persistent <code>∞</code> 持久化模式）</strong>——锁定一个目标、展开多轮尝试、最长连续运行 24 小时，并对照你的验收标准自我检查；</li>
+  <li><strong>GPT-6.3 Astra（Ultra / 子代理 Subagents）</strong>——将大型任务拆解给多个并行代理，显著加快端到端交付；</li>
+  <li><strong>GPT-6.2 Sol</strong>——OpenAI 官方亲自推荐的日常编程“平价快车道”；</li>
+  <li><strong>你（人类）</strong>——定义清晰的结果与验收方式、在需求变化时实时纠偏、对最终成品做出判断。</li>
+</ul>
+
+<p>用一句话概括 OpenAI 官方指南的精髓：<strong>写得更少，验证得更多，让它跑得更久。</strong></p>
+
+<hr>
+
+<h3 id="01-配置并上手-gpt-6-3-astra">01. 配置并上手 GPT-6.3 Astra</h3>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+</figure>
+
+<blockquote>
+  <p><strong>方案 A · Codex 桌面端或 CLI（订阅制）：</strong></p>
+</blockquote>
+
+<p>发布日那些刷屏全网的惊艳 Demo 基本都出自这里。务必先更新版本，新模型只会在最新版客户端中显示。</p>
+
+<pre><code class="language-python"># CLI（12 月 11 日发布的 Codex CLI 0.177.x）
+npm install -g @openai/codex@latest
+codex
+/model        # 选择 gpt-6.3-astra
+
+# 桌面端应用：先升级版本，再点击输入框下方的模型选择器
+# 如果你看到的是 Power 滑块，点开 Advanced（高级）选择 GPT-6.3 Astra</code></pre>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+  <figcaption>Tibo（@thsottiaux · 12月11日）</figcaption>
+</figure>
+
+<p><em>我们正式发布 GPT-6.3 Astra，付费订阅方案的可用额度达到此前 Astra 模型的 3 倍。更新桌面端或 CLI 即可获取。同时全新推出 Persistent 模式，让 GPT-6.3 Astra 能够走得更深、探索更多方案，甚至在你最棘手的任务上连续工作数天。</em> <em>引用 OpenAI Developers（@OpenAIDevs · 12月11日）：GPT-6.3 Astra 是我们在编程、专业工作与设计领域的全新旗舰模型。它更擅长理解你的真实意图、遵循指令并解释自己的工作，同时原生理解音频与视频。GPT-6.3 Astra 是我们迄今最快的前沿模型……（1,004 回复 · 913 转发 · 1.1万 点赞）</em></p>
+
+<p>Plus、Pro 和 Business 订阅拿到的 Astra 用量是 6.2 时期的 <strong>3 倍</strong>。这正是你现在完全负担得起把它设为默认主力模型的最核心原因。</p>
+
+<blockquote>
+  <p><strong>方案 B · ChatGPT Work（网页端、桌面端、移动端）：</strong></p>
+</blockquote>
+
+<p>背后是同一个模型，但专为文档、演示文稿、深度调研以及 Drive、Slack 等外部数据源连接打造。当你要的交付物是“一份文件”而不是“一份代码 diff”时，用它就对了。</p>
+
+<blockquote>
+  <p><strong>方案 C · API（按 Token 计费）：</strong></p>
+</blockquote>
+
+<figure>
+  <img src="./images/figure-05.png" alt="Figure 5" loading="lazy">
+</figure>
+
+<p>有一个很多人会漏掉的关键数字：API 提供高达 <strong>1.05M Token</strong> 的上下文窗口，但 Codex 运行 Astra 时的默认上下文是 <strong>272,000 Token</strong>。把巨型 Monorepo 一股脑全塞进去的活儿，应该留给 API，或者拆分成边界清晰的 Codex 线程，别指望用一条巨无霸提示词硬塞进 Codex。</p>
+
+<blockquote>
+  <p><strong>什么活该派给哪个模型：</strong></p>
+</blockquote>
+
+<ul>
+  <li>跨越多个服务的复杂 Bug、系统架构迁移、视觉设计、视频制作、深度调研 —— <strong>GPT-6.3 Astra</strong></li>
+  <li>修改单个文件、起草常规报告、日常零碎开发杂活 —— <strong>GPT-6.2 Sol</strong>（OpenAI 官方推荐）</li>
+  <li>极速文案生成、屏幕截图交互、Computer Use —— <strong>GPT-6.1 Terra</strong></li>
+</ul>
+
+<p>Theo 用了一天后的评价，足以说明这款模型如今所处的江湖地位：</p>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
+  <figcaption>Theo - t3.gg（@theo · 12月11日）</figcaption>
+</figure>
+
+<p><em>GPT-6.3 Astra 毫无疑问是我用过最好的模型。他们唯一做错的一件事就是把它叫做 GPT-6.3——他们本该管它叫 GPT-7。OpenAI 直接从第 3 名一口气跃回第 1 名。现在它几乎成了我干所有事的默认模型。</em> <em>引用 OpenAI（@OpenAI · 12月11日）：GPT-6.3 Astra 能够端到端构建出此前任何模型都无法完成的成果……（729 回复 · 883 转发 · 1.5万 点赞）</em></p>
+
+<p><strong>思考力度（Effort）的重要性远超多数人的想象。</strong> OpenAI 表示，在大多数人日常实际使用的 <code>medium</code> 档位下，6.3 在核心基准测试中同时取得了最高分和最低单任务成本。所以请从 <code>medium</code> 起步；仅当任务确实需要深度规划时再调到 <code>high</code>；至于 <code>max</code>，留给那些没有其他验证手段的硬骨头。</p>
+
+<hr>
+
+<h3 id="02-为-astra-重写你的-agents-md">02. 为 Astra 重写你的 AGENTS.md</h3>
+
+<p>这是投入产出比最快的一步，却恰恰与绝大多数人换新模型时的习惯背道而驰。</p>
+
+<p>OpenAI 官方的 6.3 提示词指南开篇第一条指令就是：<strong>从你现有的提示词出发，尝试把关于排版格式、编码风格和前端设计的泛化规则一条一条删掉。</strong></p>
+
+<p>那些规则原本是给较弱模型打的补丁。放到 6.3 身上只会适得其反——它们会把一个更聪明的模型死死按在一个更平庸的默认水准上。</p>
+
+<figure>
+  <img src="./images/figure-07.jpg" alt="Figure 7" loading="lazy">
+</figure>
+
+<ul>
+  <li><strong>最先砍掉</strong>：“每次结尾必须附总结和下一步计划”、“务必使用无序列表”、泛泛而谈的代码风格说教、冗长的前端审美条条框框；</li>
+  <li><strong>接着砍掉</strong>：在本身配有自动化测试的任务里要求模型“每次改动前先停下来请示确认”的规则；</li>
+  <li><strong>坚决保留</strong>：系统架构约定、安全边界与权限红线、应用程序需要严格解析的输出格式、既有产品的设计 Token（Design Tokens）。</li>
+</ul>
+
+<p>OpenAI 的 Eric Lim 在发布当晚给出了完全一致的建议，还顺带强调了一句常被忽略的话：<strong>从 <code>medium</code> 思考力度起步。</strong></p>
+
+<figure>
+  <img src="./images/figure-08.jpg" alt="Figure 8" loading="lazy">
+  <figcaption>eric（@ericlim · 12月12日）</figcaption>
+</figure>
+
+<p><em>把 6.3 Astra 发挥到极致的几点建议：</em> <em>- 重新审视你的 AGENTS.md 和现有提示词。删掉为旧模型攒下来的多余指令，同时保留关键架构约定与安全边界。</em> <em>- 聚焦于期望达成的最终结果和相关上下文……（附链接：Using GPT-6.3 | OpenAI API，来自 developers.openai.com；27 回复 · 58 转发 · 745 点赞）</em></p>
+
+<blockquote>
+  <p><strong>让 Astra 亲自审计自己的规则：</strong></p>
+</blockquote>
+
+<p>别自己手动一条条抠。直接把官方指南丢给 Astra，让它反过来审查你当前的配置。Vox 在发布第一天抛出的这个思路迅速火遍全网：</p>
+
+<figure>
+  <img src="./images/figure-09.jpg" alt="Figure 9" loading="lazy">
+  <figcaption>Vox（@Voxyz_ai · 12月11日）</figcaption>
+</figure>
+
+<p><em>OpenAI 官方的 GPT-6.3 Astra 指南已经发布了。你可以直接让 Astra 读完它，然后帮你把现有提示词、规则和 API 调用全部升级适配到新模型。Persistent 模式：Astra 会持续深耕同一项任务，质疑自己的假设，并把每一次尝试的经验用来改进下一次……</em> <em>引用 OpenAI（@OpenAI · 12月11日）：GPT-6.3 Astra 能够端到端构建出此前任何模型都无法完成的成果……（32 回复 · 73 转发 · 1,032 点赞）</em></p>
+
+<blockquote>
+  <p><strong>我针对 Codex 精炼后的规则审计提示词版本：</strong></p>
+</blockquote>
+
+<pre><code class="language-python">Read https://developers.openai.com/api/docs/guides/latest-model
+(section &quot;Prompting best practices&quot;).
+
+Then review AGENTS.md, every skill under .agents/ and any OpenAI API
+calls in this repo against it.
+
+Flag, with file and line:
+1. Broad rules on formatting, code style or frontend design that the
+   guide says to test-remove. Rank them by how much they constrain you.
+2. Configs still using Pro mode or Ultrafast.
+3. Rules that make you stop for confirmation on tasks that have tests.
+4. Tasks with no way to verify the result.
+
+For each: quote my line, quote the guide, propose the smallest diff.
+List security and permission rules separately and do NOT touch them.
+Show me the plan first. Change nothing yet.</code></pre>
+
+<blockquote>
+  <p><strong>修复必定报错的旧版配置：</strong></p>
+</blockquote>
+
+<p><code>Pro mode</code> 和 <code>Ultrafast</code> 在 6.3 中已经被彻底移除。旧配置会直接报错失败，<strong>不会</strong>静默降级回退。</p>
+
+<pre><code class="language-python"># 在 Codex 中：直接用 OpenAI Docs 技能自动迁移整个项目
+$openai-docs migrate this project to gpt-6.3-astra
+
+# Responses API 迁移对照
+model: &quot;gpt-6.2-astra&quot;  -&gt;  &quot;gpt-6.3-astra&quot;
+reasoning: {&quot;mode&quot;: &quot;pro&quot;}  -&gt;  remove &quot;mode&quot; (defaults to standard)
+service_tier: &quot;ultrafast&quot;  -&gt;  &quot;fast&quot; or omit
+
+# Agents API（已保存的 Agent）：必须在修改 model 的同一个请求里
+# 同步把 service_tier 设为 &quot;fast&quot; 或 &quot;auto&quot;，否则更新请求会直接失败</code></pre>
+
+<p>改完之后，在相同的任务集上跑你的评估用例（evals），每次只测试删掉一条规则。只要输出质量没掉，那条规则就可以永久删除。</p>
+
+<p>“规则越少越好”的理念，也解释了为什么下面这篇帖子会在发布前一晚彻底爆火。Gabriel 写的那篇“修复 Vibe Coding 项目的终极母提示词”拿下了 1.1 万收藏，其核心金句正是：<strong>每多加一条死板规则，都在消耗模型的智商。</strong></p>
+
+<figure>
+  <img src="./images/figure-10.jpg" alt="Figure 10" loading="lazy">
+  <figcaption>gabriel（@gabriel1 · 12月9日）</figcaption>
+</figure>
+
+<p><em>我让 AI 翻遍了我历史上写过的每一条提示词，把所有提示词黑魔法浓缩进了一份母提示词。用这份提示词重构你的 vibe coded v2 项目，复杂度直接砍掉 10 倍，开发顺手程度大幅飙升。</em> <em>文章：《终极母提示词（拯救任何 Vibe Coding 项目）》——在你动手做任何事之前，先通读我为这个项目写过的每一条原始提示词与完整对话记录，不要看摘要，并赋予近期记录更高的权重；然后后退十步……（122 回复 · 520 转发 · 7,299 点赞）</em></p>
+
+<p>Owen Gretzinger 用 Astra 跑完这份提示词后，几乎是在哀求每个人都去试一遍：</p>
+
+<figure>
+  <img src="./images/figure-11.jpg" alt="Figure 11" loading="lazy">
+  <figcaption>owen（@owengretzinger · 12月12日）</figcaption>
+</figure>
+
+<p><em>我求求你们了，赶紧用 GPT-6.3 Astra 把这个提示词在你们所有项目上都跑一遍！</em> <em>引用 gabriel（@gabriel1 · 12月9日）：我让 AI 翻遍了我历史上写过的每一条提示词……（44 回复 · 137 转发 · 3,491 点赞）</em></p>
+
+<blockquote>
+  <p><strong>接着，把真正管用的那 3 行规则加回来：</strong></p>
+</blockquote>
+
+<p>做减法只完成了一半。OpenAI 官方指南里还直接节选了自家 Codex 系统提示词中的三条规则，专门根治 Agent 最常见的三大顽疾：<strong>一被质疑就滑跪、碰到第一个障碍就躺平卡死、闷头干活一小时毫无音讯</strong>。Vox 连夜把它们摘了出来，帖子立刻爆火：</p>
+
+<figure>
+  <img src="./images/figure-12.jpg" alt="Figure 12" loading="lazy">
+  <figcaption>Vox（@Voxyz_ai · 12月12日）</figcaption>
+</figure>
+
+<p><em>强烈建议把 OpenAI 自家 Codex 系统提示词里的这 3 条规则加进你的 AGENTS.md。OpenAI 刚在新的 GPT-6.3 Astra 指南里分享了它们，专治 Agent 半路滑跪、卡壳或失联。关于质疑反驳：“当用户质疑你的工作时，请就事论事评估反馈……”（28 回复 · 53 转发 · 800 点赞）</em></p>
+
+<pre><code class="language-python">## Working style (AGENTS.md)
+- When I push back, judge it on the merits. Defend your reasoning if
+  it still holds, investigate if unsure, name the exact mistake if wrong.
+- If your approach hits an obstacle, change approach inside the task
+  scope and keep going. Stop only for my instructions, a policy, or a
+  real technical dependency.
+- On long runs, post a short progress update about every 60 seconds,
+  at a natural break, then continue.</code></pre>
+
+<hr>
+
+<h3 id="03-用-结果导向-给-astra-写提示词">03. 用“结果导向”给 Astra 写提示词</h3>
+
+<p>Astra 现在非常擅长自己想出“怎么做（How）”。你的职责已经转移到了说清楚“做什么（What）”、“给谁用（For whom）”以及“怎样才算大功告成（Done）”。</p>
+
+<figure>
+  <img src="./images/figure-13.jpg" alt="Figure 13" loading="lazy">
+</figure>
+
+<blockquote>
+  <p><strong>真正好用的提示词骨架：</strong></p>
+</blockquote>
+
+<pre><code class="language-python">GOAL      Users on Safari can export the report as PDF again.
+CONTEXT   Broke after the Dec 3 deploy. Repro: /reports/42 -&gt; Export.
+          Logs in @logs/safari-export.txt. Old working commit: a1f9c2e.
+OUTPUT    A fix + regression test + 3-line note for the changelog.
+BOUNDARY  Don't change the public API. Don't touch billing/.
+VERIFY    Repro passes in Playwright WebKit. Full test suite green.
+          If a blocker hits one part, finish the rest and tell me
+          exactly what you couldn't do and why.</code></pre>
+
+<p>最后那句话直接借鉴了 OpenAI 调校自家 Codex 系统提示词的技巧：<strong>把能完成的部分先做完，把做不了的部分和原因说清楚。</strong> 如果少了这句，Astra 要么半途提前收工，要么悄悄给你偷梁换柱换成另一个结果。</p>
+
+<blockquote>
+  <p><strong>描述观感与体验，把工具选型交给它：</strong></p>
+</blockquote>
+
+<p>早期测试者 Pavel Rabtsevich 一口气烧了 180 亿（18B）Token。他最大的习惯改变，就是<strong>不再在提示词里点名具体的工具和参数设置</strong>。</p>
+
+<figure>
+  <img src="./images/figure-14.jpg" alt="Figure 14" loading="lazy">
+  <figcaption>Pavel Rabtsevich（@p_rabtsevich · 12月12日 · 回复 @p_rabtsevich）</figcaption>
+</figure>
+
+<p><em>我写的提示词依然挺长，但 Astra 彻底改变了我往里写的内容。过去我会把每一个工具和每一项参数设置都写死。现在做网页设计、3D 和动画时，我只描述我想要的观感与氛围，让 Astra 自己挑工具，出来的效果反而好得多。（3/5 · 2 回复 · 3 转发 · 13 点赞）</em></p>
+
+<p>OpenAI 对动画制作也给出了同样建议：把 WebGL 和 Blender 当成“示例”而非“死命令”，重点描述动作本身应该呈现怎样的物理质感。他们举的例子是：“角色迈出下一步之前，前脚必须稳稳踩在地面上不能滑步。”</p>
+
+<blockquote>
+  <p><strong>大方告诉它“你也不确定原因”：</strong></p>
+</blockquote>
+
+<p>Gegam 之前爆火的 6.2 指南（3.2K 收藏）总结出一条经验，放在 6.3 上更是效果拔群：<strong>说“修好 X”，它只会给你打一个字面补丁；说“这里出问题了我不知道为什么，帮我一起查清楚”，它才会真正做根因诊断。</strong></p>
+
+<figure>
+  <img src="./images/figure-15.jpg" alt="Figure 15" loading="lazy">
+  <figcaption>Gegam（@Gegam245074 · 12月7日）</figcaption>
+</figure>
+
+<p><em>我之前看走眼 GPT-6.2 Astra 了，这模型其实强得离谱——正确驾驭它的实战指南。在 Opus 5.5 被削弱之后，我开始寻找替代品；我一直用不惯 Gemini 4 Neon，它在具体实现时总习惯浮于表面不深挖……（119 回复 · 219 转发 · 2,351 点赞）</em></p>
+
+<blockquote>
+  <p><strong>明确允许它反驳你：</strong></p>
+</blockquote>
+
+<p>6.3 经过专门训练：只要手头有证据支撑，面对你的质疑它会据理力争。但你最好把这份“反驳许可”明文写进提示词，否则它仍可能为了讨好你而向一个糟糕的建议妥协：</p>
+
+<pre><code class="language-python">If my suggestion conflicts with what you see in the code or data,
+say so and explain why. If you're unsure, investigate before you
+answer. If you were wrong, name the exact mistake and fix it.</code></pre>
+
+<p>只要目标够清晰，超短提示词照样能出神迹。下面这款第一人称射击游戏（FPS）只花了一句话（还是全大写）加 18 分钟就做出来了：</p>
+
+<figure>
+  <img src="./images/figure-16.jpg" alt="Figure 16" loading="lazy">
+  <figcaption>Rez（@RezAIT00 · 12月11日）</figcaption>
+</figure>
+
+<p><em>GPT 6.3 Astra 18 分钟做出了一款 FPS，没错，18 分钟……提示词只有一句：“MAKE AN FPS, EVERYTHING ULTRA REALISTIC then make a beautiful trailer mp4”（做一个极度逼真的 FPS，再做一条惊艳的预告片 mp4）。你是在逗我吗？我手里还有超多料想发，但得先冷静一下免得 X 算法把我的号干掉……（69 回复 · 141 转发 · 1,428 点赞）</em></p>
+
+<p>这里真正的教训并不是“提示词越短越好”，而是：<strong>一个清晰明确的结果，远胜过一份冗长琐碎的操作步骤。</strong></p>
+
+<hr>
+
+<h3 id="04-驾驭-persistent-持久化-模式">04. 驾驭 Persistent（持久化）模式</h3>
+
+<p>Persistent 模式是本次发布最重磅的头牌功能，也是最快把你一周额度烧个精光的“大杀器”。</p>
+
+<p>它能给单次请求远远超出 <code>max</code> 思考力度的运行时间：Astra 会不断质疑自己先前的假设、反复重试、对照你的验收标准自检，并持续运转数小时。在 API 中，这个时间窗口最长可达 <strong>24 小时</strong>。</p>
+
+<figure>
+  <img src="./images/figure-17.jpg" alt="Figure 17" loading="lazy">
+</figure>
+
+<blockquote>
+  <p><strong>如何开启：</strong></p>
+</blockquote>
+
+<ul>
+  <li><strong>桌面端应用</strong>：前往 <code>Settings › General › Persistent mode</code> 开启，随后在模型选择器里点亮 <code>∞</code> 图标；</li>
+  <li><strong>Codex 应用、CLI 或 IDE</strong>：直接输入 <code>/persistent</code> 或 <code>/goal</code>，两者在受支持模型上都会启动 Persistent 模式；</li>
+  <li><strong>还没想清楚“完成”长什么样？</strong> 先用 <code>/plan</code>，让它通过提问访谈帮你理清需求，再把方案一键转成 <code>/goal</code>。</li>
+</ul>
+
+<p>OpenAI Codex 团队的 Eric Provencher 专门提醒，上手前先读一遍官方文档：</p>
+
+<figure>
+  <img src="./images/figure-18.jpg" alt="Figure 18" loading="lazy">
+  <figcaption>eric provencher（@pvncher · 12月11日）</figcaption>
+</figure>
+
+<p><em>用 Astra 6.3 尝试 Persistent 模式之前先读读这篇！这是一种取代旧 Goal 模式的新工作范式——面对开放式任务，它可以近乎无限期地持续干下去！把它用在最具野心或最具创意的任务上吧！（附链接：Long-running work | ChatGPT Learn，来自 learn.chatgpt.com；36 回复 · 104 转发 · 1,104 点赞）</em></p>
+
+<p><strong>为什么多花这些时间物超所值：</strong></p>
+
+<figure>
+  <img src="./images/figure-19.jpg" alt="Figure 19" loading="lazy">
+</figure>
+
+<p>在 KernelGen 1P 测试集上，它的得分从 <code>max</code> 思考力度的 <strong>60.8%</strong> 飙升至 Persistent 模式的 <strong>76.5%</strong>；在困难开放式数学题上，则从 <strong>67.3%</strong> 跃升至 <strong>78.5%</strong>。</p>
+
+<p>落到真实任务里差距更是肉眼可见。同一个需求——为纳维-斯托克斯（Navier–Stokes）方程证明制作一段可视化动画：Persistent 模式耗时约 25 分钟，对比 Ultra 模式 7 分钟的成片质量如下：</p>
+
+<figure>
+  <img src="./images/figure-20.png" alt="Figure 20" loading="lazy">
+</figure>
+
+<blockquote>
+  <p><strong>来自 OpenAI 官方文档的 <code>/goal</code> 标准模板：</strong></p>
+</blockquote>
+
+<pre><code class="language-python">/goal Migrate this codebase from JavaScript to TypeScript.
+
+Outcome:      Same behavior, every file in .ts, strict mode on.
+Constraints:  No explicit `any`. Don't change public exports.
+              Don't upgrade dependencies unless a type needs it.
+Verification: tsc --strict passes with zero errors.
+              Full test suite passes. Report the diff stats.
+
+Send a short update when you finish each package or change
+direction. If nothing changed, skip the update.</code></pre>
+
+<p>如果目标里没有写明验收检查项，Astra 就分不清“足够好”和“还可以更好”，Persistent 模式就会一直烧着你的 Token 没完没了地折腾下去。</p>
+
+<p>OpenAI 自己把话讲得很直白：Persistent 模式可能会消耗明显更多的 Token，让你更快触及额度上限。</p>
+
+<figure>
+  <img src="./images/figure-21.jpg" alt="Figure 21" loading="lazy">
+</figure>
+
+<blockquote>
+  <p><strong>内测玩家用它跑出来的真实战果：</strong></p>
+</blockquote>
+
+<figure>
+  <img src="./images/figure-22.jpg" alt="Figure 22" loading="lazy">
+  <figcaption>Pietro Schirano（@skirano · 12月11日）</figcaption>
+</figure>
+
+<p><em>我简直无法形容 Astra 6.3 有多强。它强到完全配得上叫 GPT-7。你想要什么它几乎都能凭空变出来——它既是大语言模型，又是原生理解音视频的世界模型。下面这个作品是用单条提示词开 Persistent 模式连续跑 24 小时造出来的。（264 回复 · 522 转发 · 6,727 点赞）</em></p>
+
+<figure>
+  <img src="./images/figure-23.jpg" alt="Figure 23" loading="lazy">
+  <figcaption>claire vo 🖤（@clairevo · 12月11日 · 回复 @clairevo）</figcaption>
+</figure>
+
+<p><em>是的，我当然也拿它干了“正经”工程活——包括让 gpt-6.3 + codex Persistent 模式连续跑了 12 小时，直接从我的代码库里剥离删掉了 250,000 行冗余代码。（4 转发 · 79 点赞）</em></p>
+
+<p>注意看其中的共同规律：<strong>这些成功案例都有一个 Astra 能独立自我验证的客观标准</strong>——游戏能跑起来玩、代码能编译通过、1,200 场模拟对局全部打完。</p>
+
+<blockquote>
+  <p><strong>30 分钟的 Persistent 模式能换来什么：</strong></p>
+</blockquote>
+
+<p>发布当晚，供职于 OpenAI 的 Jason（<code>@jxnlco</code>）公开向网友征集提示词，每条都在 Codex 中开启 GPT-6.3 Astra Persistent 模式跑满 30 分钟后直接晒结果。那条推文的回复区堪称目前全网最棒的免费 6.3 提示词宝库：</p>
+
+<figure>
+  <img src="./images/figure-24.jpg" alt="Figure 24" loading="lazy">
+  <figcaption>jason（@jxnlco · 12月11日）</figcaption>
+</figure>
+
+<p><em>在评论区丢一条提示词吧。我会用 Codex + GPT-6.3 Astra 开启 Persistent 模式替你跑 30 分钟，然后把成品分享出来！（385 回复 · 63 转发 · 1,777 点赞）</em></p>
+
+<p>凡是跑出惊艳成品的提示词，结构全都如出一辙：<strong>一个具体的交付物 + 硬核技术约束 + 一个成品必须扛得住的内置检验。</strong></p>
+
+<p>比如这个单文件 Three.js 场景：暴风雨海面上的发条灯塔，Gerstner 波浪海洋着色器，小船和浮标在 JS 里随同一套海浪物理起伏，互相咬合的黄铜齿轮、体积光束、晴天/风暴滑块、泛光（Bloom），且零外部资源依赖。</p>
+
+<p>仅用 28 分钟完工：</p>
+
+<figure>
+  <img src="./images/figure-25.jpg" alt="Figure 25" loading="lazy">
+  <figcaption>jason（@jxnlco · 12月11日 · 回复 @humbljedi）</figcaption>
+</figure>
+
+<p><em>28 minutes（2 回复 · 4 转发 · 168 点赞）</em></p>
+
+<p>再比如这个完全从零手写的 WebGPU 计算着色器实时路径追踪器（Path Tracer），单 HTML 文件、零第三方库：</p>
+
+<p>康奈尔盒（Cornell box）、玻璃龙、黄金兔、折射出光谱彩虹的棱镜、水体焦散（caustics）、体积雾、GPU 端构建 BVH 加速结构，以及面向 1,000 块发光瓷砖的 ReSTIR 采样：</p>
+
+<figure>
+  <img src="./images/figure-26.jpg" alt="Figure 26" loading="lazy">
+  <figcaption>jason（@jxnlco · 12月11日 · 回复 @karanganesan）</figcaption>
+</figure>
+
+<p><em>（2 回复 · 1 转发 · 64 点赞）</em></p>
+
+<p>还有一个更开放的题目：贴了一篇康奈尔大学纺织品研究的帖子，只要求“给它做一个 3D 模拟，并在此基础上创造一件新东西”。</p>
+
+<p>30 分钟后，Astra 交出了一套织布机 3D 模拟器，外加一款受其启发设计的灯具作品：</p>
+
+<figure>
+  <img src="./images/figure-27.jpg" alt="Figure 27" loading="lazy">
+  <figcaption>jason（@jxnlco · 12月12日 · 回复 @ChangJonathanC）</figcaption>
+</figure>
+
+<p><em>GPT-6.3 Astra 在 30 分钟内构建了 3D 混合织布机模拟程序 Interlace，以及受其启发设计的织物灯具 Bloom。视频见下方。（2 回复 · 1 转发 · 25 点赞）</em></p>
+
+<p>反过来看看那条帖子底下那些跑砸了的弱提示词有什么共性——比如“帮我解决这个著名开放难题，不许犯任何错误”。既没有 Astra 能自动运行的检验标准，也没有可计分的阶段性产出。<strong>再强的 Persistent 模式，也拯救不了一个根本没有终点线的目标。</strong></p>
+
+<pre><code class="language-python">[Persistent, 30 min budget]
+Build &lt;one artifact&gt; as &lt;single file / repo / printable parts&gt;.
+Hard constraints: &lt;tech&gt;, &lt;no external assets&gt;, &lt;perf target&gt;.
+It counts as done only when &lt;a test it must survive: sim passes,
+60fps on a laptop GPU, every part prints without supports&gt;.
+Record a 20s capture of the result, watch it, fix what looks wrong.
+If time runs out, ship the best working version + a list of gaps.</code></pre>
+
+<p>至于我目前见过耗时最长的单条提示词大作，来自 OpenAI 开发者体验（DevX）团队的 Dominik Kundel：一段 40 秒的林间日落驾车视频，由 Astra 用 C++ 或 Rust 从零手写的一套 GPU 渲染器直接渲染而成。</p>
+
+<p>一条提示词、开启 Persistent、把“6 小时预算”直接写进提示词里：</p>
+
+<figure>
+  <img src="./images/figure-28.jpg" alt="Figure 28" loading="lazy">
+  <figcaption>dominik kundel（@dkundel · 12月12日）</figcaption>
+</figure>
+
+<p><em>这是用单条提示词、开启 GPT-6.3 Astra Persistent 模式并设定 6 小时预算跑出来的。整套渲染器都是从零手写的。👇 完整提示词如下 👇 能否渲染一段 40 秒的片段：从车内驾驶员第一视角（POV）开车穿过一片稀疏森林，夕阳正……（68 回复 · 159 转发 · 1,460 点赞）</em></p>
+
+<p>看看他写得有多简洁：场景、机位、光线、画面质感、工具约束（“自己写一套渲染器”），再加上一句时间预算：“在这个任务上花 6 小时打磨，做出你能达到的最好效果。”</p>
+
+<p><strong>当验收标准偏主观审美时，就把明确的时间预算写进提示词，模型就会把用足整个预算打磨品质当成自己的本职工作。</strong></p>
+
+<hr>
+
+<h3 id="05-在长跑中实时纠偏-steering">05. 在长跑中实时纠偏（Steering）</h3>
+
+<p>过去的旧习惯是：干等 Agent 跑完，再事后让它返工。但在 6.3 时代，这种习惯会白白浪费你好几个小时。</p>
+
+<p>Astra 天生支持在任务执行中途接收新指令，并将其无缝揉进当前长跑中，而不会忘掉最初的核心目标。</p>
+
+<blockquote>
+  <p><strong>Codex 中的“实时转向（Steer）”与“排队（Queue）”：</strong></p>
+</blockquote>
+
+<ul>
+  <li><strong>CLI</strong>：在它干活时直接按 <code>Enter</code> 发送消息会<strong>实时转向当前轮次</strong>；按 <code>Tab</code> 则将消息<strong>排队等待下一轮执行</strong>；</li>
+  <li><strong>桌面端应用</strong>：在 <code>Settings › General › Follow-up behavior</code> 中设定默认追问行为；</li>
+  <li><strong>只想打听进度？</strong> 直接在当前线程里问一句（如“大概还要多久？”），或者另开一个侧边小窗（side chat），避免打断主线程节奏。</li>
+</ul>
+
+<figure>
+  <img src="./images/figure-29.jpg" alt="Figure 29" loading="lazy">
+</figure>
+
+<p>OpenAI 官方发布会宣传视频本身，就是 Dominik Kundel 用这种方式“执导”出来的——绝大多数工作都在同一个开启 Persistent 模式的 Codex 线程里完成。他的复盘长文是目前关于这一特性最扎实的实战手册：</p>
+
+<figure>
+  <img src="./images/figure-30.jpg" alt="Figure 30" loading="lazy">
+  <figcaption>dominik kundel（@dkundel · 12月12日）</figcaption>
+</figure>
+
+<p><em>文章：《用 GPT-6.3 Astra 执导一支官方发布宣传片是什么体验》——今年早些时候我开始在 Codex 里捣鼓小动画，每次模型更新都能看到一点小进步；但 GPT-6.3 Astra 吐出的头几个视觉片段简直充满魔力，于是我想……（38 回复 · 259 转发 · 1,365 点赞）</em></p>
+
+<blockquote>
+  <p><strong>他实际的操作节奏：</strong></p>
+</blockquote>
+
+<ul>
+  <li><strong>初剪</strong>：Astra 花 18 分钟拿出 14 个创意方案，随后产出一条 52 秒带音效的初版成片，约消耗 3000 万 Token（算上前期调研共 4000 万 Token）；</li>
+  <li><strong>睡前交代</strong>：8 分钟内连发 5 条指令，最后定下截止时间并授权拆分子代理：“你可以调用子代理分头并行。完成所有任务你总共有 6.5 小时”；</li>
+  <li><strong>45 分钟后，用手机补刀</strong>：又发了一条实时纠偏，让它给机械臂镜头补充一张 ImageGen 视觉参考图；</li>
+  <li><strong>5.5 小时后</strong>：两个剪辑版本全部按时就绪，所有修改意见一项不落。</li>
+</ul>
+
+<blockquote>
+  <p><strong>能让长跑稳稳不跑偏的纠偏提示词模板：</strong></p>
+</blockquote>
+
+<pre><code class="language-python">Steer, don't restart: keep the original goal and all finished work.
+New constraint: no team plays three away games in a row.
+Re-check only the parts this affects, then continue where you were.
+Deadline unchanged: everything ready for review by 07:00.</code></pre>
+
+<p>在 API 层面，中途转向通过 WebSockets 的 <code>ws.response.steer(...)</code> 接口触发。注意：<strong>一次 steer 并不会自动延长 24 小时的截止窗口</strong>；如需续期，必须再追加一条带 <code>persistent</code> 配置的 <code>configuration_update</code> 条目。</p>
+
+<p>Gegam 早在 6.2 指南里就点出过一个差异：用 Claude 时，你随口提一个旁支问题，它往往会把旁支当成新的主目标；而 Astra 会牢牢咬住原始目标不松口。他在 6.3 初体验里表示，这代模型变得更加勤勉专注了：</p>
+
+<figure>
+  <img src="./images/figure-31.jpg" alt="Figure 31" loading="lazy">
+  <figcaption>Gegam（@Gegam245074 · 12月12日）</figcaption>
+</figure>
+
+<p><em>GPT-6.3 Astra 初体验：1. 6.3 变得勤奋得太多太多了。它对意图的理解极佳，连模糊提示词都能处理得严丝合缝，几乎任何任务都能独立完美交付。它不会半路停工，也不会偷工减料，完全是一个好模型该有的工作样子……（45 回复 · 69 转发 · 1,001 点赞）</em></p>
+
+<hr>
+
+<h3 id="06-善用原生音频与视频输入">06. 善用原生音频与视频输入</h3>
+
+<p>在此之前，模型处理音视频只能靠外部工具先转写文字或抽帧拼图；而 6.3 直接以原生 Token 吃进声音与画面。</p>
+
+<p>这带来了两种全新的提示词玩法：<strong>把真实录音/录像直接喂给它分析</strong>，以及<strong>让它像人类审片员一样亲自验收自己渲染出来的成品</strong>。</p>
+
+<blockquote>
+  <p><strong>在 API 中使用音频输入：</strong></p>
+</blockquote>
+
+<pre><code class="language-python">response = client.responses.create(
+    model=&quot;gpt-6.3-astra&quot;,
+    input=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
+        {&quot;type&quot;: &quot;input_audio&quot;, &quot;file_id&quot;: &quot;file-abc123&quot;},   # Files API，purpose=user_data
+        {&quot;type&quot;: &quot;input_text&quot;, &quot;text&quot;:
+         &quot;When did the customer first ask for a refund? Give mm:ss &quot;
+         &quot;from the start of this clip and quote them. Mark speakers &quot;
+         &quot;you're unsure about as unknown.&quot;},
+    ]}],
+)</code></pre>
+
+<ul>
+  <li>单段录音最长支持 <strong>20 分钟</strong>，单文件上限 <strong>100 MiB</strong>（内联直传上限 <strong>50 MiB</strong>）；</li>
+  <li>支持 <code>wav</code>、<code>mp3</code>、<code>m4a</code>、<code>webm</code>、<code>ogg</code> 及原始 <code>pcm</code>（8–48 kHz）；</li>
+  <li>面对 1 小时的通话录音：切成 4 段各 15 分钟的片段并行处理，再给时间戳加上各段起始偏移即可；</li>
+  <li>需要围绕同一段录音连问多个问题？保持指令与音频内容完全一致、把具体问题放在最末尾，就能稳稳触发提示词缓存（Prompt Caching）。</li>
+</ul>
+
+<blockquote>
+  <p><strong>在 API 中使用视频输入：</strong></p>
+</blockquote>
+
+<pre><code class="language-python">response = client.responses.create(
+    model=&quot;gpt-6.3-astra&quot;,
+    tools=[{&quot;type&quot;: &quot;video_read&quot;, &quot;execution&quot;: &quot;server&quot;}],
+    input=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
+        {&quot;type&quot;: &quot;input_video_reference&quot;, &quot;execution&quot;: &quot;server&quot;,
+         &quot;file_id&quot;: &quot;file-xyz789&quot;},
+        {&quot;type&quot;: &quot;input_text&quot;, &quot;text&quot;:
+         &quot;Listen for the presenter to say the price changed. Read the &quot;
+         &quot;price on screen just before and after. Monthly or annual?&quot;},
+    ]}],
+)</code></pre>
+
+<p>这段提示词范式原样出自 OpenAI 官方文档，里面藏着核心窍门：<strong>先用音频定位关键时间点，再让 Astra 以更高帧率放大细看那短短几秒画面</strong>，而不是傻傻把整部视频从头到尾全帧读完。</p>
+
+<figure>
+  <img src="./images/figure-32.jpg" alt="Figure 32" loading="lazy">
+</figure>
+
+<blockquote>
+  <p><strong>发布首日大家已经拿它干出了这些实事：</strong></p>
+</blockquote>
+
+<figure>
+  <img src="./images/figure-33.jpg" alt="Figure 33" loading="lazy">
+  <figcaption>Michael Wall（@sound4movement · 12月11日）</figcaption>
+</figure>
+
+<p><em>文章：《面向专业音乐人的 GPT-6.3 Astra》——这个模型真的“听得见”。你可以把音频文件交给他，它能以无数全新的方式聆听、感知并理解声音。先忘掉“生成音乐”这件事，单单是“听懂声音”这件事本身就已经……（84 回复 · 294 转发 · 2,054 点赞）</em></p>
+
+<figure>
+  <img src="./images/figure-34.jpg" alt="Figure 34" loading="lazy">
+  <figcaption>jason（@jxnlco · 12月12日）</figcaption>
+</figure>
+
+<p><em>Astra 6.3 的音频感知到底有多强？来看看这段鼓手独奏（drum solo）分析。（24 回复 · 22 转发 · 253 点赞）</em></p>
+
+<p>Codex 团队的 Thomas Ricouard 则结合视频与音频理解，在 Blender 里重建并动画化了伦敦水晶宫（Crystal Palace），一边制作一边让模型自己审片调整：</p>
+
+<figure>
+  <img src="./images/figure-35.jpg" alt="Figure 35" loading="lazy">
+  <figcaption>Thomas Ricouard（@Dimillian · 12月11日）</figcaption>
+</figure>
+
+<p><em>欢迎来到 GPT-6.3 Astra 时代！我想展示的第一个 Demo 是在 Blender 中重建被烧毁的伦敦水晶宫。这是我见过模型搭建的最令人震撼的 Blender 场景之一，也是音视频理解辅助动画制作的绝佳范例！（244 回复 · 797 转发 · 7,151 点赞）</em></p>
+
+<p>如果你本身从事音频或音乐相关工作，Michael Wall 的那篇长文必读。他一口气喂给 Astra 超过 500 首自己的曲目，让它揪出曲库里的标注错误，甚至还让它“辨认转译”了一段 20 年前老录音里的模糊人声。</p>
+
+<blockquote>
+  <p><strong>让它亲自给自己的渲染成品做 QA 质检：</strong></p>
+</blockquote>
+
+<p>这是大多数人白白浪费掉的最大质量红利。Kundel 执导宣传片时之所以能抓出一个隐蔽的卡顿 Bug，全靠让 Astra 自己看了一遍钢琴演奏 Demo：原来在 60 fps 的视频里，手部动画却是以 24 fps 驱动的——单抽静态帧张张完美，只有连贯看动图才能发现毛病。</p>
+
+<pre><code class="language-python">After each render, watch the full clip with audio before you report.
+Check: motion between frames (no jitter, no frame-rate mismatch),
+contact points (feet planted, hands touching keys), audio in sync
+with on-screen hits, text readable for 2+ seconds.
+List what you found with timestamps, fix it, render again.
+Only stop when a second full watch finds nothing.</code></pre>
+
+<hr>
+
+<h3 id="07-打造网站-3d-作品与视频大片">07. 打造网站、3D 作品与视频大片</h3>
+
+<p>发布日收藏数最高的帖子根本不是基准跑分图，而是大家在单个线程里一手搓出来的游戏、品牌视觉、电路板和短片。</p>
+
+<p>OpenAI 披露的数据显示：在 855 条网站构建提示词的盲测对比中，评审者在<strong>接近五分之四（约 80%）</strong>的对决里更偏爱 6.3 做出的网站而非 6.2。</p>
+
+<figure>
+  <img src="./images/figure-36.jpg" alt="Figure 36" loading="lazy">
+  <figcaption>Theo - t3.gg（@theo · 12月11日）</figcaption>
+</figure>
+
+<p><em>我至今无法理解这个模型怎么能在设计上强得这么离谱。</em> <em>引用 Theo - t3.gg（@theo · 12月11日 · 回复 @ignaciojb）：它在设计上简直是碾压级屠杀。（328 回复 · 378 转发 · 5,167 点赞）</em></p>
+
+<figure>
+  <img src="./images/figure-37.jpg" alt="Figure 37" loading="lazy">
+  <figcaption>Yahyavision（@yahyavision · 12月11日）</figcaption>
+</figure>
+
+<p><em>刚用一条提示词拿 GPT-6.3 Astra 做出了整套品牌设计。</em> <em>引用 OpenAI（@OpenAI · 12月11日 · 2:09）：GPT-6.3 Astra 能够端到端构建出此前任何模型都无法完成的成果……（43 回复 · 39 转发 · 1,319 点赞）</em></p>
+
+<blockquote>
+  <p><strong>设计类提示词的黄金法则：</strong></p>
+</blockquote>
+
+<p>描述清楚<strong>受众、产品和氛围感受</strong>，附上一张<strong>真实参考图</strong>，然后果断删掉你当初为 GPT-5.5 写的那 40 行“设计规范”——那正是 OpenAI 明确点名建议删掉测试的泛化前端约束。</p>
+
+<pre><code class="language-python">Build the landing page for Tidepool, a tide-tracking app for
+surfers in Portugal. Audience: locals who check conditions at 6am
+on their phone. Feeling: calm, salty, a bit nerdy about data.
+Reference: the attached photo of Nazaré at dawn.
+
+Make the first screen the actual forecast, not marketing.
+Generate real images, no stock-looking filler.
+Before you finish, screenshot desktop and mobile with Playwright,
+look at them, fix anything that overlaps or feels generic.</code></pre>
+
+<p>发布当晚播放量最高的 Demo（高达 <strong>120 万</strong>次观看）出自一位参与训练这些模型的 OpenAI 工程师之手。</p>
+
+<p>Astra 在 Blender 里精准复原了 1966 年毁于大火的旧金山苏特罗浴场（Sutro Baths）——它先自主搜集历史建筑平面图和数百张老照片，完成考据后再动手建模。先做研究，再进 Blender：</p>
+
+<figure>
+  <img src="./images/figure-38.jpg" alt="Figure 38" loading="lazy">
+  <figcaption>Sharif Shameem（@sharifshameem · 12月11日）</figcaption>
+</figure>
+
+<p><em>6.3 Astra 在 Blender 中重建了当年的苏特罗浴场（Sutro Baths）。这座浴场在 1966 年被大火烧毁，几乎没有留存影像资料；但 Astra 找到了历史建筑图纸和数百张老照片，还原出了这个严谨考据的历史场景：（631 回复 · 1,732 转发 · 1.5万 点赞）</em></p>
+
+<blockquote>
+  <p><strong>3D 与游戏开发：</strong></p>
+</blockquote>
+
+<p>Astra 可以直接为 Blender 和 Three.js 编写 Python/JS 脚本、自己生成美术与音效素材，还能亲自试玩自己构建出的成品。</p>
+
+<p>Matt Shumer 的破坏物理游戏，直接是一条提示词一次成型（one-shot）：</p>
+
+<figure>
+  <img src="./images/figure-39.jpg" alt="Figure 39" loading="lazy">
+  <figcaption>Matt Shumer（@mattshumer_ · 12月11日）</figcaption>
+</figure>
+
+<p><em>GPT-6.3 Astra 一发入魂做出了这款令人下巴掉地的破坏模拟游戏。简直离谱到不真实，快看视频，你一定要亲自试玩：https://spawn.co/@mattshumer/aftershock</em> <em>引用 Matt Shumer（@mattshumer_ · 12月11日）：我曾痛批 GPT-6.2 完全没法用。后来 OpenAI 给我发来了 GPT-6.3 Astra。测了一周后我彻底震撼了，看我的评测视频：https://youtube.com/watch?v=-pgxbOjHsNA（1,030 回复 · 2,150 转发 · 1.7万 点赞）</em></p>
+
+<p>Theo 则直接造出一款完整的浏览器游戏，而且自己沉迷玩了好几个小时：</p>
+
+<figure>
+  <img src="./images/figure-40.jpg" alt="Figure 40" loading="lazy">
+  <figcaption>Theo - t3.gg（@theo · 12月11日）</figcaption>
+</figure>
+
+<p><em>Fishslop 对 GPT-6.3 Astra 来说太小儿科了，所以我更进一步。隆重推出 Slopwater——一款我真真切切沉迷玩了好几个小时的好游戏，现在浏览器里就能直接开玩。我还是不敢相信这是真的。（349 回复 · 420 转发 · 9,194 点赞）</em></p>
+
+<p>到了次日清晨，游戏 Demo 的体量又上了一个台阶：暴风雨中战火摧残的欧洲城市加上丧尸潮——通过 Blender Python 脚本程序化生成 80 个 3D 网格模型、由模型亲手合成音效，打包进浏览器总大小仅 <strong>9.86 MB</strong>。</p>
+
+<p>全程耗时 <strong>50 分钟</strong>，据作者统计只花掉了 $200 Pro 套餐额度的 <strong>2%</strong>：</p>
+
+<figure>
+  <img src="./images/figure-41.jpg" alt="Figure 41" loading="lazy">
+  <figcaption>Token Gremlin（@TokenGremlin · 12月12日）</figcaption>
+</figure>
+
+<p><em>我彻底说不出话了。GPT-6.3 Astra 用时 50 分钟做出了这款游戏，只消耗了 $200 Pro 套餐额度的 2%。暴风雨中残破的欧洲城市、燃烧的载具、体积雾、实时反射，以及带有 19 根骨骼程序化动画的丧尸潮……（470 回复 · 963 转发 · 8,821 点赞）</em></p>
+
+<p><strong>Amir Mushich</strong> 在一台 RTX 4070 笔记本上拿同一条 Blender 提示词横向对比了 6.2 和 6.3。</p>
+
+<p>6.3 精准拿捏住了 6.2、Fable 5.2 和 Gemini Neon 全部失手的手部空间角度，而且算上缓存后输入 Token 用量还少了 <strong>8.6%</strong>。</p>
+
+<p>不过他也指出，骨骼绑定（Rigging）方面 6.2 依然略胜一筹——这恰恰提醒我们：<strong>永远用实测对比结果说话，别盲目轻信铺天盖地的吹捧。</strong></p>
+
+<figure>
+  <img src="./images/figure-42.jpg" alt="Figure 42" loading="lazy">
+  <figcaption>AmirMušić（@AmirMushich · 12月12日）</figcaption>
+</figure>
+
+<p><em>GPT-6.3 Astra vs GPT-6.2 Astra / Blender 对比实测：我在 RTX 4070 笔记本上让两个模型建模并动画化同一只机械手，相同提示词、略微不同的裁切图。→ 建模方面：6.3 准确理解了手部角度（6.2、Fable 5.2 和 Gemini Neon 都没做到……）（26 回复 · 17 转发 · 227 点赞）</em></p>
+
+<blockquote>
+  <p><strong>硬件与工程领域：</strong></p>
+</blockquote>
+
+<p>一位参与模型训练的成员展示了一块在 KiCAD 10 里耗时约 6 小时布好的电路板——全程无专用外部框架（harness-free），主要靠模型直接读写底层工程文件完成。</p>
+
+<p>官方发布文章还展示了 3D 转 2D 工程图纸以及高密度机械装配体。</p>
+
+<figure>
+  <img src="./images/figure-43.jpg" alt="Figure 43" loading="lazy">
+  <figcaption>PHBD（@0x50484244 · 12月12日）</figcaption>
+</figure>
+
+<p><em>我们把 Astra 训练成了电气与机械工程领域的 SOTA 模型。在复杂硬件设计中它是不可思议的思考伙伴，请用它把世界变得更美好。（约 6 小时运行时间，无外部脚手架的 KiCAD 10，主要通过直接写文件完成）</em> <em>引用 OpenAI（@OpenAI · 12月11日 · 2:09）：GPT-6.3 Astra 能够端到端构建出此前任何模型都无法完成的成果……（106 回复 · 268 转发 · 3,734 点赞）</em></p>
+
+<blockquote>
+  <p><strong>可以直接“抄作业”的视觉风格库：</strong></p>
+</blockquote>
+
+<p><strong>Peter Gostev</strong> 开源了 <strong>630 套</strong>适用于 6.3 制作 C++ 渲染视频的可复用视觉风格。与其绞尽脑汁用文字形容画风，不如直接把 Agent 指向这个仓库，按名称点菜选风格。</p>
+
+<figure>
+  <img src="./images/figure-44.jpg" alt="Figure 44" loading="lazy">
+  <figcaption>Peter Gostev（@petergostev · 12月11日）</figcaption>
+</figure>
+
+<p><em>我制作了 630 套可复用风格，供你用 GPT-6.3-Astra 创作 C++ 视频。快去浏览这些设计，并直接把你的 Agent 指向代码仓库。网站：https://cpp-3d-styles.petergostev.chatgpt.site 仓库：https://github.com/petergpt/cpp-3d-styles</em> <em>引用 Peter Gostev（@petergostev · 12月11日 · 2:00）：我用 GPT-6.3-Astra 写 C++ 拍出的短片……（27 回复 · 124 转发 · 1,365 点赞）</em></p>
+
+<pre><code class="language-python">Clone https://github.com/petergpt/cpp-3d-styles and read the style
+index. Make a 20-second C++ animation explaining how a CPU cache
+works, in the style that fits a technical explainer best.
+Tell me which style you picked and why, render it, watch it, fix it.</code></pre>
+
+<p><strong>OpenAI 的 Gabriel Chua</strong> 则公开了他那支“Hello World”宣传短片背后的一发入魂提示词。它的结构非常值得偷师：<strong>角色定位 + 情绪目标 + 硬性红线 + 红线之内的完全创作自由</strong>：</p>
+
+<figure>
+  <img src="./images/figure-45.jpg" alt="Figure 45" loading="lazy">
+  <figcaption>Gabriel Chua（@gabrielchua · 12月12日）</figcaption>
+</figure>
+
+<p><em>我让 GPT-6.3 Astra 向世界打声招呼。这条视频是一次成型（one-shot）跑出来的，提示词见下方 👇（40 回复 · 74 转发 · 937 点赞）</em></p>
+
+<pre><code class="language-python">You are GPT-6.3 Astra. Introduce yourself to the world in one
+continuous, unbroken cinematic shot. Leave viewers awestruck by what
+you can help them do and eager to start today.
+Limits: no ImageGen, no skills, no past chats. No on-screen text
+except &quot;GPT-6.3 Astra&quot; in the final frame.
+You have full creative freedom and can use multiple agents. Surprise me.</code></pre>
+
+<p>（略作意译精简；他的逐字原版提示词在其推文回复中可见。）</p>
+
+<p>发布日还有几条很值得点开围观的作品：柔性电路演示、Keegan 花了 3 天打磨的项目，以及一只“只要你一按暂停键就会消失”的纯代码骑自行车鹈鹕：</p>
+
+<figure>
+  <img src="./images/figure-46.jpg" alt="Figure 46" loading="lazy">
+  <figcaption>Keegan（@keegabit · 12月11日）</figcaption>
+</figure>
+
+<p><em>过去 3 天用 Astra 6.3 造出来的东西——我们彻底回来了（we are so back）。</em> <em>引用 OpenAI（@OpenAI · 12月11日 · 2:09）：GPT-6.3 Astra 能够端到端构建出此前任何模型都无法完成的成果……（130 回复 · 165 转发 · 3,185 点赞）</em></p>
+
+<figure>
+  <img src="./images/figure-47.jpg" alt="Figure 47" loading="lazy">
+  <figcaption>Chetaslua（@chetaslua · 12月11日）</figcaption>
+</figure>
+
+<p><em>GPT-6.3 Astra 现已原生理解音频与视频，Plus/Pro/Business 额度达到 GPT-6.2 Astra 的 3 倍。但让我给你看看它纯靠写代码能造出什么——这是我升级版的“骑自行车鹈鹕”测试：当你暂停视频时，鹈鹕就会消失，100% 纯代码实现，点击播放……</em> <em>引用 OpenAI（@OpenAI · 12月11日 · 2:09）：GPT-6.3 Astra 能够端到端构建出此前任何模型都无法完成的成果……（22 回复 · 18 转发 · 386 点赞）</em></p>
+
+<hr>
+
+<h3 id="08-用-gpt-6-3-astra-构建与编排-agents">08. 用 GPT-6.3 Astra 构建与编排 Agents</h3>
+
+<p>单打独斗的 Astra 已经很强；但让<strong>多个 Astra 分别探索不同方案、再按同一套验收标准横向评判</strong>，才是顶尖测试者榨出最高质量成果的秘诀。</p>
+
+<figure>
+  <img src="./images/figure-48.jpg" alt="Figure 48" loading="lazy">
+</figure>
+
+<blockquote>
+  <p><strong>两个点子拿不定主意？干脆两个都做出来：</strong></p>
+</blockquote>
+
+<p>Pavel 一周之内跑了 <strong>617 个子代理（subagents）</strong>。他最得意的一招是：在两个方案之间犹豫不决时，干脆分别丢给两个独立代理去实现，把两个成品并排摆在眼前直接挑。</p>
+
+<figure>
+  <img src="./images/figure-49.jpg" alt="Figure 49" loading="lazy">
+  <figcaption>Pavel Rabtsevich（@p_rabtsevich · 12月12日 · 回复 @p_rabtsevich）</figcaption>
+</figure>
+
+<p><em>那一周我一共跑了 617 个子代理。如果你在两个想法之间举棋不定，完全可以让 Astra 把每个想法各交给一个代理去实现，然后并排展示给你看——亲眼见到两个版本之后，做决定容易多了。（2/5 · 1 回复 · 2 转发 · 17 点赞）</em></p>
+
+<pre><code class="language-python">I can't decide between a card layout and a dense table for the
+orders page. Spin up two subagents, one per option, each in its own
+worktree. Same data, same acceptance criteria: loads under 1s with
+5,000 rows, works on a 390px phone, keyboard navigable.
+When both are done, screenshot them side by side, score each
+criterion, and recommend one. Don't merge anything.</code></pre>
+
+<p><strong>并行铁律</strong>：多个并行会话务必跑在各自独立的 Git <code>worktree</code> 里，<strong>绝对不要让它们同时改同一套文件</strong>。如果你用的是笔记本电脑，记得开启“运行时防止休眠（Prevent sleep while running）”。</p>
+
+<blockquote>
+  <p><strong>规模化并发实战：</strong></p>
+</blockquote>
+
+<p>Ben Davis 直接同时拉起数百个 6.3 实例并发渲染 3D 画面，顺手还让 Astra 自己写了一套家庭服务器负载均衡器来调度这些任务。</p>
+
+<figure>
+  <img src="./images/figure-50.jpg" alt="Figure 50" loading="lazy">
+  <figcaption>Ben Davis（@davis7 · 12月11日）</figcaption>
+</figure>
+
+<p><em>开个串推记录一下我最近拿 GPT-6.3 Astra 折腾的各种好玩东西。这个模型几乎什么都能干，我已经彻底玩上瘾了。首先，这是一个我筹备中的大项目的极早期概念原型。（1/7 · 292 回复 · 703 转发 · 6,316 点赞）</em></p>
+
+<figure>
+  <img src="./images/figure-51.jpg" alt="Figure 51" loading="lazy">
+  <figcaption>Ben Davis（@davis7 · 12月11日 · 回复 @davis7）</figcaption>
+</figure>
+
+<p><em>一套替我家所有服务器做负载均衡的调度系统，这样在我同时狂跑几百个 6.3 实例时，所有 3D 渲染任务都能稳稳跑完。（7/7 · 16 回复 · 10 转发 · 536 点赞）</em></p>
+
+<blockquote>
+  <p><strong>在同一个线程里自审，不要另开新对话：</strong></p>
+</blockquote>
+
+<p>Gegam 在 6.2 时代给出的建议如今依然含金量极高：<strong>直接让 Astra 在拥有全部上下文的原线程里审计自己刚写完的工作。</strong> 这样它不仅能抓出代码 Bug，还能连带揪出产品逻辑缺口。</p>
+
+<pre><code class="language-python">Audit what you just built as if you're the senior engineer who
+has to own it in production. Rank the top 10 issues by impact:
+bugs, missing states, security, performance, and product gaps
+the spec never mentioned. For each, show evidence (file:line,
+a failing command, or a screenshot). Then fix the top 3 and
+prove each fix. Leave the rest as a list for me.</code></pre>
+
+<p>Claire Vo 甚至直接问 6.3：自己产品里哪些第三方供应商可以用自研工具替代掉？大约 6 小时后，它亲手重写了价值 <strong>1.6 万美元</strong>的开发工具与 SaaS 功能：</p>
+
+<figure>
+  <img src="./images/figure-52.jpg" alt="Figure 52" loading="lazy">
+  <figcaption>claire vo 🖤（@clairevo · 12月11日 · 回复 @clairevo）</figcaption>
+</figure>
+
+<p><em>我问 6.3 astra 可以把 @chatprd 里的哪些外部供应商剥离出来换成自研方案，结果大约 6 小时后它直接重写了价值 1.6 万美元的开发工具和 SaaS。说具体哪几家我都有点愧疚了，不过……SaaS 又要死一次了吗？（2 转发 · 63 点赞）</em></p>
+
+<p>Replit 团队则玩出了更深一层的“元应用（meta）”：如今 6.3 已经在他们的持续学习流水线里，<strong>亲自编写用于驱动 Agent 的脚手架提示词（agent harness prompts）</strong>。</p>
+
+<figure>
+  <img src="./images/figure-53.jpg" alt="Figure 53" loading="lazy">
+  <figcaption>Michele Catasta（@pirroh · 12月12日）</figcaption>
+</figure>
+
+<p><em>终于迎来了一个能自己给自己做提示词工程的模型。GPT 6.3 Astra 现已上线 @Replit，快来试试。我们在 Replit 内部使用它的 3 种方式 →（22 回复 · 41 转发 · 273 点赞）</em></p>
+
+<hr>
+
+<h3 id="10-套-gpt-6-3-astra-实战提示词模板">10 套 GPT-6.3 Astra 实战提示词模板</h3>
+
+<p>下面这 10 条提示词覆盖了我日常使用 Astra 的 90% 场景。每一条都同时具备<strong>明确目标、清晰边界和可执行验收标准</strong>。</p>
+
+<blockquote>
+  <p><strong>1 · <code>AGENTS.md</code> 规则审计</strong></p>
+</blockquote>
+
+<p>切换至 6.3 后，在每个代码仓库里立刻跑一次。使用 Codex，<code>medium</code> 思考力度。</p>
+
+<pre><code class="language-python">Read https://developers.openai.com/api/docs/guides/latest-model
+(Prompting best practices). Review AGENTS.md and .agents/ against it.
+Flag broad formatting, style and frontend rules to test-remove, Pro or
+Ultrafast configs, confirmation rules on tested tasks, and tasks with
+no way to verify. Quote both lines, propose the smallest diff.
+List security rules separately and don't touch them. Plan first.</code></pre>
+
+<blockquote>
+  <p><strong>2 · 意图先行（梳理烂摊子 / 模糊需求）</strong></p>
+</blockquote>
+
+<p>适用于任何历史包袱沉重的混乱项目或模糊诉求。灵感源自 <code>@gabriel1</code> 的终极母提示词。</p>
+
+<pre><code class="language-python">Before doing anything, read everything I've written about this
+project, newest first. Tell me in 3 sentences what I'm actually
+trying to achieve and who it's for. List what you'd question.
+Then propose the simplest version that reaches that goal, and how
+we'd prove it works. Wait for my OK.</code></pre>
+
+<blockquote>
+  <p><strong>3 · 结果 + 验收（修 Bug 标准模板）</strong></p>
+</blockquote>
+
+<pre><code>GOAL: [what should be true when you're done]
+CONTEXT: [repro steps, logs, last good commit]
+BOUNDARY: [what must not change]
+VERIFY: reproduce first, fix, re-run the repro, run the smallest
+relevant test suite, report commands and results.
+If a blocker hits one part, finish the rest and explain what's left.</code></pre>
+
+<blockquote>
+  <p><strong>4 · Persistent 长程目标模板</strong></p>
+</blockquote>
+
+<p>适用于 Codex 开启 <code>∞</code> 持久化模式。<strong>仅在验收检查可自动执行时使用。</strong></p>
+
+<pre><code class="language-python">/goal [outcome in one sentence].
+Constraints: [tools, boundaries, things to avoid].
+Verification: [tests, metric, screenshot check] must pass.
+Deadline: ready for review by [time]. Use subagents if it helps.
+Update me when you finish a stage or change direction.</code></pre>
+
+<blockquote>
+  <p><strong>5 · 通宵批处理任务</strong></p>
+</blockquote>
+
+<pre><code class="language-python">Here's all my feedback for tonight, in priority order:
+1. [...]  2. [...]  3. [...]
+You have [N] hours. Use subagents to divide the work.
+Don't wait for me. When something needs my decision, make the
+safest reversible choice, note it, and keep going.
+Morning report: what changed, what you chose for me, what's left.</code></pre>
+
+<blockquote>
+  <p><strong>6 · 原生音频深度复盘</strong></p>
+</blockquote>
+
+<pre><code class="language-python">Listen to the attached recording. [Who is speaking, what it is.]
+Give me: the 5 moments that matter most (mm:ss + quote), tone
+shifts, background events, and anything a transcript would miss.
+Mark unsure speakers as unknown. No summary paragraph.</code></pre>
+
+<blockquote>
+  <p><strong>7 · 原生视频逐帧拆解</strong></p>
+</blockquote>
+
+<pre><code class="language-python">Watch the attached video with sound. [What happens in it.]
+Find [the moment / the mistake / the change] using the audio to
+narrow the search, then inspect those seconds at a higher frame rate.
+Answer with timestamps and what you saw frame by frame.
+Then make a 30s explainer clip with arrows and a voiceover.</code></pre>
+
+<blockquote>
+  <p><strong>8 · 视觉设计简报</strong></p>
+</blockquote>
+
+<pre><code class="language-python">Build [product] for [audience] who [situation].
+It should feel [3 words]. Reference: [one real image or site].
+First screen = the real product, not marketing.
+Before finishing: Playwright screenshots on desktop + 390px mobile,
+look at them, fix overlaps and anything generic. Show me both.</code></pre>
+
+<blockquote>
+  <p><strong>9 · 双方案并排对比</strong></p>
+</blockquote>
+
+<pre><code class="language-python">Build [option A] and [option B] in two subagents, separate worktrees,
+same data and acceptance criteria: [criteria].
+Screenshot both side by side, score every criterion, recommend one.
+Don't merge.</code></pre>
+
+<blockquote>
+  <p><strong>10 · 生产级自我审计</strong></p>
+</blockquote>
+
+<pre><code class="language-python">Audit what you just built as the engineer who owns it in production.
+Top 10 issues by impact with evidence (file:line, failing command,
+screenshot). Include product gaps the spec missed.
+Fix the top 3, prove each fix, list the rest for me.</code></pre>
+
+<hr>
+
+<h3 id="astra-目前依然会翻车的地方">Astra 目前依然会翻车的地方</h3>
+
+<p>发布当晚的吹捧声浪铺天盖地，因此下面这份冷静视角显得尤为珍贵。Matt Shumer 表示自己在一周内给 Astra 狂烧了 4500 亿（450B）Token，他的评测是目前为止最客观平衡的一份：</p>
+
+<figure>
+  <img src="./images/figure-54.jpg" alt="Figure 54" loading="lazy">
+  <figcaption>Matt Shumer（@mattshumer_ · 12月12日）</figcaption>
+</figure>
+
+<p><em>我花了一周时间烧了 4500 亿 Token 测试 GPT-6.3 Astra！极速 TLDR 评价：</em> <em>优点：略聪明于 Fable 5.2；现象级的软件工程师；3D 能力断层第一；我用过沟通体验最好的模型；High 思考模式下出奇地快；极佳的设计品味……（附链接：My GPT-6.3 Astra Review，来自 somethingbig.ai；127 回复 · 80 转发 · 1,005 点赞）</em></p>
+
+<ul>
+  <li><strong>强项</strong>：软件工程、3D 建模与渲染、沟通表达、设计品味、面向长任务的 Persistent 持久化模式；</li>
+  <li><strong>短板</strong>：作为个人通用 Agent 时，容易忘记大目标、倾向于把复杂问题“偷换简化”而不是正面攻克，而且没人催促时容易犯懒；</li>
+  <li><strong>他的实际组合拳</strong>：用 <strong>Opus 5.5 担任总管</strong>，去调度底下的 <strong>6.3 干活节点（workers）</strong>。</li>
+</ul>
+
+<p>仔细对照一下，你就会发现他的每一条吐槽，恰恰对应前面所有章节的解法：<strong>书面写死 Outcome 让它盯紧目标，写上 Verify 验收防它偷工减料简化问题，再加上一轮 Self-audit 逼它迈过“差不多得了”的及格线。</strong></p>
+
+<hr>
+
+<h3 id="你与-astra-的第一个晚上-75-分钟上手计划">你与 Astra 的第一个晚上（75 分钟上手计划）</h3>
+
+<ol>
+  <li>升级 Codex 并切换至 GPT-6.3 Astra，思考力度保持 <code>medium</code>（5 分钟）</li>
+  <li>在你的主力代码仓库里跑一遍「Prompt 1（规则审计）」，审阅它给出的修改计划，安全删掉过时规则（20 分钟）</li>
+  <li>把手头下一个真实任务改写成 <code>Goal / Context / Output / Boundary / Verify</code> 结构后跑起来（30 分钟）</li>
+  <li>随手丢一段真实录音或录屏进 Codex，试跑「Prompt 6」或「Prompt 7」（10 分钟）</li>
+  <li>在 <code>Settings › General</code> 中打开 Persistent 模式，发起一个带自动化测试验收的 <code>/goal</code> 任务（5 分钟）</li>
+  <li>睡前从手机上给它发一次实时纠偏（Steer），第二天早上醒来直接看晨报（5 分钟）</li>
+</ol>
+
+<hr>
+
+<h3 id="结语">结语</h3>
+
+<p>给 6.3 写提示词，核心工作其实是<strong>做减法</strong>。</p>
+
+<p>你过去为较弱模型堆叠的条条框框，如今反而成了捆住 Astra 手脚的绳索；而你为了像保姆一样盯梢旧模型写下的步骤清单，恰恰是使用 6.3 效率最低的方式。</p>
+
+<p>留给人类去做的事情更少了，但也更考验真功夫：<strong>定义清晰的结果、立下硬核的验收标准，以及在成品不对味时果断说出“这不是我要的”的判断力。</strong></p>
+
+<p>说清楚“完成”长什么样。把通往终点的路交给 Astra 去找。让它亲眼看着自己的作品交付。</p>
+
+<p><em>(原文末尾草稿注记：Covers (pick one; A is my pick))</em></p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/0xCodez/status/2131667061084446925</li>
+  <li><strong>原作者</strong>：Codez（<code>@0xCodez</code>）</li>
+  <li><strong>采样视图与数量</strong>：合并「相关（Relevance，130 条）」与「最近（Recency，59 条）」双视图去重后共 <strong>140 条</strong>；按时间降序截取最近 <strong>100 条</strong>有效公开回复作为分析窗口（<strong>已触达 100 条上限</strong>）。</li>
+  <li><strong>样本时间跨度（UTC）</strong>：<code>2026-12-16T07:21:03Z</code> 至 <code>2026-12-18T23:47:35Z</code>（集中于文章发布数日后的长尾转发与中文圈扩散高峰期）。</li>
+</ul>
+
+<hr>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<p>在 100 条样本评论中，预分类统计与人工复核结果如下（经逐条人工复核，未发现卖号、代理或币圈推广等漏网引流广告，<strong>疑似垃圾/引流广告确认为 0 条</strong>）：</p>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>评论类别</th><th>条数</th><th>占比</th><th>说明</th></tr></thead>
+<tbody>
+  <tr><td>AI Bot / 工具召唤指令</td><td>60</td><td>60%</td><td><code>@bot</code>（35 条）、<code>@grok</code>（24 条）、<code>@threadreaderapp</code>（1 条），以“总结/翻译成中文”为主</td></tr>
+  <tr><td>实质性人类讨论与定制提问</td><td>21</td><td>21%</td><td>含一线实测印证、架构与上下文追问、质疑与反驳、跨模型迁移及 3 条较长的 Bot 定制指令</td></tr>
+  <tr><td>简短互动 / 致谢 / 短问</td><td>18</td><td>18%</td><td>收藏致谢、观望求证（“真的有用吗”）、询问链接或满血版要求</td></tr>
+  <tr><td>原作者回复</td><td>1</td><td>1%</td><td>礼节性致谢回应</td></tr>
+  <tr><td>疑似垃圾 / 伪装引流广告（已剔除）</td><td>0</td><td>0%</td><td>复核无漏网广告</td></tr>
+</tbody>
+</table>
+</div>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    T[&quot;采样窗口: 最近 100 条去重评论&lt;br/&gt;(总去重 140 条)&quot;]
+    T --&gt; B[&quot;AI Bot / 工具召唤: 60 条 (60%)&lt;br/&gt;@bot 35 · @grok 24 · @threadreaderapp 1&quot;]
+    T --&gt; H[&quot;实质讨论与定制提问: 21 条 (21%)&lt;br/&gt;实测认可 · 参数追问 · 理性质疑 · 跨工具迁移&quot;]
+    T --&gt; S[&quot;简短互动与短问: 18 条 (18%)&lt;br/&gt;致谢收藏 · 求证效果 · 问链接/版本&quot;]
+    T --&gt; A[&quot;原作者回复: 1 条 (1%)&lt;br/&gt;礼节性致谢&quot;]
+    T --&gt; X[&quot;引流/垃圾广告: 0 条 (0%)&lt;br/&gt;已复核确认无漏网&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<blockquote>
+  <p><strong>一句话核心结论</strong>：这是一篇被大量读者（尤其是中文开发者与进阶用户）当作“工具书”收藏并频繁召唤 <code>@bot</code>/<code>@grok</code> 翻译摘要的长文；人类实质讨论呈现<strong>“一线实践者高度认同‘删旧规则’策略，但对默认上下文调优、任务分级成本以及文章整合度存在理性追问与质疑”</strong>的务实氛围。</p>
+</blockquote>
+
+<hr>
+
+<h3 id="3-原作者官方补充">3. 原作者官方补充</h3>
+
+<p>在本次 100 条时间窗口内，原作者 <code>@0xCodez</code> 仅留下 1 条礼节性互动，暂无额外技术增补或链接勘误：</p>
+
+<ul>
+  <li><strong><code>@0xCodez</code></strong>（回复 <code>@RuuOnChain</code> 的夸赞）：<em>&quot;Thanks mate. Happy it’s useful for you&quot;</em> —— <a href="https://x.com/0xCodez/status/2133107371471962232" target="_blank" rel="noopener noreferrer">原评链接</a></li>
+</ul>
+
+<hr>
+
+<h3 id="4-核心讨论主题归类">4. 核心讨论主题归类</h3>
+
+<h4>4.1 一线实测印证与工作流重构（高度共鸣）</h4>
+
+<p>文章最核心的“给旧 <code>AGENTS.md</code> 做减法”观点在实操用户中获得了最直接的正向反馈：</p>
+
+<ul>
+  <li><strong>规则自查立竿见影</strong>：<strong><code>@Huang1ZZ</code></strong>（1 赞）表示拿到 GPT-6.3 Astra 后做的第一件事就是让模型扫描自己原有的规则，检查是否有束缚其发挥的地方，“一扫描果然……”印证了旧规则确实拖累新模型 —— <a href="https://x.com/Huang1ZZ/status/2133419415702225150" target="_blank" rel="noopener noreferrer">原评链接</a>。</li>
+  <li><strong>直接指导系统重构</strong>：<strong><code>@Magical_Shooter</code></strong> 认为文章很有参考价值，并表示正在据此重构自己的开发系统 —— <a href="https://x.com/Magical_Shooter/status/2133322479867498545" target="_blank" rel="noopener noreferrer">原评链接</a>。</li>
+  <li><strong>工作流自动化落地与口碑传播</strong>：<strong><code>@jrforeal</code></strong> 直接调用 <code>@bot</code> 要求基于本文输出一份“如何在现有工作流与系统中落地”的简报，待其审批后执行（<a href="https://x.com/jrforeal/status/2133972237934071963" target="_blank" rel="noopener noreferrer">原评链接</a>）；<strong><code>@HaoHaofighting</code></strong>（<a href="https://x.com/HaoHaofighting/status/2133272634398044278" target="_blank" rel="noopener noreferrer">原评链接</a>）、<strong><code>@OneAutumnMaple</code></strong>（<a href="https://x.com/OneAutumnMaple/status/2133778466784924046" target="_blank" rel="noopener noreferrer">原评链接</a>）、<strong><code>@NqingyeN</code></strong>（<a href="https://x.com/NqingyeN/status/2133110044606816544" target="_blank" rel="noopener noreferrer">原评链接</a>）与 <strong><code>@bigfacemiao123</code></strong>（<a href="https://x.com/bigfacemiao123/status/2133353386884112756" target="_blank" rel="noopener noreferrer">原评链接</a>）等均明确表示少走了弯路、准备立即实测；<strong><code>@Xgchange86</code></strong> 甚至感叹“我开始相信我们能成为神仙了”（<a href="https://x.com/Xgchange86/status/2134073117693849701" target="_blank" rel="noopener noreferrer">原评链接</a>）。</li>
+</ul>
+
+<h4>4.2 批评、质疑与“人适应模型”的反思</h4>
+
+<p>评论区并非一边倒吹捧，高赞质疑直指内容聚合性质、Token 消耗观与产品交互范式：</p>
+
+<ul>
+  <li><strong>质疑“大杂烩”与营销引流（本窗口最高赞人类评论）</strong>：<strong><code>@cto_to17</code></strong>（6 赞）直言“完全看不懂——作者只是把所有东西混在一起”，认为 Token 该怎么花以后还是怎么花，即便小任务也应尽可能让模型全力以赴，并怀疑该长文主要是为了刷赞和引流 —— <a href="https://x.com/cto_to17/status/2133446437161582905" target="_blank" rel="noopener noreferrer">原评链接</a>。</li>
+  <li><strong>反思“提示词工程”本身的负担</strong>：<strong><code>@MatGagnonTech</code></strong> 指出：“如果 Astra 足够聪明，能够主动适应我，而不是让我去适应它，那就好了……” —— <a href="https://x.com/MatGagnonTech/status/2133356785360568813" target="_blank" rel="noopener noreferrer">原评链接</a>。</li>
+  <li><strong>理性划定适用边界</strong>：<strong><code>@edwardgu0428</code></strong> 强调，改写规则的前提是当前任务确实使用 GPT-6.3 Astra，而现实中并非所有任务都需要上 6.3，因此只需针对真正需要 Astra 的任务做调整，避免一刀切破坏其他模型的配置 —— <a href="https://x.com/edwardgu0428/status/2133638117387370753" target="_blank" rel="noopener noreferrer">原评链接</a>。</li>
+  <li><strong>观望与求证心态</strong>：<strong><code>@VASKOTOOLS</code></strong>（<a href="https://x.com/VASKOTOOLS/status/2133169357991907728" target="_blank" rel="noopener noreferrer">原评链接</a>）及简短互动中的 <strong><code>@FisherAyan55382</code></strong>（<a href="https://x.com/FisherAyan55382/status/2133219951674814884" target="_blank" rel="noopener noreferrer">原评链接</a>）、<strong><code>@DonghaoHm</code></strong>（<a href="https://x.com/DonghaoHm/status/2133219853523620074" target="_blank" rel="noopener noreferrer">原评链接</a>）均追问“有没有人实测过、到底有没有用”；<strong><code>@FuzzyRaf</code></strong> 则玩梗调侃“不如直接发一段 xQc 的剪辑视频”（<a href="https://x.com/FuzzyRaf/status/2133449740671209901" target="_blank" rel="noopener noreferrer">原评链接</a>）。</li>
+</ul>
+
+<h4>4.3 参数配置与机制细节追问</h4>
+
+<p>不少已上手 Codex 的开发者提出了非常具体的配置与迁移疑问：</p>
+
+<ul>
+  <li><strong>Codex 默认上下文是否需要手动调高</strong>：<strong><code>@GoodWay0223</code></strong> 追问，自己 Codex 当前默认上下文仍为 258K，是否有必要手动调高至 500K+ 或 800K+ —— <a href="https://x.com/GoodWay0223/status/2133223779736396278" target="_blank" rel="noopener noreferrer">原评链接</a>。</li>
+  <li><strong>用旧模型（6.2）反向转换新提示词是否有效</strong>：<strong><code>@kikuchi_765</code></strong> 询问在 GPT-6.2 里让模型“把旧提示词转写成适合 6.3 的版本”是否靠谱 —— <a href="https://x.com/kikuchi_765/status/2133624931418353917" target="_blank" rel="noopener noreferrer">原评链接</a>。</li>
+  <li><strong>入门门槛与文档指向困惑</strong>：<strong><code>@hb92419</code></strong> 困惑于“要把哪篇文章发给 Codex，搞不明白推特界面”（<a href="https://x.com/hb92419/status/2133800175101681957" target="_blank" rel="noopener noreferrer">原评链接</a>）；短问中 <strong><code>@baitiaochen</code></strong> 询问是否必须用“满血版”（<a href="https://x.com/baitiaochen/status/2133259169247678674" target="_blank" rel="noopener noreferrer">原评链接</a>），<strong><code>@duanxianjun</code></strong> 询问原文提到的参考链接在哪（<a href="https://x.com/duanxianjun/status/2133196829898768490" target="_blank" rel="noopener noreferrer">原评链接</a>）。</li>
+</ul>
+
+<h4>4.4 跨模型、跨工具与跨场景迁移</h4>
+
+<p>读者并不满足于只把这套方法用在 Codex + GPT-6.3 Astra 上，而是主动向其他模型与非代码场景外推：</p>
+
+<ul>
+  <li><strong>跨模型测试（Claude 5.6 / Claude 指南）</strong>：<strong><code>@Phillippe_Jayco</code></strong> 表示准备把这套方法论拿到 Claude 5.6 上实测反馈（<a href="https://x.com/Phillippe_Jayco/status/2133730943122980913" target="_blank" rel="noopener noreferrer">原评链接</a>）；<strong><code>@FreakWeek356</code></strong> 顺势催更 Claude 专属指南（<a href="https://x.com/FreakWeek356/status/2133499045431714222" target="_blank" rel="noopener noreferrer">原评链接</a>）。</li>
+  <li><strong>个人 Agent 工具兼容</strong>：<strong><code>@frichdandy</code></strong> 询问直接把这篇教程扔给自己的 Dot 是否也能生效 —— <a href="https://x.com/frichdandy/status/2133183004197654996" target="_blank" rel="noopener noreferrer">原评链接</a>。</li>
+  <li><strong>向学术科研迁移</strong>：<strong><code>@Zhang0kk</code></strong> 借助 <code>@grok</code> 尝试将本文的“目标 + 边界 + 验证”范式转写为一份“基于给定文献库挖掘研究空白（research gaps）与前沿方向”的科研提示词 —— <a href="https://x.com/Zhang0kk/status/2133486006565531793" target="_blank" rel="noopener noreferrer">原评链接</a>。</li>
+</ul>
+
+<h4>4.5 AI Bot 召唤潮折射长文阅读痛点</h4>
+
+<p>高达 <strong>60%</strong>（若计入实质讨论中 3 条带定制指令的召唤则达 <strong>63%</strong>）的评论都是直接 <code>@bot</code> 或 <code>@grok</code> 要求“翻译成中文”“总结要点”“提炼可直接复制给 Codex/Astra 的配置步骤”（例如 <strong><code>@jony_yang78615</code></strong> 的 <a href="https://x.com/jony_yang78615/status/2133524709069443578" target="_blank" rel="noopener noreferrer">原评链接</a>）。这既反映了本文信息密度高、英文篇幅长导致中文读者存在阅读与提取门槛，也说明大家更想要<strong>可直接粘贴执行的最小配置清单</strong>。</p>
+
+<hr>
+
+<h3 id="5-实操建议与共识提炼">5. 实操建议与共识提炼</h3>
+
+<p>结合正文方法论与评论区的真实疑虑，可提炼出以下 5 条落地建议：</p>
+
+<ol>
+  <li><strong>优先做一次无损规则审计，而非凭感觉全删</strong>：如 <code>@Huang1ZZ</code> 实测所示，直接让 <strong>GPT-6.3 Astra 自己</strong>对照 OpenAI 官方最新文档（<code>https://developers.openai.com/api/docs/guides/latest-model</code>）扫描 <code>AGENTS.md</code>，比用旧模型 GPT-6.2 去改写（回应 <code>@kikuchi_765</code>）更准确；同时遵循“先出 plan、逐条删测、严禁动安全边界”的原则。</li>
+  <li><strong>按模型区分规则作用域，避免一刀切</strong>：采纳 <code>@edwardgu0428</code> 的提醒——若团队日常同时混用 GPT-6.2 Sol、Claude 5.6 与 GPT-6.3 Astra，不要把适用于弱模型的约束一锅端删除，而应按模型档位或目录/分支分层维护规则。</li>
+  <li><strong>关于 Codex 默认上下文（回应 <code>@GoodWay0223</code>）</strong>：不必盲目把 Codex 默认的 ~258K–272K 上下文拉到 500K–800K；除非确有超大型 Monorepo 全库分析需求（此时更推荐走支持 1.05M 上下文的 API 或做好线程拆分），否则保持默认上限既省 Token 又能避免长上下文注意力稀释。</li>
+  <li><strong>给新人一条最清晰的起步指令（回应 <code>@hb92419</code>）</strong>：不必把推特整页转发给 Codex，只需把 OpenAI 官方指南 URL <code>https://developers.openai.com/api/docs/guides/latest-model</code> 连同正文里的「Prompt 1（AGENTS.md 审计提示词）」直接粘贴到 Codex 对话框即可开跑。</li>
+  <li><strong>警惕“为了用 Persistent 而用 Persistent”</strong>：结合 <code>@cto_to17</code> 对额度消耗的现实提醒，只有当任务具备<strong>客观、可自动验证的验收标准</strong>（单测、编译、<code>tsc --strict</code>、Playwright 截图/录屏自检）时，才值得开启 Persistent 模式；常规单文件修改用 medium 档或 GPT-6.2 Sol 性价比最高。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: gpt-6-3-astra-how-to-get-101-of-the-best-openai-model-full-prompting-course-zh.md ｜ Codez（@0xCodez）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
