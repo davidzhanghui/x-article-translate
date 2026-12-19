@@ -4,9 +4,9 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（82 篇）
+## 已收录文章（83 篇）
 
-### 2026 年 12 月（55 篇）
+### 2026 年 12 月（56 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
@@ -23,6 +23,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-17 | [译] 未来 5 年如何赚到 100 万美元：4 条路径的残酷算账 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/how-to-make-1m-next-5-years-4-paths/how-to-make-1m-next-5-years-4-paths-zh.html) |
 | 2026-12-17 | 如何运用二阶思维领先 99% 的人 | BookNote (@BookNoteApp) | [打开 HTML](./2026/12/how-to-use-second-order-thinking-to-get-ahead-of-99-of-people/how-to-use-second-order-thinking-to-get-ahead-of-99-of-people-zh.html) |
 | 2026-12-17 | Stripe 与未来的 API | Alex Immerman（@aleximm） | [打开 HTML](./2026/12/stripe-and-the-apis-of-the-future/stripe-and-the-apis-of-the-future-zh.html) |
+| 2026-12-17 | 编码智能体 Harness 内部架构的演进 | Jim Bennett（@jimbobbennett） | [打开 HTML](./2026/12/the-evolution-of-the-internals-of-coding-agent-harnesses/the-evolution-of-the-internals-of-coding-agent-harnesses-zh.html) |
 | 2026-12-17 | 大致谈谈我对persistent模式的理解 | chengyongru (@chengyongru) | [打开 HTML](./2026/12/understanding-openai-persistent-mode/understanding-openai-persistent-mode-zh.html) |
 | 2026-12-17 | 2027年现金停放完全指南 | The Finance Guy (@TheFinanceGuyyy) | [打开 HTML](./2026/12/where-to-park-your-cash-in-2027/where-to-park-your-cash-in-2027-zh.html) |
 | 2026-12-16 | 2027 年，我们在前沿领域最令人兴奋的几件事 | a16z Frontier 编辑团队（a16z Frontier editorial） | [打开 HTML](./2026/12/a-few-of-the-things-we-re-excited-about-at-the-frontier-2027/a-few-of-the-things-we-re-excited-about-at-the-frontier-2027-zh.html) |
