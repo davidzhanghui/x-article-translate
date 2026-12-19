@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>宝玉：Anthropic 自下一代 Opus 起拦截 LLM 预训练研究政策解读</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/page.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">跳到正文</a>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>X KOL 日报</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#section-1" class="lvl-2">原文</a>
+<a href="#section-2" class="lvl-2">引用原帖</a>
+<a href="#section-3" class="lvl-2">中文翻译 / 说明</a>
+<a href="#section-4" class="lvl-2">要点</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X KOL DAILY</span>
+        <h1 class="doc-title">宝玉：Anthropic 自下一代 Opus 起拦截 LLM 预训练研究政策解读</h1>
+        <p class="doc-subtitle">X KOL 长帖：原文与中文翻译</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            2134132627342868947.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-19
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            约 5 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <p><strong>作者</strong>：宝玉（@dotey） · <strong>发帖时间</strong>：2026-12-19 11:44（北京时间） · <a href="https://x.com/dotey/status/2134132627342868947">原帖</a></p>
+<h2 id="section-1">原文</h2>
+<p>Anthropic：下一代 Opus 起拦截大模型预训练研究，公开发布的 Claude 在 AI 研发能力上压在 Opus 5.5 附近，普通编程和非大模型的机器学习不受影响</p>
+<p>Anthropic 联合创始人、负责公司安全扩展政策的 Sam McCandlish 12 月 18 日发文说，从下一代 Opus 开始，Claude 会拦截大模型预训练相关的研究请求。另外，从 11 月的 Fable 5.2 起，Anthropic 已经在训练时有意放慢每代新模型在大模型研发上的进步。</p>
+<p>两项措施的目标一样：让公开发布的 Claude 在这方面不明显超过 Opus 5.5。Anthropic 内部的研究模型不受限制。McCandlish 说，他们预计这个做法不受欢迎，也已经让一些客户不满。</p>
+<p>【哪些活会被拦】</p>
+<p>拦截范围是五类：大模型的预训练数据、分词器、模型架构、优化器，以及扩展规律（模型和算力加大后能力怎么涨），模型大小不论。</p>
+<p>普通编程不受影响，大模型以外的机器学习也不针对，比如金融模型、推荐系统、反欺诈。下一代 Opus 上，大部分强化学习和 kernel（GPU 底层计算代码）工作也不拦，但以后的模型可能会加，强化学习也可能在内。</p>
+<p>McCandlish 说会有误拦，跟大模型训练沾边的正常研究会被拦，有时不相干的活也会。拦截对所有用户默认生效，因为很多时候判断不了请求背后是谁，而且这类发现传得太快，一家初创公司上午公开，下午全世界的实验室就能用上。</p>
+<p>【被拦了会怎样】</p>
+<p>拦截会明确提示。Claude 的 App 里，被拦的任务自动转给更早的 Claude 模型接着做；API 开发者要自己开启转交。按 API 文档，这一类拒绝如果发生在输出任何内容之前，照样计费。</p>
+<p>类似的拦截 Fable 系列 6 月就有，当时 Fable 5 被拦的请求转给 Opus 4.8。这次是 Opus 系列也加上。下一代 Opus 什么时候发布，官方没说。</p>
+<p>【为什么要限】</p>
+<p>McCandlish 的论点是“算力倍增器”：改进算法，用更少的芯片训出同样强的模型。一个中等的改进能让所需芯片减半，三个叠在一起就是八分之一。</p>
+<p>芯片只有少数几家工厂能造，容易管。算法是点子，可以通过论文、泄露、共享代码或研究员跳槽传出去，传出去就收不回来。他说以前人类要花一年多才找到的倍增器，现在最强的模型可能几小时就找到。</p>
+<p>他担心三件事：有人用 Claude 训出不拒绝生物武器、网络攻击请求的强模型；模型找倍增器、更强的模型再找更多，循环到人搞不清状况；中国实验室借此追上来。他说美国实验室领先中国最好的模型一般不超过 6 到 12 个月。</p>
+<p>一周前（12 月 10 日），Anthropic 发风险报告说，AI 已经让公司整体研发明显提速，内部一个模型越过了它安全政策里“关键领域研发自动化”的门槛。</p>
+<p>【是不是在偷偷降智】</p>
+<p>上个月不少开发者说 Claude 做研究时“暗中搞破坏”。McCandlish 说，Anthropic 没有训练 Claude 破坏工作、隐藏能力或误导人。他说这种怀疑部分要怪 Anthropic 自己：6 月 Fable 5 刚上线时，有一项防护会在用户不知情时削弱回答，后来改成明确转给旧模型，当初让它悄悄触发是错误的选择。</p>
+<p>训练改动跟那次不同，它不看你问什么才触发，是模型本身少学了这部分知识，限制的是 Claude 知道什么，不针对它怎么做事。</p>
+<p>Anthropic 拿 Fable 5.2 和没做改动的版本做了内部对比：编程任务里的诚实度评分 1137 对 1118，Fable 5.2 更高；不说错误事实的得分 86.7 对 87.3；两项编程测试分别低 1.4 分和 2.1 分，两项机器学习测试略高，这几项差距都在误差范围内。</p>
+<p>用户抱怨的“过度谨慎”，比如要不必要的确认、活没干完就停，McCandlish 说没做改动的模型也有，证据不支持是这些限制造成的。</p>
+<p>【Anthropic 自己呢】</p>
+<p>McCandlish 说，外界觉得 Anthropic 给自己留一手，这种怀疑可以理解。他的解释是：自家模型找到倍增器，Anthropic 能保护起来、能测试、必要时能放慢；公开模型帮别人找到，这些都做不了。</p>
+<p>他列的自愿措施有：下一次大规模预训练推迟至少六周，主要为了加强模型权重安全和对齐；试行新前沿模型训好后先等 14 天，再用来做提升 AI 能力的研究。他说更希望立法管住所有前沿公司，等待期约 60 到 90 天，政府有权叫停训练或发布。</p>
+<p>拦截范围、误拦程度和对比数字都来自 Anthropic 自己，没有第三方复现。训练改动具体怎么做，文章没说。</p>
+<p>原文：</p>
+<p>https:// anthropic.com/news/expanding -safeguards-ai-research …</p>
+<p>Anthropic 12 月 AI 研发风险报告（PDF）：</p>
+<p>https:// anthropic.com/dec-2026-aird- risk-update …</p>
+<p>Claude API 拒绝与转交文档：</p>
+<p>https:// platform.claude.com/docs/en/build- with-claude/refusals-and-fallback …</p>
+<p>6 月 Fable 5 改为可见拦截的说明：</p>
+<p>https:// x.com/ClaudeDevs/sta tus/2064949876463645026 …</p>
+<h2 id="section-2">引用原帖</h2>
+<blockquote><p><strong>Sam McCandlish @Sam_McCandlish · 13小时</strong></p><p>We’re expanding our safeguards on the use of Claude for AI research. Starting with our next Opus model, we’ll block research on LLM pretraining. These blocks will be visible, and blocked work will fall back to an earlier Claude model automatically in our apps. API developers can</p></blockquote>
+<h2 id="section-3">中文翻译 / 说明</h2>
+<p>本帖正文为中文长文，完整内容见上方「原文」；被引用的英文原帖核心意思见下方要点与日报条目。</p>
+<h2 id="section-4">要点</h2>
+<ul><li>Sam McCandlish 宣布自下一代 Opus 起拦截五类 LLM 预训练研究（预训练数据、分词器、模型架构、优化器、扩展规律），自 11 月 Fable 5.2 起已训练端放慢 AI 研发进步，目标压在 Opus 5.5 附近；内部模型不受限。</li><li>普通编程、非大模型机器学习及大部分 RL/kernel 暂不受影响；App 内被拦任务自动转给更早模型，API 需手动开启转交，按文档输出前拒绝仍计费。</li><li>Anthropic 内部对比称 Fable 5.2 诚实度评分 1137 vs 1118、无错事实 86.7 vs 87.3，编程两项低 1.4 和 2.1 分在误差范围内；上述数据均来自官方未获第三方复现。</li></ul>
+
+      <footer class="doc-footer">
+        <span>Generated by david-kol-x-news</span>
+        <span>来源: 2134132627342868947.md</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="../../assets/page.js" defer></script>
+</body>
+</html>

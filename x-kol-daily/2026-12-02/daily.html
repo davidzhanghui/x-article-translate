@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,905 +8,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <style>
-    /* ============================================================
-       TOKENS
-       ============================================================ */
-    :root {
-      --bg: #FAFAF7;
-      --surface: #FFFFFF;
-      --surface-2: #F5F5F0;
-      --surface-3: #EFEEE8;
-      --text: #1A1A1A;
-      --text-muted: #4A4A45;
-      --text-subtle: #6B6B66;
-      --accent: #D97757;
-      --accent-hover: #C56843;
-      --accent-soft: #FBEEE6;
-      --accent-border: #F0D5C4;
-      --accent-strong: #A85533;
-      --border: #E5E4DC;
-      --border-strong: #CDCDC4;
-      --code-bg: #F5F2EC;
-      --code-text: #2A2A2A;
-      --info: #2563EB;
-      --info-soft: #EFF6FF;
-      --info-border: #BFDBFE;
-      --warn: #B45309;
-      --warn-soft: #FFFBEB;
-      --warn-border: #FDE68A;
-      --danger: #B91C1C;
-      --danger-soft: #FEF2F2;
-      --danger-border: #FECACA;
-      --success: #047857;
-      --success-soft: #ECFDF5;
-      --success-border: #A7F3D0;
-      --decision: #6D28D9;
-      --decision-soft: #F5F3FF;
-      --decision-border: #DDD6FE;
-      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
-      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
-      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
-      --radius: 12px;
-      --radius-sm: 8px;
-      --radius-lg: 16px;
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
-      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
-      --z-progress: 200;
-      --z-topbar: 100;
-      --z-drawer: 300;
-      --z-backdrop: 250;
-    }
-
-    [data-theme="dark"] {
-      --bg: #1A1714;
-      --surface: #221E1A;
-      --surface-2: #2A2520;
-      --surface-3: #322C26;
-      --text: #F5F0E8;
-      --text-muted: #C8C0B6;
-      --text-subtle: #9A938A;
-      --accent: #E89572;
-      --accent-hover: #F2A87F;
-      --accent-soft: #3A2A22;
-      --accent-border: #5A3D2E;
-      --accent-strong: #F5B493;
-      --border: #2E2924;
-      --border-strong: #463F38;
-      --code-bg: #1E1B17;
-      --code-text: #E8E2D8;
-      --info: #93C5FD;
-      --info-soft: #1E2A3D;
-      --info-border: #2A4365;
-      --warn: #FBBF24;
-      --warn-soft: #332817;
-      --warn-border: #5C4520;
-      --danger: #FCA5A5;
-      --danger-soft: #3A1F1F;
-      --danger-border: #5C2A2A;
-      --success: #6EE7B7;
-      --success-soft: #1A3329;
-      --success-border: #1F5C45;
-      --decision: #C4B5FD;
-      --decision-soft: #2A1F40;
-      --decision-border: #4A3870;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
-      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
-    }
-
-    /* ============================================================
-       BASE
-       ============================================================ */
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
-    body {
-      margin: 0;
-      font-family: var(--font-sans);
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-      font-size: 16px;
-      -webkit-font-smoothing: antialiased;
-      transition: background-color 0.2s, color 0.2s;
-    }
-    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
-
-    /* Skip link */
-    .skip-link {
-      position: absolute;
-      top: -100px; left: 8px;
-      padding: 10px 16px;
-      background: var(--accent);
-      color: #fff;
-      text-decoration: none;
-      border-radius: var(--radius-sm);
-      font-weight: 500;
-      z-index: 1000;
-      transition: top 0.15s;
-    }
-    .skip-link:focus { top: 8px; }
-
-    /* SVG sprite container (hidden) */
-    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
-    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
-
-    /* Scroll progress bar */
-    .scroll-progress {
-      position: fixed;
-      top: 0; left: 0;
-      height: 2px;
-      width: 0;
-      background: var(--accent);
-      z-index: var(--z-progress);
-      transition: width 0.05s linear;
-    }
-
-    /* ============================================================
-       TOPBAR
-       ============================================================ */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: var(--z-topbar);
-      background: rgba(250, 250, 247, 0.85);
-      backdrop-filter: saturate(180%) blur(12px);
-      -webkit-backdrop-filter: saturate(180%) blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
-    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
-    .topbar-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 10px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 600;
-      color: var(--text);
-      font-size: 14px;
-    }
-    .brand-dot {
-      width: 10px; height: 10px; border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 0 4px var(--accent-soft);
-      animation: brand-pulse 2.8s ease-in-out infinite;
-    }
-    @keyframes brand-pulse {
-      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
-      50%      { box-shadow: 0 0 0 7px transparent; }
-    }
-    .topbar-actions { display: flex; gap: 6px; align-items: center; }
-    .icon-btn {
-      width: 40px; height: 40px;
-      display: inline-flex; align-items: center; justify-content: center;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-muted);
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
-      padding: 0;
-    }
-    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
-    .icon-btn[hidden] { display: none; }
-
-    /* ============================================================
-       LAYOUT
-       ============================================================ */
-    .layout {
-      max-width: 1280px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 260px 1fr;
-      gap: 48px;
-      padding: 32px 24px 96px;
-    }
-    .content { min-width: 0; }
-
-    /* ============================================================
-       TOC (desktop + mobile drawer)
-       ============================================================ */
-    .toc {
-      position: sticky;
-      top: 80px;
-      align-self: start;
-      max-height: calc(100vh - 100px);
-      overflow-y: auto;
-      padding-right: 8px;
-    }
-    .toc::-webkit-scrollbar { width: 6px; }
-    .toc::-webkit-scrollbar-track { background: transparent; }
-    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
-    .toc-head {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 12px 12px;
-    }
-    .toc-title {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-subtle);
-      margin: 0;
-    }
-    .toc-close { display: none; }
-    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
-    .toc-nav a {
-      display: flex; align-items: center;
-      min-height: 36px;
-      padding: 8px 14px;
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 13.5px;
-      border-left: 2px solid transparent;
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
-      line-height: 1.4;
-    }
-    .toc-nav a.active {
-      color: var(--accent);
-      border-left-color: var(--accent);
-      background: var(--accent-soft);
-      font-weight: 500;
-    }
-    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
-    .toc-backdrop {
-      display: none;
-      position: fixed; inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      z-index: var(--z-backdrop);
-      opacity: 0;
-      transition: opacity 0.2s;
-    }
-
-    /* ============================================================
-       DOC HEADER
-       ============================================================ */
-    .doc-header {
-      margin-bottom: 40px;
-      padding-bottom: 24px;
-      border-bottom: 1px solid var(--border);
-    }
-    .doc-eyebrow {
-      display: inline-flex; align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      background: var(--accent-soft);
-      color: var(--accent-strong);
-      border: 1px solid var(--accent-border);
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      margin-bottom: 16px;
-    }
-    .doc-title {
-      font-size: clamp(28px, 3vw + 16px, 40px);
-      font-weight: 700;
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      margin: 0 0 12px;
-      color: var(--text);
-      text-wrap: balance;
-    }
-    .doc-subtitle {
-      font-size: clamp(15px, 0.6vw + 13px, 18px);
-      color: var(--text-muted);
-      line-height: 1.55;
-      margin: 0 0 20px;
-      max-width: 75ch;
-      text-wrap: pretty;
-    }
-    .doc-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      font-size: 13px;
-      color: var(--text-subtle);
-    }
-    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
-    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
-
-    /* ============================================================
-       CONTENT (typography)
-       ============================================================ */
-    .content h1, .content h2, .content h3, .content h4 {
-      color: var(--text);
-      line-height: 1.3;
-      letter-spacing: -0.01em;
-      scroll-margin-top: 80px;
-      text-wrap: balance;
-    }
-    .content h2 {
-      font-size: 26px;
-      font-weight: 600;
-      margin: 56px 0 16px;
-      padding-top: 8px;
-      position: relative;
-    }
-    .content h3 {
-      font-size: 19px;
-      font-weight: 600;
-      margin: 36px 0 12px;
-      position: relative;
-    }
-    .content h4 {
-      font-size: 13px;
-      font-weight: 600;
-      margin: 24px 0 8px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-    .content > p,
-    .content > ul,
-    .content > ol,
-    .content > blockquote { max-width: 75ch; }
-    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
-    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
-    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
-    .content li { margin: 4px 0; }
-    .content strong { color: var(--text); font-weight: 600; }
-    .content em { color: var(--text-muted); }
-    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
-
-    /* Anchor links injected by JS on h2/h3 with id */
-    .anchor {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 24px; height: 24px;
-      margin-left: 6px;
-      color: var(--text-subtle);
-      opacity: 0;
-      transform: translateY(-1px);
-      transition: opacity 0.15s, color 0.15s;
-      border-bottom: none !important;
-      border-radius: var(--radius-sm);
-    }
-    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
-
-    /* Images */
-    .content img {
-      max-width: 100%;
-      height: auto;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      margin: 20px 0;
-      display: block;
-    }
-    .content figure { margin: 20px 0; }
-    .content figure img { margin: 0; }
-    .content figcaption {
-      font-size: 13px;
-      color: var(--text-subtle);
-      margin-top: 8px;
-      text-align: center;
-    }
-
-    /* Task lists (- [ ] / - [x]) */
-    .content .task-list-item { list-style: none; margin-left: -22px; }
-    .content .task-list-item-checkbox {
-      margin-right: 8px;
-      vertical-align: -2px;
-      accent-color: var(--accent);
-    }
-
-    /* Footnotes */
-    .content .footnote-ref a,
-    .content sup a {
-      font-size: 0.75em;
-      vertical-align: super;
-      border-bottom: none;
-      padding: 0 2px;
-    }
-    .content .footnotes {
-      margin-top: 56px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-      font-size: 14px;
-      color: var(--text-muted);
-    }
-
-    /* ============================================================
-       CODE
-       ============================================================ */
-    .content code {
-      font-family: var(--font-mono);
-      background: var(--code-bg);
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 0.88em;
-      color: var(--code-text);
-      border: 1px solid var(--border);
-      overflow-wrap: anywhere;
-    }
-    .content pre {
-      background: var(--code-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 20px;
-      overflow-x: auto;
-      font-size: 13.5px;
-      line-height: 1.6;
-      margin: 16px 0;
-      position: relative;
-    }
-    .content pre code {
-      background: none; padding: 0; border: none;
-      color: var(--code-text);
-      font-size: inherit;
-    }
-    .copy-btn {
-      position: absolute;
-      top: 8px; right: 8px;
-      width: 32px; height: 32px;
-      display: inline-flex; align-items: center; justify-content: center;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      color: var(--text-subtle);
-      opacity: 0;
-      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
-      padding: 0;
-    }
-    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
-    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
-
-    /* ============================================================
-       TIMELINE / STEPS
-       ============================================================ */
-    .timeline {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin: 24px 0;
-      position: relative;
-    }
-    .timeline::before {
-      content: "";
-      position: absolute;
-      left: 19px;
-      top: 20px;
-      bottom: 20px;
-      width: 2px;
-      background: linear-gradient(180deg, var(--accent-border), var(--border));
-    }
-    .step {
-      display: grid;
-      grid-template-columns: 40px 1fr;
-      gap: 16px;
-      align-items: start;
-      padding: 16px 4px;
-      position: relative;
-      border-radius: var(--radius);
-      transition: background-color 0.15s;
-    }
-    .step-num {
-      width: 40px; height: 40px;
-      display: inline-flex; align-items: center; justify-content: center;
-      background: var(--surface);
-      border: 2px solid var(--accent);
-      color: var(--accent);
-      border-radius: 50%;
-      font-weight: 600;
-      font-size: 14px;
-      flex-shrink: 0;
-      box-shadow: var(--shadow-sm);
-      position: relative;
-      z-index: 1;
-      transition: background-color 0.15s, color 0.15s, transform 0.15s;
-    }
-    .step.done .step-num { background: var(--accent); color: #fff; }
-    .step-body { padding-top: 6px; min-width: 0; }
-    .step-body h3 {
-      margin: 0 0 6px;
-      font-size: 16px;
-      font-weight: 600;
-    }
-    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
-    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .tag {
-      display: inline-block;
-      padding: 2px 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      font-size: 11.5px;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-    }
-
-    /* ============================================================
-       CALLOUTS
-       ============================================================ */
-    .callout {
-      display: grid;
-      grid-template-columns: 24px 1fr;
-      gap: 14px;
-      padding: 14px 18px;
-      border-radius: var(--radius);
-      border: 1px solid;
-      margin: 20px 0;
-      font-size: 14.5px;
-      line-height: 1.6;
-      max-width: 75ch;
-    }
-    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
-    .callout-body { min-width: 0; }
-    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
-    .callout-body p:last-child { margin-bottom: 0; }
-    .callout-body code { background: rgba(0,0,0,0.04); }
-    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
-
-    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
-    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
-    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
-    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
-    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
-    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
-    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
-    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
-    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
-    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
-    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
-    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
-
-    /* ============================================================
-       KEY-POINT HIGHLIGHT
-       ============================================================ */
-    .highlight {
-      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
-      border-left: 4px solid var(--accent);
-      padding: 18px 22px;
-      border-radius: 0 var(--radius) var(--radius) 0;
-      margin: 24px 0;
-      font-size: 16px;
-      line-height: 1.65;
-      max-width: 75ch;
-    }
-    .highlight-label {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent-strong);
-      margin-bottom: 6px;
-    }
-
-    /* ============================================================
-       MERMAID
-       ============================================================ */
-    .diagram {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-      margin: 24px 0;
-      box-shadow: var(--shadow-sm);
-      overflow-x: auto;
-    }
-    .diagram-caption {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px dashed var(--border);
-      font-size: 13px;
-      color: var(--text-subtle);
-      text-align: center;
-    }
-    .mermaid { text-align: center; min-height: 80px; }
-    .mermaid svg { max-width: 100%; height: auto; }
-    .mermaid:not([data-processed]) {
-      opacity: 0.4;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text-subtle);
-      white-space: pre-wrap;
-      text-align: left;
-    }
-
-    /* ============================================================
-       PROS / CONS
-       ============================================================ */
-    .proscons {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin: 24px 0;
-    }
-    .proscons-col {
-      padding: 16px 20px;
-      border-radius: var(--radius);
-      border: 1px solid;
-    }
-    .proscons-col h4 {
-      margin: 0 0 12px;
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .proscons-col ul { margin: 0; padding-left: 18px; }
-    .proscons-col li { margin: 6px 0; }
-    .pros { background: var(--success-soft); border-color: var(--success-border); }
-    .pros h4 { color: var(--success); }
-    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
-    .cons h4 { color: var(--danger); }
-
-    /* ============================================================
-       COMPARISON CARDS
-       ============================================================ */
-    .compare {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin: 24px 0;
-    }
-    .compare-card {
-      padding: 18px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      transition: border-color 0.18s, box-shadow 0.18s;
-      position: relative;
-    }
-    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-    .compare-card.recommended::before {
-      content: var(--rec-label, "★ Recommended");
-      position: absolute; top: -10px; right: 14px;
-      background: var(--accent); color: #fff;
-      padding: 2px 10px; border-radius: 999px;
-      font-size: 11px; font-weight: 600;
-    }
-    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
-    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
-
-    /* ============================================================
-       COLLAPSIBLE
-       ============================================================ */
-    details.collapsible {
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      margin: 16px 0;
-      background: var(--surface);
-      overflow: hidden;
-    }
-    details.collapsible[open] { box-shadow: var(--shadow-sm); }
-    details.collapsible > summary {
-      cursor: pointer;
-      padding: 14px 18px;
-      font-weight: 500;
-      color: var(--text);
-      list-style: none;
-      display: flex; align-items: center; gap: 10px;
-      user-select: none;
-      transition: background 0.15s;
-      min-height: 44px;
-    }
-    details.collapsible > summary::-webkit-details-marker { display: none; }
-    details.collapsible > summary::before {
-      content: "›";
-      display: inline-block;
-      transition: transform 0.18s;
-      color: var(--accent);
-      font-size: 18px;
-      font-weight: 700;
-    }
-    details.collapsible[open] > summary::before { transform: rotate(90deg); }
-    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
-    .collapsible-body > *:first-child { margin-top: 12px; }
-
-    /* ============================================================
-       TABLES (wrapped via .table-wrap or naturally responsive)
-       ============================================================ */
-    .table-wrap {
-      overflow-x: auto;
-      margin: 20px 0;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      max-width: 100%;
-    }
-    .content table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
-      background: var(--surface);
-      margin: 0;
-    }
-    /* Standalone tables (not inside .table-wrap) keep visual border */
-    .content > table {
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      margin: 20px 0;
-      display: block;
-      overflow-x: auto;
-    }
-    .content th {
-      background: var(--surface-2);
-      color: var(--text);
-      font-weight: 600;
-      text-align: left;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      white-space: nowrap;
-    }
-    .content td {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-      color: var(--text-muted);
-      vertical-align: top;
-    }
-    .content tr:last-child td { border-bottom: none; }
-
-    /* ============================================================
-       BLOCKQUOTE
-       ============================================================ */
-    .content blockquote {
-      margin: 20px 0;
-      padding: 4px 20px;
-      border-left: 3px solid var(--accent-border);
-      color: var(--text-muted);
-      font-style: italic;
-    }
-
-    /* ============================================================
-       FOOTER
-       ============================================================ */
-    .doc-footer {
-      margin-top: 80px;
-      padding-top: 24px;
-      border-top: 1px solid var(--border);
-      font-size: 13px;
-      color: var(--text-subtle);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .doc-footer a { color: var(--accent); text-decoration: none; }
-
-    /* ============================================================
-       FOCUS-VISIBLE (a11y)
-       ============================================================ */
-    *:focus { outline: none; }
-    *:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 3px;
-      border-radius: var(--radius-sm);
-    }
-    .toc-nav a:focus-visible { outline-offset: -2px; }
-    .icon-btn:focus-visible { outline-offset: 2px; }
-    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
-    details.collapsible > summary:focus-visible { outline-offset: -2px; }
-
-    /* ============================================================
-       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
-       ============================================================ */
-    @media (hover: hover) {
-      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
-      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
-      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
-      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
-      .compare-card.recommended:hover { border-color: var(--accent); }
-      .content tr:hover td { background: var(--surface-2); }
-      details.collapsible > summary:hover { background: var(--surface-2); }
-      .step:hover { background: var(--surface-2); }
-      .step:hover .step-num { transform: scale(1.05); }
-      .anchor:hover { color: var(--accent); }
-      .content h2:hover .anchor,
-      .content h3:hover .anchor { opacity: 1; }
-      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
-      .content pre:hover .copy-btn { opacity: 1; }
-    }
-    /* On touch devices, copy-btn is always visible at low opacity */
-    @media (hover: none) {
-      .copy-btn { opacity: 0.6; }
-      .anchor { opacity: 0.4; }
-    }
-
-    /* ============================================================
-       MOBILE (≤900px) — TOC becomes off-canvas drawer
-       ============================================================ */
-    @media (max-width: 900px) {
-      .layout {
-        grid-template-columns: 1fr;
-        gap: 16px;
-        padding: 20px 16px 80px;
-      }
-      .topbar-inner { padding: 8px 12px; }
-      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
-
-      .toc-mobile-trigger { display: inline-flex !important; }
-
-      .toc {
-        position: fixed;
-        top: 0; left: 0;
-        width: min(300px, 82vw);
-        height: 100dvh;
-        max-height: 100dvh;
-        background: var(--surface);
-        z-index: var(--z-drawer);
-        padding: 16px 8px 24px 16px;
-        box-shadow: var(--shadow-lg);
-        transform: translateX(-105%);
-        transition: transform 0.25s ease;
-      }
-      .toc-head { padding: 4px 4px 12px 8px; }
-      .toc-close {
-        display: inline-flex !important;
-        width: 36px; height: 36px;
-        align-items: center; justify-content: center;
-        background: transparent;
-        border: 1px solid transparent;
-        border-radius: var(--radius-sm);
-        color: var(--text-muted);
-        cursor: pointer;
-        padding: 0;
-      }
-      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
-      body.toc-open .toc { transform: translateX(0); }
-      body.toc-open .toc-backdrop {
-        display: block;
-        opacity: 1;
-      }
-      .toc-backdrop {
-        display: block;
-        opacity: 0;
-        pointer-events: none;
-      }
-      body.toc-open .toc-backdrop { pointer-events: auto; }
-      body.toc-open { overflow: hidden; }
-    }
-    @media (min-width: 901px) {
-      .toc-mobile-trigger { display: none !important; }
-    }
-
-    /* ============================================================
-       REDUCED MOTION (a11y)
-       ============================================================ */
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
-      html { scroll-behavior: auto; }
-      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
-    }
-
-    /* ============================================================
-       PRINT
-       ============================================================ */
-    @media print {
-      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
-      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
-      body { background: #fff; color: #000; }
-      a { color: #000; }
-      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
-      .doc-footer { break-before: avoid; }
-    }
-  </style>
+  <link rel="stylesheet" href="../assets/page.css">
 </head>
 <body>
-  <!-- Skip link for keyboard users -->
   <a href="#main" class="skip-link">跳到正文</a>
-
-  <!-- Scroll progress -->
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
-  <!-- SVG icon sprite (Lucide-style) -->
   <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
     <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
@@ -928,7 +35,6 @@
     <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
   </svg>
 
-  <!-- Topbar -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -936,7 +42,7 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
         </button>
         <span class="brand-dot" aria-hidden="true"></span>
-        <span>笔记</span>
+        <span>X KOL 日报</span>
       </div>
       <div class="topbar-actions">
         <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
@@ -949,7 +55,6 @@
     </div>
   </header>
 
-  <!-- TOC drawer backdrop (mobile) -->
   <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
 
   <div class="layout">
@@ -991,9 +96,9 @@
 
     <main class="content" id="main">
       <header class="doc-header">
-        <span class="doc-eyebrow">NOTES</span>
+        <span class="doc-eyebrow">X KOL DAILY</span>
         <h1 class="doc-title">X KOL 日报 · 2026-12-02</h1>
-        <p class="doc-subtitle">X KOL 长帖：原文与中文翻译</p>
+        <p class="doc-subtitle">每位作者最近 10 条推文 · 覆盖 22 个账号 · 共 220 条（置顶另注）</p>
         <div class="doc-meta">
           <span class="doc-meta-item">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
@@ -1022,7 +127,7 @@
 <blockquote><p>Introducing SWE-2.1, our latest coding model.</p><p>Like its predecessor, SWE-2.1 is trained with pure reinforcement learning on Kimi K3. It delivers large gains over SWE-2 across a wide range of benchmarks.</p><p>SWE-2.1 is free for all Devin Pro, Max, and Teams for the next two weeks.</p></blockquote>
 <p>介绍最新编码模型 SWE-2.1：与前代一样基于 Kimi K3 做纯强化学习训练，在多项基准上较 SWE-2 大幅提升。未来两周，所有 Devin Pro、Max 和 Teams 用户可免费使用。</p>
 <ul><li><strong>11-26 02:33</strong> · <a href="https://x.com/cognition/status/2125659035231780966">原帖</a></li></ul>
-<blockquote><p>Introducing Org Charts</p><p>▪️ One canvas for all your Devin Bots&lt;br&gt;▪️ View progress across outcomes and goals&lt;br&gt;▪️ See what needs your attention and action</p><p>Live today in Devin Bots.</p></blockquote>
+<blockquote><p>Introducing Org Charts</p><p>▪️ One canvas for all your Devin Bots<br/>▪️ View progress across outcomes and goals<br/>▪️ See what needs your attention and action</p><p>Live today in Devin Bots.</p></blockquote>
 <p>推出 Org Charts：一张画布管理所有 Devin Bots，跨成果与目标查看进度，一眼看出需要关注和行动的事项。今天已在 Devin Bots 上线。</p>
 <ul><li><strong>11-26 02:33</strong> · <a href="https://x.com/cognition/status/2125659037824082129">原帖</a></li></ul>
 <blockquote><p>Read more about Org Charts, the easiest way to check on your bots during a holiday meal:</p></blockquote>
@@ -1042,13 +147,13 @@
 <ul><li><strong>11-20 07:04</strong> · <a href="https://x.com/cognition/status/2123553121653944391">原帖</a> · <a href="long/2123553121653944391.html">长帖全文（HTML）</a></li></ul>
 <blockquote><p>Cognition 用自研基准 FrontierCode 2.0 评估 Gemini 4 Neon：得分 46.2%，仅比 Opus 5.5 低 1 分，单任务成本约为三分之一。</p></blockquote>
 <ul><li><strong>11-20 07:04</strong> · <a href="https://x.com/cognition/status/2123553124057321783">原帖</a> · [图]</li></ul>
-<blockquote><p>Read more:&lt;br&gt;https://devin.ai/blog/gemini-4-neon</p></blockquote>
+<blockquote><p>Read more:<br/>https://devin.ai/blog/gemini-4-neon</p></blockquote>
 <p>阅读更多：https://devin.ai/blog/gemini-4-neon</p>
 <ul><li><strong>11-20 05:33</strong> · <a href="https://x.com/cognition/status/2123530085764575463">原帖</a> · [卡片]</li></ul>
 <blockquote><p>There's been a growing volume of threats such as Java4Shell and NGINX2Root, just this week.</p><p>To help, we're launching Devin Security Threats: a managed index of new vulnerabilities disclosed, integrated with Devin for one-click scanning and remediation.</p></blockquote>
 <p>仅本周就出现了越来越多的威胁，例如 Java4Shell 和 NGINX2Root。为此我们推出 Devin Security Threats：一个托管的新披露漏洞索引，与 Devin 集成，可一键扫描和修复。</p>
 <ul><li><strong>11-20 02:47</strong> · <a href="https://x.com/cognition/status/2123488248785981596">原帖</a> · [视频]</li></ul>
-<blockquote><p>✨ Introducing DevinDash ✨</p><p>Starting today, dash food with the DoorDash MCP and a Devin Bot.</p><p>Startups can claim $1k of free DoorDash:&lt;br&gt;https://devin.ai/startups</p></blockquote>
+<blockquote><p>✨ Introducing DevinDash ✨</p><p>Starting today, dash food with the DoorDash MCP and a Devin Bot.</p><p>Startups can claim $1k of free DoorDash:<br/>https://devin.ai/startups</p></blockquote>
 <p>推出 DevinDash：从今天起，用 DoorDash MCP 和 Devin Bot 点外卖。创业公司可领取 1000 美元 DoorDash 额度：https://devin.ai/startups</p>
 <h3 id="section-4">Devin Developers（@devindevelopers）</h3>
 <p><strong>作者总结</strong></p>
@@ -1089,7 +194,7 @@
 <p><strong>作者总结</strong></p>
 <ul><li>Hy4 flash 上线两周处理 125 万亿 token、覆盖 16.48 万用户，OpenCode 内继续免费，OpenCode Go 提供“$10 得 $100”额度。</li><li>StepFun 的 HungerG 首周跑出 9T token、3.14 万用户，现已上架 OpenCode Go。</li><li>推出早期版桌面应用 OpenCode Rune，基于自研原生框架、非 Electron。</li><li>新增视频生成工具，并把 codemode 运行时抽成独立包，Rust 实现进行中。</li></ul>
 <p><strong>置顶（不计入 10 条）</strong> · <a href="https://x.com/opencode/status/2127483593572139374">原帖</a> · [视频]</p>
-<blockquote><p>O P E N C O D E&lt;br&gt;I P H O N E&lt;br&gt;A N D R O I D</p></blockquote>
+<blockquote><p>O P E N C O D E<br/>I P H O N E<br/>A N D R O I D</p></blockquote>
 <p>OpenCode 登陆 iPhone 与 Android。</p>
 <ul><li><strong>12-01 00:39</strong> · <a href="https://x.com/opencode/status/2127442432409399313">原帖</a> · [图]</li></ul>
 <blockquote><p>Hy4 flash did 125T tokens across 164.8K users in its first two weeks</p><p>you can keep using it for free in OpenCode</p><p>or get $100 of usage for $10 with OpenCode Go</p></blockquote>
@@ -1125,15 +230,15 @@
 <p><strong>作者总结</strong></p>
 <ul><li>推出 MOAT 会员：5 美元/月，零手续费、无用量限制，提供 100+ 开放模型的批发价，最高比标价低 70%。</li><li>GOAT 计划强调性价比：10 美元/月给 100 美元 token，覆盖 Claude、GPT、Grok、Qwen 等 76 个模型。</li><li>黑五期间连续放出 DeepSeek V4.1 Flash、GLM-5.3 系列、Kimi K3 等限时折扣。</li><li>StepFun Step 5 上线 GOAT，Figma MCP 正式支持，并新增 /design style 与 variants 模式。</li></ul>
 <p><strong>置顶（不计入 10 条）</strong> · <a href="https://x.com/CommandCodeAI/status/2085039006203711649">原帖</a></p>
-<blockquote><p>Introducing the GOAT plan 🐐</p><p>Command Code GOAT plan is the best low-cost coding plan on the market today.</p><p>- $10/mo to get $70 credits. 7x what you pay&lt;br&gt;- 30+ open weight and closed models</p><p>$1 Go got you started. GOAT gets you shipping.</p><p>Subscribe — be a GOAT.</p></blockquote>
+<blockquote><p>Introducing the GOAT plan 🐐</p><p>Command Code GOAT plan is the best low-cost coding plan on the market today.</p><p>- $10/mo to get $70 credits. 7x what you pay<br/>- 30+ open weight and closed models</p><p>$1 Go got you started. GOAT gets you shipping.</p><p>Subscribe — be a GOAT.</p></blockquote>
 <p>介绍 GOAT 计划：当前市场上性价比最高的低价编码计划。每月 10 美元获得 70 美元额度，是付出的 7 倍；覆盖 30+ 开放权重与闭源模型。1 美元的 Go 让你起步，GOAT 让你持续交付。</p>
 <ul><li><strong>12-01 10:00</strong> · <a href="https://x.com/CommandCodeAI/status/2127583548832161824">原帖</a> · <a href="long/2127583548832161824.html">长帖全文（HTML）</a></li></ul>
 <blockquote><p>Command Code 上周回顾：MOAT 会员、Figma MCP 正式支持、会员 70% 批发折扣、黑五期间多模型 80% off。</p></blockquote>
 <ul><li><strong>12-01 10:00</strong> · <a href="https://x.com/CommandCodeAI/status/2127583552632160679">原帖</a></li></ul>
-<blockquote><p>Introducing MOAT 🗿</p><p>MOAT is the Costco of AI tokens.</p><p>Pay $5/month. Get 100+ open models of the highest quality at wholesale prices, the cheapest you can get. No usage limits.</p><p>MOAT replaces OpenRouter.&lt;br&gt;OpenRouter adds a 5% to 8% fee.&lt;br&gt;MOAT gives you up to 70% off.</p><p>▼ 70% off</p></blockquote>
+<blockquote><p>Introducing MOAT 🗿</p><p>MOAT is the Costco of AI tokens.</p><p>Pay $5/month. Get 100+ open models of the highest quality at wholesale prices, the cheapest you can get. No usage limits.</p><p>MOAT replaces OpenRouter.<br/>OpenRouter adds a 5% to 8% fee.<br/>MOAT gives you up to 70% off.</p><p>▼ 70% off</p></blockquote>
 <p>推出 MOAT：AI token 界的 Costco。每月 5 美元，按批发价使用 100+ 高质量开放模型，低到极致，无用量限制。MOAT 替代 OpenRouter——后者加收 5%–8% 手续费，MOAT 最高省 70%。</p>
 <ul><li><strong>12-01 00:22</strong> · <a href="https://x.com/CommandCodeAI/status/2127438045427507304">原帖</a></li></ul>
-<blockquote><p>Step 5 is now live in Command Code GOAT.</p><p>· 1M token context window&lt;br&gt;· 600B total, 27B active params, multimodal&lt;br&gt;· Beats Kimi K3.1 Pro &amp; Qwen4 Max on cost</p><p>MOAT members get exclusive 10% discount.</p></blockquote>
+<blockquote><p>Step 5 is now live in Command Code GOAT.</p><p>· 1M token context window<br/>· 600B total, 27B active params, multimodal<br/>· Beats Kimi K3.1 Pro &amp; Qwen4 Max on cost</p><p>MOAT members get exclusive 10% discount.</p></blockquote>
 <p>Step 5 已上线 Command Code GOAT：100 万 token 上下文、6000 亿总参数/270 亿激活、多模态，成本优于 Kimi K3.1 Pro 与 Qwen4 Max。MOAT 会员额外 9 折。</p>
 <ul><li><strong>12-01 00:22</strong> · <a href="https://x.com/CommandCodeAI/status/2127438046723477601">原帖</a></li></ul>
 <blockquote><p>Congrats to @StepFun_ai team on a solid ship. Looks quite promising.</p></blockquote>
@@ -1145,13 +250,13 @@
 <blockquote><p>Zero fees. No usage limits. Wholesale 70% discounts. $5/mo.</p><p>time to switch from any other router with fees &amp; no discounts.</p></blockquote>
 <p>零手续费、无用量限制、70% 批发折扣，每月 5 美元。是时候从任何收手续费又没折扣的路由器切换过来了。</p>
 <ul><li><strong>11-29 15:53</strong> · <a href="https://x.com/CommandCodeAI/status/2126947609961189450">原帖</a></li></ul>
-<blockquote><p>Command Code GOAT plan 🐐</p><p>• $10/mo has $100 AI tokens (API access)&lt;br&gt;• 76 LLM models (Claude, GPT, Grok, Qwen)&lt;br&gt;• DeepSeek V4.1 Flash $100 credits ~55K reqs/5hrs&lt;br&gt;• GLM-5.3 Flash $100 credits&lt;br&gt;• Ling 3.1 Flash $100 credits&lt;br&gt;and so much more!</p><p>Combine with MOAT membership! 🗿</p></blockquote>
+<blockquote><p>Command Code GOAT plan 🐐</p><p>• $10/mo has $100 AI tokens (API access)<br/>• 76 LLM models (Claude, GPT, Grok, Qwen)<br/>• DeepSeek V4.1 Flash $100 credits ~55K reqs/5hrs<br/>• GLM-5.3 Flash $100 credits<br/>• Ling 3.1 Flash $100 credits<br/>and so much more!</p><p>Combine with MOAT membership! 🗿</p></blockquote>
 <p>Command Code GOAT 计划：每月 10 美元含 100 美元 AI token（API 访问）；76 个 LLM 模型（Claude、GPT、Grok、Qwen）；DeepSeek V4.1 Flash 的 100 美元额度约可跑 5.5 万次请求/5 小时；另有 GLM-5.3 Flash、Ling 3.1 Flash 各 100 美元额度。可与 MOAT 会员叠加。</p>
 <ul><li><strong>11-29 16:21</strong> · <a href="https://x.com/CommandCodeAI/status/2126954587802460619">原帖</a> · [卡片]</li></ul>
-<blockquote><p>Read more here</p><p>GOAT:&lt;br&gt;https://commandcode.ai/docs/plans/goat&lt;br&gt;MOAT:&lt;br&gt;https://commandcode.ai/docs/moat</p><p>LFG!!</p></blockquote>
+<blockquote><p>Read more here</p><p>GOAT:<br/>https://commandcode.ai/docs/plans/goat<br/>MOAT:<br/>https://commandcode.ai/docs/moat</p><p>LFG!!</p></blockquote>
 <p>了解更多：GOAT https://commandcode.ai/docs/plans/goat ；MOAT https://commandcode.ai/docs/moat</p>
 <ul><li><strong>11-28 03:59</strong> · <a href="https://x.com/CommandCodeAI/status/2126405448169611472">原帖</a></li></ul>
-<blockquote><p>GLM-5.3 Flash is now 80% off in Command Code MOAT (next 4 hours).</p><p>With more Black Friday discounts:&lt;br&gt;▼ GLM-5.3: 70% off&lt;br&gt;▼ GLM-5.3 FlashX: 50% off&lt;br&gt;▼ Kimi K3: 50% off&lt;br&gt;▼ Kimi K3.1 Pro: 40% off</p></blockquote>
+<blockquote><p>GLM-5.3 Flash is now 80% off in Command Code MOAT (next 4 hours).</p><p>With more Black Friday discounts:<br/>▼ GLM-5.3: 70% off<br/>▼ GLM-5.3 FlashX: 50% off<br/>▼ Kimi K3: 50% off<br/>▼ Kimi K3.1 Pro: 40% off</p></blockquote>
 <p>GLM-5.3 Flash 在 Command Code MOAT 中 8 折优惠（未来 4 小时）。更多黑五折扣：GLM-5.3 7 折、GLM-5.3 FlashX 5 折、Kimi K3 5 折、Kimi K3.1 Pro 6 折。</p>
 <ul><li><strong>11-28 03:59</strong> · <a href="https://x.com/CommandCodeAI/status/2126405448417095691">原帖</a> · [卡片]</li></ul>
 <blockquote><p>Try MOAT right now! 🗿</p></blockquote>
@@ -1182,13 +287,13 @@
 <blockquote><p>Safety evaluations are critical for understanding whether a model is ready to deploy, which safeguards to build for it, and where to focus training and research.</p><p>On our Engineering Blog, we offer 10 recommendations for how to design, run and report them.</p></blockquote>
 <p>安全评估对于判断模型是否可部署、需要哪些防护、训练与研究应聚焦何处至关重要。在工程博客中，我们给出设计、执行和报告安全评估的 10 条建议。</p>
 <ul><li><strong>11-14 00:00</strong> · <a href="https://x.com/AnthropicAI/status/2121272083863011714">原帖</a></li></ul>
-<blockquote><p>Streaming live at 12 PM ET: A fireside chat with JPMorgan CEO Jamie Dimon and @DarioAmodei.&lt;br&gt;https://youtube.com/live/YHEaEpeY3ew</p><p>Legal disclaimer: Anthropic has filed a registration statement (including a prospectus) with the SEC for the offering to which this communication relates. Before…</p></blockquote>
+<blockquote><p>Streaming live at 12 PM ET: A fireside chat with JPMorgan CEO Jamie Dimon and @DarioAmodei.<br/>https://youtube.com/live/YHEaEpeY3ew</p><p>Legal disclaimer: Anthropic has filed a registration statement (including a prospectus) with the SEC for the offering to which this communication relates. Before…</p></blockquote>
 <p>美东时间中午 12 点直播：JPMorgan CEO Jamie Dimon 与 @DarioAmodei 的炉边对话。法律声明：Anthropic 已就本通讯所涉发行向 SEC 提交注册声明（含招股书）。（后略）</p>
 <h3 id="section-8">ClaudeDevs（@ClaudeDevs）</h3>
 <p><strong>作者总结</strong></p>
 <ul><li>Claude 作为 auto-connect 的可信签发方正式在 Team 与 Enterprise 上线，插件可自动连接。</li><li>Claude Code Projects 公测扩展到 Team 与 Enterprise：一个项目是一段持续对话，任务拆成并行线程。</li><li>Claude Security 插件可作为 GitHub Action 运行，审查 PR 漏洞、给出修复并阻止合并。</li><li>工程博客复盘 Messages API 从 Python 迁移到 Rust；Claude artifacts 可作为桌面应用安装到 Mac/Windows。</li></ul>
 <ul><li><strong>12-02 02:55</strong> · <a href="https://x.com/ClaudeDevs/status/2127839008151736748">原帖</a> · [视频]</li></ul>
-<blockquote><p>Claude as the trusted issuer for auto-connect is now generally available on Team and Enterprise plans.</p><p>Add support to your plugin so teams can automatically connect to it when they log in to Claude.</p><p>Start building:&lt;br&gt;https://claude.com/docs/connectors/building/enterprise-managed-auth</p></blockquote>
+<blockquote><p>Claude as the trusted issuer for auto-connect is now generally available on Team and Enterprise plans.</p><p>Add support to your plugin so teams can automatically connect to it when they log in to Claude.</p><p>Start building:<br/>https://claude.com/docs/connectors/building/enterprise-managed-auth</p></blockquote>
 <p>Claude 作为 auto-connect 的可信签发方，现已在 Team 和 Enterprise 计划正式可用。为你的插件添加支持，让团队登录 Claude 时自动连接。开始构建：https://claude.com/docs/connectors/building/enterprise-managed-auth</p>
 <ul><li><strong>12-02 02:55</strong> · <a href="https://x.com/ClaudeDevs/status/2127839009951133946">原帖</a> · [视频]</li></ul>
 <blockquote><p>We first made auto-connect available through supported identity providers (IdPs). Now it's also generally available with Claude as the trusted issuer, so teams can auto-connect to plugins even if their IdP isn't supported.</p></blockquote>
@@ -1233,10 +338,10 @@
 <blockquote><p>The Seven Wonders of the Ancient World, drawn and set in motion.</p></blockquote>
 <p>古代世界七大奇迹，被绘制并动了起来。</p>
 <ul><li><strong>11-24 04:56</strong> · <a href="https://x.com/claudeai/status/2124970294523945328">原帖</a> · [图]</li></ul>
-<blockquote><p>There's now one way to connect your tools to Claude, teach it a new skill, or do both.</p><p>Connectors and skills come together as plugins. Live on Free, Pro, Max, and Ultra plans, with Team and Enterprise coming soon.</p><p>Browse 10,000+ plugins:&lt;br&gt;https://claude.ai/plugins</p></blockquote>
+<blockquote><p>There's now one way to connect your tools to Claude, teach it a new skill, or do both.</p><p>Connectors and skills come together as plugins. Live on Free, Pro, Max, and Ultra plans, with Team and Enterprise coming soon.</p><p>Browse 10,000+ plugins:<br/>https://claude.ai/plugins</p></blockquote>
 <p>现在有一种统一方式把工具连接到 Claude、教它新技能，或两者兼做。Connectors 与 skills 合并为 plugins，已在 Free、Pro、Max、Ultra 上线，Team 与 Enterprise 即将推出。浏览 1 万+ 插件：https://claude.ai/plugins</p>
 <ul><li><strong>11-24 02:15</strong> · <a href="https://x.com/claudeai/status/2124929944530587712">原帖</a> · [图]</li></ul>
-<blockquote><p>Zero data retention (ZDR) with Enterprise Frontier Safeguards (EFS) is now in public beta for eligible businesses. It looks for misuse across many requests while remaining compatible with ZDR.</p><p>We developed it with over 100 customers.</p><p>Read more:&lt;br&gt;https://claude.com/resources/articles/zero-data-retention-with-enterprise-frontier-safeguards</p></blockquote>
+<blockquote><p>Zero data retention (ZDR) with Enterprise Frontier Safeguards (EFS) is now in public beta for eligible businesses. It looks for misuse across many requests while remaining compatible with ZDR.</p><p>We developed it with over 100 customers.</p><p>Read more:<br/>https://claude.com/resources/articles/zero-data-retention-with-enterprise-frontier-safeguards</p></blockquote>
 <p>零数据保留（ZDR）与 Enterprise Frontier Safeguards（EFS）现已面向符合条件的企业公测。它能在多个请求间发现滥用，同时保持与 ZDR 兼容。我们与 100 多家客户共同开发。了解更多：https://claude.com/resources/articles/zero-data-retention-with-enterprise-frontier-safeguards</p>
 <ul><li><strong>11-24 02:15</strong> · <a href="https://x.com/claudeai/status/2124929946925793294">原帖</a></li></ul>
 <blockquote><p>EFS is available on the Claude Platform, Claude Platform on AWS, Amazon Bedrock, and Claude on Google Cloud. Support for EFS in Microsoft Foundry is coming soon.</p></blockquote>
@@ -1266,7 +371,7 @@
 <blockquote><p>Rounding up some standout Gemini 4 Neon use cases we've spotted 👇</p><p>Let us know what you're cooking with it in the replies!</p></blockquote>
 <p>汇总一些我们看到的出色 Gemini 4 Neon 用例。在回复里告诉我们你用它做了什么。</p>
 <ul><li><strong>11-28 23:03</strong> · <a href="https://x.com/GeminiApp/status/2126693421146681588">原帖</a> · [视频]</li></ul>
-<blockquote><p>Gemini 4 Neon (Siamese Cat SVG)&lt;br&gt;-&gt; Gemini App&lt;br&gt;-&gt; High Effort</p><p>https://x.com/OzanTRAI/status/2123176627534217488</p></blockquote>
+<blockquote><p>Gemini 4 Neon (Siamese Cat SVG)<br/>-&gt; Gemini App<br/>-&gt; High Effort</p><p>https://x.com/OzanTRAI/status/2123176627534217488</p></blockquote>
 <p>Gemini 4 Neon（暹罗猫 SVG），在 Gemini App 中以 High Effort 档生成。示例：https://x.com/OzanTRAI/status/2123176627534217488</p>
 <ul><li><strong>11-27 00:24</strong> · <a href="https://x.com/GeminiApp/status/2125989152575635789">原帖</a> · [视频] · [卡片]</li></ul>
 <blockquote><p>Gemini 4 Neon built this interactive 3D oven planner to solve Thanksgiving's toughest oven jigsaw logistics problem. Dial in your turkey weight, sides, and serving time to map out rack space, resolve temp conflicts, and generate a printable minute-by-minute checklist.</p></blockquote>
@@ -1281,7 +386,7 @@
 <blockquote><p>Gemini just got a lot more personal. Say hello to 60+ new expressive voices with local accents across the US, UK, India, Indonesia, Korea, and Brazil. Pick yours in settings.</p></blockquote>
 <p>Gemini 变得更有“人味”了。新增 60+ 富有表现力的语音，覆盖美国、英国、印度、印度尼西亚、韩国和巴西的本地口音。可在设置中选择。</p>
 <ul><li><strong>11-25 00:59</strong> · <a href="https://x.com/GeminiApp/status/2125273131845869784">原帖</a></li></ul>
-<blockquote><p>Join us at today's Gemini Discord event for a live demo on how to generate GIFs, make memes, and have fun with avatars in Gemini.</p><p>👉 Join the Discord to watch (and play) live: https://discord.gg/gemini&lt;br&gt;📅 Tuesday, November 24 at 12pm PT</p></blockquote>
+<blockquote><p>Join us at today's Gemini Discord event for a live demo on how to generate GIFs, make memes, and have fun with avatars in Gemini.</p><p>👉 Join the Discord to watch (and play) live: https://discord.gg/gemini<br/>📅 Tuesday, November 24 at 12pm PT</p></blockquote>
 <p>参加今天的 Gemini Discord 活动，观看如何用 Gemini 生成 GIF、制作梗图、玩转头像的现场演示。加入 Discord 观看（并参与）：https://discord.gg/gemini ；太平洋时间 11 月 24 日周二中午 12 点。</p>
 <ul><li><strong>11-24 04:22</strong> · <a href="https://x.com/GeminiApp/status/2124961888421519606">原帖</a> · [视频] · [卡片]</li></ul>
 <blockquote><p>Go from raw voicemail exports to a custom web app with Tasks in Gemini. After exporting a large volume of messages, a grandson had Gemini cross-reference his contacts, transcribe the audio, and build a timeline to listen to his grandma anytime.</p></blockquote>
@@ -1301,7 +406,7 @@
 <ul><li><strong>11-25 01:54</strong> · <a href="https://x.com/GoogleDeepMind/status/2125286866496671873">原帖</a> · <a href="long/2125286866496671873.html">长帖全文（HTML）</a></li></ul>
 <blockquote><p>最新播客：研究者探讨机器学习如何帮助揭示大脑的决策机制，涵盖奖励学习、自动化模型发现与跨物种比较。</p></blockquote>
 <ul><li><strong>11-25 01:54</strong> · <a href="https://x.com/GoogleDeepMind/status/2125286872134111495">原帖</a></li></ul>
-<blockquote><p>Watch → https://goo.gle/49iyyGE&lt;br&gt;Spotify → https://goo.gle/4gUkw1w&lt;br&gt;Apple Podcasts → https://goo.gle/4xNeneE</p><p>Or listen wherever you get your podcasts! 🎧</p></blockquote>
+<blockquote><p>Watch → https://goo.gle/49iyyGE<br/>Spotify → https://goo.gle/4gUkw1w<br/>Apple Podcasts → https://goo.gle/4xNeneE</p><p>Or listen wherever you get your podcasts! 🎧</p></blockquote>
 <p>观看 → https://goo.gle/49iyyGE ；Spotify → https://goo.gle/4gUkw1w ；Apple Podcasts → https://goo.gle/4xNeneE 。或在任意播客平台收听。</p>
 <ul><li><strong>11-24 20:15</strong> · <a href="https://x.com/GoogleDeepMind/status/2125201709852934598">原帖</a> · <a href="long/2125201709852934598.html">长帖全文（HTML）</a></li></ul>
 <blockquote><p>与 Mencap 及学习障碍人士合作，用 Gemini 打造 Easy Read 文档共创工具，把复杂文档转成清晰文字与图片，耗时从数周缩至分钟。</p></blockquote>
@@ -1324,7 +429,7 @@
 <p><strong>作者总结</strong></p>
 <ul><li>Meta 的个人 AI agent 产品，本周以轻量营销内容为主：购物、优惠与生活助手场景。</li><li>与 Walmart 打通，可在 Muse 内完成从节日礼物到日常用品的购物。</li><li>与 Link（Stripe）和 Shop Pay（Shopify）合作，首单满 100 美元返 25 美元。</li><li>多条帖子为纯图片/短视频，正文极简，延续其品牌化表达。</li></ul>
 <p><strong>置顶（不计入 10 条）</strong> · <a href="https://x.com/Muse/status/2097399178376671666">原帖</a></p>
-<blockquote><p>Introducing Muse, your personal AI agent from Meta that gets things done across every part of life.</p><p>Download the Muse app and get started:&lt;br&gt;https://Muse.ai</p></blockquote>
+<blockquote><p>Introducing Muse, your personal AI agent from Meta that gets things done across every part of life.</p><p>Download the Muse app and get started:<br/>https://Muse.ai</p></blockquote>
 <p>介绍 Muse，来自 Meta 的个人 AI agent，帮你在生活的方方面面把事情办成。下载 Muse 应用开始使用：https://Muse.ai</p>
 <ul><li><strong>12-02 02:17</strong> · <a href="https://x.com/Muse/status/2127829547382968376">原帖</a> · [图]</li></ul>
 <blockquote><p>（无正文，附图片）</p></blockquote>
@@ -1406,10 +511,10 @@
 <ul><li><strong>12-01 17:22</strong> · <a href="https://x.com/dotey/status/2127694846206861746">原帖</a> · <a href="long/2127694846206861746.html">长帖全文（HTML）</a></li></ul>
 <blockquote><p>多 Agent 编排器的四层架构：能力发现、消息传递、故障恢复、上下文迁移，每层都是取舍。</p></blockquote>
 <ul><li><strong>12-02 01:32</strong> · <a href="https://x.com/dotey/status/2127818243327029532">原帖</a> · [图]</li></ul>
-<blockquote><p>这种 Explainer 视频的制作流程我主要是用 BaoCut 或者 OpenArtifact，配音 Gemini TTS，模型 Gemini Neon 和 Opus 5.5、Sonnet 5.5 都可以，相对 Opus 5.5 效果最好，但 Neon 便宜些。</p><p>BaoCut：https://github.com/jimliu/baocut&lt;br&gt;Open Artifact：https://github.com/JimLiu/open-artifact/</p></blockquote>
+<blockquote><p>这种 Explainer 视频的制作流程我主要是用 BaoCut 或者 OpenArtifact，配音 Gemini TTS，模型 Gemini Neon 和 Opus 5.5、Sonnet 5.5 都可以，相对 Opus 5.5 效果最好，但 Neon 便宜些。</p><p>BaoCut：https://github.com/jimliu/baocut<br/>Open Artifact：https://github.com/JimLiu/open-artifact/</p></blockquote>
 <p>这种 Explainer 视频我主要用 BaoCut 或 OpenArtifact 制作，配音用 Gemini TTS，模型可选 Gemini Neon、Opus 5.5、Sonnet 5.5；Opus 5.5 效果最好，但 Neon 更便宜。</p>
 <ul><li><strong>12-01 15:13</strong> · <a href="https://x.com/dotey/status/2127662297233400187">原帖</a></li></ul>
-<blockquote><p>如果你们有 Antigravity 产品的问题，可以在 X 上找团队的人反馈。</p><p>https://x.com/antigravity/affiliates&lt;br&gt;这里是完整的成员名单</p></blockquote>
+<blockquote><p>如果你们有 Antigravity 产品的问题，可以在 X 上找团队的人反馈。</p><p>https://x.com/antigravity/affiliates<br/>这里是完整的成员名单</p></blockquote>
 <p>如果对 Antigravity 产品有问题，可以在 X 上找团队的人反馈：https://x.com/antigravity/affiliates ，这里是完整成员名单。</p>
 <ul><li><strong>12-01 14:48</strong> · <a href="https://x.com/dotey/status/2127656101021896826">原帖</a></li></ul>
 <blockquote><p>哎哟，Codex 也要重置了！</p></blockquote>
@@ -1449,7 +554,7 @@
 <blockquote><p>详细介绍及提示词使用指南：</p></blockquote>
 <p>详细介绍及提示词使用指南。</p>
 <ul><li><strong>11-30 22:42</strong> · <a href="https://x.com/xiaohu/status/2127412913841517038">原帖</a> · [视频]</li></ul>
-<blockquote><p>这个模型原来是阶跃&lt;br&gt;🫡</p></blockquote>
+<blockquote><p>这个模型原来是阶跃<br/>🫡</p></blockquote>
 <p>这个模型原来是阶跃的。</p>
 <h3 id="section-16">Andrej Karpathy（@karpathy）</h3>
 <p><strong>作者总结</strong></p>
@@ -1457,7 +562,7 @@
 <ul><li><strong>11-26 10:31</strong> · <a href="https://x.com/karpathy/status/2125779541952246039">原帖</a> · <a href="long/2125779541952246039.html">长帖全文（HTML）</a></li></ul>
 <blockquote><p>用 Claude 把 31 个美国真实数据源填进《文明》式地图：7 小时、4.5 万行代码，含 19 个视图与 524 个都市区城市视图。</p></blockquote>
 <ul><li><strong>11-08 01:07</strong> · <a href="https://x.com/karpathy/status/2119114537442189652">原帖</a> · [图]</li></ul>
-<blockquote><p>Earlier this week Tristan published his top YouTube channels:</p><p>https://thume.ca/2026/11/01/youtube-tier-list-2026/</p><p>Which looked excellent so clearly I had to turn it into TristanTube:</p><p>https://karpathy.ai/tristan-tube/&lt;br&gt;47K super nerdy videos +TV mode for laid back watching. (One-shotted with Claude Code in 3 minutes)</p></blockquote>
+<blockquote><p>Earlier this week Tristan published his top YouTube channels:</p><p>https://thume.ca/2026/11/01/youtube-tier-list-2026/</p><p>Which looked excellent so clearly I had to turn it into TristanTube:</p><p>https://karpathy.ai/tristan-tube/<br/>47K super nerdy videos +TV mode for laid back watching. (One-shotted with Claude Code in 3 minutes)</p></blockquote>
 <p>本周早些时候 Tristan 发布了他的 YouTube 频道榜单，看起来很赞，所以我把它做成了 TristanTube：4.7 万支极客视频 + TV 模式，适合躺着看。用 Claude Code 3 分钟一次搞定。</p>
 <ul><li><strong>11-02 02:14</strong> · <a href="https://x.com/karpathy/status/2116957135661945283">原帖</a> · <a href="long/2116957135661945283.html">长帖全文（HTML）</a></li></ul>
 <blockquote><p>HackerTube：用 Claude 从 HN 二十年 4300 万条评论中筛出 6454 个高口碑视频，无登录推荐，约 2 小时完成。</p></blockquote>
@@ -1513,7 +618,7 @@
 <p><strong>作者总结</strong></p>
 <ul><li>Antigravity 推出 GitHub PR pills：聊天中粘贴 PR 链接即可内联查看状态、分支与评论。</li><li>Auto 模式减少 50% 不必要审批；感恩节与多次额度重置配合新功能推广。</li><li>一周年：从 Agent Manager 到如今同时运行数百个 agent，/swarm、/browser、远程 agent 等成为新常态。</li><li>介绍 Gemini 4 Hydrogen、Carbon 等模型与 Orchestrator 组合。</li></ul>
 <p><strong>置顶（不计入 10 条）</strong> · <a href="https://x.com/kevinhou22/status/1990828609184170138">原帖</a> · [视频]</p>
-<blockquote><p>Today, our team launched Google Antigravity.</p><p>- Agent-first IDE powered by Gemini 3 Pro 🧠&lt;br&gt;- Browser control to test your apps automatically 🤖&lt;br&gt;- Agent Manager to orchestrate parallel agents ♾️</p><p>Stoked to keep shipping with the @antigravity team. This is going to be fun.</p></blockquote>
+<blockquote><p>Today, our team launched Google Antigravity.</p><p>- Agent-first IDE powered by Gemini 3 Pro 🧠<br/>- Browser control to test your apps automatically 🤖<br/>- Agent Manager to orchestrate parallel agents ♾️</p><p>Stoked to keep shipping with the @antigravity team. This is going to be fun.</p></blockquote>
 <p>今天我们团队发布了 Google Antigravity：以 agent 为先的 IDE（由 Gemini 3 Pro 驱动）、可自动测试应用的浏览器控制、编排并行 agent 的 Agent Manager。很兴奋继续与 @antigravity 团队一起交付，这会很好玩。</p>
 <ul><li><strong>11-28 12:25</strong> · <a href="https://x.com/kevinhou22/status/2126532933234422000">原帖</a> · [视频]</li></ul>
 <blockquote><p>GitHub PRs getting some more love in Antigravity! Rolling out PR pills 💊</p><p>Nice quality of life feature heading into the weekend. And check out the GitHub plugin on the marketplace if you haven't already.</p><p>What else do you want to see in Antigravity?</p></blockquote>
@@ -1540,10 +645,10 @@
 <blockquote><p>go try out some of our new features like /swarm, /browser, remote agents, Carbon, Hydrogen, Gemini Orchestrator, and so many more</p></blockquote>
 <p>去试试我们的新功能：/swarm、/browser、远程 agent、Carbon、Hydrogen、Gemini Orchestrator 等等。</p>
 <ul><li><strong>11-14 07:18</strong> · <a href="https://x.com/kevinhou22/status/2121382184078692858">原帖</a></li></ul>
-<blockquote><p>New features to try with quota reset:</p><p>- Carbon and Hydrogen models&lt;br&gt;- Remote agents&lt;br&gt;- /browser use&lt;br&gt;- /swarm&lt;br&gt;- Voice mode&lt;br&gt;- Orchestrator&lt;br&gt;- Dynamic workflows&lt;br&gt;- Knowledge work&lt;br&gt;- "Auto" permissions</p><p>More in the pipeline…</p></blockquote>
+<blockquote><p>New features to try with quota reset:</p><p>- Carbon and Hydrogen models<br/>- Remote agents<br/>- /browser use<br/>- /swarm<br/>- Voice mode<br/>- Orchestrator<br/>- Dynamic workflows<br/>- Knowledge work<br/>- "Auto" permissions</p><p>More in the pipeline…</p></blockquote>
 <p>额度重置后可以试试这些新功能：Carbon 与 Hydrogen 模型、远程 agent、/browser、/swarm、语音模式、Orchestrator、动态工作流、知识工作、“Auto”权限。还有更多在路上。</p>
 <ul><li><strong>11-13 02:52</strong> · <a href="https://x.com/kevinhou22/status/2120952933831307443">原帖</a> · [视频]</li></ul>
-<blockquote><p>Happy Gemini 4 Hydrogen day! 💨</p><p>Antigravity users, here's your TLDR:&lt;br&gt;- Great model (benchmarks in 🧵)&lt;br&gt;- Super fast and efficient&lt;br&gt;- Available to all paid users (paid Pro &amp; Ultra)</p><p>I love using this model and I hope you do too.</p></blockquote>
+<blockquote><p>Happy Gemini 4 Hydrogen day! 💨</p><p>Antigravity users, here's your TLDR:<br/>- Great model (benchmarks in 🧵)<br/>- Super fast and efficient<br/>- Available to all paid users (paid Pro &amp; Ultra)</p><p>I love using this model and I hope you do too.</p></blockquote>
 <p>Gemini 4 Hydrogen 日快乐！给 Antigravity 用户的 TLDR：很棒的模型（基准见线程）、超快且高效、面向所有付费用户（付费 Pro 与 Ultra）。我很喜欢用这个模型，希望你也喜欢。</p>
 <h3 id="section-19">Alexandr Wang（@alexandr_wang）</h3>
 <p><strong>作者总结</strong></p>
@@ -1642,7 +747,7 @@
 <ul><li><strong>12-01 11:33</strong> · <a href="https://x.com/vista8/status/2127607060997316742">原帖</a> · <a href="long/2127607060997316742.html">长帖全文（HTML）</a></li></ul>
 <blockquote><p>为什么 SVG 适合 AI 生成图像：矢量图无损放大、可精确编辑，演示包含水墨画、抽象猫与 Transformer 架构图。</p></blockquote>
 <ul><li><strong>12-01 09:44</strong> · <a href="https://x.com/vista8/status/2127579649568027019">原帖</a> · [图 2]</li></ul>
-<blockquote><p>Subcast 安卓版下载二维码</p><p>最新版本直链：&lt;br&gt;https://subcast.qiaomu.ai/download/latest/SubCast-android.apk</p></blockquote>
+<blockquote><p>Subcast 安卓版下载二维码</p><p>最新版本直链：<br/>https://subcast.qiaomu.ai/download/latest/SubCast-android.apk</p></blockquote>
 <p>Subcast 安卓版下载二维码。最新版直链：https://subcast.qiaomu.ai/download/latest/SubCast-android.apk</p>
 <h3 id="section-22">Addy Osmani（@addyosmani）</h3>
 <p><strong>作者总结</strong></p>
@@ -1668,7 +773,7 @@
 <blockquote><p>（无正文）</p></blockquote>
 <p>（无正文）</p>
 <ul><li><strong>11-15 06:30</strong> · <a href="https://x.com/addyosmani/status/2121732470118965298">原帖</a> · [图]</li></ul>
-<blockquote><p>Opus 5.5 at medium is a great daily driver.</p><p>If it struggles, raise the effort before you switch models. Otherwise Fable 5.2 is good for the genuinely hard stuff (big migrations, long unattended runs).</p><p>I wrote more about how to pick a model:&lt;br&gt;https://claude.dev/blog/which-claude-model-should-you-build-with/</p></blockquote>
+<blockquote><p>Opus 5.5 at medium is a great daily driver.</p><p>If it struggles, raise the effort before you switch models. Otherwise Fable 5.2 is good for the genuinely hard stuff (big migrations, long unattended runs).</p><p>I wrote more about how to pick a model:<br/>https://claude.dev/blog/which-claude-model-should-you-build-with/</p></blockquote>
 <p>Opus 5.5 medium 是很好的日常主力。如果吃力，先提高 effort 再考虑换模型；真正困难的任务（大型迁移、长时间无人值守运行）可以用 Fable 5.2。更多选型建议：https://claude.dev/blog/which-claude-model-should-you-build-with/</p>
 <ul><li><strong>11-14 14:26</strong> · <a href="https://x.com/addyosmani/status/2121489809453776909">原帖</a> · <a href="long/2121489809453776909.html">长帖全文（HTML）</a></li></ul>
 <blockquote><p>Claude Code 支持自定义主题：基于 mods 系统，支持动态背景与自定义配色，还能让 Claude 直接生成整套主题。</p></blockquote>
@@ -1715,7 +820,7 @@
 <blockquote><p>（无正文）</p></blockquote>
 <p>（置顶帖无正文）</p>
 <ul><li><strong>12-01 00:41</strong> · <a href="https://x.com/thedankoe/status/2127442966318833798">原帖</a></li></ul>
-<blockquote><p>If I could go back in time, I would learn:</p><p>- Marketing</p><p>- Sales</p><p>- Persuasion</p><p>- Social media&lt;br&gt;- Offer creation</p><p>Then turn any of my interests into a business.</p><p>My problem was that I was so focused on my interests that I forgot I needed actual people to pay me for them.</p></blockquote>
+<blockquote><p>If I could go back in time, I would learn:</p><p>- Marketing</p><p>- Sales</p><p>- Persuasion</p><p>- Social media<br/>- Offer creation</p><p>Then turn any of my interests into a business.</p><p>My problem was that I was so focused on my interests that I forgot I needed actual people to pay me for them.</p></blockquote>
 <p>如果能回到过去，我会先学：营销、销售、说服、社交媒体、offer 设计，然后把任何兴趣变成生意。我的问题是太专注于兴趣，忘了需要有真实的人为此付钱。</p>
 <ul><li><strong>11-30 02:26</strong> · <a href="https://x.com/thedankoe/status/2127106889146138715">原帖</a></li></ul>
 <blockquote><p>If you can spend 4 years getting a degree to do something you don't care about you can spend 1 year reeducating yourself to build your own thing.</p></blockquote>
@@ -1742,163 +847,15 @@
 <blockquote><p>Subtle reminder that you're supposed to feel overwhelmed.</p><p>It means you're doing something new. You're taking a new path. You're learning. Growing. You branched into the unknown. It will be frustrating. You will feel lost. It will be painful, but staying the same is even worse.</p></blockquote>
 <p>温和提醒：感到不堪重负是正常的。这意味着你在做新的事、走新的路、学习、成长，踏入了未知。它会令人沮丧，让你迷茫，也会痛苦——但原地不动更糟。</p>
 <h2 id="section-25">抓取失败</h2>
-<p>无。22 个账号均成功抓取。</p><!-- CONTENT_END -->
+<p>无。22 个账号均成功抓取。</p>
 
       <footer class="doc-footer">
-        <span>Generated by <a href="#">md2html</a></span>
+        <span>Generated by david-kol-x-news</span>
         <span>来源: daily.md</span>
       </footer>
     </main>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
-  <script>
-    // ---------- Theme ----------
-    const STORAGE_KEY = "md2html-theme";
-    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
-    function applyThemeIcon() {
-      const use = document.getElementById("theme-icon-use");
-      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
-    }
-    (function restoreTheme() {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) document.documentElement.dataset.theme = saved;
-    })();
-
-    // ---------- Mermaid ----------
-    const diagramSources = new Map();
-    function initMermaid() {
-      const isDark = currentTheme() === "dark";
-      mermaid.initialize({
-        startOnLoad: false,
-        theme: isDark ? "dark" : "default",
-        themeVariables: {
-          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
-          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
-          primaryBorderColor: isDark ? "#E89572" : "#D97757",
-          lineColor: isDark ? "#9A938A" : "#6B6B66",
-          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
-          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
-          fontFamily: "Inter, system-ui, sans-serif",
-        },
-      });
-    }
-    async function renderMermaid() {
-      initMermaid();
-      const els = document.querySelectorAll(".mermaid");
-      els.forEach(el => {
-        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
-        el.textContent = diagramSources.get(el);
-        el.removeAttribute("data-processed");
-      });
-      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
-    }
-    function toggleTheme() {
-      const next = currentTheme() === "light" ? "dark" : "light";
-      document.documentElement.dataset.theme = next;
-      localStorage.setItem(STORAGE_KEY, next);
-      applyThemeIcon();
-      renderMermaid();
-    }
-
-    // ---------- TOC drawer (mobile) ----------
-    function openToc()  { document.body.classList.add("toc-open"); }
-    function closeToc() { document.body.classList.remove("toc-open"); }
-    document.addEventListener("keydown", e => {
-      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
-    });
-
-    // ---------- TOC scrollspy ----------
-    function setupTocSpy() {
-      const links = document.querySelectorAll("#toc-nav a[href^='#']");
-      if (!links.length) {
-        const toc = document.getElementById("toc");
-        if (toc) toc.style.display = "none";
-        return;
-      }
-      const map = new Map();
-      links.forEach(a => {
-        const id = a.getAttribute("href").slice(1);
-        const el = document.getElementById(id);
-        if (el) map.set(el, a);
-        a.addEventListener("click", () => {
-          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
-        });
-      });
-      const obs = new IntersectionObserver((entries) => {
-        entries.forEach(en => {
-          const link = map.get(en.target);
-          if (!link) return;
-          if (en.isIntersecting) {
-            links.forEach(l => l.classList.remove("active"));
-            link.classList.add("active");
-          }
-        });
-      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
-      map.forEach((_, el) => obs.observe(el));
-    }
-
-    // ---------- Anchor links on h2/h3 ----------
-    function injectAnchors() {
-      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
-        if (h.querySelector(".anchor")) return;
-        const a = document.createElement("a");
-        a.className = "anchor";
-        a.href = "#" + h.id;
-        a.setAttribute("aria-label", "Permalink");
-        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
-        h.appendChild(a);
-      });
-    }
-
-    // ---------- Copy-to-clipboard on <pre> ----------
-    function injectCopyButtons() {
-      document.querySelectorAll(".content pre").forEach(pre => {
-        if (pre.classList.contains("mermaid")) return;
-        if (pre.querySelector(".copy-btn")) return;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "copy-btn";
-        btn.setAttribute("aria-label", "Copy code");
-        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
-        btn.addEventListener("click", async () => {
-          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
-          try {
-            await navigator.clipboard.writeText(code);
-            btn.classList.add("copied");
-            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
-            setTimeout(() => {
-              btn.classList.remove("copied");
-              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
-            }, 1500);
-          } catch (e) { console.error(e); }
-        });
-        pre.appendChild(btn);
-      });
-    }
-
-    // ---------- Scroll progress ----------
-    function setupScrollProgress() {
-      const bar = document.getElementById("scroll-progress");
-      if (!bar) return;
-      const onScroll = () => {
-        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
-        bar.style.width = p + "%";
-      };
-      window.addEventListener("scroll", onScroll, { passive: true });
-      onScroll();
-    }
-
-    // ---------- Boot ----------
-    document.addEventListener("DOMContentLoaded", () => {
-      applyThemeIcon();
-      injectAnchors();
-      injectCopyButtons();
-      renderMermaid();
-      setupTocSpy();
-      setupScrollProgress();
-    });
-  </script>
+  <script src="../assets/page.js" defer></script>
 </body>
 </html>
