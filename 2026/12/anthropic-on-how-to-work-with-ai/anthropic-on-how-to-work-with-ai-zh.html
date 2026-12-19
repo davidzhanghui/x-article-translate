@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Anthropic 式 AI 协作指南：基于 4D 框架高效与 AI 共事</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-anthropic-4d-协作闭环与三维拆解" class="lvl-3">1.3 方法论：Anthropic 4D 协作闭环与三维拆解</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#anthropic-谈如何与-ai-协作" class="lvl-2">Anthropic 谈如何与 AI 协作</a>
+        <a href="#第-1-页-1-5-anthropic-式-ai-协作指南-导言与第-01-02-节" class="lvl-3">第 1 页（1 / 5）：Anthropic 式 AI 协作指南 · 导言与第 01–02 节</a>
+        <a href="#第-2-页-2-5-模型边界-委派分工与真实项目规划-第-02-节续-第-05-节" class="lvl-3">第 2 页（2 / 5）：模型边界、委派分工与真实项目规划（第 02 节续 – 第 05 节）</a>
+        <a href="#第-3-页-3-5-清晰描述-六大提示词技巧与结果甄别-第-06-08-节" class="lvl-3">第 3 页（3 / 5）：清晰描述、六大提示词技巧与结果甄别（第 06–08 节）</a>
+        <a href="#第-4-页-4-5-任务迭代闭环-尽责底线与两项实操练习-第-09-12-节" class="lvl-3">第 4 页（4 / 5）：任务迭代闭环、尽责底线与两项实操练习（第 09–12 节）</a>
+        <a href="#第-5-页-5-5-持续精进-单任务-4d-实战与课程免费入口-第-12-节续-第-16-节" class="lvl-3">第 5 页（5 / 5）：持续精进、单任务 4D 实战与课程免费入口（第 12 节续 – 第 16 节）</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+        <a href="#3-原作者官方补充" class="lvl-3">3. 原作者官方补充</a>
+        <a href="#4-核心互动特征归类" class="lvl-3">4. 核心互动特征归类</a>
+        <a href="#5-实操建议-共识提炼" class="lvl-3">5. 实操建议 / 共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">Anthropic 式 AI 协作指南：基于 4D 框架高效与 AI 共事</h1>
+        <p class="doc-subtitle">这是一份基于 Anthropic 官方免费课程 《AI Fluency: Framework and foundations》（Claude Academy，14 课、约 4 小时）浓缩而成的 5 页高密度视觉指南，用 3 种协作模式、4D 核心能力（委派、描述、甄别、尽责）、6 大提示词技巧 与 12 条实操准则，系统回答「如何摆脱随手丢一句短问题、盲目接受回答的低效用法，把 AI 真正变成可控</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            anthropic-on-how-to-work-with-ai-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-18
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~25 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：Anthropic on how to work with AI（图解主标题：<em>How to Work with AI the Anthropic Way</em>）</p>
+    <p><strong>作者</strong>：AI Guides（<code>@free_ai_guides</code>）</p>
+    <p><strong>发布时间</strong>：2026-12-18 10:00:10 UTC</p>
+    <p><strong>原文链接</strong>：https://x.com/free_ai_guides/status/2133864895292776809</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./anthropic-on-how-to-work-with-ai.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>这是一份基于 Anthropic 官方免费课程 <strong>《AI Fluency: Framework and foundations》</strong>（Claude Academy，14 课、约 4 小时）浓缩而成的 5 页高密度视觉指南，用 <strong>3 种协作模式</strong>、<strong>4D 核心能力（委派、描述、甄别、尽责）</strong>、<strong>6 大提示词技巧</strong> 与 <strong>12 条实操准则</strong>，系统回答「如何摆脱随手丢一句短问题、盲目接受回答的低效用法，把 AI 真正变成可控、可信的思考伙伴」。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>AI 流畅度（AI Fluency）不是某家工具的使用手册，而是跨模型通用能力</strong>：该框架由两位大学教授 Rick Dakan 与 Joseph Feller 于 2023–2024 年共同提出，适用于任何大语言模型与聊天机器人，核心目标是让与 AI 的协作做到<strong>有效（effective）、高效（efficient）、合乎伦理（ethical）且安全（safe）</strong>。</li>
+  <li><strong>先分清人机协作的三种模式</strong>： - <strong>自动化（Automation）</strong>：按指令交由 AI 独立执行； - <strong>增强协作（Augmentation）</strong>：人与 AI 共同思考、来回共创； - <strong>自主代理（Agency）</strong>：配置 AI 在一定边界内自主代你完成任务。</li>
+  <li><strong>理解模型机理，才能避开“把 AI 当数据库/自动售货机”的误区</strong>：大模型经过预训练（预测下一个 token）与微调（遵循指令）两阶段学习，回复是依据提示词实时生成的，且受限于上下文窗口（工作记忆）、知识截止日期、幻觉与复杂推理瓶颈。<strong>核心解法不是追求全自动，而是人机互补</strong>——人类负责批判性思维、领域判断、创造力与伦理把关。</li>
+  <li><strong>“描述—甄别—优化”构成核心闭环，但最终拍板权永远归人</strong>：AI 负责起草，人类负责决策；凡是你没有亲自审核并选定的内容，都不应进入最终成品。</li>
+  <li><strong>通过真实小项目、反面提示词改造与个人提示词模板库，把 4D 能力练成肌肉记忆</strong>：AI 能力靠刻意练习积累，而非一蹴而就。</li>
+</ol>
+
+<h3 id="1-3-方法论-anthropic-4d-协作闭环与三维拆解">1.3 方法论：Anthropic 4D 协作闭环与三维拆解</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  Start[&quot;明确真实任务&quot;] --&gt; D1[&quot;1. Delegation 委派&lt;br/&gt;问题认知 · 平台认知 · 任务分工&quot;]
+  D1 --&gt; D2[&quot;2. Description 描述&lt;br/&gt;产物 · 过程 · 表现 + 6 大提示技巧&quot;]
+  D2 --&gt; D3[&quot;3. Discernment 甄别&lt;br/&gt;查结果 · 查逻辑 · 查协作表现&quot;]
+  D3 --&gt;|&quot;反馈并迭代（Refine）&quot;| D2
+  D3 --&gt;|&quot;人类最终拍板&quot;| D4[&quot;4. Diligence 尽责&lt;br/&gt;创作审慎 · 透明披露 · 部署担责&quot;]
+  D4 --&gt; Output[&quot;可信交付物 + 沉淀提示词模板库&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>4D 核心能力</th><th>核心追问</th><th>三维细化拆解</th><th>对应实操铁律（RULE）</th></tr></thead>
+<tbody>
+  <tr><td><strong>Delegation（委派）</strong></td><td>决定把什么交给 AI？</td><td>问题认知（Problem）、平台认知（Platform）、任务分工（Task）</td><td>打开聊天框前，先写下好结果的标准以及哪些部分需要你亲自判断；先让 AI 向你提问再动手。</td></tr>
+  <tr><td><strong>Description（描述）</strong></td><td>说清你想要什么？</td><td>产物描述（Product）、过程描述（Process）、表现描述（Performance）</td><td>明确告诉 AI 做什么、怎么做、以何种协作风格配合你；提示词不好用时，直接贴给 AI 让它帮你改。</td></tr>
+  <tr><td><strong>Discernment（甄别）</strong></td><td>审查返回了什么？</td><td>产物甄别（准不准）、过程甄别（逻辑有无漏洞）、表现甄别（协作是否顺手）</td><td>把 AI 给的每个事实、数字和日期都当成未核实信息；同时审查答案、推理与表现，再给出精确修改指令。</td></tr>
+  <tr><td><strong>Diligence（尽责）</strong></td><td>对分享的内容负责</td><td>创作尽责（选工具与隐私边界）、透明尽责（如实披露 AI 参与）、部署尽责（发前核验并担责）</td><td>分享前务必复核，因为最终为你发出去的内容承担责任的是你本人。</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>把关键事实直接贴进上下文</strong>：除非接入外部搜索工具，AI 只能基于当前上下文窗口里的信息工作，别指望它“猜中”你的背景事实。</li>
+  <li><strong>动工前先让 AI 反向采访你</strong>：面对一个完整项目（约 1 小时工作量），先把想法告诉 AI，让它向你提问直到双方对齐“成功标准”，再逐项拆解分工。</li>
+  <li><strong>善用“元提示（Meta-Prompting）”秘密武器</strong>：提示词从来不是一锤子买卖；当第一轮效果不佳时，把原提示词贴回去让 AI 诊断并重写。</li>
+  <li><strong>用领域知识校准 AI，而非放弃领域知识</strong>：只有你懂某个领域，才能一眼识破 AI 三个解释里哪一个藏着细微错误；外行最容易被流畅的幻觉误导。</li>
+  <li><strong>建立 5–10 个高频任务的提示词模板库</strong>：留出可替换变量的空位，在旁边附上优质输出样例，每找到更好的写法就持续迭代。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<blockquote>
+  <p>说明：原帖主体由 5 张高清信息图（共导言 + 16 个小节）以及作者的一条自回复组成。下文按原帖顺序完整保留全部 5 张原图，并对每一页图中的全部正文、图表卡片、准则框（RULE）与出处标注进行 100% 忠实逐段翻译。</p>
+</blockquote>
+
+<h2 id="anthropic-谈如何与-ai-协作">Anthropic 谈如何与 AI 协作</h2>
+
+<p>Anthropic on how to work with AI（Anthropic 谈如何与 AI 共事）</p>
+
+<hr>
+
+<h3 id="第-1-页-1-5-anthropic-式-ai-协作指南-导言与第-01-02-节">第 1 页（1 / 5）：Anthropic 式 AI 协作指南 · 导言与第 01–02 节</h3>
+
+<figure>
+  <img src="./images/figure-01.png" alt="Figure 1" loading="lazy">
+</figure>
+
+<h4>如何以 Anthropic 的方式与 AI 共事（How to Work with AI the Anthropic Way）</h4>
+
+<p>大多数人打开聊天机器人时，只是敲下一句简短的问题，然后照单全收它返回的任何内容。打造了 Claude 的 Anthropic 公司，教授的却是一种截然不同的工作方式。它推出的免费课程 **《AI 流畅度：框架与基础》（<em>AI Fluency: Framework and foundations</em>）** 共包含 14 节课，全程学习大约需要 4 小时。</p>
+
+<p>这门课程建立在被称为 <strong>4D</strong> 的四项核心技能之上：<strong>委派（Delegation）</strong>、<strong>描述（Description）</strong>、<strong>甄别（Discernment）</strong> 与 <strong>尽责（Diligence）</strong>。该框架源自两位教授——瑞林艺术与设计学院（Ringling College of Art and Design）的 Rick Dakan 与爱尔兰科克大学（University College Cork）的 Joseph Feller，他们于 2023 年至 2024 年共同构建了这套体系。它适用于<strong>任何</strong>聊天机器人，而不仅仅是 Claude。</p>
+
+<blockquote>
+  <p><strong>Anthropic 课程命名的 AI 流畅度四项技能（4D 框架）</strong>：&lt;br&gt;- <strong>Delegation（委派）</strong>：决定把什么交出去（Decide what to hand over）&lt;br&gt;- <strong>Description（描述）</strong>：说清你想要什么（Say what you want）&lt;br&gt;- <strong>Discernment（甄别）</strong>：审查返回的结果（Check what comes back）&lt;br&gt;- <strong>Diligence（尽责）</strong>：对你分享的内容负责（Own what you share）</p>
+</blockquote>
+
+<p>课程指出，这些技能需要通过持续练习来成长，不可能一蹴而就；但一旦掌握，它们将为你应对未来 AI 所能做到的一切做好准备。</p>
+
+<h4>SECTION 01 · 了解使用 AI 的三种方式（Know the Three Ways to Use AI）</h4>
+
+<p>课程在一开始就指出了人们使用 AI 的三种方式：<strong>自动化（Automation）</strong> 意味着 AI 根据你的指令直接执行任务；<strong>增强协作（Augmentation）</strong> 意味着你与 AI 一起思考、共同推进工作；<strong>自主代理（Agency）</strong> 意味着你配置好 AI，让它自主代表你开展工作。</p>
+
+<blockquote>
+  <p><strong>第 2 课与第 3 课提出的三种 AI 协作方式</strong>：&lt;br&gt;- <strong>Automation（自动化）</strong>：AI 执行任务（AI does the task）&lt;br&gt;- <strong>Augmentation（增强协作）</strong>：人机共同协作（You work together）&lt;br&gt;- <strong>Agency（自主代理）</strong>：AI 自主为你工作（AI works for you）</p>
+</blockquote>
+
+<p>上述四项技能（4D）同时适用于这三种方式。Anthropic 将 <strong>AI 流畅度（AI Fluency）</strong> 定义为：以<strong>有效（effective）、高效（efficient）、合乎伦理（ethical）且安全（safe）</strong>的方式与 AI 共事。</p>
+
+<h4>SECTION 02 · 了解聊天机器人是如何“写作”的（Learn How a Chatbot Writes）</h4>
+
+<p>课程用两节课以通俗易懂的语言解释了底层技术。生成式 AI（Generative AI）负责创造全新的内容。早期的 AI 也许只能把一封邮件归类为垃圾邮件，而生成式 AI 可以直接写出一封全新的邮件。模型通过两个阶段进行学习：在<strong>预训练（pre-training）</strong>阶段，它通过预测接下来会出现什么内容来习得规律与模式；在<strong>微调（fine-tuning）</strong>阶段，它学习如何遵循指令并变得乐于助人。</p>
+
+<hr>
+
+<h3 id="第-2-页-2-5-模型边界-委派分工与真实项目规划-第-02-节续-第-05-节">第 2 页（2 / 5）：模型边界、委派分工与真实项目规划（第 02 节续 – 第 05 节）</h3>
+
+<figure>
+  <img src="./images/figure-02.png" alt="Figure 2" loading="lazy">
+</figure>
+
+<p>聊天机器人并不是去检索某个别人早已写好的现成答案。它是依据你的提示词（prompt），边推理边实时写出答案的。它的<strong>上下文窗口（context window）</strong>就是它的工作记忆——除非配备了网页搜索等外部工具，否则它只能利用装得进这个窗口里的信息。</p>
+
+<blockquote>
+  <p><strong>准则（RULE）</strong>：<em>把关键的事实粘贴进去。AI 只能基于摆在它面前的信息来工作。</em></p>
+</blockquote>
+
+<h4>SECTION 03 · 认清它的长处与局限（Know Its Strengths and Limits）</h4>
+
+<p>课程列出了当前 AI 擅长的领域：多种类型的语言任务、跟踪对话脉络、在不同任务间切换，以及连接外部工具。同时，课程也明确指出了它的局限：知识截止日期（knowledge cutoff dates）、被称为“幻觉（hallucinations）”的捏造事实、有限的上下文窗口，以及面对复杂推理时的困难。</p>
+
+<p>针对这些局限，课程给出的答案是<strong>团队协作</strong>。课程认为，最出色的用法是将人机两者的优势结合起来——由人类提供批判性思维、判断力、创造力以及伦理监督。</p>
+
+<blockquote>
+  <p><strong>准则（RULE）</strong>：<em>在你亲自核查之前，把来自 AI 的每一条事实、每一个数字和日期都视为“未经核实”。</em></p>
+</blockquote>
+
+<h4>SECTION 04 · 决定把什么交出去（Decide What to Hand Over）</h4>
+
+<p><strong>委派（Delegation）</strong> 是第一项技能。它意味着决定哪些工作由你自己做、哪些与 AI 一起做、哪些完全交给 AI 独立完成。课程将其拆解为三个部分：<strong>问题认知（Problem Awareness）</strong> 是清楚你的目标以及达成目标所需的工作；<strong>平台认知（Platform Awareness）</strong> 是了解不同 AI 工具各自能做什么、不能做什么；<strong>任务委派（Task Delegation）</strong> 则是合理划分你与 AI 之间的工作边界。</p>
+
+<p>这需要你具备两类知识：你自身的专业领域知识，以及 AI 擅长什么的认知。课程强调，目标从来不是把一切都自动化，而是为眼前的任务找到人与 AI 之间<strong>最佳的分工配比</strong>。</p>
+
+<blockquote>
+  <p><strong>准则（RULE）</strong>：<em>在打开聊天窗口之前，先写下“好结果长什么样”，以及哪些部分必须由你自己做出判断。</em></p>
+</blockquote>
+
+<h4>SECTION 05 · 规划一个真实项目（Plan One Real Project）</h4>
+
+<p>接下来，课程要求你挑选一个真实项目，并带着它贯穿后续全部课程。这个项目应当包含多种不同类型的子任务，大约耗时 1 小时，而且是你真正关心的事情。示例包括：制作一份演示文稿、对比多款产品、构思短篇小说大纲，或者为一项新技能制定学习计划。</p>
+
+<p>先把你的想法分享给 AI，并邀请它不断向你提问，直到双方都清楚“成功是什么样子”。然后，你与 AI 一起列出主要任务清单，逐项决定：哪部分必须由人来做、哪部分适合交给 AI、哪部分最适合人机协同完成。</p>
+
+<blockquote>
+  <p><strong>准则（RULE）</strong>：<em>在让 AI 动手做任何实际工作之前，先让它就这个项目向你提问。</em></p>
+</blockquote>
+
+<hr>
+
+<h3 id="第-3-页-3-5-清晰描述-六大提示词技巧与结果甄别-第-06-08-节">第 3 页（3 / 5）：清晰描述、六大提示词技巧与结果甄别（第 06–08 节）</h3>
+
+<figure>
+  <img src="./images/figure-03.png" alt="Figure 3" loading="lazy">
+</figure>
+
+<h4>SECTION 06 · 说清你想要什么（Say What You Want）</h4>
+
+<p><strong>描述（Description）</strong> 指的是你向 AI 交代工作的方式。课程将 AI 定位为一位<strong>互动式合作伙伴</strong>，而不是数据库或自动售货机，并提醒你：AI 并不会读心术。一份优秀的描述包含三个部分：</p>
+
+<ul>
+  <li><strong>产物描述（Product Description）</strong>：说明你想要产出什么——包括交付物、格式、目标受众与风格。</li>
+  <li><strong>过程描述（Process Description）</strong>：说明 AI 应该采用怎样的方法或路径来推进这项任务。</li>
+  <li><strong>表现描述（Performance Description）</strong>：说明它在与你协作时应该如何表现——例如简洁还是详尽、提出质疑还是给予支持。</li>
+</ul>
+
+<blockquote>
+  <p><strong>准则（RULE）</strong>：<em>告诉 AI 要做什么、怎么去做，以及在与你共事时应该以怎样的风格表现。</em></p>
+</blockquote>
+
+<h4>SECTION 07 · 运用六大提示词技巧（Use the Six Prompting Techniques）</h4>
+
+<p>课程用一整节将“描述”转化为六项具体技巧。它将<strong>提示词工程（prompt engineering）</strong>定义为“为 AI 设计有效指令的过程”，并指出这一切都始于人与人之间如何把事情讲清楚。</p>
+
+<blockquote>
+  <p><strong>第 9 课的六大技巧及其各自增益</strong>：&lt;br&gt;1. <strong>提供上下文（Give context）</strong>：交代做什么、为什么做以及背景信息&lt;br&gt;2. <strong>展示示例（Show examples）</strong>：展示你期望的风格或输出格式&lt;br&gt;3. <strong>明确约束条件（Specify constraints）</strong>：限定格式、篇幅及其他特定需求&lt;br&gt;4. <strong>将任务拆解为步骤（Break tasks into steps）</strong>：引导它一步步完成每个环节&lt;br&gt;5. <strong>让 AI 先思考（Ask the AI to think first）</strong>：给它留出梳理和推演的空间&lt;br&gt;6. <strong>定义角色或语气（Define its role or tone）</strong>：明确它应如何与你沟通交流</p>
+</blockquote>
+
+<p>这节课还补充了一个被称作“秘密武器”的方法：<strong>直接让 AI 自己帮你改进提示词</strong>。课程同时指出，好的提示词往往需要多轮打磨，因此要做好心理准备——看到第一轮结果后，再据此调整你的提示词。</p>
+
+<blockquote>
+  <p><strong>准则（RULE）</strong>：<em>当一条提示词不起作用时，把它贴回去，直接问 AI 该如何改进它。</em></p>
+</blockquote>
+
+<h4>SECTION 08 · 审查返回的结果（Check What Comes Back）</h4>
+
+<p><strong>甄别（Discernment）</strong> 是人机对话的另一半。它同样分为三个维度：<strong>产物甄别（Product Discernment）</strong> 检查输出结果——它是否准确、相关且切合任务需求？<strong>过程甄别（Process Discernment）</strong> 检查 AI 是如何得出结论的——寻找其中的逻辑漏洞与缺失环节；<strong>表现甄别（Performance Discernment）</strong> 检查它的协作举止——它的工作方式是否真正帮到了你？</p>
+
+<p>配套练习直观地展示了为什么<strong>你自己的知识储备至关重要</strong>：你让 AI 就一个你非常熟悉的主题给出三种不同解释，然后由你判断哪一种最准确、另外两种错在哪里。如果不具备该领域的知识，就很难揪出其中站不住脚的说法。</p>
+
+<blockquote>
+  <p><strong>准则（RULE）</strong>：<em>同时检查答案本身、推理过程和协作表现，然后明确告诉 AI 究竟要修正什么。</em></p>
+</blockquote>
+
+<hr>
+
+<h3 id="第-4-页-4-5-任务迭代闭环-尽责底线与两项实操练习-第-09-12-节">第 4 页（4 / 5）：任务迭代闭环、尽责底线与两项实操练习（第 09–12 节）</h3>
+
+<figure>
+  <img src="./images/figure-04.png" alt="Figure 4" loading="lazy">
+</figure>
+
+<h4>SECTION 09 · 在每项任务中运转闭环（Run the Loop on Every Task）</h4>
+
+<p><strong>描述（Description）</strong> 与 <strong>甄别（Discernment）</strong> 共同构成一个持续运转的闭环。你描述需求、检查返回结果、指出哪些有效哪些不行，然后再次提出要求，直到结果令人满意。课程指出，即便是目前最先进的 AI 系统，依然会从人类的判断力中受益。</p>
+
+<blockquote>
+  <p><strong>第 11 课的核心闭环</strong>：<code>描述（Describe） → 甄别（Discern） → 优化（Refine）</code>（描述任务 → 审查结果 → 给出反馈 → 循环往复）</p>
+</blockquote>
+
+<p>最后一步永远属于你。你融入自己的观点与专业知识，并就哪些内容保留、哪些修改、哪些删弃做出最终拍板。</p>
+
+<blockquote>
+  <p><strong>准则（RULE）</strong>：<em>AI 负责起草，你负责拍板。凡是未经你亲自选定的内容，都不要放进最终版本。</em></p>
+</blockquote>
+
+<h4>SECTION 10 · 对你分享的内容负责（Own What You Share）</h4>
+
+<p><strong>尽责（Diligence）</strong> 涵盖伦理与安全层面，包含三个维度：<strong>创作尽责（Creation Diligence）</strong> 是审慎考量你使用哪些 AI 工具以及向它们分享了什么信息；<strong>透明尽责（Transparency Diligence）</strong> 是向所有需要知情的人如实说明 AI 在其中扮演的角色；<strong>部署尽责（Deployment Diligence）</strong> 是在实际使用或转交成果之前，仔细核查并为其背书。</p>
+
+<p>课程还要求你撰写一份<strong>尽责声明（diligence statement）</strong>：一段简短说明，写明你使用了哪款 AI、它协助完成了哪些部分、你是如何复核结果的，以及你愿意对此承担责任。学校、职场和个人项目对规范的要求各不相同，弄清适用的规则是你自己的职责。</p>
+
+<blockquote>
+  <p><strong>准则（RULE）</strong>：<em>分享之前先核查，因为最终由你为它负责。</em></p>
+</blockquote>
+
+<h4>SECTION 11 · 通过两项练习巩固技能（Practice with Two Exercises）</h4>
+
+<p>每项核心技能都配有专属练习。针对 <strong>委派（Delegation）</strong>，挑选一件小任务，例如起草一封邮件或策划一场活动。把任务背景告诉 AI，让它帮你一起商量哪些部分可以交给它、哪些应该留给自己。课程强调，要真正进行有来有回的讨论，因为你和 AI 各自都可能看到对方忽略的盲点。</p>
+
+<p>针对 <strong>描述（Description）</strong>，可以尝试“<strong>烂提示词大改造（Bad Prompt Makeover）</strong>”练习：先让 AI 给你生成几条写得很糟糕的提示词，由你从产物、过程、表现三个维度逐一改写优化；大约五分钟后互换角色——换你来写糟糕的提示词，然后观察 AI 补充了哪些要素来修复它们。</p>
+
+<blockquote>
+  <p><strong>准则（RULE）</strong>：<em>从一件真实的小任务（例如写邮件）开始，和 AI 一起规划分工。</em></p>
+</blockquote>
+
+<h4>SECTION 12 · 学完课程之后持续精进（Keep Going After the Course）</h4>
+
+<p>最后一课建议在结课之后坚持做三件事。第一件事是制定<strong>个人提升计划</strong>：在四项技能上分别给自己打分（新手 novice / 进阶中 developing / 自信熟练 confident），挑出其中一两项作为优先突破口，并固定安排练习时间。</p>
+
+<hr>
+
+<h3 id="第-5-页-5-5-持续精进-单任务-4d-实战与课程免费入口-第-12-节续-第-16-节">第 5 页（5 / 5）：持续精进、单任务 4D 实战与课程免费入口（第 12 节续 – 第 16 节）</h3>
+
+<figure>
+  <img src="./images/figure-05.png" alt="Figure 5" loading="lazy">
+</figure>
+
+<p>第二件事是建立<strong>个人提示词库（prompt library）</strong>：列出你经常用 AI 处理的 5 到 10 项高频任务，为每一项编写一份提示词模板，把每次会变化的具体细节留作填空位；在模板旁边附上优质输出样例，每当你发现更好的写法时就及时更新。</p>
+
+<p>第三件事是来一场“<strong>游戏之夜（game night）</strong>”：和 AI 互相出谜语、玩文字益智游戏，因为严格的游戏规则恰恰能训练你清晰下达指令与细致核查结果的能力。</p>
+
+<blockquote>
+  <p><strong>准则（RULE）</strong>：<em>把每一条好用的提示词都存成可复用的模板。</em></p>
+</blockquote>
+
+<h4>SECTION 13 · 在一个任务上综合演练全部四项技能（Try All Four on One Task）</h4>
+
+<p>第 3 课给出了一个具体案例：假设你正与 AI 助手合作撰写一组营销邮件，四项技能各自对应一个你需要先回答的问题。</p>
+
+<blockquote>
+  <p><strong>源自第 3 课的练习（问题已精简）</strong>：</p>
+  <p>| 4D 技能 | 对应自检问题 |&lt;br&gt;| --- | --- |&lt;br&gt;| <strong>Delegation（委派）</strong> | 哪些部分由我自己来写？（Which parts do I write myself?） |&lt;br&gt;| <strong>Description（描述）</strong> | 我该赋予它怎样的语气和目标？（What tone and purpose do I give it?） |&lt;br&gt;| <strong>Discernment（甄别）</strong> | 我将如何评判这些草稿？（How will I judge the drafts?） |&lt;br&gt;| <strong>Diligence（尽责）</strong> | 哪些人需要知道 AI 参与了协助？（Who should know AI helped?） |</p>
+</blockquote>
+
+<blockquote>
+  <p><strong>准则（RULE）</strong>：<em>在启动一项大任务之前，针对四项技能各问自己一个问题。</em></p>
+</blockquote>
+
+<h4>SECTION 14 · 记住，它不是魔法（Remember It Is Not Magic）</h4>
+
+<p>课程以一句警示收尾：AI 系统固然强大，但它<strong>并不是魔法</strong>。它的实用程度与安全程度，完全取决于你与它协作的方式。最出色的成果，永远诞生于人类与 AI 各自发挥所长、彼此成就之时。</p>
+
+<blockquote>
+  <p><strong>准则（RULE）</strong>：<em>把 AI 当作思考伙伴，并始终让自己的判断力掌握主导权。</em></p>
+</blockquote>
+
+<h4>SECTION 15 · 免费学习该课程（Take the Course Free）</h4>
+
+<p>这门课程上线于 Anthropic 的官方学习平台 <strong>Claude Academy</strong>。Anthropic 表示，它面向所有人开放，无论你目前处于哪个 AI 使用阶段。你只需要一个聊天机器人用来练习——免费版 Claude 账号或其他任意 AI 聊天机器人就足够了，无需购买付费套餐。</p>
+
+<p>课程最后附有一份包含 10 道题的测验。得分达到 80% 及以上即可通过，并获得一枚附带可验证链接的结课徽章。</p>
+
+<h4>SECTION 16 · 一句话总结（In Short）</h4>
+
+<blockquote>
+  <p><strong>准则（RULE）</strong>：<em>委派（Delegation）：决定把什么交出去。描述（Description）：说清你想要什么。甄别（Discernment）：审查返回的结果。尽责（Diligence）：对你分享的内容负责。</em></p>
+</blockquote>
+
+<p><em>信息来源：Anthropic，《AI Fluency: Framework and foundations》，Claude Academy 课程主页、第 1 至 14 课及结课测验（查阅于 2026 年 12 月 17 日）。</em></p>
+
+<hr>
+
+<h4>作者附言（串推第 2 条）</h4>
+
+<p>如果你觉得这份指南有帮助，欢迎看看下面的个人周刊：</p>
+
+<p>我每周都会分享一项 AI 超能力。</p>
+
+<p>免费订阅 👇</p>
+
+<p><a href="https://aisuperpowers.co" target="_blank" rel="noopener noreferrer">aisuperpowers.co</a></p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/free_ai_guides/status/2133864895292776809</li>
+  <li><strong>原帖作者</strong>：AI Guides（<code>@free_ai_guides</code>）</li>
+  <li><strong>原帖发布时间</strong>：2026-12-18 10:00:10 UTC</li>
+  <li><strong>采样视图</strong>：相关（Relevance）视图 5 条；因有效回复总数不足 20 条，按流水线规则自动跳过最近（Recency）视图二次抓取</li>
+  <li><strong>去重有效条数</strong>：5 条（未触达 100 条上限；已自动过滤广告卡片及页面底部「发现更多」推荐流中的无关帖子）</li>
+  <li><strong>评论时间跨度（UTC）</strong>：<code>2026-12-18T10:00:14Z</code> 至 <code>2026-12-19T08:13:00Z</code></li>
+</ul>
+
+<hr>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<blockquote>
+  <p><strong>一句话核心结论</strong>：这是一条典型的「高收藏、低争论」干货图解帖（约 4.6 万浏览、662 赞、1,056+ 书签），评论区尚未出现围绕 Anthropic 4D 框架的深度观点交锋，互动几乎全部集中在「工具召唤（展开串推 / 翻译长图）」与作者自引订阅周刊两类行为上。</p>
+</blockquote>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>分类</th><th>条数</th><th>占比</th><th>说明</th></tr></thead>
+<tbody>
+  <tr><td>原作者回复（Author Replies）</td><td>1</td><td>20%</td><td>作者附带个人免费周刊订阅链接</td></tr>
+  <tr><td>实质人类讨论（Substantive Discussions）</td><td>0</td><td>0%</td><td>暂未出现展开式观点评论或实测反馈</td></tr>
+  <tr><td>简短互动（Short Reactions）</td><td>1</td><td>20%</td><td>单字/打卡式留言</td></tr>
+  <tr><td>AI Bot / 工具召唤指令（Bot Commands）</td><td>3</td><td>60%</td><td><code>@threadreaderapp</code> × 2、<code>@grok</code> × 1</td></tr>
+  <tr><td>已剔除的伪装引流广告（Spam / Promo）</td><td>0</td><td>0%</td><td>有效回复区无垃圾引流（已自动排除广告与推荐流）</td></tr>
+  <tr><td><strong>合计</strong></td><td><strong>5</strong></td><td><strong>100%</strong></td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  Total[&quot;有效公开评论 5 条&quot;] --&gt; Bot[&quot;AI Bot / 工具召唤：3 条 (60%)&quot;]
+  Total --&gt; Author[&quot;原作者补充：1 条 (20%)&quot;]
+  Total --&gt; Short[&quot;简短互动：1 条 (20%)&quot;]
+  Total --&gt; Human[&quot;实质人类讨论：0 条 (0%)&quot;]
+  Total --&gt; Spam[&quot;已剔除引流广告：0 条 (0%)&quot;]
+  Bot --&gt; TR[&quot;@threadreaderapp unroll：2 条&quot;]
+  Bot --&gt; Grok[&quot;@grok 翻译图片内容：1 条&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<hr>
+
+<h3 id="3-原作者官方补充">3. 原作者官方补充</h3>
+
+<ul>
+  <li><strong>AI Guides（<code>@free_ai_guides</code>）</strong>（<a href="https://x.com/free_ai_guides/status/2133864909268279505" target="_blank" rel="noopener noreferrer">原评链接</a>，4 赞）：在主帖发布后 4 秒补充了自回复，向觉得这份图解有用的读者推荐自己的免费周刊 <a href="https://aisuperpowers.co" target="_blank" rel="noopener noreferrer">aisuperpowers.co</a>（“I share one AI superpower every week”），未对 Anthropic 课程内容本身做额外技术补充。</li>
+</ul>
+
+<hr>
+
+<h3 id="4-核心互动特征归类">4. 核心互动特征归类</h3>
+
+<ol>
+  <li><strong>跨语言信息图的翻译刚需（<code>@grok</code> 召唤）</strong> - 中文读者 <code>@TangMaishi</code>（<a href="https://x.com/TangMaishi/status/2134182504445927598" target="_blank" rel="noopener noreferrer">原评链接</a>）直接留言 <code>@grok 把图片内容全部翻译出来</code>。由于原帖正文本身只有一句标题，全部干货都封装在 5 张高密度英文排版图（16 个小节）中，X 原生「显示翻译」按钮无法翻译图片文字，导致非英语读者强烈依赖 AI 进行图文 OCR 与完整翻译。</li>
+  <li><strong>习惯性串推归档与收藏（<code>@threadreaderapp</code> 召唤）</strong> - <code>@atilab</code>（<a href="https://x.com/atilab/status/2134133718294090221" target="_blank" rel="noopener noreferrer">原评链接</a>）与 <code>@vasgeo310</code>（<a href="https://x.com/vasgeo310/status/2134200311229407421" target="_blank" rel="noopener noreferrer">原评链接</a>）均召唤 <code>@threadreaderapp unroll</code> 试图展开长串并离线阅读，反映出读者将其视为值得系统留存的参考资料，而非一次性消费的快餐推文。</li>
+  <li><strong>极简打卡式互动</strong> - <code>@akashkhan74040</code>（<a href="https://x.com/akashkhan74040/status/2133942768414461962" target="_blank" rel="noopener noreferrer">原评链接</a>）仅回复 <code>AI</code>，属于常见的账号曝光/互动打卡行为。</li>
+</ol>
+
+<hr>
+
+<h3 id="5-实操建议-共识提炼">5. 实操建议 / 共识提炼</h3>
+
+<ul>
+  <li><strong>图解帖的阅读与复用痛点</strong>：高密度英文长图在 X 平台极易获得高书签率（本作书签数超过点赞数），但不可检索、不可复制、无法直接机翻。将其完整转录并结构化翻译为双语图文笔记（如本文第二部分）能显著提升信息复用效率。</li>
+  <li><strong>延伸一手核验</strong>：评论区无人质疑图解准确性，但图解本身是对 Anthropic Claude Academy 免费课程《AI Fluency: Framework and foundations》（14 课 + 10 题测验）的二次提炼；建议有系统学习需求的读者按图解第 15 节指引，直接使用免费账号在 Claude Academy 体验原课程练习与测验。</li>
+</ul>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: anthropic-on-how-to-work-with-ai-zh.md ｜ AI Guides（@free_ai_guides）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>

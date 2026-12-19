@@ -4,14 +4,15 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（90 篇）
+## 已收录文章（91 篇）
 
-### 2026 年 12 月（62 篇）
+### 2026 年 12 月（63 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
 | 2026-12-19 | 解释互联网一切争论的 85 年前经典随笔：什么是“布尔弗主义” | JA Westenberg（@jawestenberg） | [打开 HTML](./2026/12/the-85-year-old-essay-that-explains-every-argument-on-the-internet/the-85-year-old-essay-that-explains-every-argument-on-the-internet-zh.html) |
 | 2026-12-18 | 从零学习 Agent 上下文工程：从提示词到 Transformer 约束 | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/agent-context-engineering-from-scratch/agent-context-engineering-from-scratch-zh.html) |
+| 2026-12-18 | Anthropic 式 AI 协作指南：基于 4D 框架高效与 AI 共事 | AI Guides（@free_ai_guides） | [打开 HTML](./2026/12/anthropic-on-how-to-work-with-ai/anthropic-on-how-to-work-with-ai-zh.html) |
 | 2026-12-18 | 毫无保留地分享一下，我用GPT-6.3 Astra复原圆明园的完整工作流。 | 数字生命卡兹克 (@Khazix0918) | [打开 HTML](./2026/12/gpt-6-3-astra-yuanmingyuan-restoration-workflow/gpt-6-3-astra-yuanmingyuan-restoration-workflow-zh.html) |
 | 2026-12-18 | 每个年龄段你应该有多少投资资产 | The Finance Guy（@TheFinanceGuyyy） | [打开 HTML](./2026/12/how-much-you-should-have-invested-at-every-age/how-much-you-should-have-invested-at-every-age-zh.html) |
 | 2026-12-18 | 30 天成为 AI Agent 工程师：完整实战课程 | hoeem（@hooeem） | [打开 HTML](./2026/12/i-want-to-become-an-agent-engineer-in-30-days-full-course/i-want-to-become-an-agent-engineer-in-30-days-full-course-zh.html) |
