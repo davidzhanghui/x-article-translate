@@ -10,10 +10,17 @@ const CONTENT_TYPES = {
   ".ico": "image/x-icon",
 };
 
+function isKolDailyEpubKey(key) {
+  return /^x-kol-daily\/\d{4}-\d{2}-\d{2}\/x-kol-daily-\d{4}-\d{2}-\d{2}\.epub$/.test(key);
+}
+
 function isR2Key(key) {
   if (key.includes("..")) return false;
   if (key.startsWith("epubs/") && key.endsWith(".epub")) {
     return key.indexOf("/", 6) === -1;
+  }
+  if (isKolDailyEpubKey(key)) {
+    return true;
   }
   return /^\d{4}\/\d{2}\/[^/]+\/images\/[^/]+$/.test(key);
 }
@@ -57,7 +64,8 @@ export default {
     }
 
     if (isR2Key(key) && env.R2_BUCKET) {
-      const isEpub = key.startsWith("epubs/");
+      const isEpub = key.startsWith("epubs/") || isKolDailyEpubKey(key);
+      const fallbackToAssets = isKolDailyEpubKey(key) && !!env.ASSETS;
       const cacheControl = isEpub
         ? "public, max-age=0, must-revalidate"
         : "public, max-age=31536000, immutable";
@@ -65,7 +73,10 @@ export default {
 
       if (request.method === "HEAD") {
         const head = await env.R2_BUCKET.head(key);
-        if (!head) return new Response("Not Found", { status: 404 });
+        if (!head) {
+          if (fallbackToAssets) return env.ASSETS.fetch(request);
+          return new Response("Not Found", { status: 404 });
+        }
         const headers = new Headers();
         applyR2Headers(headers, head, key, cacheControl);
         headers.set("content-length", String(head.size));
@@ -79,7 +90,10 @@ export default {
         onlyIf: request.headers,
         range: request.headers,
       });
-      if (!obj) return new Response("Not Found", { status: 404 });
+      if (!obj) {
+        if (fallbackToAssets) return env.ASSETS.fetch(request);
+        return new Response("Not Found", { status: 404 });
+      }
 
       const headers = new Headers();
       applyR2Headers(headers, obj, key, cacheControl);
