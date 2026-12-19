@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>GPT-6.3 Astra 实战教程：如何搭建写实 3D 工作室（完整提示词课程）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论" class="lvl-3">1.3 方法论</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#gpt-6-3-astra-如何搭建写实-3d-工作室-完整提示词课程" class="lvl-2">GPT-6.3 Astra：如何搭建写实 3D 工作室（完整提示词课程）</a>
+        <a href="#全景图-一个主控-agent-与它的-3d-团队" class="lvl-2">全景图：一个主控 Agent 与它的 3D 团队</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">GPT-6.3 Astra 实战教程：如何搭建写实 3D 工作室（完整提示词课程）</h1>
+        <p class="doc-subtitle">这是一份基于 GPT-6.3 Astra 发布首周 30 多个真实爆款作品拆解而成的全栈 3D 工作室搭建与提示词手册——揭示了用 AI 做出电影级 3D 场景的核心并非“写更好的 Shader 代码”，而是给模型装上“渲染 → 截屏自检 → 导演式反馈修复”的闭环测试框架，并通过 MCP 与多子代理协同驱动 Three.js、Blender、Unreal Engine 5.9 乃至纯 C++ 光</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            gpt-6-3-astra-how-to-build-a-realistic-3d-studio-full-prompting-course-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-11
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~45 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：GPT-6.3 Astra: how to build a realistic 3D Studio ( full prompting course)</p>
+    <p><strong>作者</strong>：Movez（<code>@0xMovez</code>）</p>
+    <p><strong>发布时间</strong>：2026-12-11T19:11:38.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/0xMovez/status/2133949526553567667</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./gpt-6-3-astra-how-to-build-a-realistic-3d-studio-full-prompting-course.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>这是一份基于 GPT-6.3 Astra 发布首周 30 多个真实爆款作品拆解而成的全栈 3D 工作室搭建与提示词手册——揭示了用 AI 做出电影级 3D 场景的核心并非“写更好的 Shader 代码”，而是给模型装上“渲染 → 截屏自检 → 导演式反馈修复”的闭环测试框架，并通过 MCP 与多子代理协同驱动 Three.js、Blender、Unreal Engine 5.9 乃至纯 C++ 光追器。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ul>
+  <li><strong>Astra 做 3D 强的本质是视觉闭环，而非死背 Three.js API</strong>：它被设计用来持续运行“搭建场景 → 渲染帧 → 审视像素 → 修正虚假感 → 重新渲染”的数小时循环；没有截屏自检工具链（Playwright + WebGPU + FFmpeg），模型就如同闭眼画画。</li>
+  <li><strong>按镜头需求选 5 种技术栈，不要一把锤子敲到底</strong>：浏览器即时可玩先用纯 Three.js 单文件；追求电影级全局光照则在 Three.js 外壳上接 C++ 路径追踪/自定义渲染器；复杂几何与离线成片走 Blender 5.2 MCP；开放世界与写实人类角色走 Unreal Engine 5.9 MCP；此外还有专为 Agent 打造的 Rust 引擎（如 Talos）或彻底抛开引擎的纯 C++ 渲染路径。</li>
+  <li><strong>用“单一确定性时钟 <code>t</code>”打通评审与 4K 离线导出</strong>：所有动画、运镜、粒子都从同一个确定性时间值 <code>t</code> 派生，确保同一 <code>t</code> 永远对应同一帧，方便改前改后精准对比、无视显卡算力离线逐帧导出 4K 与真实运动模糊。</li>
+  <li><strong>像勘景师和导演一样写 Brief，而不是像程序员指定 Shader</strong>：用建筑学、摄影学、植物学语言描述材质老化、光线反弹与机位，再按文件/图层拆分给 6–7 个互不冲突的子代理（Lead、几何、材质、灯光、动画、QA），让模型自己挑数学与技术方案。</li>
+  <li><strong>给模型设定时间预算 + 引入第二模型做严苛批评家</strong>：在 Persistent（∞）模式下显式声明“给你 3 小时打磨”，并在第 20 分钟和导出前做两次导演式检视，必要时把录屏交给 Gemini 4 Neon 挑出最破功的 10 个细节回灌修复。</li>
+  <li><strong>混合资产供应链（MCP 化）</strong>：纯代码擅长建筑、水体与光线，但人脸、布料和有机主体道具应交由 fal、Higgsfield、Tripo（如 H3.5 + Smart Mesh + Mixamo 自动绑定）经 MCP 供应，实现从参考图到网格再到引擎的全链路自动化。</li>
+</ul>
+
+<h3 id="1-3-方法论">1.3 方法论</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart TD
+  S1[&quot;Step 1 · 搭建工作室底座\nCodex Persistent ∞ + Playwright/FFmpeg 渲染眼\n+ Blender 5.2 / UE 5.9 / fal / Higgsfield MCP&quot;] --&gt; S2[&quot;Step 2 · 选定场景技术栈\nThree.js 单文件 / Three.js+C++ / Blender / UE 5.9 / 纯 C++ 光追&quot;]
+  S2 --&gt; S3[&quot;Step 3 · 建立确定性渲染闭环\n统一时钟 t + 固定时间点 6 帧截图 + 失败回滚机制&quot;]
+  S3 --&gt; S4[&quot;Step 4 · 勘景式 Brief + 子代理分工\n按文件隔离：主控 / 几何 / 材质 / 灯光 / 动画 / 独立 QA&quot;]
+  S4 --&gt; S5[&quot;Step 5 · 限时持久迭代与双模型评审\n设定 2–6h 预算 · 20 分钟看白模 · Gemini 4 Neon 挑刺 · 最终交付&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ol>
+  <li><strong>先验收白模（Clay）和线框（Wireframe），再上材质和光追</strong>：不要一开始就猛砸采样数，先锁死比例、透视与构图，避免后期返工浪费数小时算力与额度。</li>
+  <li><strong>明确文件所有权，防止多子代理互相覆盖</strong>：给每个子代理限定独立文件（如 <code>geometry.js</code>、<code>materials.js</code>、<code>lighting.js</code>），并在开工前先统一尺寸单位、材质槽名和轴心命名。</li>
+  <li><strong>控制外部付费调用与偏航风险</strong>：在调用 fal / Higgsfield / Tripo 等计费 MCP 时，务必在提示词里写死额度审批上限；长时 Persistent 运行务必在第 20 分钟人工验收一次粗模，防止模型沿着你讨厌的美术方向狂奔几小时。</li>
+  <li><strong>首晚即可跑通 2 小时最小闭环</strong>：装好环境 → 拿测试立方体验证 6 帧截图和 MP4 导出 → 用 Gemini 写勘景 Brief → 贴入定时模板跑 2 小时 Persistent 模式 → 跑一轮“找 CG 破绽”专项修复。</li>
+</ol>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="gpt-6-3-astra-如何搭建写实-3d-工作室-完整提示词课程">GPT-6.3 Astra：如何搭建写实 3D 工作室（完整提示词课程）</h2>
+
+<p>GPT-6.3 Astra 已经能自己在 Blender 里建模、在 Unreal Engine 5.9 里搭世界，但 99% 的人依然在像做落地页一样给它写提示词：</p>
+
+<ul>
+  <li>一半人敲了一句“给我做个 3D 游戏”，拿到一个灰盒子加胶囊小人，然后就继续刷信息流去了；</li>
+  <li>另一半人看到那条 1300 万播放量的 Unreal 视频，断定那肯定是用现成素材库拼出来的。</li>
+</ul>
+
+<p>OpenAI 在 12 月 11 日发布了这个模型：</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+</figure>
+
+<p>*OpenAI @OpenAI · 12月11日 GPT-6.3 Astra 能够端到端构建前所未有的作品。</p>
+
+<p>包括这段视频。</p>
+
+<p>它在编程、视觉设计与专业工作领域树立了新前沿——同时在协作体验上也更胜一筹。</p>
+
+<p>今日起陆续推送，Plus、Pro 和 Business 用户用量提升至 3 倍 显示更多 3,780 1.6万 9.2万*</p>
+
+<blockquote>
+  <p>在进入干货前，欢迎关注我的 Substack 获取更多内容：<a href="https://substack.com/@0xmovez" target="_blank" rel="noopener noreferrer">substack.com/@0xmovez</a></p>
+</blockquote>
+
+<p>如果你以为 Astra 能做 3D 是因为它“懂 Three.js”，你并不孤单——我一开始也是这么想的。</p>
+
+<p>但它并不是为了敲 Shader 代码而生的。它是为了跑一个闭环而生的：搭建场景、渲染画面、盯着自己画出来的像素审视、把看起来假的地方修掉、再渲染一遍。如此持续好几个小时。</p>
+
+<p>正是这个闭环，让一位开发者仅靠两条提示词、耗时 1 小时 2 分钟、消耗 100 美元套餐的 3.6% 额度，就做出了一个 9.99 MB 的可玩城市；也让另一位开发者经过 23 小时、68 条提示词打磨出的游戏吸引了 70,000 名玩家。</p>
+
+<p>在这篇文章里，我将手把手展示完整做法：</p>
+
+<ul>
+  <li><strong>全套工作室配置</strong>：Codex + Persistent（持久）模式、基于 MCP 的 Blender 5.2、Unreal Engine 5.9 全新推出的 Unreal MCP、带 WebGPU 的 Three.js r187，以及负责资产生成的 fal、Higgsfield 和 Tripo</li>
+  <li><strong>如何以 Agent 团队方式运转</strong>：一个主控 Astra、每个引擎配一个子代理，再加一个负责挑刺的评审模型</li>
+  <li><strong>不同镜头该选哪个引擎</strong>：基于过去 5 天 30 多个真实构建案例总结的选型指南</li>
+  <li><strong>渲染 → 审视 → 修复（render-look-fix）测试框架</strong>：信息流里所有惊艳作品都在悄悄使用的底层脚手架</li>
+  <li><strong>如何像外景勘景师一样写 Brief</strong>，附带多个爆款场景的真实原版提示词</li>
+  <li><strong>如何给 Astra 设定倒计时时钟</strong>、在运行中途进行导演式纠偏，以及引入第二个模型担任评审</li>
+  <li><strong>真实开销到底是多少</strong>：从周额度的 0.25% 到“几乎刷爆整个周额度”的实测范围</li>
+  <li><strong>我的游戏 Highwater 完整构建日志</strong>：36 个 Agent 任务、一个通宵、最终上线公开站点</li>
+  <li><strong>如何彻底跳过游戏引擎，让 Astra 直接用 C++ 写渲染器</strong>：从 630 套风格库到自研 Metal 光线追踪器</li>
+  <li><strong>12 套直接复制粘贴即可使用的提示词</strong></li>
+</ul>
+
+<p>只需一个晚上就能搭好整套环境。建议先收藏，后面你会反复翻回来查阅。</p>
+
+<h2 id="全景图-一个主控-agent-与它的-3d-团队">全景图：一个主控 Agent 与它的 3D 团队</h2>
+
+<p>用 Astra 搭建写实 3D 工作室并不是靠某一个软件，而是四张协同工作台——Astra 坐在第一张主控桌前，在其余三张工作台之间来回调度：</p>
+
+<ul>
+  <li><strong>GPT-6.3 Astra（Codex，Persistent ∞ 模式）</strong>：负责编写场景、脚本与测试框架，渲染测试帧，自我评审并持续迭代</li>
+  <li><strong>Three.js r187 + WebGPU + TSL</strong>：适合实时渲染场景，可直接打包成单个 HTML 文件或静态站点发布</li>
+  <li><strong>Blender 5.2（bpy 脚本 + MCP）</strong>：负责重型几何体、骨骼绑定、路径追踪烘焙以及 Cycles 电影级渲染</li>
+  <li><strong>Unreal Engine 5.9（Unreal MCP）</strong>：负责开放世界、MetaHuman 数字人、Nanite 几何体与 Lumen 级别光照</li>
+  <li><strong>fal、Tripo、Imagegen</strong>：负责参考图、纹理贴图、核心主角网格（hero meshes）、绑骨角色与音效</li>
+  <li><strong>Gemini 4 Neon</strong>：负责前期头脑风暴场景 Brief，以及作为“第二双眼睛”试玩成品挑刺</li>
+</ul>
+
+<ol>
+  <li>安装工作室套件——Codex、Blender MCP、Unreal MCP</li>
+</ol>
+
+<p>下面列出的所有工具要么免费，要么已包含在你现有的订阅里，唯一需要额外付出的是 Unreal 的硬盘空间以及你在 fal 或 Tripo 上消耗的积分。</p>
+
+<blockquote>
+  <p>Codex + Persistent（持久）模式：</p>
+</blockquote>
+
+<p>将 ChatGPT 桌面端或 Codex CLI 更新至最新版，然后前往 <code>Settings → General → Persistent mode</code>。开启后，模型选择器旁边会出现一个 <code>∞</code> 按钮。</p>
+
+<p>选择 GPT-6.3 Astra，按下 <code>∞</code>，单次请求最长可持续运行 24 小时。在 CLI 中，输入 <code>/persistent</code> 或 <code>/goal</code> 效果相同。</p>
+
+<blockquote>
+  <p>本地渲染套件（Astra 用来“看见自己作品”的眼睛）：</p>
+</blockquote>
+
+<pre><code class="language-python"># macOS
+brew install node ffmpeg uv
+npx playwright install chromium
+
+# Windows
+winget install OpenJS.NodeJS Gyan.FFmpeg astral-sh.uv
+npx playwright install chromium
+
+# check
+node -v &amp;&amp; ffmpeg -version | head -1 &amp;&amp; uv --version</code></pre>
+
+<p>Node 负责运行场景，Playwright 为 Astra 提供带 WebGPU 的无头 Chromium 来截屏，FFmpeg 把帧序列合成为视频。这就是 <a href="https://x.com/@teddyaisi" target="_blank" rel="noopener noreferrer">@teddyaisi</a> 制作 4K 场景所用的整套“眼睛”工具栈。</p>
+
+<blockquote>
+  <p>Blender 5.2 LTS + MCP：</p>
+</blockquote>
+
+<pre><code class="language-python"># install Blender 5.2 LTS from blender.org, then:
+codex mcp add blender -- uvx mcp-for-blender
+uvx mcp-for-blender install-addon
+
+# or the one-line setup that finds Codex for you
+curl -LsSf https://www.mcp-for-blender.com/install.sh | sh</code></pre>
+
+<p>打开 Blender 时插件会自动启动服务端，Codex 随即获得 <code>get_scene_info</code> 和 <code>execute_blender_code</code> 等工具。</p>
+
+<p>这会在你正在运行的 Blender 实例里直接执行 Python 代码。长时运行前记得先保存文件，或者设置 <code>BLENDER_MCP_SAFE_MODE=1</code> 拦截高风险脚本。</p>
+
+<blockquote>
+  <p>Unreal Engine 5.9 + Unreal MCP：</p>
+</blockquote>
+
+<p>UE 5.9 已于 12 月 10 日发布，内置随编辑器一同启动的实验性 Unreal MCP。具体配置方法见第 08 步。</p>
+
+<blockquote>
+  <p>fal（一个账号打通图像、视频、3D 与音频）：</p>
+</blockquote>
+
+<pre><code class="language-python">codex mcp add fal --url https://mcp.fal.ai/mcp-relay
+codex mcp login fal
+# or inside the Codex CLI: /plugins → fal</code></pre>
+
+<blockquote>
+  <p>Higgsfield（图像、视频与 3D 模型）：</p>
+</blockquote>
+
+<pre><code class="language-python">codex mcp add higgsfield --url https://mcp.higgsfield.ai/mcp
+codex mcp login higgsfield
+# or: /plugins → Higgsfield (it's in OpenAI's plugin marketplace)</code></pre>
+
+<p>Higgsfield 是 OpenAI 自家插件市场中的官方插件之一（v1.2.1），它的 MCP 为 Astra 在 fal 之外提供了第二张资产工作台。</p>
+
+<blockquote>
+  <p>或者直接跳过繁琐连线：从我的 Astra 3D Studio 起步</p>
+</blockquote>
+
+<p>我把自己做游戏背后的整套方法打包成了一个开源仓库：<a href="https://github.com/0xCodez/astra-3d-studio" target="_blank" rel="noopener noreferrer">github.com/0xCodez/astra-3d-studio</a>，在线演示站点在<a href="https://0xcodez.github.io/astra-3d-studio." target="_blank" rel="noopener noreferrer">这里</a>。</p>
+
+<p>这是一个面向 Agent 就绪的 3D 工坊：用一句话下达场景 Brief，研究光影、材质与物理特性，然后在 Three.js、Blender 或 Unreal Engine 中构建并渲染出来。</p>
+
+<p>仓库里的所有东西全由代码生成：几何体、程序化材质、光照、运动和音效，没有任何生成图，也没有下载来的现成美术素材。它内置了 5 个完整可运行且文档齐全的研究案例：</p>
+
+<ul>
+  <li><strong>Meridian No. 7 野外透镜</strong>：光学与材质研究，Blender Cycles → GLB</li>
+  <li><strong>Vesper 乳白玻璃灯</strong>：光照研究，Three.js</li>
+  <li><strong>Valley Station 车站铜钟</strong>：物理与声学研究，Three.js + Web Audio</li>
+  <li><strong>Meridian 丝绸旗帜</strong>：布料与运动研究，Three.js（即 Highwater 竞技场中的旗帜）</li>
+  <li><strong>黄铜画廊（Brass gallery）</strong>：场景装配研究，Unreal Engine 5 → GLB</li>
+</ul>
+
+<pre><code class="language-python">git clone https://github.com/0xCodez/astra-3d-studio.git
+cd astra-3d-studio
+npm ci
+npm run doctor        # 检查本机已发现的工具：Node、Three.js、截图浏览器、Blender、Unreal
+npm run dev           # 查看 5 个研究案例：Final / Clay / Wireframe，支持在 3D 中打开</code></pre>
+
+<ul>
+  <li>接着，把一个想法变成场景：</li>
+</ul>
+
+<pre><code class="language-python">npm run brief -- &quot;A brass tide dial with a blue enamel face and a turning moon&quot; --slug tide-dial
+npm run dev           # open /work/tide-dial/
+npm run render -- work/tide-dial --out ../tide-dial-proof</code></pre>
+
+<p><code>npm run brief</code> 会生成 <code>work/tide-dial/BRIEF.md</code>，里面附带一个校准陀螺仪和评审清单。它本身不调用任何大模型：你可以把这份 Brief 交给 Codex、T3 Code、Claude Code 或任意编程 Agent。</p>
+
+<p>仓库中每个 Three.js 场景都是完全确定性的，因此 <code>?t=1.5</code> 永远渲染同一帧，而 <code>?pass=clay</code> 或 <code>?pass=wire</code> 则可以切换渲染通道。</p>
+
+<p><code>npm run render</code> 会在同一时间码下同时导出全部三个通道。这正是第 03 步要讲的“眼睛”机制，已经开箱即用。仅强制依赖 Node，Blender 和 Unreal 都是可选项。</p>
+
+<blockquote>
+  <p>第一天就值得安装的 Skills：</p>
+</blockquote>
+
+<pre><code class="language-python"># OpenAI's Game Studio plugin (Three.js, R3F, Rapier, glTF, playtest)
+/plugins → Game Studio
+
+# Amir Mušić's skills
+git clone https://github.com/amirmushichge/anime-game-builder.git .agents/skills/anime-game-builder
+# blender-cinematic-loops: unzip the release into .agents/skills/
+
+# Meng To's character pipeline (Tripo → rig → three.js)
+npx skills add https://github.com/MengTo/Skills --skill image-to-rigged-character</code></pre>
+
+<p>在提示词里直接按名称调用技能，例如 <code>Use $blender-cinematic-loops to…</code>。安装完成后记得开启一个新会话，否则 Codex 不会识别到新安装的 Skill。</p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+</figure>
+
+<p>*AmirMušić @AmirMushich · 12月15日 GPT Astra 6.3 现在就是你的免费动态设计师：</p>
+
+<p><a href="https://github.com/amirmushichge/blender-cinematic-loops" target="_blank" rel="noopener noreferrer">https://github.com/amirmushichge/blender-cinematic-loops</a> … 16 32 393*</p>
+
+<ol>
+  <li>按镜头选择 Three.js、Blender、Unreal 还是自研引擎</li>
+</ol>
+
+<p>发布首周几乎所有刷屏级作品都落在下面五种技术栈之中。一旦选错技术栈，你就会把大把时间浪费在跟工具较劲，而不是打磨场景本身。</p>
+
+<blockquote>
+  <p>技术栈 1 · 纯 Three.js，单个 HTML 文件：</p>
+</blockquote>
+
+<p>最适合你想让任何人点开链接就能玩的浏览器游戏与可漫游场景。<a href="https://x.com/@TokenGremlin" target="_blank" rel="noopener noreferrer">@TokenGremlin</a> 的赛车城市只有 9.99 MB，<a href="https://x.com/@Avenoxai" target="_blank" rel="noopener noreferrer">@Avenoxai</a> 的悬浮滑板游戏只花了 19 分钟，<a href="https://x.com/@ish_creative" target="_blank" rel="noopener noreferrer">@ish_creative</a> 的照片级泳池漫游更是只有 124 KB。</p>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+</figure>
+
+<p>*Token Gremlin @TokenGremlin · 12月13日 我只给了 GPT-6.3 Astra 两条提示词。整个项目仅耗时 1 小时 2 分钟，只用了我 200 美元 Pro 套餐额度的 3.6%。</p>
+
+<p>第一条让它做一个受《极限竞速：地平线》启发的开放世界赛车游戏；第二条让它把这个世界改造成反乌托邦赛博朋克风格 显示更多 475 712 8,167*</p>
+
+<p>他发布当天的首个作品耗时 1 小时 11 分钟，把一整个 3D 世界塞进不到 15 MB 的单个 HTML 文件，零外部素材。那条帖子拿了 1 万赞。</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+</figure>
+
+<p>*Token Gremlin @TokenGremlin · 12月12日 GPT-6.3 Astra 已经彻底攻克了游戏开发。</p>
+
+<p>我仅用 1 小时 11 分钟就做出了这个作品：一整个直接在浏览器里运行的 3D 世界，装在不到 15 MB 的单个 HTML 文件里，没有任何外部素材。</p>
+
+<p>到了这个地步，唯一的上限就是我的想象力。</p>
+
+<p>试玩链接在评论区。 730 1,068 1.1万*</p>
+
+<p>而且这绝不只是小玩具。<a href="https://x.com/@norio" target="_blank" rel="noopener noreferrer">@norio</a> 做的东京街头已经在线运行在 <a href="https://norio.github.io/tokyo-platform/" target="_blank" rel="noopener noreferrer">norio.github.io/tokyo-platform</a>，而 <a href="https://x.com/@diegocabezas01" target="_blank" rel="noopener noreferrer">@diegocabezas01</a> 用 Persistent 模式在 Three.js 里做了一段战斗机起飞场景，引擎声浪直接驱动镜头震动。</p>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
+</figure>
+
+<p>*norio @norio · 12月12日 翻译自 日语 显示原文 已经做成可以在浏览器里实际运行的版本了。</p>
+
+<p><a href="https://norio.github.io/tokyo-platform/" target="_blank" rel="noopener noreferrer">https://norio.github.io/tokyo-platform/</a></p>
+
+<p>优化得还不够，所以可能需要一定的机器配置。 #threejs 引用 norio @norio · 12月12日 翻译自 日语 GPT-6.3 Astra (max) 不到40分钟就做出来的东西……刚才晚饭前先给了初步指示，吃完饭一看，一次就出了这个。还体贴地准备了视频。太厉害了，简直让人害怕。</p>
+
+<p>不过，招牌的朝向有点怪，而且照例还是有Z-fighting，但这么大的体量和细节，居然能在40分钟左右从零做出来，也太离谱了吧 #threejs 40 559 4,859*</p>
+
+<blockquote>
+  <p>技术栈 2 · Three.js 做底层管线，上面套自定义渲染引擎：</p>
+</blockquote>
+
+<p>那些让人忍不住惊呼“这不会是实拍吧？”的场景大多出自这里。<a href="https://x.com/@Dimillian" target="_blank" rel="noopener noreferrer">@Dimillian</a> 的《Afterlight》只用 Three.js 处理相机与 GPU 缓冲，然后用 C++ 实现多次反弹全局光照（multi-bounce GI），用 GLSL 写材质，并自研 HDR 与体积光。</p>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
+</figure>
+
+<p>*Thomas Ricouard @Dimillian · 12月12日 这大概是你能直接在浏览器里体验到的最震撼的 Demo，完全由 GPT-6.3 Astra 打造。我最初只是想让它从零洁净室实现一套全局光照，但我们一路推得远超预期。欢迎来到 Afterlight！</p>
+
+<p>… <a href="https://afterlight-piscine-des-ormes.openai.chatgpt.site" target="_blank" rel="noopener noreferrer">https://afterlight-piscine-des-ormes.openai.chatgpt.site</a> 453 1,387 1.2万*</p>
+
+<p><a href="https://x.com/@ish_creative" target="_blank" rel="noopener noreferrer">@ish_creative</a> 也发现了同样的规律：一旦让 Astra 动用 C++，画面质感立刻跃升一个台阶，而最终可漫游的照片级场景打包出来依然只有 124 KB 的 HTML。</p>
+
+<p><a href="https://x.com/@pradeepXkapoor" target="_blank" rel="noopener noreferrer">@pradeepXkapoor</a> 则干脆跳过浏览器：直接用 C# 和 Direct3D Shader 写了一款骑龙游戏，在 Windows 上 1080p 跑到约 54 fps。</p>
+
+<figure>
+  <img src="./images/figure-07.jpg" alt="Figure 7" loading="lazy">
+</figure>
+
+<p>*Pradeep Kapoor @pradeepXkapoor · 12月15日 我想在 Windows 上做一个简单的 Demo 游戏，测试图形表现以及能把上限推到多高。</p>
+
+<p>我用 GPT Astra 6.3 做了一款骑龙游戏，仅支持 Windows（因为用了 C# 和 Direct3D 着色器），1080p 下大约能跑到 54 fps。</p>
+
+<p>GitHub 链接放在下面 显示更多 72 76 1,040*</p>
+
+<blockquote>
+  <p>技术栈 3 · Blender，按电影成片渲染：</p>
+</blockquote>
+
+<p>当你需要的是“一个镜头”而不是“一款游戏”时选它。<a href="https://x.com/@mizugame_22" target="_blank" rel="noopener noreferrer">@mizugame_22</a> 在 Cycles 中重建了 1987 年的九龙城寨：50 秒成片、14 个分镜切镜头、102 个人物，全部由脚本生成。</p>
+
+<blockquote>
+  <p>技术栈 4 · Unreal Engine 5.9：</p>
+</blockquote>
+
+<p>适合带写实角色的开放世界。<a href="https://x.com/@xikhar" target="_blank" rel="noopener noreferrer">@xikhar</a>（12 小时）、<a href="https://x.com/@kevin_t_ngo" target="_blank" rel="noopener noreferrer">@kevin_t_ngo</a>（18 小时）和 <a href="https://x.com/@echtzeittokyo" target="_blank" rel="noopener noreferrer">@echtzeittokyo</a>（约 4 天）全部采用了 Unreal + Blender + 生成式资产的混合工作流。</p>
+
+<blockquote>
+  <p>技术栈 5 · 专为 Agent 设计的引擎：</p>
+</blockquote>
+
+<p><a href="https://x.com/@SeanPinnock" target="_blank" rel="noopener noreferrer">@SeanPinnock</a> 发布了 Talos——一款用 Rust 编写、具备确定性仿真与亚秒级启动速度的游戏引擎。他给出的正面对比结论是：</p>
+
+<p>Agent 完成相同任务的速度快了 2–3 倍，而 Token 消耗只有原来的二分之一到三分之一。</p>
+
+<figure>
+  <img src="./images/figure-08.jpg" alt="Figure 8" loading="lazy">
+</figure>
+
+<p>*Sean Pinnock @SeanPinnock · 12月15日 今天我非常激动地宣布发布 Talos Engine。</p>
+
+<p>一款用 Rust 编写、专门为“Vibe Coding（氛围编程）”做游戏而生的引擎。</p>
+
+<p>我之所以从头打造这个引擎，是因为尽管 AI 已经如此强大，但我一直纳闷：为什么在 Unreal 里氛围编程做游戏要花这么久，而我可以瞬间…… 显示更多 812 1,604 1.8万*</p>
+
+<p><strong>经验法则</strong>：默认从 Three.js 起步；当几何体变得极其庞大复杂时转向 Blender；当你需要动作像真人的角色时转向 Unreal。</p>
+
+<ol>
+  <li>用 Playwright 和 FFmpeg 搭建“渲染 → 截屏 → 修复”闭环</li>
+</ol>
+
+<p>Astra 只能修复它“看得见”的东西。时间线上每一份惊艳作品背后，都藏着同一个第一步：先搭一套能够自动渲染画面、保存截图并让模型自行评审的测试框架（harness）。</p>
+
+<p><a href="https://x.com/@teddyaisi" target="_blank" rel="noopener noreferrer">@teddyaisi</a> 一语道破：当整个世界都活在纯文本文件里时，Astra 就能在无人碰鼠标的情况下跑通完整闭环。</p>
+
+<blockquote>
+  <p>让闭环跑起来的诀窍：单一时钟</p>
+</blockquote>
+
+<p>让每一朵浪花、每一辆车和每一次镜头移动，全部由同一个确定性时间值 <code>t</code> 驱动。这样一来，无头 Chromium 就能逐帧步进 <code>t</code>，在固定时刻截取静帧，并且无论你的笔记本多慢，都能离线导出带真实运动模糊的 4K 视频。</p>
+
+<p>这同时意味着每一次“修复”都可被客观验证：同一个 <code>t</code>、同一帧画面，改前改后直接对照。</p>
+
+<pre><code class="language-python">Before building any scene, set up the render harness in this folder.
+
+1. A dev server with a local link I can open.
+2. A headless snapshot command (Playwright, Chromium with WebGPU) that
+   captures 6 stills at fixed times t = 0, 5, 12, 20, 30, 40s and saves
+   them to /proof/&lt;pass-number&gt;/.
+3. Every moving thing reads from one deterministic time value t.
+   Same t must give the same frame.
+4. An offline 4K export: step t frame by frame, accumulate several
+   samples per frame for motion blur, mux audio with FFmpeg.
+5. Keep the last good pass. If a pass looks worse, roll back.
+
+Run it once on a test cube, show me the 6 stills and the export command.</code></pre>
+
+<blockquote>
+  <p>录制输入，精准回放同一个镜头：</p>
+</blockquote>
+
+<p>对于游戏项目，锁定相机轨迹并录制玩家输入。<a href="https://x.com/@max7dev" target="_blank" rel="noopener noreferrer">@max7dev</a> 的秘诀是：改完一盏灯，重放完全相同的操作录像，前后对比。他的原版提示词已收录在文末合集中。</p>
+
+<p><a href="https://x.com/@Avenoxai" target="_blank" rel="noopener noreferrer">@Avenoxai</a> 的 <a href="https://github.com/avenoxai/subway-game" target="_blank" rel="noopener noreferrer">subway-game</a> 仓库展示了更成熟的工业化版本：120 Hz 仿真频率，<code>npm test</code> 自动校验确定性回放以及 41 个释放时机点。</p>
+
+<blockquote>
+  <p>动态设计（Motion Design）也是同一套思路：</p>
+</blockquote>
+
+<p>用 Python 绘制每一帧，用一个小巧的 C++ 渲染器为摄影棚着色，用 FFmpeg 导出 1080p。执行 <code>python film.py --preview 36 201 326 442 565 710</code> 只渲染指定的 6 帧，Agent 只需检查 6 张静帧而不必重渲整条片子。</p>
+
+<ol>
+  <li>撰写场景 Brief 并拆分给 7 个子代理</li>
+</ol>
+
+<p>写 3D 长提示词时最致命的错误，就是自作主张规定技术细节。像“加一个 bloom 通道和平面反射（planar reflections）”这种写法，只会把 Astra 框死在你自己的技术假设里。</p>
+
+<p>你应该用建筑师、摄影指导或植物学家的语言去描述这个地方，把数学和实现留给 Astra 去选。</p>
+
+<blockquote>
+  <p>一份真实的 Brief：<a href="https://x.com/@teddyaisi" target="_blank" rel="noopener noreferrer">@teddyaisi</a> 的森林大教堂：</p>
+</blockquote>
+
+<pre><code class="language-python">Build a 60-second 4K cinematic walkthrough of a colossal European Gothic
+cathedral abandoned for over a century deep inside an old-growth temperate
+forest, as a complete, believable 3D world filmable from any camera angle.
+Research medieval Gothic structural mechanics, stone carving craft,
+stained-glass leading, temperate forest plant succession, and architectural
+weathering patterns first. Reconstruct 40-meter ribbed vaults, carved Gothic
+piers, partially collapsed roof bays, and a massive ancient oak bursting out
+of the central nave floor as nature reclaims the building.
+
+Leave dense physical evidence of time: shattered stained glass, thick roots
+splitting floor tiles and wrapping stone shafts, erosion, moss and lichen on
+limestone, collapsed pews, rusted iron, and puddles mirroring the vaults
+above. Focus on volumetric light shafts, colored light through glass onto
+damp stone, drifting pollen, wind in the vines, and physical reflection,
+refraction, and subsurface scattering.
+
+Everything must exist in true 3D space with no single-camera forced
+perspective or flat 2D cutouts. Use sub-agents to research, build, render,
+and harshly critique each pass across architecture, botany, weathering
+patina, lighting, and cinematography until every CG giveaway is gone.</code></pre>
+
+<p>里面连一个 Blender 节点名或多边形预算都没提。Astra 在放下第一块石头之前，先自己做起了中世纪哥特建筑承重路径的研究笔记。</p>
+
+<p>Teddy @teddyaisi · 12月14日 文章 How to Make Realistic 3D Scenes with GPT-6.3 Astra (A Crash Course) 过去三天我用 GPT-6.3 Astra 纯靠代码打造了四个 4K 3D 场景：九龙霓虹招牌背后的雨夜六楼天桥、曼谷运河的薄雾午后、100,000…… 17 101 1,073</p>
+
+<blockquote>
+  <p><a href="https://x.com/@norio" target="_blank" rel="noopener noreferrer">@norio</a> 的提示词结构（译自日语）：</p>
+</blockquote>
+
+<p>他的提示词在 Astra (max) 上 30–40 分钟就能一次性出惊艳成品。结构分为四个带标签的模块：场景与主题、光影氛围、镜头与体验、工作流与质量门槛。</p>
+
+<pre><code class="language-python">Using Three.js, build the most photorealistic, striking 3D scene possible
+that runs in real time in the browser, with HDR global illumination
+(indirect and bounce light). Full code.
+
+[SETTING] A narrow residential lane in Japan just after rain. Old two-storey
+houses with tile roofs, mortar and board walls, block fences, house-number
+plates, potted plants, AC units, gutters, U-shaped drains. Concrete poles
+and tangled overhead wires. A car with headlights on at the far curve.
+Cracked asphalt, rain streaks on walls, moss on fences. Stress the contrast
+between mirror-like puddles and matte drying surfaces.
+
+[LIGHT] Magic hour after rain, golden to blue. Sunlit cumulus in orange,
+pink and violet. Cool sky light vs warm streetlamps and windows, all
+stretched across the wet road.
+
+[CAMERA] First-person walk like a body camera: eye height, subtle head bob,
+wide-angle perspective, auto exposure, slight lens distortion, film grain.
+
+[WORKFLOW]
+- Fetch the reference images you need and use visual understanding tools.
+- Don't stop at code. Launch the scene, walk it, screenshot several angles,
+  and fix scale errors, blown or crushed lighting, floating objects and
+  anything that looks CG. Iterate until it matches the references.
+- Use as many sub-agents as you like: renderer + HDR/GI + sky shaders;
+  houses, road and drains; poles, wires, lamps, props, car; original
+  textures and roughness maps for wet asphalt and weathered walls.</code></pre>
+
+<p><a href="https://x.com/@norio" target="_blank" rel="noopener noreferrer">@norio</a> 用同样的 Brief 结构搭配一张实景参考照片做出了镰仓铁路道口：GPT-6.3 Astra (max)，仅用 38 分钟。</p>
+
+<figure>
+  <img src="./images/figure-09.jpg" alt="Figure 9" loading="lazy">
+</figure>
+
+<p>*norio @norio · 12月14日 翻译自 日语 显示原文 GPT-6.3 Astra (max) 38分钟</p>
+
+<blockquote>
+  <p>提示词（本次还使用了参考照片）：</p>
+</blockquote>
+
+<p>请使用最新版 Three.js，采用支持 HDR 的全局光照（间接光、反弹光），以完整代码在浏览器中实现一个尽可能逼真、令人印象深刻、可实时运行的 3D 场景。请同时参考所附照片。</p>
+
+<p>【场景与主题】 显示更多 35 226 1,944*</p>
+
+<blockquote>
+  <p>再回头细看那份 Brief 的最后一段——那其实就是一张组织架构图。</p>
+</blockquote>
+
+<p>“想用多少子代理就用多少”再加上一份图层清单，就是把单个 Astra 变成一支专业团队的开关。主控 Agent 拆解场景，每个子代理独占一个图层，谁也不碰别人的文件。</p>
+
+<p><a href="https://x.com/@Dimillian" target="_blank" rel="noopener noreferrer">@Dimillian</a> 的《Afterlight》跑完时，共有 7 个子代理完成了交付。</p>
+
+<blockquote>
+  <p>我自己的团队拆分方式：</p>
+</blockquote>
+
+<p>在我的 Astra 3D Studio 里，分工严格按文件隔离，并行工作的 Agent 绝不会改到同一个文件。<code>docs/brief.md</code> 为每个场景分配了 6 位负责人：</p>
+
+<ul>
+  <li><strong>Lead（主控）</strong>：<code>BRIEF.md</code>、<code>main.js</code>、<code>stage.js</code>。负责集成模型，保证相机、构图与截图管线正常运转</li>
+  <li><strong>Model（建模）</strong>：<code>geometry.js</code>。统一分组、米制单位、<code>+Y</code> 朝上、<code>+Z</code> 朝前、桌面在 <code>y = 0</code></li>
+  <li><strong>Finish（材质）</strong>：<code>materials.js</code>。开工前先与建模负责人约定好全部材质名称</li>
+  <li><strong>Light（灯光）</strong>：<code>lighting.js</code>。返回相机目标点、视点位置与视场角（FOV）</li>
+  <li><strong>Motion（动画）</strong>：<code>motion.js</code>。<code>pose(subject, seconds)</code> 无论在拖动进度条、重播还是全新加载后，都输出完全一致的变换</li>
+  <li><strong>Review（评审）</strong>：<code>qa.js</code>、<code>QA.md</code>。在签收放行前测量物体尺寸并检查真实渲染帧</li>
+</ul>
+
+<p>我给主控 Agent 的交接指令是：“在拆分任务前先统一好尺寸、材质槽名称和轴心名称。检查三个渲染通道以及窄屏手机视图。将验收证据记录在 <code>QA.md</code> 中。”</p>
+
+<p>我在 T3 Code 里运行这支团队。后文展示了用这种方式构建游戏的完整实践。</p>
+
+<pre><code class="language-python">You are the lead. Don't build anything yourself in the first 10 minutes.
+Split [scene] into subagents, one per layer: renderer + light, architecture,
+props, textures, camera. Add one QA agent that only walks the scene and
+writes issues to /proof/qa.md, never fixes. Each subagent owns its own
+files and must hand back a still from /proof/, not just code. Merge every
+30 minutes, render the same five angles, and route fixes to the owner.</code></pre>
+
+<ol>
+  <li>在 Persistent 模式中设定 3 小时倒计时，并用导演笔记纠偏</li>
+</ol>
+
+<p>Astra 是第一个会根据你给的时间预算自动调节节奏的模型。OpenAI 的 Codex 负责人 Tibo 在发布当天就点明了这一点：</p>
+
+<p>Tibo @thsottiaux · 12月12日 GPT-6.3 Astra 对基于时间的约束响应非常好。</p>
+
+<p>试着告诉它“快点，我 2 分钟内就要”或者“这件事你可以花 20 分钟来做，不着急，我希望成品非常精致”。 1,360 1,366 2.4万</p>
+
+<p>把时间预算写在 Brief 的最后一行。<a href="https://x.com/@teddyaisi" target="_blank" rel="noopener noreferrer">@teddyaisi</a> 的九龙天桥提示词就是这样收尾的：</p>
+
+<pre><code class="language-python">Critique every pass harshly for anything that gives away CG, and keep
+improving until it looks filmed on a modern cinema camera. Deliver the
+final 4K video in 3 hours, and push visual quality as high as you possibly
+can inside that window.</code></pre>
+
+<p>给它 3 小时，它在最终渲染前完整跑了 6 轮自检挑刺；在曼谷运河场景上给了 5 小时，它跑了将近 20 轮。</p>
+
+<p>更长的时间预算换来的是肉眼可见的细节。<a href="https://x.com/@EHuanglu" target="_blank" rel="noopener noreferrer">@EHuanglu</a> 的动漫村庄耗时 7 小时，而 <a href="https://x.com/@LexnLin" target="_blank" rel="noopener noreferrer">@LexnLin</a> 的特写镜头展示了回报所在：镜头贴近时，微小细节依然经得起推敲。</p>
+
+<figure>
+  <img src="./images/figure-10.jpg" alt="Figure 10" loading="lazy">
+</figure>
+
+<p><em>el.cine @EHuanglu · 12月13日 Astra 6.3 用 7 小时建出了整座火影忍者村庄 由 AI 生成 342 931 1万</em></p>
+
+<figure>
+  <img src="./images/figure-11.jpg" alt="Figure 11" loading="lazy">
+</figure>
+
+<p><em>Leon Lin @LexnLin · 12月12日 GPT-Astra 6.3 做 3D 简直太疯狂了，光看这些细节就知道了 106 206 3,361</em></p>
+
+<blockquote>
+  <p>一场真实的 3 小时 Persistent 运行是怎样的：</p>
+</blockquote>
+
+<blockquote>
+  <p>只需中途检查两次，不要一直盯着微操：</p>
+</blockquote>
+
+<ul>
+  <li><strong>第 15–20 分钟</strong>：打开本地链接，在着色器变重之前先确认粗模（blockout）构图</li>
+  <li><strong>最终导出前</strong>：逐张拉大检视 4K 特写静帧</li>
+</ul>
+
+<p>直白的导演笔记远胜过技术指令。下面几条是来自 <a href="https://x.com/@Dimillian" target="_blank" rel="noopener noreferrer">@Dimillian</a> 和 <a href="https://x.com/@teddyaisi" target="_blank" rel="noopener noreferrer">@teddyaisi</a> 的真实中途纠偏指令：</p>
+
+<pre><code class="language-python">Keep the camera and exposure fixed. Change the sunlit floor from blue to
+red and recompute the bounced light. Show me the shaded wall with the floor
+out of frame.
+
+Can we make it feel more visceral, like I'm actually wearing a body cam?
+Give the lens a slight curve at the edges, with slightly colder, more
+exaggerated colors.
+
+Run one more pass. The stone columns still aren't good enough and the
+material feels fake. Do a dedicated refinement pass targeting every stone
+pier in the cathedral.</code></pre>
+
+<p>Thomas Ricouard @Dimillian · 12月13日 分享一下我是如何用 GPT-6.3 Astra 在自定义引擎中启动照片级写实项目的 🧵 35 67 1,155</p>
+
+<p><a href="https://x.com/@n1stal" target="_blank" rel="noopener noreferrer">@n1stal</a> 在复刻官方发布视频后给出了一条忠告：目标可以宏大且留白，但一定要让它频繁汇报进度，因为 Astra 的执行力太强，一不小心就能沿着你并不喜欢的方向狂奔出很远。</p>
+
+<blockquote>
+  <p>引入第二个模型担任严苛批评家：</p>
+</blockquote>
+
+<p><a href="https://x.com/@oguzsai" target="_blank" rel="noopener noreferrer">@oguzsai</a> 只用了 3 个多小时就做出了一款 3D 无尽跑酷游戏：5 轮迭代、18 种机制。Gemini 负责试玩版本并挑毛病，Astra 负责逐项修复。</p>
+
+<figure>
+  <img src="./images/figure-12.jpg" alt="Figure 12" loading="lazy">
+</figure>
+
+<p>*Oguz 🪼 @oguzsai · 12月14日 从灵感到一款可玩的 3D 无尽跑酷游戏，仅用了 3 个多小时。🐙</p>
+
+<p>使用 Astra 6.3 和 Three.js 构建。</p>
+
+<p>5 轮迭代。18 种玩法机制。</p>
+
+<p>Gemini 评审了游戏体验。最后 18 分钟精细打磨。</p>
+
+<p>全部装在单个 HTML 文件里。</p>
+
+<p>#AI #GameDev #VibeCoding #ThreeJS #Astra63 #Astra 126 141 1,428*</p>
+
+<pre><code class="language-python">(Gemini 4 Neon, attach a screen recording of the build)
+You are a harsh playtester and cinematographer. Watch this 60-second
+capture. List the 10 things that most break the illusion, in order of how
+much they hurt. For each: timestamp, what you see, what a real camera or
+real place would show instead. No code, no shader names.</code></pre>
+
+<p>把这份清单直接贴回正在运行的 Astra 对话里作为纠偏反馈。同时说句大实话，也要认清边界：<a href="https://x.com/@earthtojake" target="_blank" rel="noopener noreferrer">@earthtojake</a> 那款蛛丝摆荡游戏绝不是“一句出片”——他前后花了 23 小时、发了 68 条提示词，中途还推倒重来了两次。</p>
+
+<figure>
+  <img src="./images/figure-13.jpg" alt="Figure 13" loading="lazy">
+</figure>
+
+<p>*Jake Fitzgerald @earthtojake · 12月13日 蜘蛛侠是我小时候最爱的游戏，在纽约街头荡蛛丝太让人上瘾了</p>
+
+<p>我也超爱新版《蜘蛛侠：平行宇宙》电影那种 2.5D 手绘动画风格</p>
+
+<p>于是我让 Astra 6.3 按那种电影风格做一款蜘蛛侠游戏</p>
+
+<p>结果太惊艳了 409 516 5,665*</p>
+
+<ol>
+  <li>通过 MCP 用 Python 脚本在 Blender 5.2 中构建场景</li>
+</ol>
+
+<p>Astra 并不靠鼠标拖拽顶点，而是编写 Python 脚本来生成场景、渲染画面、审视渲染图，然后再修改脚本。</p>
+
+<p>这也是为什么 Blender 具备极强的扩展性：一整个街区本质上就是一份 Astra 可以随时重跑的脚本文件。</p>
+
+<blockquote>
+  <p>规模化落地的真实效果：</p>
+</blockquote>
+
+<p><a href="https://x.com/@dhruvalgolakiya" target="_blank" rel="noopener noreferrer">@dhruvalgolakiya</a> 用 Astra、Blender 和 fal 在 2 小时内就拿到了整片悬崖场景的 V1 版本：先出白模（clay），再打光和加云层。</p>
+
+<figure>
+  <img src="./images/figure-14.jpg" alt="Figure 14" loading="lazy">
+</figure>
+
+<p>*Dhruval @dhruvalgolakiya · 12月13日 Astra 6.3 + Blender + @fal 已经强得离谱</p>
+
+<p>用 Astra 6.3 花 2 小时做出来的整个场景 V1 版 30 50 731*</p>
+
+<blockquote>
+  <p>我推荐的 Blender 起步提示词：</p>
+</blockquote>
+
+<pre><code class="language-python">Use the Blender MCP. Build [scene] as Python scripts in /blender/,
+one script per layer: terrain, architecture, props, people, lights, camera.
+Every script must be re-runnable from an empty file.
+
+After each layer, render three views at 960px in Eevee: wide, eye-level,
+close-up. Save them to /proof/. Show me clay (no materials) before you
+texture anything, then wireframe + clay + final for the same frame.
+
+Scale is real meters. Nothing floats, nothing intersects. When the look is
+locked, export hero assets as GLB for Three.js and render the film pass in
+Cycles. You have 4 hours in Persistent mode. Send me the clay stills first.</code></pre>
+
+<blockquote>
+  <p>制作无缝循环镜头与线框揭秘（reveals）：</p>
+</blockquote>
+
+<p>Amir 的 <a href="https://github.com/amirmushichge/blender-cinematic-loops" target="_blank" rel="noopener noreferrer">blender-cinematic-loops</a> 技能专门在 Blender 5.2 中执导单个循环镜头：先出低分辨率动态测试，再渲染 73 帧，比对首尾帧，导出 72 帧实现无缝循环，最后再加一段线框揭秘画面。</p>
+
+<pre><code class="language-python">Use $blender-cinematic-loops to make a six-second vertical loop at 24 fps.
+A chrome beetle unfolds its wings on a spinning vinyl record. Follow the
+needle at groove level, rise with the beetle and return to the opening
+reflection. Show me a low-resolution motion test before the final render.
+Deliver the editable Blender scene, clean MP4 and a wireframe reveal.</code></pre>
+
+<p>重度 Cycles 渲染会把笔记本拖垮。<a href="https://x.com/@earthtojake" target="_blank" rel="noopener noreferrer">@earthtojake</a> 这一步选择在 <a href="https://renderboy.dev/" target="_blank" rel="noopener noreferrer">renderboy.dev</a> 按需租用云端 GPU。</p>
+
+<ol>
+  <li>用 fal、Higgsfield 和 Tripo 生成角色、道具与特效（VFX）</li>
+</ol>
+
+<p>纯代码能搞定建筑、水面和光线，但面对人脸、布料以及有机的核心道具就会力不从心。</p>
+
+<p>因此顶尖创作者都会让 Astra 通过 MCP 调用其他生成模型，把它们当作外包供应商来调度。</p>
+
+<blockquote>
+  <p><a href="https://x.com/@xikhar" target="_blank" rel="noopener noreferrer">@xikhar</a> 的 Agent 游戏原型资产清单：</p>
+</blockquote>
+
+<ul>
+  <li><strong>图像模型</strong>：用于生成视觉参考图与材质贴图</li>
+  <li><strong>视频模型</strong>：用于动作参考与动画指导</li>
+  <li><strong>3D 生成模型</strong>：用于高度复杂、精细的核心资产</li>
+  <li><strong>音频模型</strong>：用于配乐与环境音效</li>
+</ul>
+
+<p>他用一个 API Key 或 MCP 通过 fal 统管上述全部能力。在他的 GTA 风格测试项目里，他在 fal 上花了略超 150 美元，其中一部分用于视频转动画（video-to-animation）实验。下面这段演示中的角色来自 Tripo，其余部分来自 Blender。</p>
+
+<figure>
+  <img src="./images/figure-15.jpg" alt="Figure 15" loading="lazy">
+</figure>
+
+<p>*Shikhar @xikhar · 12月12日 GPT 6.3 Astra。12 小时工作成果。</p>
+
+<p>Unreal × fal × Blender</p>
+
+<p>旧时代落幕，新时代开启。</p>
+
+<p>早期预览： 1,674 4,031 4.4万*</p>
+
+<blockquote>
+  <p>角色制作：Tripo 一气呵成完成建模与绑骨</p>
+</blockquote>
+
+<p><a href="https://x.com/@MengTo" target="_blank" rel="noopener noreferrer">@MengTo</a> 让 Astra 在 Persistent 模式下连续跑了 30 小时，打造了一座《艾尔登法环》主题乐园，所有角色均通过 Tripo 的 MCP 和 H3.5 模型生成并完成骨骼绑定。</p>
+
+<figure>
+  <img src="./images/figure-16.jpg" alt="Figure 16" loading="lazy">
+</figure>
+
+<p>*Meng To @MengTo · 12月14日 Astra 6.3 在 Persistent 模式下配 Blender 跑 30 小时的成果简直疯了。</p>
+
+<p>我让它做一个《艾尔登法环》主题乐园，它生成了所有角色、3D 场景，甚至用 Tripo3D 完成了骨骼绑定。 94 105 1,211*</p>
+
+<p>他的开源 Skill 把整条管线写得清清楚楚：先用 H3.5 获取最贴近原画的外观，用 Smart Mesh P2.0 整理出干净的四边面拓扑，按 65 根骨骼的 Mixamo 人形骨架绑定（消耗 20 积分），勾选 “Animation stay in Place” 导出 GLB，最后在 Three.js 中预览。每到付费步骤前，它都会先请你确认批准。</p>
+
+<blockquote>
+  <p>单件资产、四款工具、端到端交付：</p>
+</blockquote>
+
+<p><a href="https://x.com/@kevin_t_ngo" target="_blank" rel="noopener noreferrer">@kevin_t_ngo</a> 对《Signal Nine》的拆解，是最直观的资产工作台协同范例：那架飞机最初是一张 fal 生成图，经 Tripo H3.5 变成 168,518 个三角面的</p>
+
+<p>3D 研究模型，随后在 Blender 中重构为 26 个网格对象，最终在 Unreal 5.9 里沿着 Codex 编写脚本驱动的相机轨道起飞。</p>
+
+<blockquote>
+  <p>从一张图生成道具：</p>
+</blockquote>
+
+<p><a href="https://x.com/@echtzeittokyo" target="_blank" rel="noopener noreferrer">@echtzeittokyo</a> 复刻的《银翼杀手》公寓：Astra 先数清墙砖数量、反推出电影机位参数，再通过 MCP 在 Blender 里建模；道具走 Seedream → Tripo 管线；最终全部在 Unreal 5.9 中实时运行。</p>
+
+<blockquote>
+  <p>或者直接把 3D 步骤交给 Higgsfield：</p>
+</blockquote>
+
+<p>如果你在第 01 步安装了 Higgsfield，同样的“图片 → 3D 网格”只需一次工具调用。</p>
+
+<p>Astra 将参考图发给 <code>generate_3d</code>，或者在 Scene Builder 3D 里搭出布景粗模，再把 <code>.blend</code> 文件拉进本地 Blender 继续加工。</p>
+
+<pre><code class="language-python">Use the Higgsfield MCP as the asset agent. For each prop in /refs/props/:
+generate a clean product-style reference image first, then generate_3d from
+it. Reject any mesh with melted details, open holes or baked-in lighting
+and retry once with a cleaner reference. Download the GLB, place it in
+Blender at real scale, render clay + final at 960px and add both stills to
+/proof/assets/. Stop and ask me before spending more than [N] credits.</code></pre>
+
+<blockquote>
+  <p>用 4 秒视频素材做实时 VFX：</p>
+</blockquote>
+
+<p>Amir 用 LTX-2.5 在纯黑背景上生成了一段爆炸视频（拍两条大概花 1 美元），让 Agent 将其切分成序列帧图集（sprite sheet），并根据每一帧的亮度实时驱动场景里的真实光源。</p>
+
+<ol>
+  <li>用 Unreal Engine 5.9 与 Unreal MCP 构建开放世界</li>
+</ol>
+
+<p>Unreal 5.9 在 12 月 10 日（比 Astra 早一天）落地，天生为 Agent 而造。Unreal MCP 随编辑器一同启动，并在重启后仍保持会话连接。</p>
+
+<blockquote>
+  <p>连接 Codex：</p>
+</blockquote>
+
+<ol>
+  <li><code>Edit → Plugins</code>：启用 <code>Unreal MCP</code>（默认已开启）以及 <code>All Toolsets</code>，重启编辑器</li>
+  <li><code>Edit → Editor Preferences → Agentic Workflows → Model Context Protocol</code>：开启 <code>Auto Start Server</code>，端口 <code>8000</code>，路径 <code>/mcp</code></li>
+  <li>在 <code>MCP Client</code> 下选择 <code>Codex</code> 并点击 <code>Generate Client Config</code>，或在控制台运行下方命令</li>
+  <li>在项目目录下启动 Codex，试着问一句：“What actors do I have selected?（我当前选中了哪些 Actor？）”</li>
+</ol>
+
+<pre><code class="language-python"># Unreal console
+ModelContextProtocol.GenerateClientConfig Codex
+# writes [mcp_servers.unreal-mcp] to .codex/config.toml (write-once)
+
+# or add it by hand from your terminal
+codex mcp add unreal-mcp --url http://127.0.0.1:8000/mcp</code></pre>
+
+<p>工具集覆盖了 Actor、蓝图（Blueprints）、材质、MetaSounds、PCG、Niagara、Sequencer、性能剖析和自动化测试，而且 Astra 能直接看到视口截图。</p>
+
+<p>当前限制：处于实验阶段（Experimental）、仅限本地回环访问且无鉴权、所有工具调用在游戏线程（game thread）上串行逐一执行。</p>
+
+<blockquote>
+  <p>这些 Unreal 爆款作品的共同点：</p>
+</blockquote>
+
+<ul>
+  <li><a href="https://x.com/@xikhar" target="_blank" rel="noopener noreferrer">@xikhar</a>：MetaHuman + GASP 负责走跑移动，其余动画全部自定义，他的 GTA 风格测试中未用任何外部 3D 资产</li>
+  <li><a href="https://x.com/@kevin_t_ngo" target="_blank" rel="noopener noreferrer">@kevin_t_ngo</a>：耗时 18 小时，Astra + Unreal + Blender + fal，其中雨景花的时间最长，因为雨滴必须真实渗入手套织物</li>
+  <li><a href="https://x.com/@echtzeittokyo" target="_blank" rel="noopener noreferrer">@echtzeittokyo</a>：耗时约 4 个整天，在 4090 上流畅运行，几乎耗尽了 200 美元套餐的整周额度</li>
+</ul>
+
+<figure>
+  <img src="./images/figure-17.jpg" alt="Figure 17" loading="lazy">
+</figure>
+
+<p>*echtzeittokyo エヒトツァイト @echtzeittokyo · 12月15日 拆解：一砖一瓦重建《银翼杀手》里戴克（Deckard）的公寓。</p>
+
+<p>Astra 6.3 数清了墙块、反推出电影镜头参数，并通过 MCP 在 Blender 中建模。道具经 Seedream → @tripoai 生成。</p>
+
+<p>全部在 @UnrealEngine 5.9 中实时运行 246 896 5,851*</p>
+
+<figure>
+  <img src="./images/figure-18.jpg" alt="Figure 18" loading="lazy">
+</figure>
+
+<p><em>Kevin Ngo @kevin_t_ngo · 12月13日 GPT 6.3 Astra + Unreal + Blender + fal，18 小时制作完成 749 1,113 1万</em></p>
+
+<p><a href="https://x.com/@xikhar" target="_blank" rel="noopener noreferrer">@xikhar</a> 在完成第二次 Unreal 测试后的自述：他是用 200 美元套餐加上 fal 和 Unreal“偷懒式提示（lazy-prompted）”做出来的，同样没有任何外部 3D 资产。</p>
+
+<figure>
+  <img src="./images/figure-19.jpg" alt="Figure 19" loading="lazy">
+</figure>
+
+<p>*Shikhar @xikhar · 12月15日 6.3 Astra 已经拉高了游戏开发的地板。</p>
+
+<p>Daniel 说得没错。几个月内，只要 Token 和硬件足够，你在画质和玩法上就能非常接近 GTA 6。</p>
+
+<p>这是我用 200 美元套餐 + fal + Unreal Engine 随手偷懒提示做出来的。零外部 3D 资产。 引用 Daniel Vogel @EpicVogel · 12月13日 回复 @TLoCam 和 @marlonmisra GTA 是可拆解功能模块的杰作，但其中没有任何一块超出 AI 的能力范围。</p>
+
+<p>沿着当前的指数曲线，构建这款游戏的机械性层面（世界规模、内容、交互、系统）在那个时间窗口内都会变得直截了当且飞快。</p>
+
+<p>我留下一个 78 64 823*</p>
+
+<blockquote>
+  <p>不用打开编辑器也能玩转 Unreal：黄铜画廊（the brass gallery）</p>
+</blockquote>
+
+<p>我的 Astra 3D Studio 里的 Unreal 研究案例特意做得很克制：石拱门下一座一米高的黄铜时钟、三盏可移动矩形面光和一个 30 mm 电影机位，全部由 Unreal 内置的立方体、圆柱体和球体拼成。</p>
+
+<p>真正厉害的是构建方式：先用一个 Python 桥接脚本在完全不启动 Unreal 的情况下规划好整张地图，再通过编辑器命令行工具（commandlet）在一个全新纯内容项目里一键生成：</p>
+
+<pre><code class="language-python">python3 -B adapters/unreal/bridge.py plan --full   # every actor and finish, read-only
+python3 -B adapters/unreal/bridge.py discover      # finds your editor, no launch
+python3 -B adapters/unreal/bridge.py build --out &quot;$(mktemp -d)/map&quot; --run --glb</code></pre>
+
+<blockquote>
+  <p>Unreal 项目启动提示词：</p>
+</blockquote>
+
+<pre><code class="language-python">You're connected to my Unreal 5.9 editor through unreal-mcp, Blender
+through blender MCP and fal. Build [place, time, one event] as a playable
+level.
+
+Blockout first with simple meshes, then take viewport screenshots from
+the player start, a high wide and a close-up. Wait for my notes.
+Hero props: generate reference with fal, mesh with Tripo, clean in Blender,
+import as Nanite. Characters: MetaHuman with GASP locomotion.
+Use PCG for scatter, Sequencer for a 30-second flythrough.
+After every pass: screenshots + stat unit numbers. You have 6 hours.</code></pre>
+
+<p>坦白说一个现实短板：UE 5.9 的 Web 导出仍处于实验阶段，需要源码编译且走移动端渲染器。如果是面向浏览器交付，Three.js 依然是更短的路径。</p>
+
+<ol>
+  <li>干脆跳过引擎：让 Astra 直接用 C++ 写渲染器</li>
+</ol>
+
+<p>前面第 06 到 08 步都依赖 Blender 和 Unreal。但还有第三条路，发布周最让人惊呼“这绝对不可能是纯代码写的”的几条片子正是出自这里：根本不用任何游戏引擎。</p>
+
+<p>Astra 直接用 C++ 编写几何体、灯光、相机以及渲染器本身，离线渲染每一帧、审视画面并修正瑕疵。因为整座场景全都是代码，你可以微调某一个动作的节奏，同时让镜头里的其余一切纹丝不动。</p>
+
+<p>以下情况非常适合走这条路：</p>
+
+<ul>
+  <li>你要做的是短片或过场动画，而不是给玩家交互游玩的项目</li>
+  <li>你希望彻底零版权焦虑：每一个网格、贴图与声音都由代码现场生成</li>
+  <li>你能接受每帧耗时数分钟的离线渲染，无需跑满实时 60 fps</li>
+</ul>
+
+<p>如果观众需要亲自在场景里走动，那还是回到 Three.js 或 Unreal。我的 Highwater 就同时结合了两者。</p>
+
+<blockquote>
+  <p>从风格库起步，不要对着空白文件硬写</p>
+</blockquote>
+
+<p>Peter Gostev 为 Astra 开源发布了 630 套可复用的 C++ 视觉风格。每一套都包含一段 6 秒样片、简短的视觉配方以及生成它的 C++ 源码。该仓库还附带一份 <code>Code to Video (C++)</code> 技能和 15 部更长的短片，全部采用 MIT 协议。</p>
+
+<figure>
+  <img src="./images/figure-20.jpg" alt="Figure 20" loading="lazy">
+</figure>
+
+<p>*Peter Gostev @petergostev · 12月11日 我为用 GPT-6.3-Astra 制作 C++ 视频创建了 630 套可复用风格，你可以浏览设计并直接让你的 Agent 指向这个仓库</p>
+
+<p>站点：https://cpp-3d-styles.petergostev.chatgpt.site</p>
+
+<p>仓库：https://github.com/petergpt/cpp-3d-styles … 引用 Peter Gostev @petergostev · 12月11日 我用 GPT-6.3-Astra 写 C++ 制作出来的短片 x.com/OpenAI/status/… 27 124 1,364*</p>
+
+<p>下面这部是他自称最满意的作品：一位 90 岁的老奶奶带着自己 7 岁时画的地图重返香港，却发现沧海桑田、海岸线早已推移。20 个镜头、全部运镜与配乐，统统出自 C++ 代码。</p>
+
+<figure>
+  <img src="./images/figure-21.jpg" alt="Figure 21" loading="lazy">
+</figure>
+
+<p><em>Peter Gostev @petergostev · 12月12日 这是我用 Astra 6.3 做的最喜欢的一部 C++ 短片。整个故事呈现得美极了 69 165 1,971</em></p>
+
+<p>该仓库的 <code>AGENTS.md</code> 只给 Astra 暴露了三条命令，从而避免把整本庞大目录全塞进上下文：</p>
+
+<pre><code class="language-python">git clone https://github.com/petergpt/cpp-3d-styles.git
+cd cpp-3d-styles
+python3 styles.py find &quot;rain soaked neon reflections&quot;   # 最多查找 3 套匹配风格
+python3 styles.py code 503                              # 定位核心技法所在代码
+python3 styles.py extract 503 ./study-503               # 提取一份可编辑副本</code></pre>
+
+<p>随后由 Skill 接管全流程：先在运动状态下测试最难的节拍镜头，再渲染、评审，最后交付成品 MP4 和可编辑的 C++ 源码。</p>
+
+<p>其中有一条规矩值得任何工作室直接抄走：成片必须由搭载 Video Tool 插件的 GPT-6.3 Astra 进行独立的画面与声音评审，任何未能完成评审的环节都会被强制标红。</p>
+
+<blockquote>
+  <p>Peter 自己的起手提示词：</p>
+</blockquote>
+
+<pre><code class="language-python">Open https://github.com/petergpt/cpp-3d-styles
+Read AGENTS.md and follow the Code to Video (C++) skill.
+
+Make a 12-second film. The last ferry has just left. We see its
+lights receding in a puddle on the pier. A bicycle wheel rolls
+up and stops. Hold for a beat. The lights come back.
+
+Suggest up to three styles and recommend one. Once I choose,
+adapt its C++ to this story. Test the reflection in motion,
+render and review the film, then give me the MP4 and editable C++.</code></pre>
+
+<p>如果心里已经有中意的视觉风格，只需在<a href="https://cpp-3d-styles.petergostev.chatgpt.site/" target="_blank" rel="noopener noreferrer">风格浏览器</a>中点击某条样片的 <code>Copy recipe</code>，替换掉提示词里的“suggest up to three styles”即可。</p>
+
+<blockquote>
+  <p>更进一步：在 Mac 上自研专属光线追踪器</p>
+</blockquote>
+
+<p><a href="https://x.com/@teddyaisi" target="_blank" rel="noopener noreferrer">@teddyaisi</a> 用纯 C++ 搭配自研 Metal 光线追踪器搭出了一整座海港，完全没用游戏引擎——船只通过升降桥爬升 20 米进入高架运河。</p>
+
+<figure>
+  <img src="./images/figure-22.jpg" alt="Figure 22" loading="lazy">
+</figure>
+
+<p>*Teddy @teddyaisi · 12月17日 用 GPT-6.3-Astra 尝试一些新玩法。</p>
+
+<p>我在 Mac 上用纯 C++ 代码和自研 Metal 光线追踪器构建并打磨了整座海港。（无游戏引擎）</p>
+
+<p>海滨小镇的午后，船只升上 20 米高空驶入架空运河。</p>
+
+<p>4K。请开声音 🔉 16 27 324*</p>
+
+<p>从他在原帖下的回复中可以看到硬核参数：</p>
+
+<ul>
+  <li><strong>2,060 万个三角面</strong>，零导入模型、零导入贴图</li>
+  <li>在 Metal 中以 <strong>4K 离线光追</strong>渲染，每帧每像素 48 次采样（48 spp）</li>
+  <li>每一帧独立渲染，再通过一个由深度与法线引导的 36-tap 空间滤波器对间接光、粗糙反射和薄雾进行降噪</li>
+  <li><strong>14 轨音效图层</strong>全部用 Python 合成</li>
+</ul>
+
+<p>一天之后，他又把镜头推进同一座世界里的山坡小镇：总面数达到 <strong>3,660 万个三角面</strong>，依旧零导入 3D 模型，总耗时约 8 小时。</p>
+
+<figure>
+  <img src="./images/figure-23.jpg" alt="Figure 23" loading="lazy">
+</figure>
+
+<p>*Teddy @teddyaisi · 21小时 用 GPT-6.3-Astra 重返同一座 C++ 海港世界，这一次从山坡小镇内部视角出发。</p>
+
+<p>在 Mac 上用纯 C++ 代码与自研 Metal 光线追踪器构建并打磨。（无游戏引擎、无导入 3D 模型）</p>
+
+<p>4K。请开声音 🔉 22 37 418*</p>
+
+<p>留意他拆解视频中的展示顺序：先线框（wireframe），再白模（clay），最后成片（final）。这就是第 03 步的闭环多加了一个检查点。</p>
+
+<p>在让 Astra 往材质上砸任何采样数之前，务必先让它渲染白模通道并确认形体过关。</p>
+
+<blockquote>
+  <p>提示词：无引擎纯 C++ 电影短片</p>
+</blockquote>
+
+<pre><code class="language-python">Build a [SECONDS]-second film of [SCENE] in plain C++17 with no game
+engine and no imported models or textures. Everything is code.
+
+- Write the renderer yourself: a path tracer with a BVH, [SPP] samples
+  per pixel, a depth+normal-guided denoise on indirect light only.
+- Render in three passes and stop after each to look at the frames:
+  wireframe (layout and scale), clay (shapes and light), final.
+- Keep every timing in one TIMELINE struct, every look parameter in
+  one place, and seed all randomness so one t always gives one frame.
+- Render [W]x[H] frames to /renders, encode with FFmpeg, then review
+  picture and sound frame by frame as a separate critic. Fix and re-render
+  only the shots that fail.
+- Report: triangle count, seconds per frame, the 3 frames you're least
+  sure about, and the build + render commands.</code></pre>
+
+<p>12 套可直接复用的 Blender、Unreal 与 Three.js 场景提示词</p>
+
+<p>前 6 套是上述一线创作者的真实原版提示词，后 6 套是我提炼他们成功规律后整理的模板。</p>
+
+<p><strong>1 · 开放世界赛车（两步提示词之第一步）</strong></p>
+
+<pre><code class="language-python">Build a photorealistic AAA open-world racing game inspired by Forza
+Horizon, using Blender, Three.js and WebGPU. Create a densely detailed
+Japanese metropolis with realistic architecture, animated crowds, dynamic
+traffic, Japanese storefronts, and fully modeled, drivable sports cars.
+Implement realistic vehicle physics, drifting, suspension, collisions,
+engine audio, racing AI, dynamic weather, wet asphalt, physically accurate
+reflections, volumetric clouds, cinematic lighting, and rain particles.
+Include a smooth third-person chase camera, minimap, speedometer, racing
+objectives, and free-roam exploration. Prioritize breathtaking visual
+fidelity, immersive environmental detail, responsive controls, and smooth
+60+ FPS performance. Build everything from scratch without external assets,
+and continuously test and refine until it looks and feels like a genuine
+AAA racing game.</code></pre>
+
+<p><strong>2 · AAA 级精细打磨通道（两步提示词之第二步）</strong></p>
+
+<pre><code class="language-python">Perform an extensive AAA-quality polishing pass. Replace every placeholder
+with highly detailed, custom-built Blender models, including vehicles,
+animated characters, buildings, and environmental props.
+
+Transform the world into a breathtaking dystopian cyberpunk metropolis where
+advanced technology merges seamlessly with lush nature. Introduce massive
+robotic dragons flying above the city, autonomous robots, wildlife,
+waterfalls, rivers, dense vegetation, and spectacular natural landscapes.
+
+Leverage the most sophisticated capabilities of Blender, Three.js, WebGPU,
+procedural generation, PBR materials, volumetric effects, advanced lighting,
+reflections, physics, and animation.
+
+Build everything from scratch without external assets. Take as much time as
+necessary, even several hours, continuously testing, iterating, and refining
+every detail. Prioritize photorealism, environmental density, immersion,
+cinematic visual fidelity, and smooth performance. Do not settle for
+shortcuts or unfinished placeholders.</code></pre>
+
+<p><strong>3 · 带 C++ 路径追踪器的自研渲染引擎</strong></p>
+
+<pre><code class="language-python">Build a photorealistic, playable first-person browser experience from
+scratch in an empty repository. Work entirely clean-room, without inspecting
+other projects.
+
+## Art Direction
+Create a hauntingly beautiful, abandoned railway terminal reclaimed by
+nature years after humanity disappeared. Capture the loneliness of I Am
+Legend. Golden morning sunlight through broken glass, overgrown vegetation,
+rusted trains, wet surfaces, suspended dust and subtle traces of former
+human life. Prioritize photographic realism, environmental storytelling and
+cinematic composition from every walkable angle.
+
+## Technical Architecture
+- Three.js r185 and WebGL 2 as the foundation for a custom rendering engine.
+- Seeded procedural geometry, spatial batching, collision and worker-based
+  debris distribution.
+- Original image-generated photorealistic textures, custom GLSL materials,
+  micro-normals, roughness, weathering and wetness.
+- Implement a custom offline C++ path tracer with BVH acceleration, 768
+  samples per texel and 5 diffuse bounces. Generate irradiance lightmaps and
+  directional volumetric probes from the same scene definition used by the
+  renderer.
+- Combine baked GI with real-time sunlight, filtered soft shadows, SSAO,
+  ray-marched volumetric lighting and planar reflections.
+- Temporal accumulation, adaptive exposure, bloom, cinematic color grading
+  and optional WebGPU HDR output.
+- Physically grounded first-person movement with subtle bodycam inertia,
+  head motion and lens distortion.
+
+## Production
+Generate an original visual target first. Build the environment in modular
+layers, capture actual gameplay at eye height, compare against the target
+and iterate aggressively. Target native 4K rendering and 60 FPS at 1080p on
+Apple Silicon. Measure real performance. Deliver a clean, documented
+repository with reproducible lighting and asset pipelines, offline tests and
+a 20-second cinematic 4K gameplay trailer. No pre-rendered backgrounds, fake
+gameplay or flashlight-dependent lighting. Let the world itself be the
+spectacle.</code></pre>
+
+<figure>
+  <img src="./images/figure-24.jpg" alt="Figure 24" loading="lazy">
+</figure>
+
+<p>*Max7 @max7dev · 12月12日 等着看 Astra 6.3 在车站里留下悬在半空的惊艳细节吧</p>
+
+<p>用 Devin + Astra 6.3 在 Three.js 上搭了我自己的渲染引擎。 在我的 M5 Pro 上，Chrome 里 1080p 高画质能稳跑 60 fps。 37 98 2,531*</p>
+
+<p><strong>4 · 引爆这波浪潮的可漫游废弃泳池</strong></p>
+
+<pre><code class="language-python">Build me the most photorealistic first-person experience you can get
+running in a browser. I want to see how far we can push a custom global
+illumination system with HDR in a custom made engine that run in the
+browser.
+
+I'm imagining an abandoned municipal swimming pool. It's been empty for
+years. Broken tiles, graffiti, a little water left in the deep end, traces
+of people who've been living there. It's filthy. But outside it's a
+beautiful sunny day, late in the afternoon. Low sunlight comes through the
+broken windows and holes in the roof. I want to see it hit the wet tiles
+and light up a wall the sun never touches.
+
+I want to feel like I'm walking through this place with a body camera. Let
+me walk right up to things, look down at my feet and turn around. The view
+back into the room should be just as convincing as the opening shot.
+
+Study real photos for scale, materials and light. Build the scene in code.
+Work out what you can bake ahead of time and what needs to react as I move.
+
+Start with one room. Give me a local link as soon as I can walk around.</code></pre>
+
+<p><strong>5 · 回放锁定光照对照测试</strong></p>
+
+<pre><code class="language-python">Build a playable Three.js scene where a zombie grabs my shoulder. Run the
+simulation at 120 Hz. Save the initial state and seed. Log inputs, camera
+pose and FOV per tick.
+
+Replay from the same state in daylight and on a rainy night. Give rain its
+own random stream. Find the first tick his hand touches my shoulder in
+daylight. Pause both takes there and show them side by side.</code></pre>
+
+<p><strong>6 · 一气呵成交付游戏 + 宣传预告片</strong></p>
+
+<pre><code class="language-python">Run the game and export the completed replay yourself. Capture exactly
+2,400 frames at a fixed 60 fps for 40 seconds at 1920 × 1080. Include
+original synchronized sound design. Keep the video free of menus, cursors
+and browser chrome. Encode a high-quality H.264 MP4 with yuv420p, AAC audio
+and fast start using FFmpeg. Check the duration, frame count and audio with
+ffprobe. Watch the rail catch, shortcut and finish at full speed. Fix any
+clipping, missed cues or unreadable action and render again if needed.
+Report the verified MP4 path and how to play.</code></pre>
+
+<p><strong>7 · 场景 Brief 撰写助手</strong>（打开 Codex 前先发给 Gemini 4 Neon）</p>
+
+<pre><code class="language-python">I'm about to brief a 3D coding agent on a multi-hour scene. Brainstorm five
+visually striking real places that play to procedural 3D: dense physical
+texture, one strong light source, something that moves. When I pick one,
+write a 150-word brief in the vocabulary of an architect, a cinematographer
+and a naturalist who have stood there: materials, wear, light direction and
+color temperature, where the camera person stands, what happens in front of
+them. No shader names, no code, no polygon counts.</code></pre>
+
+<p><strong>8 · 限时持久场景构建模板</strong></p>
+
+<pre><code class="language-python">Build a 45-second native 4K continuous-shot 3D scene in Three.js + WebGPU +
+TSL, pure procedural code, no imported models. [2–3 sentences: exact place,
+time of day, where the camera person stands, the physical event and its
+aftermath, in real domain vocabulary.] Everything lives in true meter-scale
+3D driven by deterministic time t, with stereo sound synthesized from the
+scene's motion. Research references, model, light, render multi-timestamp
+stills, harshly critique anything that looks CG, fix it, repeat. You have 3
+hours in Persistent mode. Share blockout stills as soon as the scene runs.</code></pre>
+
+<p><strong>9 · 猎杀 CG 破绽专项检查</strong></p>
+
+<pre><code class="language-python">Pause new features. Render the 6 proof stills at 4K and list every CG
+giveaway you can find: floating objects, repeating textures, perfect edges,
+uniform roughness, light with no second bounce, scale errors. Rank them by
+how much they break the illusion, fix the top five, re-render the same
+frames and show me before and after side by side.</code></pre>
+
+<p><strong>10 · 构图优先于 Shader</strong></p>
+
+<pre><code class="language-python">Keep every asset and light. Move the camera to where a real person would
+stand: eye height 1.6 m, something dark and close in the foreground, the
+subject in the middle distance. Pull back half a step and trace where light
+lands on a second surface. Give me three framings as stills before you
+change any material.</code></pre>
+
+<p><strong>11 · 用 Skill 打造动漫小镇</strong>（Amir 的 README 示范 Brief）</p>
+
+<pre><code class="language-python">Use $anime-game-builder in my existing Unity project.
+Make a five-minute mystery set at a hillside laundromat after a summer
+storm. A school uniform in the dryer is still getting wetter.
+Let me walk from a bus stop to the shop, investigate the dryer and
+change something I can spot on the walk back.
+Show me the first playable shot before expanding the neighborhood.</code></pre>
+
+<p><strong>12 · 打包发布</strong>（任意浏览器项目的最后一轮指令）</p>
+
+<pre><code class="language-python">Package the build as one offline HTML file under 15 MB plus a static-site
+folder. Add a 20-second trailer rendered from a recorded run, a README with
+controls, GPU requirements and how to rebuild, and a tests folder that
+checks deterministic replay. Measure fps at 1080p on this machine and write
+the number in the README. Don't claim anything you didn't measure.</code></pre>
+
+<p>你的第一个晚上：2 小时跑通一个 Persistent 场景</p>
+
+<ol>
+  <li>按第 01 步装好工具套件并开启 Persistent 模式（20 分钟）</li>
+  <li>在测试立方体上跑一遍第 03 步的测试框架提示词，确认能产出 6 张静帧和 1 个 MP4（15 分钟）</li>
+  <li>用提示词 7 让 Gemini 4 Neon 构思 5 个实景地点，挑出你最喜欢的一个（10 分钟）</li>
+  <li>把限时模板（提示词 8）改成“2 hours”粘贴进 Codex，按下 <code>∞</code>（5 分钟）</li>
+  <li>第 20 分钟时打开本地链接，发一条关于构图的导演笔记（5 分钟）</li>
+  <li>去吃顿饭。回来后跑一次提示词 9 查杀 CG 破绽，再让它收尾完成</li>
+  <li>下个周末：把核心主角道具迁进 Blender（第 06 步），或者把整套场景搬进 Unreal（第 08 步）</li>
+</ol>
+
+<p>结语：</p>
+
+<p>瓶颈已经从“手”转移到了“眼睛”。</p>
+
+<p>一周之前，做一个写实场景意味着数月建模加上昂贵的付费资产包。现在，它变成了一个装着纯文本文件的目录、一套会自动截屏的测试框架，以及一个在画面看起来像实拍之前绝不停手的模型。</p>
+
+<p>信息流里跑赢所有人的创作者，靠的并不是写了多高深的 Shader 代码。他们只是写了更好的外景勘景笔记、设定好倒计时时钟，并像电影导演一样按节点检视纠偏。</p>
+
+<p>Astra 负责构建世界。Blender 和 Unreal 负责扛起重型管线。而你，决定什么才算“真实”。</p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/0xMovez/status/2133949526553567667</li>
+  <li><strong>作者</strong>：Movez（<code>@0xMovez</code>）</li>
+  <li><strong>采样视图</strong>：相关（Relevance）0 条 + 最近（Recency）0 条</li>
+  <li><strong>去重有效评论数</strong>：0 条（未触达 100 条上限）</li>
+  <li><strong>评论时间跨度（UTC）</strong>：暂无</li>
+</ul>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<p>截至抓取时，原帖评论区暂无公开评论（0 条实质讨论、0 条简短互动、0 条 AI Bot 召唤、0 条原作者回复、0 条广告引流）。</p>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  Total[&quot;抓取去重总计: 0 条&quot;] --&gt; Human[&quot;实质讨论: 0&quot;]
+  Total --&gt; Short[&quot;简短互动: 0&quot;]
+  Total --&gt; Author[&quot;原作者回复: 0&quot;]
+  Total --&gt; Bot[&quot;AI Bot 召唤: 0&quot;]
+  Total --&gt; Spam[&quot;已剔除广告: 0&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<blockquote>
+  <p><strong>一句话核心结论</strong>：抓取时原帖评论区暂无公开讨论，文章本身已系统汇编了 GPT-6.3 Astra 发布周 30 余个一线创作者的实测案例、工具栈与 12 套可直接复用的提示词。</p>
+</blockquote>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: gpt-6-3-astra-how-to-build-a-realistic-3d-studio-full-prompting-course-zh.md ｜ Movez（@0xMovez）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>

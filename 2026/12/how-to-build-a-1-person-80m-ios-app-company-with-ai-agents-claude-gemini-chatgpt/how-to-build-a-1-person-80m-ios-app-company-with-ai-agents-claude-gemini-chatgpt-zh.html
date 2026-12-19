@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>如何用 AI Agents 打造一人 8000 万美元 iOS App 公司（Claude / Gemini / ChatGPT 全流程实战指南）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论" class="lvl-3">1.3 方法论</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#如何用-ai-agents-打造一人-8000-万美元-ios-app-公司-claude-gemini-chatgpt" class="lvl-2">如何用 AI Agents 打造一人 8000 万美元 iOS App 公司（Claude、Gemini、ChatGPT 等）</a>
+        <a href="#agent-舰队-the-agent-fleet" class="lvl-2">Agent 舰队（The agent fleet）</a>
+        <a href="#动手前你需要准备什么" class="lvl-2">动手前你需要准备什么</a>
+        <a href="#1-侦察员-the-scout-找到切入点" class="lvl-2">1. 侦察员（The scout）：找到切入点</a>
+        <a href="#2-调研员-the-researcher-验证真伪" class="lvl-2">2. 调研员（The researcher）：验证真伪</a>
+        <a href="#3-开发者-the-builder-把它做出来" class="lvl-2">3. 开发者（The builder）：把它做出来</a>
+        <a href="#4-测试员-the-tester-严格验货" class="lvl-2">4. 测试员（The tester）：严格验货</a>
+        <a href="#5-定价官-the-pricing-agent-设计变现" class="lvl-2">5. 定价官（The pricing agent）：设计变现</a>
+        <a href="#6-增长官-the-growth-agent-把盘子做大" class="lvl-2">6. 增长官（The growth agent）：把盘子做大</a>
+        <a href="#找到-内容形式契合-content-format-fit" class="lvl-3">找到“内容形式契合（Content Format Fit）”</a>
+        <a href="#把跑通的形式交给创作者矩阵" class="lvl-3">把跑通的形式交给创作者矩阵</a>
+        <a href="#把-app-store-商店页面武装到位" class="lvl-3">把 App Store 商店页面武装到位</a>
+        <a href="#把广告预算砸在已经跑赢的内容上" class="lvl-3">把广告预算砸在已经跑赢的内容上</a>
+        <a href="#从网页端建一条入场漏斗-web-to-app" class="lvl-3">从网页端建一条入场漏斗（Web-to-App）</a>
+        <a href="#上线之后-把舰队升级成-agent-部门" class="lvl-2">上线之后：把舰队升级成“Agent 部门”</a>
+        <a href="#立刻起步-一键启动总提示词" class="lvl-2">立刻起步（一键启动总提示词）</a>
+        <a href="#写在最后" class="lvl-2">写在最后</a>
+        <a href="#如果你一路读到了这里-哇-这篇真的超长-而这也证明你是极少数真正会动手去干的人-去把它做出来吧" class="lvl-2">如果你一路读到了这里——哇，这篇真的超长，而这也证明你是极少数真正会动手去干的人。去把它做出来吧！</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">如何用 AI Agents 打造一人 8000 万美元 iOS App 公司（Claude / Gemini / ChatGPT 全流程实战指南）</h1>
+        <p class="doc-subtitle">Greg Isenberg 结合 3 人年入 8000 万美元的爆款 App heyyyy 团队实操架构与一线增长案例，系统拆解了一名非工程背景的独立创业者如何用 1 个项目文件夹、6 个各司其职的 AI Agent 与 1 份贯穿全局的 complaints.md（用户差评痛点清单），完成从选品、验证、Xcode 自动化开发测试、变现、短视频与 ASO 增长，到上线后“Agent 部门化”无人值</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            how-to-build-a-1-person-80m-ios-app-company-with-ai-agents-claude-gemini-chatgpt-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-07
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~54 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：How to build a 1 person $80M iOS app company with AI agents (Claude, Gemini, ChatGPT etc)</p>
+    <p><strong>作者</strong>：GREG ISENBERG（<code>@gregisenberg</code>）</p>
+    <p><strong>发布时间</strong>：2026-12-07T21:58:39.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/gregisenberg/status/2134031580272238781</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./how-to-build-a-1-person-80m-ios-app-company-with-ai-agents-claude-gemini-chatgpt.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>Greg Isenberg 结合 3 人年入 8000 万美元的爆款 App <code>heyyyy</code> 团队实操架构与一线增长案例，系统拆解了一名非工程背景的独立创业者如何用 1 个项目文件夹、6 个各司其职的 AI Agent 与 1 份贯穿全局的 <code>complaints.md</code>（用户差评痛点清单），完成从选品、验证、Xcode 自动化开发测试、变现、短视频与 ASO 增长，到上线后“Agent 部门化”无人值守运营的全链路闭环。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ul>
+  <li><strong>用 <code>complaints.md</code> 串联全公司，而不是凭空拍脑袋想点子</strong>：2020 年前发布的老 App 仍占据 App Store 69% 的订阅收入。瞄准“有真实收入 + 评分低于 3.5 + 半年以上未更新”的僵尸摇钱树，抓取美/英/加/澳 1–3 星差评聚类为 Top 5 痛点写入 <code>complaints.md</code>，它既是开发需求、又是 Maestro 自动化测试用例、又是 App Store 截图卖点与 TikTok 开头 Hook。</li>
+  <li><strong>跨模型制衡 + 真实模拟器闭环</strong>：开发用连接 Xcode MCP / XcodeBuildMCP 的 Claude Code 或 Codex，测试与视觉挑刺用另一家模型（如 Gemini），避免模型对自己写的东西放水；每改一次都强制编译、跑模拟器截屏自查，并用 <code>taste/</code> 参考图库和 <code>Unslop</code> 去除“AI 味”。</li>
+  <li><strong>吃透苹果生态的三大免费杠杆</strong>：首日加入 Apple 小微企业计划（抽成 30% 降至 15%）；善用苹果端侧 Foundation Models 与小开发者免费私有云推理把 AI 边际成本压到零；补齐 App Intents（接入 Siri/快捷指令）与一键从竞品导入数据的迁移按钮。</li>
+  <li><strong>商业化先于增长（数据驱动定价）</strong>：在用户拿到“第一次成功体验（first win）”后立即弹出硬付费墙（RevenueCat 数据显示 35 天转化率是免费增值模式的 5 倍）；默认主推年付（续费率 83% 远高于月付 39% 与周付 19%），并用清晰试用倒计时时间线 + 提前一天提醒打消用户恐惧与 1 星差评。</li>
+  <li><strong>内容形式契合（Content Format Fit）+ 素人矩阵放大</strong>：先用 Apify MCP 每周一抓取细分赛道“小号爆款（outlier）”提炼可复制的内容模板，验证连爆 3 次且带动试用增长后，批量外包给 10–100 个素人用全新账号按“底薪 + 播放奖金”量产，再把自然爆款投 TikTok Spark Ads。</li>
+  <li><strong>上线后把车队升级为 3 个带“三层文本记忆”的 Agent 部门</strong>：效仿 <code>heyyyy</code> 团队（3 人管 9 个 Slack Agent 部门），个人开发者上线后常驻客户、内容、商店 3 个部门，各自维护 <code>facts / logbook / lessons</code> 三份共享纯文本记忆，你每天早上花 20 分钟审批与教练式纠偏，其余时间专注与用户交流和产品决策。</li>
+</ul>
+
+<h3 id="1-3-方法论">1.3 方法论</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart TD
+  F0[&quot;底座配置\n1 个文件夹 + AGENTS.md + Xcode MCP / XcodeBuildMCP / Maestro / asc CLI&quot;] --&gt; F1[&quot;1. 侦察 Agent（Scout）\n筛出：有收入 + &lt;3.5 分 + &gt;6 个月未更新 + 反问陷阱&quot;]
+  F1 --&gt; F2[&quot;2. 调研 Agent（Researcher）\n抓 4 国差评聚类 Top 5 痛点 → complaints.md\n发 5 条 3 页 TikTok 图文先验需求&quot;]
+  F2 --&gt; F3[&quot;3. 开发与测试 Agent（Builder &amp; Tester）\nSwiftUI 原生组件 + 端侧免费 AI + 一键导入\n每条差评对应 1 条 Maestro 自动化测试 + 过审体检&quot;]
+  F3 --&gt; F4[&quot;4. 定价 Agent（Pricing）\nRevenueCat + Superwall\n首胜后硬付费墙 · 默认年付 · 清晰试用提醒时间线&quot;]
+  F4 --&gt; F5[&quot;5. 增长 Agent（Growth）\n寻找 Content Format Fit → 素人新号矩阵 → ASO 10 语种槽位 + 自定义产品页 → Spark Ads + Web Quiz&quot;]
+  F5 --&gt; F6[&quot;6. 上线后 3 个 Agent 部门\n客户部门 / 内容部门 / 商店部门\n共享记忆（facts · logbook · lessons）+ 每日 20 分钟人工审批&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ol>
+  <li><strong>永远不要拿“低价”当唯一卖点，也别碰苹果抄袭红线</strong>：价格抱怨证明需求旺盛，真正值得切入的是“产品体验痛点”和“无人维护的 Bug”；标题、关键词和页面绝不能出现竞品品牌名或抄袭视觉。</li>
+  <li><strong>先验需求再写代码，放弃想法的成本最低</strong>：花两个晚上发 5–10 条基于 <code>complaints.md</code> 的 3 页 TikTok 图文测试评论区是否有陌生人追问“这是什么 App”，没反响就果断换选题。</li>
+  <li><strong>跨模型评审与防“同意偏差”</strong>：AI 习惯顺着你说话，选品时必须加一句“告诉我哪个看起来很诱人但很可能是陷阱”；审美和验收时用 Claude 写、Gemini 审（或反之）。</li>
+  <li><strong>对 Agent 部门要有“带新人”的耐心与硬护栏</strong>：<code>heyyyy</code> 团队约 6 轮调教才达到及格线、约 20 轮才超越人类；任何涉及花钱、公开发布或向苹果提交的操作，审批开关必须永远留在人类手里。</li>
+</ol>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="如何用-ai-agents-打造一人-8000-万美元-ios-app-公司-claude-gemini-chatgpt">如何用 AI Agents 打造一人 8000 万美元 iOS App 公司（Claude、Gemini、ChatGPT 等）</h2>
+
+<p>如今已经有不少极小规模的团队，仅靠<strong>一款</strong>由 AI Agent 驱动的移动应用，每年就能赚到 100 万到 8000 万美元（而那家年入 8000 万美元的公司总共只有 3 个人）。因此我相信，“一人公司”版本已经到来了。</p>
+
+<p>如果我要从零开始单枪匹马干这件事，这就是我最想拥有的一份实战指南。文章包含以下内容：</p>
+
+<ol>
+  <li><strong>Agent 舰队</strong>：6 个 Agent、1 个文件夹，以及哪个模型负责哪项工作</li>
+  <li><strong>最先安装的 MCP 与 Skills</strong></li>
+  <li><strong>如何找到用户已经在付费、却满腹牢骚的 App</strong></li>
+  <li><strong>如何把用户差评提炼成驱动整家公司的那 1 份核心文件</strong></li>
+  <li><strong>用 Agent 完成开发、测试与定价变现</strong></li>
+  <li><strong>流量分发</strong>：内容形式契合（Content Format Fit）、创作者矩阵、App Store 页面与付费投流</li>
+  <li><strong>上线之后，如何用“Agent 部门”持续运转公司</strong></li>
+</ol>
+
+<p>每个部分都附带我会实际使用的工具与提示词，无论你用 Claude、Grok、ChatGPT 还是 Gemini 全部适用。</p>
+
+<p>开头提到的 8000 万美元案例叫做 <code>heyyyy</code>。Kenshi Arasaki 在<a href="https://www.youtube.com/watch?v=oYPrhYiPaMY" target="_blank" rel="noopener noreferrer">我们的播客节目</a>中向我完整拆解了他的整套架构，文章最后一部分就是他那套“Agent 部门制”的精华提炼。</p>
+
+<p>如果你对借助 AI Agent 和超小型团队打造移动应用感兴趣，这篇长指南就是为你准备的。</p>
+
+<p>退一万步说，你至少会学会如何与 AI Agent 协同构建产品——我认为这很可能是 2027 年最具价值的技能。它适用于 Claude、ChatGPT、Grok 或 Gemini。</p>
+
+<p>我们直接开始！</p>
+
+<h2 id="agent-舰队-the-agent-fleet">Agent 舰队（The agent fleet）</h2>
+
+<p>整支舰队本质上就是你 Mac 上的 <strong>1 个文件夹</strong>，里面为每个岗位放一份简短的工作说明（brief）。</p>
+
+<p>每份说明里写清楚：这个 Agent 的职责是什么、读哪些文件、写哪些文件，以及在做哪些操作之前必须先征求你的批准。每次开启新会话，你只需告诉 Agent 它扮演谁，例如：<strong>“你是调研员（researcher）。读取 <code>agents/researcher.md</code> 并开始工作。”</strong></p>
+
+<p>各个 Agent 之间通过文件交接工作。调研员写出 <code>complaints.md</code>；开发者读取它；测试员对照它检查应用；增长人员则把它改写成短视频开头钩子（hooks）。这就是为什么我在后面每个章节都会反复回到那 1 份文件。</p>
+
+<p>你可以用三大工具中的任意一个来跑这套体系。Codex 会自动读取 <code>AGENTS.md</code>；Claude Code 会寻找 <code>CLAUDE.md</code>，而 Gemini 会寻找 <code>GEMINI.md</code>——所以只需要加上这两个文件，里面各写一行 <strong>“read AGENTS.md.”</strong> 即可。</p>
+
+<p>至于哪个模型干哪份活，我不会过度纠结。开发（builder）我会用 Claude Code 或 Codex，因为两者都能直连 Xcode。测试（tester）我会特意换一个和开发不同的模型，因为模型对自己写的东西总是手下留情。对于偏文案写作的岗位——比如短视频钩子和商店文案——同时试两个模型，留下文风最合你心意的那个。有些团队会为每个岗位各挑一个模型，并把重写作的任务交给 Gemini。</p>
+
+<p>而你的职责只有一件事：审批所有涉及<strong>花钱</strong>、<strong>对外发布</strong>或<strong>提交给苹果审核</strong>的操作。</p>
+
+<h2 id="动手前你需要准备什么">动手前你需要准备什么</h2>
+
+<p>基础门槛非常短。你需要一台 Mac，因为 Xcode 只能在 Mac 上运行；Xcode 本身是免费的。此外你需要加入 Apple Developer Program（苹果开发者计划），每年 99 美元，有了它才能使用 TestFlight 并把应用上架到 App Store。</p>
+
+<p>接着，把你的 Agent 连接到 Xcode。有几种连接方式，我建议同时配置不止一种。</p>
+
+<p>Xcode 自带了一座桥接器，任何 Agent 都能接入。打开 Xcode，进入 <code>Settings → Intelligence</code>，打开允许外部 Agent 使用 Xcode 工具的开关，然后运行下面一行命令即可：</p>
+
+<blockquote>
+  <p><code>claude mcp add --transport stdio xcode -- xcrun mcpbridge</code>&lt;br&gt;<code>codex mcp add xcode -- xcrun mcpbridge</code></p>
+</blockquote>
+
+<p>这会立刻赋予 Agent 大约 20 个 Xcode 原生工具：它能读取编译报错、渲染界面预览以及检索苹果官方文档。Cursor 以及其他所有支持 MCP 协议的工具都用完全相同的方式连接。</p>
+
+<p>如果你使用 Claude Code，苹果官方还专门发布了一个插件，作用相同，但还额外打包了苹果官方的 SwiftUI 与 Siri 技能：</p>
+
+<blockquote>
+  <p><code>/plugin install xcode@claude-plugins-official</code></p>
+</blockquote>
+
+<p>需要注意，官方桥接器只有在 Xcode 打开时才生效。其余场景可以搭配开源的 <code>XcodeBuildMCP</code>，它能让 Agent 在 Xcode 关闭的情况下照样编译应用、启动模拟器、点击界面并读取日志：</p>
+
+<blockquote>
+  <p><code>npx -y xcodebuildmcp@latest init</code></p>
+</blockquote>
+
+<p>下一步，安装几个 Skills（技能包）。</p>
+
+<p>所谓 Skill，就是一份精简的指令文件，用来教你的 Agent 把某一件具体的事做好。大模型在训练时吸收了大量陈年旧 Swift 代码，如果放任不管，它们写出来的 App 风格会像停留在 2021 年。几位真正懂 iOS 的专家已经写好了免费技能来修正这个问题。</p>
+
+<p>教过无数人学 Swift 的 Paul Hudson 做了一个叫 <code>SwiftUI Pro</code> 的技能，一行命令就能安装，兼容 Claude Code、Codex、Gemini 和 Cursor：</p>
+
+<blockquote>
+  <p><code>npx skills add https://github.com/twostraws/swiftui-agent-skill --skill swiftui-pro</code></p>
+</blockquote>
+
+<p>他还在 GitHub 上维护了一个叫 <code>Swift Agent Skills</code> 的索引目录，汇总了社区里其他高手的优质技能。此外还有一个叫 <code>swift-ios-skills</code> 的合集包，涵盖近 100 个针对最新 iOS 版本的小技能。我的做法是第一天先装 <code>SwiftUI Pro</code>，等后续发现 Agent 在某件事上反复犯错时，再按需补充其他技能。</p>
+
+<p>另一个值得尽早配置好的工具是 App Store Connect CLI（大家简称 <code>asc</code>）。它能让你的 Agent 直接在终端里把构建版本上传到 TestFlight、更新 App Store 文案和截图，免得你每次发版都要在苹果网页后台点上一小时。它本身也自带配套 Skills。我会让 Agent 把一切准备工作做好，只把最后点击“提交审核”的按钮留给自己。</p>
+
+<p>把所有东西放进同一个文件夹，并在顶层放一个 <code>AGENTS.md</code> 文件。这里用来存放你的铁律，例如 <strong>“每次改动后都编译并运行应用”</strong> 以及 <strong>“在你亲眼在模拟器里看到效果之前，永远不要告诉我某个功能已经搞定了”</strong>。</p>
+
+<p>另外，<strong>第一天就去申请加入 Apple 的 Small Business Program（小微企业计划）</strong>。只要你的年收入低于 100 万美元，苹果的抽成比例就会从 30% 直接降到 15%。而且它还会在第 3 部分为你解锁一项极为划算的隐藏福利。</p>
+
+<h2 id="1-侦察员-the-scout-找到切入点">1. 侦察员（The scout）：找到切入点</h2>
+
+<p>我不会从一个灵光一现的“点子”起步。我会先去寻找<strong>人们明明已经在掏钱、却非常不满意</strong>的角落。</p>
+
+<p>有一个数据足以说明原因：2020 年之前发布的旧 App，至今仍然拿走了 App Store 全部订阅收入的 <strong>69%</strong>。App Store 里绝大部分真金白银都躺在老旧应用里，其中许多甚至好几年没人动过了。</p>
+
+<p>打开 Appfigures 或 Sensor Tower，选一个品类（比如效率工具 Utilities），按营收排序，然后去寻找同时满足下面 <strong>3 个条件</strong>的同一个 App：</p>
+
+<p>第一，<strong>有真实营收</strong>，这证明用户愿意为此买单；第二，<strong>评分低于 3.5 星</strong>，说明用户很不爽却还在硬着头皮付钱；第三，<strong>6 个月以上没有更新</strong>，这通常意味着开发者已经撒手不管，等你杀进场时对方根本无暇招架。</p>
+
+<p>当这 3 个条件同时成立时，你就找到了“人们正在为一个无人照看的产品持续付费”的金矿。</p>
+
+<p>接下来我会检查这个 App 排在前面的搜索关键词。Appfigures 会告诉你每个关键词的排名难度以及搜索流量。在一个能赚钱的品类里找到“容易排上去”的关键词正是你梦寐以求的——这意味着你还没花一分钱打广告，用户就能在搜索里找到你。</p>
+
+<p>然后往下滑到该 App 详情页的“你可能还喜欢（You Might Also Like）”那一栏。里面的每一个 App 都代表另一个细分小市场，逐个点开套用同样的 3 项检查。花上 30 分钟，你手里就会多出一份包含 20 个候选目标的清单。</p>
+
+<p>这是从现有 App 切入的路线。另一条路线，是从“尚未有好 App 解决的真实痛点”起步。</p>
+
+<p>我在这里多少带点私心（因为这是我们自己做的产品），但 <a href="https://ideabrowser.com/" target="_blank" rel="noopener noreferrer">ideabrowser.com</a> 干的正是这件事：它抓取人们在全网抱怨和求助的内容，转化为创业点子，而且每天提供免费的“每日创意（Idea of the Day）”。当我为了做 iPhone App 浏览它时，我会专门寻找<strong>人们离开办公桌后遇到的痛点</strong>——如果某个麻烦发生在卡车驾驶室、厨房、健身房或医院候诊室里，那它大概率就该做成一个手机 App。</p>
+
+<p>然后反向做一遍同样的验证：去 App Store 搜这个痛点。如果搜不出好产品，或者搜出来的全是老旧低分应用，那你很可能挖到宝了。</p>
+
+<p>无论走哪条路线，<strong>先想清楚 App 是给谁用的，再想它具体做什么功能</strong>。太多开发者习惯为“像自己一样的人”做产品，导致许多庞大的真实群体几乎没人服务。开头提到的 <code>heyyyy</code> 就是绝佳例子：它是一款对话体小说 App，核心用户是三十出头、晚上哄睡孩子后拥有 30 分钟独处时间的妈妈。</p>
+
+<p>我以前也反复提过银发群体（中老年人）：几乎没人专门为他们做产品，偶尔有人做了，又把界面设计得一眼看上去就像“老人专用产品”——而这恰恰是中老年人最讨厌的。如果你切入这样被忽视的群体，你的竞争对手可能只有 2–3 个，而不是 50 个。</p>
+
+<p>我还会重点留意那些<strong>需要用户大量打字、分类整理或阅读</strong>的应用。这些活正好可以交给端侧大模型替用户代劳，而绝大多数上线几年的老 App 根本还没加上这项能力。</p>
+
+<p>只要导出一份品类数据表，就能让 Agent 替你完成第一轮筛选。</p>
+
+<p>请记住，这些第三方工具里的营收数字只是估算值。我会用它们做横向相对比较，但绝不会把某一个具体数字当成精确账单。</p>
+
+<p>在最终拍板选定某一个方向之前，我还会多做 2 件事：</p>
+
+<p>第一，去 <strong>Meta Ad Library（Meta 广告资料库）</strong> 搜一下你所在细分领域头部 App 的投放记录。它是完全免费的，能直接展示某家公司当下正在跑哪些广告。如果一条广告连续跑了好几个月都没停，大概率是在赚钱，你还能一眼看出究竟是哪个切入角度在吸引用户点击。把优质样本存进一个文件夹，第 6 部分会派上大用场。</p>
+
+<p>第二，我会在筛选提示词的末尾多加这一行：</p>
+
+<blockquote>
+  <p><strong>“在最后告诉我，这些候选里哪一个看起来最诱人、但很可能是个陷阱，并说明原因。”</strong></p>
+</blockquote>
+
+<p>AI Agent 天生喜欢迎合你。主动追问“陷阱在哪里”，会逼着它去挖掘坏消息——比如苹果自己其实已经内置了完全免费的同类功能。</p>
+
+<h2 id="2-调研员-the-researcher-验证真伪">2. 调研员（The researcher）：验证真伪</h2>
+
+<p>现在你手里有了候选目标。在写下任何一行代码之前，我要先用用户自己的原话，彻底搞清楚他们为什么讨厌现有产品。</p>
+
+<p>App Store 早就替你把答案写好了——全都在用户评论里。</p>
+
+<p>有一个免费的开源工具叫 <code>app-store-scraper</code>，可以抓取任意 App 的评论。你完全不需要自己懂怎么用它，直接让你的 Agent 来操作：</p>
+
+<blockquote>
+  <p><strong>“使用 <code>app-store-scraper</code> 这个 npm 包，尽可能多地抓取这 20 个 App 的用户评论：[列表]。&lt;br&gt;将结果保存为 <code>reviews.csv</code>，包含应用名称、评分、日期、标题和正文。&lt;br&gt;然后只提取 1 星和 2 星评论，聚类归纳出排名前 5 的核心抱怨。&lt;br&gt;针对每一条抱怨，告诉我被多少条评论提及，并逐字引用 5 条真实用户原话。&lt;br&gt;将最终结果保存为 <code>complaints.md</code>。”</strong></p>
+</blockquote>
+
+<p>苹果在每个国家/地区只开放展示最近几百条评论，所以你拿不到历史全量评论。让 Agent 同时抓取美国、英国、加拿大和澳大利亚四个区的数据再去重，样本量就已经绰绰有余。</p>
+
+<p>我还会让它把 <strong>3 星评论</strong>单独拎出来读一遍。1 星评论往往是有人忘了取消免费试用而在气急败坏地骂街；3 星评论则是心态平和的理性用户，一针见血地指出究竟缺了哪 2 个关键功能。</p>
+
+<p>接下来的全部环节，都会围绕 <code>complaints.md</code> 这份文件展开：它告诉 Agent 要做什么功能、成为你的测试用例清单、变成你的 App Store 商店截图大字，也成为你短视频的黄金开头第一句。</p>
+
+<p>阅读这些抱怨时，把它们归入 <strong>3 个类别</strong>：</p>
+
+<ul>
+  <li><strong>关于价格的抱怨</strong>其实是好消息——前提是大家骂归骂、依然在续费。一个嘴上写着“抢钱啊”却照常续订的用户，正是在向你证明这是刚需。不过我不会仅仅围绕“卖得更便宜”去做整个 App，靠打价格战谋生太艰难了。</li>
+  <li><strong>关于 Bug 的抱怨</strong>是一个现成缺口。如果老 App 频繁闪退、丢用户数据，或者 iOS 升级后坏了却没人修，你只要把同样的功能稳稳做好就能赢。</li>
+  <li><strong>关于产品设计的抱怨</strong>是最顶级的机会。操作步骤太繁琐、任务做到一半弹广告、订阅藏得极深难以取消、所有人求了半年的功能死活不做……死盯这些产品层面的痛点，因为它们全都能通过一个干净的设计决策直接击穿。</li>
+</ul>
+
+<p>我还会让 Agent 通读一遍 <strong>4 星和 5 星好评</strong>。那些好评写明了用户最爱现有 App 的哪些地方——这就是你绝对不能搞砸的底线清单。</p>
+
+<p>接着去 Reddit 搜索 <code>&quot;alternative to [竞品名称]&quot;</code>（某 App 的替代品）。如果真有人在发帖求替代方案，你就拿到了第二重交叉验证。把每一条相关帖子都保存下来——这些人就是你在第 4 步的首批内测用户。</p>
+
+<p>在迈向开发之前，先给自己设一条止损线。如果评论区一片祥和，或者唯一的槽点就是嫌贵，我会果断退回第 1 步的清单换下一个候选。在这个阶段放弃一个点子只花你一下午，拖到后面放弃则会赔掉你一整月。</p>
+
+<p>动工写代码之前，我还会做最后一个零代码测试：<strong>在 App 还不存在的时候，先发帖看看有没有人在乎。</strong></p>
+
+<p>为 TikTok 制作 <strong>5 条图文轮播（slideshows）</strong>，每条只需 3 页：第 1 页直接摘自 <code>complaints.md</code>，用用户原话抛出痛点；第 2 页放一张你的解决方案草图（你的 Agent 几分钟就能画出来）；第 3 页展示爽快的结果。用一个全新账号在两天内发出去。</p>
+
+<p>别盯着播放量看，<strong>盯紧评论区</strong>。如果有陌生人开始追问“这是什么 App？”或“在哪里下载？”，说明市场真想要它，而且你已经顺手找到了第一套奏效的表达方式。立刻在主页简介里挂一个极简的候补名单（waitlist）链接，把这波兴趣承接住。</p>
+
+<p>据 <code>Scratch AI</code> 团队透露，他们在产品发布前就是靠纯手工发图文轮播，硬生生攒出了 5,000 人的候补名单。</p>
+
+<p>如果前 5 条轮播毫无水花，换 5 种不同的第 1 页开头再试 5 条。如果依然石沉大海，请认真对待这个信号——你只花了两个晚上、一行代码没写，就成功避开了一个大坑。</p>
+
+<h2 id="3-开发者-the-builder-把它做出来">3. 开发者（The builder）：把它做出来</h2>
+
+<p>开发曾经需要一整支工程团队，而现在它成了整条链路里最快的一环。</p>
+
+<p>第一步，把用户痛点清单交到 Agent 手里。将 <code>complaints.md</code> 放进项目根目录，并把它转化为一条 Skill 或规则文件，确保 Agent 做的每一个决策都要拿它过筛子：</p>
+
+<blockquote>
+  <p><strong>“阅读 <code>complaints.md</code>。这些就是人们讨厌我们打算取代的那些旧 App 的真实原因。&lt;br&gt;在构建任何界面之前，先告诉我它解决的是哪一条抱怨。&lt;br&gt;如果某个界面或功能无法对应这 5 条抱怨中的任何一条，动工前必须先征求我的同意。&lt;br&gt;使用 SwiftUI 构建。每次修改之后，编译应用、在模拟器里运行、截屏并亲自检查，确认无误后再告诉我它能用。”</strong></p>
+</blockquote>
+
+<p>务必保留最后一句。今年 Agent 在 iOS 开发上突飞猛进，很大原因正是它们现在能亲眼“看见”运行中的 App，所以一定要强迫它每次都看。借助苹果官方插件或 <code>XcodeBuildMCP</code>，它能自动编译、拉起模拟器、逐屏点击并读日志；如果你还想配一个专攻操作模拟器的辅助工具，可以加上 <code>ios-simulator-mcp</code>。</p>
+
+<p>在 <code>AGENTS.md</code> 里写进下面几条规矩，能帮你避开 Agent 写 iOS 时 90% 的诡异毛病。就算你看不懂每一行技术细节，直接复制粘贴进去就行：</p>
+
+<blockquote>
+  <p>**“执行任何任务前，先阅读本文件和 <code>complaints.md</code>。做任何界面前，先查看 <code>taste/</code> 文件夹。</p>
+  <p>• 使用 SwiftUI 和苹果标准原生控件开发，禁止自造标签栏或花里胡哨的自定义按钮。&lt;br&gt;• 为每个按钮、输入框和页面添加无障碍标识符（accessibility identifier），方便自动化测试按名称定位。&lt;br&gt;• 内置一个演示模式（demo mode），自动填充 12 条逼真的示例数据，确保预览和截图永远不是空荡荡的。&lt;br&gt;• 严禁手动编辑 Xcode 工程文件（<code>.xcodeproj</code>）。&lt;br&gt;• 每次只做一个界面。每做完一个，问自己一遍怎样才能更简洁，然后立刻改简洁。&lt;br&gt;• 删除文件、修改价格或向苹果提交任何东西前，必须先问我。”**</p>
+</blockquote>
+
+<p>之所以特意加上“让它更简洁”那一条，是因为大模型天生喜欢把简单问题复杂化。连续对它说几次 <strong>“好，现在让它更简单、更好用”</strong> 听起来有点傻，但奇效显著。</p>
+
+<p>接下来是审美与观感问题。现在你点开一个 App 两秒钟，往往就能一眼认出它是不是 AI 做的——紫色渐变背景、卡片里套卡片、所有圆角都圆得过头。</p>
+
+<p>下面几招能解决绝大多数“AI 味”：</p>
+
+<p>建一个名为 <code>taste/</code> 的文件夹，扔进去 4–5 张你日常最爱用的 App 截图，每张旁边用一句话写明你为什么喜欢它。比起抽象的“做干净一点”，Agent 对齐具体视觉参考图的能力强得多。</p>
+
+<p>死守苹果原生控件。它们天生就耐看、自动适配所有屏幕尺寸，而且还能白嫖苹果最新的系统视觉设计语言。</p>
+
+<p>同时装上 <code>Unslop</code>——这是一个适用于 Claude Code、Codex 和 Antigravity 的免费技能。把你的 App 指给它看，它会逐条列出所有显露“AI 廉价感”的地方并直接动手修复：</p>
+
+<p><code>claude plugin install unslop --marketplace heydamir/unslop</code></p>
+
+<p>此外，如果某个界面是 Claude 写的，把截图丢给 Gemini 问它哪里看着别扭（或者反过来）。模型审自己干的活总是格外宽容。</p>
+
+<p>还有 <strong>3 个现代特性</strong>，我会特意加上去，因为你所在赛道的那些老古董 App 大概率统统没有：</p>
+
+<p><strong>第一，跑在手机本地的 AI。</strong> 苹果的 Foundation Models 框架能让你直接调用驱动 Apple Intelligence 的同款端侧模型。它支持完全离线运行、用户输入的数据绝不离开手机，而且<strong>你不需要付一分钱推理费</strong>。通常做一个 AI 功能意味着用户每点一次你都在烧钱；在这里，边际成本是零。</p>
+
+<p>它是一个小模型，所以要拿它干小活：摘要总结、自动打标、从杂乱文本里抽关键信息、把用户随手输入的内容转成结构化数据——它并不是一个上知天文下知地理的通用聊天机器人。同时它仅支持兼容 Apple Intelligence 的机型，因此务必让 Agent 做好降级方案，确保老机型也能正常使用该功能。</p>
+
+<p>端侧模型单次只能吞吐大约 4,000 个 token，处理一张小票或一段短语音笔记绰绰有余，但塞不进 40 页 PDF。当你确实需要更强算力时，苹果在自家的私有云（Private Cloud）上还跑着一个更大的模型，上下文容量大约是端侧的 8 倍，也能处理更复杂的推理任务。</p>
+
+<p>最关键的是，苹果允许小开发者<strong>免 API 账单</strong>使用它——条件是你已加入 Small Business Program、名下应用累计首次下载量低于 200 万次，并向苹果提交接入申请。每个用户会有每日调用上限，所以界面上要提前设计好触及上限时的优雅提示。</p>
+
+<p>算下来，对于一款起步阶段的小 App：轻任务在手机本地免费跑，重任务在苹果私有云免费跑——只有等你的 App 真正做大、赚到足够利润之后，你才需要开始掏 AI 算力账单。</p>
+
+<p><strong>第二，App Intents（应用意图）。</strong> 这是你的 App 向系统宣告“我能干什么”的接口。加上之后，Siri、快捷指令（Shortcuts）和聚焦搜索（Spotlight）无需用户点开你的 App 就能直接调用你的核心功能。哪怕没人强迫你，我也强烈建议加上它。未来会有越来越多用户直接对 AI 助手下达指令，而助手只会挑选那些它“操作得了”的 App。苹果官方插件里直接内置了编写 App Intents 的技能，你可以让 Agent 为用户最常做的 3 件事配齐 Intents。</p>
+
+<p><strong>第三，一键导入按钮。</strong> 用户明知旧 App 难用却迟迟不走的最大阻力，是他们的历史数据全沉淀在里面。因此直接做一个 <strong>“从 [他们正想逃离的竞品] 导入”</strong> 按钮，而且就摆在首屏上。只要老 App 支持导出数据，你的 Agent 一个下午就能把导入器写出来。</p>
+
+<p>最后附带一条重要警告（既然本指南从分析他人 App 起步）：苹果会直接拒审山寨抄袭应用，所以务必使用你自己的品牌名、你自己的界面设计和你自己的商店截图，<strong>绝对不要</strong>在你的标题、关键词或商店详情页里出现任何竞品名称。</p>
+
+<h2 id="4-测试员-the-tester-严格验货">4. 测试员（The tester）：严格验货</h2>
+
+<p>Agent 嘴上总会告诉你“App 已经没问题了”。测试才是检验它是否说实话的手段，也是确认那 5 条核心用户痛点究竟有没有被彻底治好的关卡。</p>
+
+<p>我会选用开源测试工具 <strong>Maestro</strong>。它的测试用例就是几行像大白话一样易读的脚本：打开 App、点击这里、输入那段文字、验证屏幕出现了预期内容。它也能无缝接入你的 Agent，让 Agent 自己写测试、在模拟器里跑一遍，看到哪条挂了就顺手修掉。</p>
+
+<p>为 <code>complaints.md</code> 里的每一条痛点各写 1 条测试。如果用户抱怨老 App 容易丢数据，测试就模拟新建一条记录、杀掉进程重开、验证数据完好无损；如果用户抱怨取消订阅难如登天，测试就验证能否在 3 次点击内直达取消按钮：</p>
+
+<blockquote>
+  <p><strong>“阅读 <code>complaints.md</code>。针对全部 5 条核心抱怨，各编写一个 Maestro 测试流——只要我们的 App 出现同样的问题，该测试就必须失败。&lt;br&gt;在模拟器上跑完这 5 条测试并持续修复应用，直到全部通过。&lt;br&gt;接着分别在最小尺寸 iPhone、最大尺寸 iPhone 和一台 iPad 上重跑一遍，并把每种机型上每个界面的截图展示给我。&lt;br&gt;从现在开始，每次打包构建前都必须自动跑完这组测试。”</strong></p>
+</blockquote>
+
+<p>多尺寸屏幕测试能捞出大量隐患。在小屏 iPhone 上被虚拟键盘挡住的确认按钮，正是招来 1 星差评的头号元凶。</p>
+
+<p>接着去<strong>数点击次数</strong>。打开那个老竞品，走一遍用户吐槽最狠的核心流程，数清楚一共要戳几下屏幕。如果对方要 6 下，把你的压缩到 2 下，并把这写进测试。日后这还是你拍 10 秒对比短视频的绝佳素材。</p>
+
+<p>在交给真实用户之前，先装好崩溃监控和数据分析：<code>Sentry</code> 会在 App 闪退时精确告诉你原因；<code>TelemetryDeck</code> 能在不收集个人隐私数据的前提下告诉你用户走到了哪一屏、卡死在哪一步。务必在第一位测试者进来之前就把这两项装妥，因为最初那 20 个真实用户教给你的东西最值钱。</p>
+
+<p>现在翻出第 2 步保存下来的那些 Reddit 帖子。TestFlight 允许生成公开测试链接，苹果最多支持 10,000 名外部测试者（注意你的第一个版本需先通过苹果的 Beta 审核，链接才会生效），但你其实只需要 20 个人。</p>
+
+<p>回到那些帖子里坦诚回复：告诉对方你读了这个帖子、专门为此做了一个新 App，想邀请他们免费试用并狠狠挑毛病。那些人本来就在发帖求替代品，你只是在真诚回答他们已经提出的问题。</p>
+
+<p>每当他们发回反馈，立刻补充进 <code>complaints.md</code>。这份文件应当随着产品持续生长。</p>
+
+<p>向苹果正式提审之前，做最后一次全面体检。大量新手的首款 App 都被卡在寥寥几个枯燥的审核条文上，而你的 Agent 一分钟就能全部排查完毕：</p>
+
+<blockquote>
+  <p>**“在我提交 App Review 之前全面审计这个项目。逐项给出 PASS 或 FAIL，并标明对应文件路径：</p>
+  <p>• 无占位符假文本、无死按钮、无残留测试界面。&lt;br&gt;• 每一处系统权限弹窗说明都清晰告知用户授权后能获得什么好处。&lt;br&gt;• 付费墙包含“恢复购买（Restore Purchases）”按钮、可正常打开的隐私政策与服务条款链接，并清晰展示真实价格与续费方式。&lt;br&gt;• 不强迫用户在体验核心功能前注册账号；若提供账号体系，应用内必须具备删除账号入口。&lt;br&gt;• 应用内部与商店元数据中任何位置均未出现其他公司的名称或 Logo。&lt;br&gt;• 在不支持 Apple Intelligence 的旧机型上，AI 功能仍可正常工作或体面降级。</p>
+  <p>最后，为苹果审核员起草一段简短的审核备注，说明应用用途以及具体测试步骤。”**</p>
+</blockquote>
+
+<p>那段审核备注一定要认真写。审核员手头排着长队，留给你的只有短短几分钟——请清清楚楚告诉他们该点哪里。</p>
+
+<h2 id="5-定价官-the-pricing-agent-设计变现">5. 定价官（The pricing agent）：设计变现</h2>
+
+<p>这件事<strong>必须在上线前就装好</strong>。如果先裸奔上线、等火了再补支付功能，你流量最高的那几天用户根本无处付钱。</p>
+
+<p>两款工具就能全部搞定：<strong>RevenueCat</strong> 接管底层订阅逻辑，你不用自己写一堆和苹果服务器核对谁付过钱的代码；<strong>Superwall</strong> 让你直接在后台看板设计和修改付费墙，无需发版更新就能做 A/B 测试。你的第一版付费墙大概率是错的，有了 Superwall，你当天下午就能改完上线。</p>
+
+<p><strong>在用户拿到“第一次胜利（first win）”的那一刻弹出付费墙，绝不要一打开 App 就弹窗。</strong> 所谓第一次胜利，就是 App 帮用户完成了他们下载时最想干的那件事——扫完了第一份文档、拿到了第一份摘要、完成了第一次训练。务必在 1 分钟内把用户送到这个节点，然后再开口要钱。</p>
+
+<p>但这绝不意味着付费墙应该轻飘飘一划就跳过。RevenueCat 涵盖超过 115,000 款应用的 2026 年度报告显示：采用<strong>硬付费墙（hard paywall）</strong>的应用，第 35 天付费转化率大约是免费增值模式（freemium）的 <strong>5 倍</strong>——大约 <strong>10.7% 对比 2.1%</strong>；而在一年之后，两者的订户留存率几乎持平。因此我的策略是：让用户免费拿到 1 次核心胜利，然后把一道实打实的付费墙立在第二次体验之前。</p>
+
+<p><strong>把年付方案设为默认选项。</strong> 在同一份报告中，年付方案的续订率高达约 <strong>83%</strong>，月付约 <strong>39%</strong>，周付仅约 <strong>19%</strong>。不过我还是会在年付旁边摆一个周付方案——主要作用是做价格锚点，让年付价格显得划算得理所当然。</p>
+
+<p>先从 <strong>3 天免费试用</strong>起步，并在早期尽早测试更长的试用期。如今接近 50% 的 App 采用短于 4 天的试用期，但数据表明，17 天及以上的长试用期最终转化为付费订阅的比例高达约 <strong>42%</strong>，而短试用期只有约 <strong>25%</strong>。你的品类情况可能不一样，而这正是提前接入 Superwall 做实测的意义所在。</p>
+
+<p>无论选几天试用，<strong>在购买按钮正上方画一条清晰的透明时间线</strong>：“今天起畅享全部功能 → 第 2 天我们会发提醒通知你 → 第 3 天若未取消将正式开始扣费。”并且说到做到，真的准时发出那条提醒。</p>
+
+<p>听起来好像你在劝退用户别付钱，但想想我们自己：多少次刚点完免费试用，30 秒后就立刻切去系统设置里取消订阅，生怕哪天忘了被扣钱？透明时间线能彻底打消这种恐惧，同时替你挡掉最愤怒的那类 1 星差评——“他们一声不吭就扣了我钱”。</p>
+
+<p>紧盯每一位年付新用户的<strong>第一个月</strong>。大约三分之一的年付退订发生在首月，而一旦有人取消年付，其中 <strong>95%</strong> 永不回头。所以用户掏钱后的头几周，正是 App 必须证明自己物超所值的关键窗口——很适合适时推送一条贴心提醒、解锁一个实用功能，或弹出一张“看看你至今已经完成了什么”的阶段战报。</p>
+
+<p>对于最终还是离开的用户，去 App Store Connect 里开启 <strong>挽回优惠（win-back offers）</strong>。只需配置一次，苹果就会自动在你的商店页面和应用内部向老订户展示专属回归折扣。</p>
+
+<p>最后，尽可能把 AI 运算留在手机本地。那些零推理成本的功能，能让一款刚起步的小 App 从第一个付费订阅者身上就开始稳稳赚钱。</p>
+
+<h2 id="6-增长官-the-growth-agent-把盘子做大">6. 增长官（The growth agent）：把盘子做大</h2>
+
+<p>上线一年后，一款典型的全新订阅制 App 每月平均只能赚到约 <strong>72 美元</strong>。下面这一章，就是“月入 72 美元”与“一门真正生意”的分水岭。我无法替你拍板哪一条渠道一定最适合你的 App，因为每款产品都不同；但我可以展示我是怎么把它找出来的。</p>
+
+<h3 id="找到-内容形式契合-content-format-fit">找到“内容形式契合（Content Format Fit）”</h3>
+
+<p>你一定听过产品市场契合（Product-Market Fit）。我认为消费级 App 还需要第二种契合，我称之为 <strong>内容形式契合（Content Format Fit）</strong>。</p>
+
+<p>它的意思是：你找到了一种展示自己 App 的固定内容形式，而且反复用、反复灵。检验标准很简单——你把这套形式交给另一个人，对方按样拍出自己的版本，照样能爆。</p>
+
+<p>Composio 的创作者项目负责人 Victor Guo（<a href="https://x.com/@victorgu0" target="_blank" rel="noopener noreferrer">@victorgu0</a>）累计拿下过 <strong>20 亿次播放</strong>，他在 <a href="https://x.com/@startupideaspod" target="_blank" rel="noopener noreferrer">@startupideaspod</a> 上对这套方法的讲解比我讲得更透彻：</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+</figure>
+
+<p>*GREG ISENBERG @gregisenberg · 12月8日 如何稳定做出爆款（不靠撞大运）</p>
+
+<p>@victorgu0 拿下了 20 亿次播放，在这期 @startupideaspod 节目中，他详细拆解了自己如何用 AI Agents、Claude 和常识做到这一点。</p>
+
+<p>这是我听过关于“做出爆款”最清晰透彻的拆解 165 207 2,398*</p>
+
+<p>他把社交媒体看作供需市场：你的细分品类是“行业”，而具体的视频形式（format）是“细分市场”。所以你真正的竞争对手，是同一套形式下的所有其他视频——比如满大街都在拍的“离不了的 3 款神器 App”图文轮播。真正的机会窗口，在于<strong>观众明显爱看、但眼下还没多少账号在拍的内容形式</strong>。</p>
+
+<p>发现这种金矿的方法是盯住<strong>离群爆款（outliers）</strong>。一个千万粉丝大号发条视频拿了 100 万播放，这什么也说明不了；但一个只有 <strong>1,000 粉丝</strong>的小号发条视频冲到 <strong>100 万播放</strong>，这就铁证如山地证明：<strong>起作用的是“形式”本身</strong>。</p>
+
+<p>因此，每周一都要拉取你所在赛道的头部视频。Apify 提供了 TikTok 抓取工具，而且现在自带 MCP Server，你的 Agent 可以直接替你跑起来。</p>
+
+<p>提示词如下：</p>
+
+<blockquote>
+  <p>使用 Apify 的 TikTok 抓取器，采集过去 7 天内与 <code>[细分关键词]</code> 相关的约 100 条视频。请逐条亲自核对发布日期，因为平台搜索筛选条件并不总是严格生效。</p>
+  <p>为每条视频提取播放量、点赞、收藏、转发、文案以及发布账号的粉丝数；如果粉丝数缺失，去查询该账号主页补齐。</p>
+  <p>筛出其中的离群爆款（outliers），也就是播放量远远高于账号粉丝数的视频。</p>
+  <p>按内容形式（format）对它们分组，告诉我哪些形式在多个小号身上反复奏效。</p>
+  <p>针对每一种形式，详细描述它的第一帧画面、前 3 秒节奏，以及你判断它能留住观众的原因。</p>
+  <p>然后用这些有效形式，为我们的 App 写 10 个开头钩子（hooks），每个钩子都直接对应 <code>complaints.md</code> 里的一条真实抱怨。</p>
+  <p>语气要像普通人给朋友发微信/短信一样自然。</p>
+</blockquote>
+
+<p>接下来把挖出来的形式逐一拿去实测，可玩的花样非常多：第 2 部分讲的 3 页图文轮播成本最低；你也可以拍录屏配口播、真人出镜对着痛点吐槽反应、或者左右分屏对比“老办法要戳 6 下，我的 App 只要 2 下”。对着镜头大声念出真实差评再亮出你的修复方案对不少品类奇效惊人，平实真诚的“我被气坏了所以自己写了个 App”故事同样很能打。在给账号定型之前，把这些形式全部测一遍。</p>
+
+<p>这里我偏爱 <strong>80/20 法则</strong>：大约 80% 的内容直接套用细分赛道里已经被别人跑通的形式，剩下 20% 用来做你自己的原创实验。如果每条内容都非要从零憋原创，你找到爆款密码的时间会拉长好几倍。</p>
+
+<p>如果精力允许，争取<strong>每天发 3 条</strong>。<code>Scratch AI</code> 团队当年是靠纯手工，跨几个账号每天轰出 10 到 20 条图文轮播。你发出去的大多数内容都会石沉大海，这再正常不过。</p>
+
+<p>怎么判断自己终于找到了 Content Format Fit？看三条硬指标：同一种形式<strong>连续奏效 3 次</strong>；评论区有人主动追问“这是什么 App”；而且<strong>发片当天新开试用数跟着往上跳</strong>。如果播放量刷刷涨、试用数纹丝不动，说明你只是拍出了好看的娱乐内容、却带不动下载，继续找下一个形式。</p>
+
+<p>建一份记分账本，我管它叫 <code>formats.md</code>，让 Agent 每天自动把钩子文案、形式类别、播放量、收藏数和安装量登记进去。跑满一个月，你手里就会多出一份只属于你自己产品的独家数据资产——这是任何付费课程都给不了你的。</p>
+
+<p>另外，<strong>第 1 秒绝对不要露出你的 App 名字和 Logo</strong>。先亮痛点或惊艳结果，只要观众想要，他们自己会在评论区追着问。</p>
+
+<h3 id="把跑通的形式交给创作者矩阵">把跑通的形式交给创作者矩阵</h3>
+
+<p>一旦某套内容形式验证跑通，我就不会再一条条全靠自己拍，而是直接雇人批量复刻那套完全相同的模板。</p>
+
+<p>找 <strong>10 位</strong>原本就在你所在细分领域发内容的小创作者。给每人开一份不高的月度底薪，外加每满 10 万播放的阶梯奖金，并要求他们各自<strong>注册一个全新账号</strong>，专门只发关于你这款 App 的内容。</p>
+
+<p>我知道“开全新白号”听起来有点反直觉，但 Victor 在 Composio 带队正是靠这招在 <strong>6 个月内扫下了超过 3.5 亿次播放</strong>——100 多位创作者累计发出 20,000 多条视频，折合千次播放成本大约只有 <strong>1 美元</strong>。他们的创作者每天在全新账号上发 1 到 3 条，单条报酬从 30 美元起步，一旦爆了最高可拿 2,500 美元奖金。</p>
+
+<p>他是这么解释背后算术的：绝大多数创作者大多数时候都会哑火。但如果每个人 10 条里能中 1 条，100 个人同时跑同一套经过验证的形式，你手里依然稳稳攥着 10 条爆款。</p>
+
+<p>这件事根本不需要大网红。AI 笔记应用 <code>Coconote</code> 据称就是靠大约 30 位普通人替他们发内容，一分钱广告没投，4 个月冲到了年收入 100 万美元。</p>
+
+<p>在任何人开机拍摄之前，我会在合作协议里写死几条护栏：奖金必须以创作者后台数据截图可核验的播放量为准；设置<strong>月度奖金封顶上限</strong>，防止某条天选神片在观众还没来得及付费前就把你的银行账户掏空；同时提前拿好<strong>广告投放授权（whitelisting / Spark Ads 许可）</strong>，下一节你马上会用到。</p>
+
+<p>为了防止创作者拍到精疲力竭，让他们一次只拍 <strong>1 段 15 秒干净利落的 App 展示主体</strong>，再配套拍 <strong>6 到 8 个不同的 3 秒开头</strong>拼在前面。一次开机直接产出 8 条视频，而且你要测试的变量本来也就是那前 3 秒。</p>
+
+<p><strong>AI 数字人放在最后再用。</strong> 等真人把一条脚本彻底跑通、证明钩子真能转化之后，再用 <code>Arcads</code> 和 <code>HeyGen</code> 把这条冠军脚本批量裂变成 50 张不同面孔、不同语种的版本。千万别一开始就拿 AI 演员开局，否则你只是在把一条压根没人验证过的废脚本放大 50 倍。所有多账号排期发布可以交给 <code>Postiz</code> 统一调度。</p>
+
+<p>切记：逼真的 AI 生成视频必须按 TikTok 规定打标声明，付费合作视频必须让创作者标注商业推广。一个账号一旦被封，挂在它名下的所有爆款视频会瞬间归零。</p>
+
+<h3 id="把-app-store-商店页面武装到位">把 App Store 商店页面武装到位</h3>
+
+<p>前面所有爆款视频都会把人引向同一个终点：观众被种草，切去 App Store 搜索你的名字（或相近的词）；另有一批人压根没刷到视频，只是直接去商店搜解决方案。</p>
+
+<p>因此你的商店详情页肩负 <strong>2 项使命</strong>：第一，别人搜索时你得排得出来；第二，点进来后得让人果断按下“获取（Get）”。</p>
+
+<p>“排得出来”要接回第 1 部分。你早就找到了在赚钱品类里竞争度低、好排名的关键词：把最核心的那个放进 <strong>标题（Title）</strong>，次核心的放进 <strong>副标题（Subtitle）</strong>，剩下的塞进 <strong>关键词字段（Keyword field）</strong>。再次强调，任何字段里都绝不能塞进竞品的名字——苹果视其为抄袭碰瓷，直接拒审。</p>
+
+<p>“让人点获取”则完全取决于<strong>预览截图</strong>。绝大多数用户只扫一眼前 2 到 3 张截图就做决定了，根本不会点开读你的长段简介。</p>
+
+<p>再次把 <code>complaints.md</code> 请出来。每一张截图用超大字号、寥寥几个字，直球击穿 1 条用户抱怨：</p>
+
+<p>“无广告。”</p>
+
+<p>“离线可用。”</p>
+
+<p>“随时取消。”</p>
+
+<p>点开你页面的人，极有可能刚从那款让他们抓狂的老 App 退出来。他们扫完前 3 张图，每一张都精准戳中刚才气得他们牙痒痒的痛点——你甚至连一个字都不用提竞品的名字。</p>
+
+<p>这些图也不用你一张张手动做。<code>fastlane</code> 里有一个叫 <code>snapshot</code> 的工具，会自动在所有规定尺寸的设备上跑你的 App 并截屏；另一个叫 <code>frameit</code> 的工具则负责自动套上手机壳并加上顶部大字标题。让 Agent 一次性把这两个工具配好，之后换一套全尺寸商店截图只需敲一行命令：</p>
+
+<blockquote>
+  <p><strong>“为本项目配置 <code>fastlane snapshot</code> 和 <code>frameit</code>。&lt;br&gt;在全部苹果要求的设备尺寸上，为这 5 个核心界面生成截图。&lt;br&gt;使用以下主标题（每张图 1 句，分别回应 <code>complaints.md</code> 中的一条痛点）：[列表]。&lt;br&gt;随后将全部截图标题、副标题、应用描述和关键词翻译成以下 10 种语言：[列表]。&lt;br&gt;把任何你拿不准的地道表达标注出来，方便我找母语者复核。”</strong></p>
+</blockquote>
+
+<p>我建议<strong>尽早做多语言本地化（约 10 种语言）</strong>。过去这是一项大工程，现在只需一条提示词。每多上线一门语言，你就多开辟了一片竞争对手少得多的自然搜索蓝海。</p>
+
+<p>接着用数据测试商店页。苹果自带的 <strong>产品页优化（Product Page Optimization, PPO）</strong> 可以把不同版本的图标和截图随机分流给自然访客，直接告诉你哪一版下载转化率更高。每次只测一个变量，从第一张截图测起。</p>
+
+<p>这里还有 <strong>2 个极其好用的 App Store 进阶特性</strong> 我一定会用上：</p>
+
+<p>第一，<strong>美国区 App Store 实际会同时索引 10 个不同语言槽位的关键词</strong>。除了美式英语（US English），它还会读取墨西哥西班牙语、法语、巴西葡萄牙语、韩语、俄语、阿拉伯语、越南语以及简体/繁体中文槽位——每一个槽位都自带独立的标题、副标题和 100 字符关键词栏。这意味着填满这 10 个槽位的 App，在美国区搜索里可布局的关键词空间大约是只填英文的 <strong>10 倍</strong>。</p>
+
+<p>用这招有两条铁律：关键词无法跨语言槽位组合匹配，所以同一个完整词组必须放在同一个槽位里；另外，美国本土把手机语言设为西班牙语的用户真的会看到你的西语商店页，所以主流大语种务必认真写人话，把纯塞英文长尾词的技巧留给美国区极少有人阅读的小语种槽位。</p>
+
+<p>第二，<strong>自定产品页（Custom Product Pages, CPP）</strong>。苹果允许你为同一款 App 额外创建最多 70 个定制版商店页，每个页面配一套专属截图。过去大家只拿它来接付费广告，但从去年起苹果支持直接给每个自定产品页绑定自然搜索关键词——用户搜哪组词，商店里就会展示对应的定制页面。</p>
+
+<p>把它和 <code>complaints.md</code> 结合起来看：有人搜“无广告扫描仪”，直接落到首图写着“无广告”的页面；另一人搜“离线扫描仪”，直接落到首图写着“离线可用”的页面。明明是同一款 App，每个访客看到的却都是精准回答他自己痛点的专属页面。</p>
+
+<p><strong>评分与评价</strong>是最后一块拼图，同时决定排名与转化。弹出好评邀请的时机和付费墙完全一样——<strong>紧跟在用户刚拿到一次胜利之后</strong>，绝不要在报错后或操作做到一半时打断人家。不管你的代码请求多少次，苹果每年最多只给每位用户弹 3 次评分框，所以务必把这 3 次机会留给他们最开心的瞬间。</p>
+
+<p>别忘了你要取代的那个老 App 评分低于 3.5 星。在搜索结果里，只要你的 App 顶着 4.7 星稳稳排在它旁边，光凭这一个分数差，大批用户就会毫不犹豫地选你。</p>
+
+<h3 id="把广告预算砸在已经跑赢的内容上">把广告预算砸在已经跑赢的内容上</h3>
+
+<p><strong>在某条自然流量视频自己跑出爆款之前，我绝不花一分钱买广告。</strong></p>
+
+<p>一旦某条自然视频爆了，立刻启用 <strong>TikTok Spark Ads</strong>：让创作者把那条帖子的授权码发给你，直接用他们账号的原帖投广告——广告带来的所有点赞、评论和互动都会继续沉淀在原帖下面，滚雪球效应极强。</p>
+
+<p>付费投流也是 Agent 舰队威力最大的地方。顶级手游大厂每个月要测试 3,000 到 5,000 条视频广告，背后养着整栋楼的创意团队；而 <code>heyyyy</code> 团队仅靠 3 个人，每月照样上线约 <strong>3,000 条</strong>广告——因为一整支 Agent 部门在替他们写脚本、做物料并自动测数据。</p>
+
+<p>起步时，回到你在第 1 部分收集的 <strong>Meta Ad Library</strong>。拉出竞品以及相邻品类的广告素材，全部喂给你的 Agent：</p>
+
+<blockquote>
+  <p><strong>“这是从 Meta 广告资料库保存下来的 40 条本品类及相邻品类 App 的广告。&lt;br&gt;拆解每一条为什么有效：第 1 秒画面、核心承诺、以及它在对谁说话。&lt;br&gt;接着扮演一个由 5 位目标客户组成的评审团。我们的客户画像是：[从 <code>complaints.md</code> 中摘出 1 位真实用户画像]。&lt;br&gt;为我们的 App 构思 20 条新广告创意，让评审团逐条打分，最后把排名前 5 的方案连同评分理由交给我。”</strong></p>
+</blockquote>
+
+<p>第一批广告大概率效果平平。你拿小预算跑一遍，把哪条跑出来了、为什么跑出来反馈给 Agent，下一批创意质量就会肉眼可见地飙升。</p>
+
+<p>在这个阶段我还会补齐几件事：给每位创作者配专属的 <strong>Apple 优惠代码（offer code）</strong>，精确追踪究竟是谁带来了真正付钱的订户——你会惊讶地发现，最带货的创作者往往不是播放量最高的那位；在 <strong>Apple Ads（原 Apple Search Ads）</strong> 中为竞品品牌词单独建一个低预算广告系列，并把落地页指向直击该竞品头号痛点的自定产品页；等每月广告消耗上规模后，接入 <strong>AppsFlyer</strong> 做归因，彻底摸清每一笔安装究竟源自哪一条视频。</p>
+
+<h3 id="从网页端建一条入场漏斗-web-to-app">从网页端建一条入场漏斗（Web-to-App）</h3>
+
+<p>增长拼图的最后一块，是一个<strong>网页小测试（Quiz）</strong>。用 Framer 搭一个极简测试页：问用户 3 到 4 个直击痛点的问题，展示一份个性化诊断结果，然后直接在网页上完成订阅收款，再把已经付完费的用户无缝导进 App。</p>
+
+<p>小测试能像热身一样把用户的付费意愿烘托起来，这是干巴巴的 App Store 商店页做不到的。而且在美国市场，通过自家网站卖出的订阅只需支付信用卡通道费，而走应用内购苹果要抽走 15% 到 30%。不过这方面的政策规则一直在变动，所以我建议把省下来的抽成当成额外红利，同时依然在 App 内部保留同样的订阅选项（苹果通常要求如此）。</p>
+
+<h2 id="上线之后-把舰队升级成-agent-部门">上线之后：把舰队升级成“Agent 部门”</h2>
+
+<p>第 6 部分列出的所有事全压在 1 个人身上，工作量极其惊人：每周一抓爆款视频、每天写新钩子、回复商店评论、盯数据报表、更新截图……大量独立开发者的 App 正是在这里熄火，因为创始人精力彻底烧干了。</p>
+
+<p>这一段，我会原封不动抄 Kenshi 团队的作业。<code>heyyyy</code> 团队 3 个人靠 <strong>9 个 Agent 部门</strong>撑起了 8,000 万美元的盘子：一个负责客服支持；一个盯产品数据；一个每月制作并测试约 3,000 条广告；其余几个分别负责产品质检、营销活动执行、创作者管理、SEO 与 App Store 搜索优化，以及监控 AI 模型账单成本；至于第 9 个部门，它只有一项职责——<strong>搭建新的 Agent 部门</strong>。所有部门都驻扎在 Slack 里，每个部门独占一个频道，团队像跟真人同事聊天一样在频道里给它们发消息。他们每天在模型 API 上花费约 <strong>1,700 美元</strong>，而团队估算这换回了接近 <strong>60 名全职员工</strong>的产出。</p>
+
+<p>一个完整的 Agent 部门由 <strong>5 样东西</strong>构成：</p>
+
+<ol>
+  <li><strong>Skills（技能）</strong>：写明日常工作的标准操作手册；</li>
+  <li><strong>Memory（记忆）</strong>：沉淀上下文与历史；</li>
+  <li><strong>反馈进化机制</strong>：能从你的纠偏中持续变强；</li>
+  <li><strong>对口模型</strong>：按岗位选最合适的模型（有的擅长文案、有的擅长写代码）；</li>
+  <li><strong>定时排班（Schedule）</strong>：不用你催，到点自动干活。</li>
+</ol>
+
+<p>其中我愿意花最多心思打磨的是<strong>记忆（Memory）</strong>，因为没有记忆，部门就不可能进步。把记忆做成纯文本文件，分成 <strong>3 叠</strong>：</p>
+
+<ul>
+  <li><strong>事实（Facts）</strong>：每次启动必读的基础设定；</li>
+  <li><strong>日志（Logbook）</strong>：已经干过哪些活的流水记录；</li>
+  <li><strong>教训（Lessons）</strong>：每一次犯错以及从中学到的原则。</li>
+</ul>
+
+<p>你不需要从零发明这套结构——直接让你的 Agent 去参考 Garry Tan 开源的记忆项目 <code>gbrain</code>，问它有哪些设计值得借鉴。</p>
+
+<p>更妙的是，给所有部门一套<strong>共享记忆</strong>，它们就能顺手接力彼此的工作：比如内容部门在写今日短视频钩子前，可以直接翻看客服部门刚收到的用户原话。当然，它们偶尔也会因为盯着不同数据源而互相打架，这时候就需要你出面裁决到底以哪个数据源为准。</p>
+
+<p>刚起步时你绝不需要 9 个部门。侦察、调研、开发和测试四个角色在上线后大多进入低频状态，所以对一款新 App，我建议常驻运行 <strong>3 个核心部门</strong>就够了：</p>
+
+<ul>
+  <li><strong>客户部门</strong>：每天早上自动拉取最新的 App Store 评论、TestFlight 反馈和崩溃报告，把新发现的痛点追加进 <code>complaints.md</code>，并为你起草好回复草稿等你审批。</li>
+  <li><strong>内容部门</strong>：自动执行每周一的爆款抓取、撰写当日短视频钩子、制作图文轮播，并把昨天发出去的视频表现更新回 <code>formats.md</code>。</li>
+  <li><strong>商店部门</strong>：盯紧核心关键词排名变动，提出新截图和自定产品页优化建议，并在每次发版前把所有商店物料备妥，让你只需要按下最后那个提交按钮。</li>
+</ul>
+
+<p>下面是我用来创建每一个新部门的提示词。它会先反过来采访你——因为大多数时候，在别人开口问之前，你自己也说不清到底要什么：</p>
+
+<blockquote>
+  <p>**“我想为我的 App 创建一个新的 Agent 部门。请先采访我，每次只问 1 个问题，直到你有足够信息写出它的完整规格书（spec）。需要覆盖：</p>
+  <p>1. 用一句话概括它的核心使命。&lt;br&gt;2. 它的职责边界：管什么、以及绝不该碰什么。&lt;br&gt;3. 它具体执行的日常任务清单。&lt;br&gt;4. 它的信息来源有哪些，以及两个数据源冲突时以哪一个为准。&lt;br&gt;5. 它需要用到哪些工具。&lt;br&gt;6. 它的决策原则。&lt;br&gt;7. 它的安全护栏：哪些事可以自主完成，哪些事必须做成草稿等我审批。&lt;br&gt;8. 它的定时排班计划。&lt;br&gt;9. 我们如何评判它干得好不好，以及它如何从我的反馈中持续学习。</p>
+  <p>采访完成后，写出这份部门规格书，创建一个包含 3 个文件（<code>facts</code>、<code>logbook</code>、<code>lessons</code>）的记忆文件夹，并以草稿模式试跑它的第一项任务。”**</p>
+</blockquote>
+
+<p>提前做好心理建设：一开始它们干出来的活肯定很烂。解法就是像带新人一样给出明确反馈——不仅说哪里错了，更要把背后的原则讲透。在 <code>heyyyy</code> 团队里，一个新部门通常要调教 <strong>6 轮左右</strong>才能交出及格作业，跑满 <strong>20 轮左右</strong>才会在这个垂直岗位上干得比团队本人还要好。</p>
+
+<p>初期每一环节都由你亲自把关，等部门靠表现赢得信任后，再逐个拿掉审批卡点。但我本人永远会对两件事保留终审权：<strong>对外公开发布</strong>与<strong>真金白银花钱</strong>。</p>
+
+<p>落实到一名独立创业者身上，你每天的节奏大概会是这样：早上花 <strong>20 分钟</strong>，喝着咖啡翻看 3 个部门连夜写好的草稿——通过一批、打回修改一批并告诉它们原因；然后把一天里剩下的全部时间，都投入到 Agent 永远替代不了的两件事上：<strong>和真实用户聊天，以及决定这款 App 下一步该成为什么样子</strong>。</p>
+
+<p>当然啦，你起步阶段显然不用一天烧 1,700 美元（哈哈），直接用你现在就已经付过费的订阅套餐跑起来就行。</p>
+
+<p>Agent 是一台超级放大器。它们极其擅长日复一日执行战术、每天精进一点点；但它们依然需要一个有审美、有主见、知道该在哪里赢下战局的掌舵人。</p>
+
+<h2 id="立刻起步-一键启动总提示词">立刻起步（一键启动总提示词）</h2>
+
+<p>如果你想要一个立刻动手的起点，在一个空文件夹里打开 Claude、ChatGPT 或 Gemini，把下面这段提示词粘贴进去——<strong>效果最好的用法是把上面这篇完整指南一并粘贴在提示词上方</strong>：</p>
+
+<blockquote>
+  <p>**“我想寻找、构建并增长一款 iOS App。我不是工程师。请充当我的创业合伙人，一步步带我走完以下流程，每次只推进 1 步，在我明确确认前不要跳到下一步。</p>
+  <p>0. 环境准备：检查 Xcode 的 MCP 桥接、XcodeBuildMCP 和 Maestro 是否已连接，以及 SwiftUI Pro 技能是否已安装。如有缺失，给我精确的安装命令。创建 <code>AGENTS.md</code> 以及 <code>agents/</code> 文件夹，里面为 6 个岗位各建 1 份工作简报：scout（侦察）、researcher（调研）、builder（开发）、tester（测试）、pricing（定价）、growth（增长）。**</p>
+  <p><strong>1. 选品发现：先问我是从一个具体创意起步（我会从 <a href="https://ideabrowser.com/" target="_blank" rel="noopener noreferrer">ideabrowser.com</a> 或类似网站带来），还是从现有竞品起步（告诉我该从 Appfigures 或 Sensor Tower 导出什么数据）。筛选出有真实收入、评分低于 3.5 星且超过 6 个月未更新的候选名单，并明确告诉我哪一个最可能是陷阱。</strong></p>
+  <p><strong>2. 需求验证：抓取头部竞品在美、英、加、澳四个区的评论。将 1 星和 2 星评论聚类为排名前 5 的核心痛点并附真实用户原话，单独提炼 3 星评论中提到的缺失功能，全部存入 <code>complaints.md</code>。然后起草 5 条 3 页式 TikTok 图文轮播，方便我在写代码前先测钩子。如果点子太弱，请毫不留情地直接告诉我。</strong></p>
+  <p><strong>3. 产品开发：一次只做一个界面，使用 SwiftUI 与苹果标准原生控件，每个界面必须对应解决 1 条痛点。在合适的地方使用苹果端侧模型，并为老机型做好降级兼容。补齐 App Intents 以及从用户正在离开的旧 App 一键导入数据的功能。每次改动后在模拟器运行、查看截图，并反问自己怎样能让界面更简洁。</strong></p>
+  <p><strong>4. 严格测试：针对每条痛点各写 1 条 Maestro 自动化测试流，在最小与最大尺寸的 iPhone 上跑通。按常见 App Review 拒审清单全面审计项目。帮我邀请首批 20 名内测用户。</strong></p>
+  <p><strong>5. 变现定价：默认主推年付方案，在用户获得首次核心胜利后弹出付费墙，并设计清晰的试用倒计时时间线，在扣费前一天发出提醒。</strong></p>
+  <p><strong>6. 增长放量：每周一挖掘细分赛道的离群爆款视频，并结合 <code>complaints.md</code> 写出 10 个开头钩子。将每条发布记录追踪在 <code>formats.md</code> 中，直到某套形式连续奏效 3 次，随后起草给外部创作者的拍摄简报。同时撰写 App Store 商店页（每张截图击穿 1 条痛点）、填满美国区多语种关键词槽位，并规划 3 个绑定核心关键词的自定产品页。</strong></p>
+  <p>**7. 上线运营：通过采访我，搭建 3 个常驻 Agent 部门（客户、内容、商店），每个部门配齐独立的记忆文件夹。</p>
+  <p>每一步都要向我汇报：你做了什么、你对哪些点没把握、以及需要我做什么决定。严禁使用其他 App 的名称、设计或品牌元素。未经我明确批准，绝不删除文件、绝不花钱、绝不向苹果提交任何内容。</p>
+  <p>现在从第 0 步开始。”**</p>
+</blockquote>
+
+<h2 id="写在最后">写在最后</h2>
+
+<p>文章开头我说“一人 App 公司的时代已经来了”，我真心这么认为。但我同时也想坦诚地说清楚这句话到底意味着什么。</p>
+
+<p>我们中的大多数人，大概率不会做出一家 8,000 万美元的公司……做到那个数字的团队本身在手游行业摸爬滚打了十多年，AI Agent 放大的是他们本就深厚的内功。</p>
+
+<p>我写下这篇长指南，是因为我总在信息流里看到令人咋舌的营收数字，却看不到背后的真实脚手架。现在你已经看清了它的全貌，其实朴素得有点出乎意料——不过是 <strong>1 个文件夹、6 份岗位简报，加上 1 份写满用户抱怨的文件</strong>。</p>
+
+<p>真正翻天覆地改变的，是<strong>试错的成本</strong>。就在不久前，验证一个烂点子要赔掉你好几个月时间和一笔不菲的外包开发费；而今天，它只花你几个周末加上你本就在付钱的 AI 订阅费。你可以一年看走眼 5 次，第 6 次依然活在牌桌上。</p>
+
+<p>而且，一份极好的结果根本不需要做到几千万美元。<strong>2,000 位每年付 50 美元的用户，就是苹果抽成前 10 万美元的年收入</strong>——来自一款你靠几个 Agent、每天早上花 20 分钟就能运转的 App。在我看来，这已经是一门极其美妙的好生意，而现在，普通人跨过这条门槛的机会比历史上任何时候都要多得多。</p>
+
+<p>Agent 会替你读评论、写代码、每天发 3 条视频。但你依然要亲自挑选一个你真正在乎的问题，并教会它们什么才叫“好作品”。说到底，那本来也就是创业最迷人的部分。</p>
+
+<p>欢迎来到 iOS App 的黄金时代——因为从现在起，任何人都可以亲手造出一款。</p>
+
+<p>就算你觉得我疯了，我还是想说：这绝对是假期里最值得动手折腾的一件事。</p>
+
+<p>玩得开心。</p>
+
+<p>我为你加油，</p>
+
+<p>Greg Isenberg</p>
+
+<p><a href="https://x.com/startupideaspod" target="_blank" rel="noopener noreferrer">@startupideaspod</a> 主理人，日常写作于 <a href="https://gregisenberg.com/" target="_blank" rel="noopener noreferrer">gregisenberg.com</a>。</p>
+
+<p>如果你在以上任何环节需要协助：</p>
+
+<ul>
+  <li><a href="https://latecheckout.agency/" target="_blank" rel="noopener noreferrer">LCA</a> —— 我联合创办的产品与增长机构。我们打造 AI 原生产品与 Agents、帮助企业部署 Agent 体系，并打造登顶榜单的移动应用。</li>
+  <li><a href="https://boringmarketing.com/" target="_blank" rel="noopener noreferrer">BoringMarketing.com</a> —— 前置嵌入式营销团队，适合应用已经做好、急需流量增长分发的阶段。</li>
+  <li><a href="https://ideabrowser.com/" target="_blank" rel="noopener noreferrer">Ideabrowser.com</a> —— 每天免费获取一个高质量创业灵感，持续激发你的创意火花。</li>
+</ul>
+
+<h2 id="如果你一路读到了这里-哇-这篇真的超长-而这也证明你是极少数真正会动手去干的人-去把它做出来吧">如果你一路读到了这里——哇，这篇真的超长，而这也证明你是极少数真正会动手去干的人。去把它做出来吧！</h2>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/gregisenberg/status/2134031580272238781</li>
+  <li><strong>作者</strong>：GREG ISENBERG（<code>@gregisenberg</code>）</li>
+  <li><strong>采样视图</strong>：相关（Relevance）0 条 + 最近（Recency）0 条</li>
+  <li><strong>去重有效评论数</strong>：0 条（未触达 100 条上限）</li>
+  <li><strong>评论时间跨度（UTC）</strong>：暂无</li>
+</ul>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<p>截至抓取时，原帖评论区暂无公开评论（0 条实质讨论、0 条简短互动、0 条 AI Bot 召唤、0 条原作者回复、0 条广告引流）。</p>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  Total[&quot;抓取去重总计: 0 条&quot;] --&gt; Human[&quot;实质讨论: 0&quot;]
+  Total --&gt; Short[&quot;简短互动: 0&quot;]
+  Total --&gt; Author[&quot;原作者回复: 0&quot;]
+  Total --&gt; Bot[&quot;AI Bot 召唤: 0&quot;]
+  Total --&gt; Spam[&quot;已剔除广告: 0&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<blockquote>
+  <p><strong>一句话核心结论</strong>：抓取时原帖评论区尚无公开回复；这篇 8000 余词的长文系统拆解了用 6 个 AI Agent 角色 + 3 个运营部门从零打造高营收一人 iOS App 公司的全链路方法论与完整提示词。</p>
+</blockquote>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: how-to-build-a-1-person-80m-ios-app-company-with-ai-agents-claude-gemini-chatgpt-zh.md ｜ GREG ISENBERG（@gregisenberg）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>

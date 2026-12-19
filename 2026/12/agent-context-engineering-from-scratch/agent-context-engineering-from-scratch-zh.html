@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>从零学习 Agent 上下文工程：从提示词到 Transformer 约束</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论" class="lvl-3">1.3 方法论</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章完整原文" class="lvl-2">第二部分：文章完整原文</a>
+        <a href="#从零学习-agent-上下文工程-从提示词到-transformer-约束" class="lvl-2">从零学习 Agent 上下文工程：从提示词到 Transformer 约束</a>
+        <a href="#1-一个具体例子-面包店客服的两种形态" class="lvl-2">1. 一个具体例子：面包店客服的两种形态</a>
+        <a href="#2-核心难题-持续迭代的动态筛选" class="lvl-2">2. 核心难题：持续迭代的动态筛选</a>
+        <a href="#1-为什么非得两两算一遍" class="lvl-2">1. 为什么非得两两算一遍？</a>
+        <a href="#2-从-猫吃鱼-到-100-亿次关联" class="lvl-2">2. 从“猫吃鱼”到 100 亿次关联</a>
+        <a href="#1-每行总和卡死在-1-列数越多分得越少" class="lvl-2">1. 每行总和卡死在 1，列数越多分得越少</a>
+        <a href="#2-进阶追问-那-1m-窗口为什么没被稀释到-0" class="lvl-2">2. 进阶追问：那 1M 窗口为什么没被稀释到 0？</a>
+        <a href="#1-训练分布偏差-wq-wk-wv-天生偏好短文本" class="lvl-2">1. 训练分布偏差：WQ、WK、WV 天生偏好短文本</a>
+        <a href="#2-位置编码插值-刻度挤密-位置分辨率变糊" class="lvl-2">2. 位置编码插值：刻度挤密，位置分辨率变糊</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">从零学习 Agent 上下文工程：从提示词到 Transformer 约束</h1>
+        <p class="doc-subtitle">本文以 Anthropic 工程博客《Effective context engineering for AI agents》为蓝本，从多轮 AI Agent 的真实业务痛点出发，层层反推到 Transformer 的三大底层数学与训练约束，讲透为什么“上下文工程”是决定 Agent 表现上限的关键。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            agent-context-engineering-from-scratch-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-18
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~15 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>原稿语言</strong>：中文（跳过翻译，完整收录原文）</p>
+    <p><strong>作者</strong>：纳米AI (@antiAIvo)</p>
+    <p><strong>发布时间</strong>：2026-12-18T12:02:20.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/antiAIvo/status/2133895635560771866</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./agent-context-engineering-from-scratch.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>本文以 Anthropic 工程博客《Effective context engineering for AI agents》为蓝本，从多轮 AI Agent 的真实业务痛点出发，层层反推到 Transformer 的三大底层数学与训练约束，讲透为什么“上下文工程”是决定 Agent 表现上限的关键。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ul>
+  <li><strong>从静态提示词到动态上下文筛选</strong>：单轮问答只需打磨提示词（Prompt Engineering），但多轮 Agent 在连续调用工具、读取数据、迭代决策时，上下文窗口会滚雪球式膨胀，核心任务转变为<strong>每轮推理前的持续信息筛选（Curation）</strong>。</li>
+  <li><strong>约束一：自注意力的 <span class="math-inline">n<sup>2</sup></span> 成对计算开销</strong>：Token 两两建立全局关联导致计算量随长度平方暴涨（10 万 token 对应 100 亿次配对），不仅算力昂贵，也削弱了模型精准聚焦关键关联的能力。</li>
+  <li><strong>约束二：Softmax 归一化带来的注意力稀释</strong>：每行注意力权重总和恒为 1（固定注意力预算）。虽然指数函数 <span class="math-inline">e<sup>x</sup></span> 能抵抗“0 分纯噪音”，但真实业务里大量“长得像、半相关”的干扰项（例如数百条含相似关键词的历史订单）会迅速撑爆分母，把关键信息的注意力从 98.2% 稀释到 5.2%。</li>
+  <li><strong>约束三：训练分布偏移与 RoPE 位置编码插值变糊</strong>：模型参数（<span class="math-inline">W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub></span>）主要在短文本上训练定型，后期通过位置编码插值强行扩窗相当于把尺子刻度挤密，导致长程距离分辨率下降，呈现渐进式的“上下文腐烂（Context Rot）”而非断崖崩溃。</li>
+  <li><strong>第一性原理目标</strong>：上下文工程的本质是寻找<strong>能最大化预期行为概率的、最小的高信噪比 token 集合</strong>。</li>
+</ul>
+
+<h3 id="1-3-方法论">1.3 方法论</h3>
+
+<p>文章采用“现象直觉 → 底层机制反推 → 工程第一性原理”的推演路径：</p>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart TD
+  A[&quot;业务痛点：多轮 Agent 上下文滚雪球膨胀&quot;] --&gt; B[&quot;直觉误区：既然有 200K/1M 窗口，为何不全部塞进去？&quot;]
+  B --&gt; C1[&quot;约束 1：Self-Attention n² 复杂度\n算力与全局关联追踪双承压&quot;]
+  B --&gt; C2[&quot;约束 2：Softmax 预算守恒 (=1)\n大量半相关干扰稀释关键信号&quot;]
+  B --&gt; C3[&quot;约束 3：短文本训练偏好 + RoPE 插值\n刻度挤密导致越长越“钝”（Context Rot）&quot;]
+  C1 &amp; C2 &amp; C3 --&gt; D[&quot;第一性原理结论\n每轮仅注入最小的高信噪比 Token 集合&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ol>
+  <li><strong>不要迷信标称超长窗口</strong>：支持 200K/1M 窗口不代表塞满后推理质量不变，真实性能会随上下文拉长而渐进退化。</li>
+  <li><strong>警惕“半相关噪音”而非纯垃圾文本</strong>：历史日志、过往相似订单、未裁剪的工具 JSON 返回才是最容易淹没核心信号（如过敏原、关键约束）的头号杀手。</li>
+  <li><strong>把所有上下文优化锚定在信噪比上</strong>：系统提示词裁剪、按需检索、工具输出精简、历史摘要压缩、子代理上下文隔离，本质都是为了替有限的 Softmax 注意力预算减负。</li>
+</ol>
+
+<hr>
+
+<h2 id="第二部分-文章完整原文">第二部分：文章完整原文</h2>
+
+<h2 id="从零学习-agent-上下文工程-从提示词到-transformer-约束">从零学习 Agent 上下文工程：从提示词到 Transformer 约束</h2>
+
+<p>过去几年做大模型应用，大家聊得最多的是提示词工程（Prompt Engineering）：怎么把一句指令写清楚、怎么给角色设定、怎么规范输出格式。</p>
+
+<p>只要还是“一问一答”的单轮交互，把提示词打磨好通常就能拿到不错的结果。但当我们真正开始构建多轮自主运行的 AI Agent 时，情况很快就会发生变化。模型要连续调用工具、读取文件、检索外部数据、根据结果不断修正判断，一次任务跑下来往往涉及十几甚至几十轮循环。</p>
+
+<p>在这个阶段，决定 Agent 表现上限的已经不再只是开局那段提示词，而是<strong>上下文工程（Context Engineering）</strong>。</p>
+
+<p>最近我对照 Anthropic 工程团队发布的《<a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">Effective context engineering for AI agents</a>》前半段，把这几天拆解出来的几个底层问题重新串了一遍。很有意思的是，在一步步追问“为什么不能把所有资料全塞给大模型”的过程中，竟然把以前学过的 Transformer 底层机制（自注意力、Softmax、权重矩阵、位置编码）全部和工程实践巧妙地关联在了一起。</p>
+
+<p>作为这个专题的第一篇，我按“从直觉问题出发，一路反推到 Transformer 底层约束”的顺序，把上下文工程为什么必不可少讲透。</p>
+
+<p><strong>一、从提示词工程到上下文工程</strong></p>
+
+<h2 id="1-一个具体例子-面包店客服的两种形态">1. 一个具体例子：面包店客服的两种形态</h2>
+
+<p>提示词工程解决的是<strong>单次推理的指令设计问题</strong>。借用“面包店客服”这个场景，就能很直观地看出它和上下文工程的分水岭。</p>
+
+<p>如果一开始你只需要一个单轮问答机器人，你会给模型写一段非常清晰的静态提示词：</p>
+
+<blockquote>
+  <p>你是一家面包店的客服助手，请用礼貌、简洁的语气回答顾客关于营业时间、门店地址和常见商品价格的咨询。</p>
+</blockquote>
+
+<p>顾客问“你们周末几点开门？”，模型结合这段提示词一轮答完，任务就结束了。这种场景输入固定、上下文极短，核心就是把措辞和格式调顺。</p>
+
+<p>但如果我们把它升级成真正能处理业务的<strong>多轮客服 Agent</strong>，情况立刻就变了。比如顾客发来一串诉求：</p>
+
+<ol>
+  <li>早上订的生日蛋糕到现在还没送到；</li>
+  <li>小孩对花生过敏，需要确认配方里有没有坚果；</li>
+  <li>如果来不及送达，能不能按门店政策退差价。</li>
+</ol>
+
+<p>这时候，开局那两句提示词远远不够。为了解决这一个问题，Agent 必须进入多轮循环：</p>
+
+<ol>
+  <li>调用订单工具，拿回一大段包含物流轨迹和商品明细的 JSON；</li>
+  <li>调用目录工具，拉取蛋糕的完整配料表和过敏原说明；</li>
+  <li>调用政策工具，翻出门店的迟到赔付和退款条款全文；</li>
+  <li>综合多轮工具返回的结果，决定是直接给出处理方案，还是因为涉及儿童过敏风险而转接人工。</li>
+</ol>
+
+<p>顺着这个多轮循环，其实也能想明白平时用 Agent 的一个真实感受：为什么你只发了一句短短的话，Agent 却要思考好半天？因为句子里每个关键词背后，它都得顺着去查、去溯源一大堆外部信息，只有把这些信息全拿到手，它才能综合判断当前订单到底符不符合要求。</p>
+
+<h2 id="2-核心难题-持续迭代的动态筛选">2. 核心难题：持续迭代的动态筛选</h2>
+
+<p>跑到这一步，每一轮送进模型窗口里的东西，早就不是当初那两句静态提示词了，而是混杂了<strong>系统指令、工具定义、多轮对话历史、冗长的工具返回数据以及中间状态</strong>的完整空间。而且这些数据还会随着循环一轮轮写回窗口，越滚越多。</p>
+
+<p>把所有进入模型窗口的信息统称为<strong>上下文（Context）</strong>。上下文工程管的事情，不再是怎么写好一句静态指令，而是：<strong>在每一次推理前，怎么从庞大的备选信息池里持续做筛选（Curation），只把最关键的高信噪比信息交到模型手里。</strong></p>
+
+<p><strong>二、第一道约束：Transformer 的 n² 成对计算</strong></p>
+
+<p>没接触过上下文工程时，人最直接的直觉其实很简单：现在大模型动不动几百上千亿参数，窗口还支持 200K 甚至 1M，既然要查订单、配料表和门店条款，干嘛不把所有资料一次性全塞进去，让它自己算完给答案？</p>
+
+<p>光看 Transformer 最核心的自注意力机制（Self-Attention），就能明白为什么这个最直接的办法行不通。</p>
+
+<h2 id="1-为什么非得两两算一遍">1. 为什么非得两两算一遍？</h2>
+
+<p>以前学 Transformer 时我只推过公式，最近在思考上下文工程时，反而想通了一个底层设计问题：为什么自注意力看起来这么像“暴力枚举”？</p>
+
+<p>大模型的本质，是根据前面输入的一句话去预测下一个词。假设现在没有 Transformer，让我们自己从头设计这套算法：输入进来的每个词，对计算机来说本来都是彼此独立的字符串。想把下一个词预测准，起码得把前面所有词都看一遍，搞清楚每个词和其他所有词之间有什么关系。</p>
+
+<p>放在写字符串匹配的常规思路里，最直接能想到的就是暴力枚举：把每个词拿出来，跟句子里的其余所有词两两对照一遍。就像 10 个人排成一排，要了解全部人的信息才能决定下一步，队里每个人都得跟其他所有人见一面、记住名字；只要少见了一个人，手里掌握的信息就不全了。</p>
+
+<p>所以 Transformer 让每个词两两配对，并不是设计得偷懒，而是为了无遗漏地建立全局关联，最直接的一步。</p>
+
+<h2 id="2-从-猫吃鱼-到-100-亿次关联">2. 从“猫吃鱼”到 100 亿次关联</h2>
+
+<p>拿最简单的“猫吃鱼”举例，假设它被拆成 3 个 token（n = 3），每个词用 4 维特征表示（d = 4），输入就是一张 3 × 4 的特征矩阵 X。</p>
+
+<p>经过线性投影得到 Q（3 × 4）和 Kᵀ（4 × 3）后，两两做矩阵乘法 Q × Kᵀ，特征维度 4 在相乘中消去，最后得到一张 <strong>3 × 3 的注意力分数矩阵</strong>。“猫”要跟猫、吃、鱼分别算关联，“吃”和“鱼”也一样，一共要算 9 次。</p>
+
+<p>放到 n 个 token 上，就是 n × n，也就是 <strong>n²</strong> 组成对关系。拿具体数字算一下就直观了：</p>
+
+<ul>
+  <li>只有 100 个 token 时，两两配对不过 1 万次；</li>
+  <li>但把整本门店条款和海量订单全塞进去，拉到 10 万个 token 时，输入长度只涨了 1000 倍，两两计算却按平方暴涨到了 <strong>100 亿次</strong>。</li>
+</ul>
+
+<p>一方面计算开销会急剧放大，另一方面面对上百亿组关系，模型根本没法像处理短文本那样精准盯住每一组关键关联。光是这一道 n² 的架构限制，就决定了不能无脑把资料全塞进去。</p>
+
+<p><strong>三、第二道约束：Softmax 归一化与注意力稀释</strong></p>
+
+<p>顺着上一节往下想，很容易冒出第二个问题：只要显卡够强、算力扛得住 100 亿次计算，把所有资料全塞进去不就行了吗？</p>
+
+<p>依然不行，问题出在算出相关性分数后的下一步：<strong>Softmax 归一化</strong>。</p>
+
+<h2 id="1-每行总和卡死在-1-列数越多分得越少">1. 每行总和卡死在 1，列数越多分得越少</h2>
+
+<p>自注意力算出原始相关性分数后，会对每一行做一次 Softmax：</p>
+
+<p>wᵢ = e^(sᵢ) / (e^(s₁) + e^(s₂) + ... + e^(sₙ))</p>
+
+<p>比如“猫吃鱼”里“猫”这一行的原始分数是 [1.0, 2.0, 1.5]，各自取指数 eˣ 得到 [2.72, 7.39, 4.48]（总和 14.59），再各自除以总和，就得到归一化后的权重 [0.19, 0.51, 0.30]。</p>
+
+<p>这个公式带来了两条硬性质：</p>
+
+<ol>
+  <li>分子 e^(sᵢ) 永远大于 0，哪怕某个无关词分数极低，也绝不会真正归零；</li>
+  <li>每一行的所有权重加起来，<strong>严格等于 1</strong>。</li>
+</ol>
+
+<p>你可以把总和为 1 看成一份固定的<strong>注意力预算（Attention Budget）</strong>。拿最简单的平均分来感受一下：</p>
+
+<ul>
+  <li>3 个词占 3 列，每列能分到 0.33；</li>
+  <li>变成 4 列，每列只剩 0.25；</li>
+  <li>变成 5 列，每列只剩 0.20。</li>
+</ul>
+
+<p>列数越多，每个词能分到的份额就越少。</p>
+
+<h2 id="2-进阶追问-那-1m-窗口为什么没被稀释到-0">2. 进阶追问：那 1M 窗口为什么没被稀释到 0？</h2>
+
+<p>聊到这里，其实还会冒出一个很关键的反问：现在很多模型支持 1M（100 万 token）窗口，如果每行总和等于 1，那每个词岂不是被稀释到无穷小、模型早就没法用了吗？</p>
+
+<p>算两笔账就能想通，也正好能看懂 Softmax 为什么非要用指数函数 eˣ：</p>
+
+<p><strong>第一笔账：为什么 1M 窗口还能用？</strong> 因为 eˣ 能把不算大的分差指数级放大，把低分项压到接近 0。假设关键信息“小孩花生过敏”得 20 分，e²⁰ 接近 4.85 亿；哪怕窗口里塞进 100 万个 0 分纯噪音，分母合起来也才 100 万。算完 Softmax，关键信息照样稳拿 <strong>99.8%</strong> 的注意力，每个无关词趋近于 0。这就是用 eˣ 的妙处：哪怕在超长上下文里，也能把重点明显摘出来。</p>
+
+<p><strong>第二笔账：那为什么 1M 窗口还是会出现注意力稀释？</strong> 真正让长上下文失效的，不是 0 分纯噪音，而是真实业务里大量<strong>“长得像、半相关”的干扰信息</strong>。比如塞进 1000 条旧订单，里面全带着蛋糕、过敏、退款这些词。</p>
+
+<p>假设真正的关键信息得 14 分（e¹⁴ 约 120 万），每个半相关干扰词得 10 分（e¹⁰ 约 2.2 万）：</p>
+
+<ul>
+  <li>只有 1 个干扰词时，重点还能稳稳拿走 <strong>98.2%</strong> 的注意力；</li>
+  <li>一旦堆进 1000 个干扰词，干扰总和飙到 2200 万，重点分到的权重瞬间暴跌到只剩 <strong>5.2%</strong>。</li>
+</ul>
+
+<p>单个干扰词看权重确实很小，但数量堆起来一样能把分母撑爆，把好不容易摘出来的重点重新淹没掉。</p>
+
+<p>其实这跟人的注意力机制特别像，精力总额同样是有限的。工作里手头只有两三件事时，重心很稳，每件都能盯紧；一旦同时压上来十几件事，精力一分散，很多重要细节就会被忽略。放在感情里也一样，对每个人都想顾及、精力到处分散，到头来往往反而忽略了身边那些真正重要的人。</p>
+
+<p><strong>四、第三道约束：为什么窗口越长，模型越“钝”？</strong></p>
+
+<p>除了 n² 算力和注意力稀释，平时用长上下文模型还有一个非常明显的体感：明明标着支持 200K 窗口，塞几千字时反应特别敏锐，但拉到十几万字后，模型既不报错也不乱码，却明显变“钝”了。</p>
+
+<p>顺着参数矩阵去推，本质上是<strong>训练和推理两边“对不太上”</strong>（分布偏移）。</p>
+
+<h2 id="1-训练分布偏差-wq-wk-wv-天生偏好短文本">1. 训练分布偏差：WQ、WK、WV 天生偏好短文本</h2>
+
+<p>模型训练阶段反向传播真正学出来并冻住的，是 WQ、WK、WV（以及 FFN）这些权重矩阵里的数值。</p>
+
+<p>但现实里绝大多数高质量语料都是几百到几千字的短文本，加上长序列按 n² 训练极度烧卡，模型绝大部分算力和数据都是在短窗口（比如 4K、8K）上训完的，只是在收尾阶段才拿少量长文本突击扩窗。</p>
+
+<p>也就是说，这套冻结在模型里的权重矩阵，天生就是按短文本的跨度和关联习惯磨合出来的，对跨十几万字的长程推理缺乏足够的训练经验。</p>
+
+<h2 id="2-位置编码插值-刻度挤密-位置分辨率变糊">2. 位置编码插值：刻度挤密，位置分辨率变糊</h2>
+
+<p>现代主流模型大多用 RoPE（旋转位置编码）来感知词序：先由输入乘 WQ、WK 投影出 Q 和 K，再对它们施加按位置递增的旋转角度，靠角度差判断两个词离得有多远。</p>
+
+<p>如果模型最初是在 4K 长度上训的，工程上要把窗口扩到 128K（拉长 32 倍），常用手段是<strong>位置编码插值（Position Encoding Interpolation）</strong>：把原本每词的旋转步长缩小 32 倍，硬把十几万个词全部塞进模型原本熟悉的 4K 角度区间里。</p>
+
+<p>就像拿一把 10 厘米的尺子强行等比拉长去量 1 米，虽然能硬量完，但刻度被挤密了 32 倍，分辨率大幅下降。相邻词之间的距离感变得模糊，经过投影和位置编码后的数据，跟 WQ、WK、WV 训练时习惯的分布偏差越来越大，算出来的注意力分数自然越容易失准。</p>
+
+<p>所以把这几道约束放在一起，有一个非常关键的工程结论：<strong>长窗口不是到了上限突然崩溃的断崖，而是一种渐进式的性能退化梯度（越长越钝）。</strong> 业内在“大海捞针”评测里反复观察到的<strong>上下文腐烂（Context Rot）</strong>，背后正是这些机制共同作用的结果。</p>
+
+<p><strong>五、回到第一性原理：上下文工程的核心目标</strong></p>
+
+<p>从面包店客服的多轮循环出发，一路拆完 Transformer 的 n² 成对计算、Softmax 注意力稀释、训练分布偏差与位置编码插值，上下文工程的核心目标就非常清晰了，直接用 Anthropic 原文里的那句话来收束最准确：</p>
+
+<p><strong>找到能最大化预期行为概率的、最小的高信噪比 token 集合（the smallest possible set of high-signal tokens）。</strong></p>
+
+<p>这句话定下了后面所有上下文工程手段的基调。无论是系统提示词设计、工具返回裁剪、按需检索、历史摘要压缩，还是子代理隔离，本质上都不是花哨的技巧，而是在 Transformer 底层约束短期内无法彻底改掉的前提下，守住有限的注意力预算，在每一轮推理前只把当下真正必要、高信噪比的信息交到模型手里。</p>
+
+<p>原文参考：Anthropic Engineering，《<a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">Effective context engineering for AI agents</a>》</p>
+
+<p>这一篇把“为什么必须做上下文工程”的底层逻辑彻底立住了。下一篇正式进入解法部分：一个高信噪比的上下文应该由哪些部分构成，以及系统提示词的“合适高度（Right Altitude）”和工具接口到底该怎么设计。</p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/antiAIvo/status/2133895635560771866</li>
+  <li><strong>作者</strong>：纳米AI（<code>@antiAIvo</code>）</li>
+  <li><strong>采样视图</strong>：相关（Relevance）0 条 + 最近（Recency）0 条</li>
+  <li><strong>去重有效评论数</strong>：0 条（未触达 100 条上限）</li>
+  <li><strong>评论时间跨度（UTC）</strong>：暂无</li>
+</ul>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<p>截至抓取时，原帖评论区暂无公开评论（0 条实质讨论、0 条简短互动、0 条 AI Bot 召唤、0 条原作者回复、0 条广告引流）。</p>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  Total[&quot;抓取去重总计: 0 条&quot;] --&gt; Human[&quot;实质讨论: 0&quot;]
+  Total --&gt; Short[&quot;简短互动: 0&quot;]
+  Total --&gt; Author[&quot;原作者回复: 0&quot;]
+  Total --&gt; Bot[&quot;AI Bot 召唤: 0&quot;]
+  Total --&gt; Spam[&quot;已剔除广告: 0&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<blockquote>
+  <p><strong>一句话核心结论</strong>：文章发布时间较近，评论区暂未形成公开讨论，可关注作者后续专题第二篇（上下文构成与工具接口设计）及互动反馈。</p>
+</blockquote>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: agent-context-engineering-from-scratch-zh.md ｜ 纳米AI (@antiAIvo)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>

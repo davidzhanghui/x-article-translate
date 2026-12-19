@@ -4,15 +4,18 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（84 篇）
+## 已收录文章（89 篇）
 
-### 2026 年 12 月（56 篇）
+### 2026 年 12 月（61 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-18 | 从零学习 Agent 上下文工程：从提示词到 Transformer 约束 | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/agent-context-engineering-from-scratch/agent-context-engineering-from-scratch-zh.html) |
 | 2026-12-18 | 毫无保留地分享一下，我用GPT-6.3 Astra复原圆明园的完整工作流。 | 数字生命卡兹克 (@Khazix0918) | [打开 HTML](./2026/12/gpt-6-3-astra-yuanmingyuan-restoration-workflow/gpt-6-3-astra-yuanmingyuan-restoration-workflow-zh.html) |
 | 2026-12-18 | 每个年龄段你应该有多少投资资产 | The Finance Guy（@TheFinanceGuyyy） | [打开 HTML](./2026/12/how-much-you-should-have-invested-at-every-age/how-much-you-should-have-invested-at-every-age-zh.html) |
 | 2026-12-18 | 30 天成为 AI Agent 工程师：完整实战课程 | hoeem（@hooeem） | [打开 HTML](./2026/12/i-want-to-become-an-agent-engineer-in-30-days-full-course/i-want-to-become-an-agent-engineer-in-30-days-full-course-zh.html) |
+| 2026-12-18 | 是时候认真对待 Agent 评测（Evals）了 | Ben Holmes（@BHolmesDev） | [打开 HTML](./2026/12/it-s-time-to-get-serious-about-evals/it-s-time-to-get-serious-about-evals-zh.html) |
+| 2026-12-18 | [译] 如何用60天重塑你的大脑：一套神经科学实操计划 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/rewire-your-brain-in-60-days/rewire-your-brain-in-60-days-zh.html) |
 | 2026-12-18 | 为编程 Agent 写测试：你的测试套件决定了你能委托多少工作 | Addy Osmani (@addyosmani) | [打开 HTML](./2026/12/testing-for-coding-agents/testing-for-coding-agents-zh.html) |
 | 2026-12-17 | 审查超大规模 Agent 生成 PR 的 7 种实用方法 | Google Cloud Tech (@GoogleCloudTech) / 执笔：@ykdojo（Google Cloud 高级开发者关系工程师） | [打开 HTML](./2026/12/7-practical-ways-review-agent-generated-prs/7-practical-ways-review-agent-generated-prs-zh.html) |
 | 2026-12-17 | [译] AI 时代普通人怎么赚钱？10 条一人变现路径与 30 天指南 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/ai-era-solo-monetization-10-paths/ai-era-solo-monetization-10-paths-zh.html) |
@@ -37,6 +40,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-12 | 主动式 Agent 平台：从个人助手迈向由智能体运营的公司 | Ashpreet Bedi（@ashpreetbedi，Agno 创始人） | [打开 HTML](./2026/12/the-proactive-agent-platform/the-proactive-agent-platform-zh.html) |
 | 2026-12-11 | Agent Context Engineering：AI Agent 上下文工程实战全解 | ssldy (@xiangnong111) | [打开 HTML](./2026/12/agent-context-engineering/agent-context-engineering-zh.html) |
 | 2026-12-11 | GPT-6.3 Astra Agent 工程实战全教程：搭建属于你的 AI 开发团队 | beamnxw (@beamnxw) | [打开 HTML](./2026/12/gpt-6-3-astra-agent-engineering-build-your-own-ai-development-team-full-course/gpt-6-3-astra-agent-engineering-build-your-own-ai-development-team-full-course-zh.html) |
+| 2026-12-11 | GPT-6.3 Astra 实战教程：如何搭建写实 3D 工作室（完整提示词课程） | Movez（@0xMovez） | [打开 HTML](./2026/12/gpt-6-3-astra-how-to-build-a-realistic-3d-studio-full-prompting-course/gpt-6-3-astra-how-to-build-a-realistic-3d-studio-full-prompting-course-zh.html) |
 | 2026-12-11 | GPT-6.3 Astra 终极提示词课程：如何榨干 OpenAI 最强模型的 101% 实力 | Codez（@0xCodez） | [打开 HTML](./2026/12/gpt-6-3-astra-how-to-get-101-of-the-best-openai-model-full-prompting-course/gpt-6-3-astra-how-to-get-101-of-the-best-openai-model-full-prompting-course-zh.html) |
 | 2026-12-11 | [译] 现实的 7 个层级：没人曾交给你的人生说明书 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/seven-levels-of-reality-life-manual/seven-levels-of-reality-life-manual-zh.html) |
 | 2026-12-10 | 从零设计一个 Agent Sandbox：沙箱背后的 Linux 底层知识 | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/agent-sandbox-linux/agent-sandbox-linux-zh.html) |
@@ -56,6 +60,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-08 | 如何精通智能体蜂群工程：构建者实战指南 | Avid（@Av1dlive） | [打开 HTML](./2026/12/how-to-master-swarm-engineering-builder-s-guide/how-to-master-swarm-engineering-builder-s-guide-zh.html) |
 | 2026-12-08 | 波动率调整跌幅：比较比特币熊市的更佳标尺 | Plan C（@TheRealPlanC） | [打开 HTML](./2026/12/the-volatility-adjusted-drop-a-better-way-to-compare-bitcoin-s-bear-markets/the-volatility-adjusted-drop-a-better-way-to-compare-bitcoin-s-bear-markets-zh.html) |
 | 2026-12-08 | 为 Agent Harness 松绑：避免束缚前沿模型的常见反模式 | ClaudeDevs（@ClaudeDevs） | [打开 HTML](./2026/12/unhobbling-agent-harnesses/unhobbling-agent-harnesses-zh.html) |
+| 2026-12-07 | 如何用 AI Agents 打造一人 8000 万美元 iOS App 公司（Claude / Gemini / ChatGPT 全流程实战指南） | GREG ISENBERG（@gregisenberg） | [打开 HTML](./2026/12/how-to-build-a-1-person-80m-ios-app-company-with-ai-agents-claude-gemini-chatgpt/how-to-build-a-1-person-80m-ios-app-company-with-ai-agents-claude-gemini-chatgpt-zh.html) |
 | 2026-12-07 | 人类协调能力是下一个模型能力前沿 | Anish Acharya（@illscience） | [打开 HTML](./2026/12/human-coordination-is-the-next-model-capability/human-coordination-is-the-next-model-capability-zh.html) |
 | 2026-12-04 | Harness、Loop 与 Graph：每个 AI Agent 赖以运行的三层架构 | akari (@akarixbt) | [打开 HTML](./2026/12/harness-loop-and-graph-the-three-layers-every-ai-agent-runs-on/harness-loop-and-graph-the-three-layers-every-ai-agent-runs-on-zh.html) |
 | 2026-12-04 | Personal Agent 生态笔记：现状、产品、技术、商业化与风险 | Cloris 🌱 (@ClorisSignal) | [打开 HTML](./2026/12/personal-agent/personal-agent-zh.html) |
