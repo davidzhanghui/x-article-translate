@@ -4,7 +4,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（83 篇）
+## 已收录文章（84 篇）
 
 ### 2026 年 12 月（56 篇）
 
@@ -108,6 +108,12 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | :--- | :--- | :--- | :--- |
 | 2026-08-30 | 学得更快的七大原则 | Hades（@0xHvdes） | [打开 HTML](./2026/08/the-principles-of-learning-faster/the-principles-of-learning-faster-zh.html) |
 | 2026-08-08 | 神经可塑性：重复如何悄悄决定你成为谁 | alexei（@alexeixbt） | [打开 HTML](./2026/08/neuroplasticity-how-repetition-quietly-decides-who-you-become/neuroplasticity-how-repetition-quietly-decides-who-you-become-zh.html) |
+
+### 2026 年 6 月（1 篇）
+
+| 发布日期 | 中文标题 | 作者 | 网页阅读 |
+| :--- | :--- | :--- | :--- |
+| 2026-06-22 | 如何在 AI 大规模替代浪潮中生存（并逃离“薪水奴役”） | DAN KOE（@thedankoe） | [打开 HTML](./2026/06/how-to-survive-ai-mass-replacement-escape-wage-slavery/how-to-survive-ai-mass-replacement-escape-wage-slavery-zh.html) |
 
 ### 2026 年 4 月（1 篇）
 
