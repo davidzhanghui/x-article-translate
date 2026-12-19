@@ -4,13 +4,15 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（76 篇）
+## 已收录文章（80 篇）
 
-### 2026 年 12 月（50 篇）
+### 2026 年 12 月（53 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
 | 2026-12-18 | 毫无保留地分享一下，我用GPT-6.3 Astra复原圆明园的完整工作流。 | 数字生命卡兹克 (@Khazix0918) | [打开 HTML](./2026/12/gpt-6-3-astra-yuanmingyuan-restoration-workflow/gpt-6-3-astra-yuanmingyuan-restoration-workflow-zh.html) |
+| 2026-12-18 | 每个年龄段你应该有多少投资资产 | The Finance Guy（@TheFinanceGuyyy） | [打开 HTML](./2026/12/how-much-you-should-have-invested-at-every-age/how-much-you-should-have-invested-at-every-age-zh.html) |
+| 2026-12-18 | 30 天成为 AI Agent 工程师：完整实战课程 | hoeem（@hooeem） | [打开 HTML](./2026/12/i-want-to-become-an-agent-engineer-in-30-days-full-course/i-want-to-become-an-agent-engineer-in-30-days-full-course-zh.html) |
 | 2026-12-18 | 为编程 Agent 写测试：你的测试套件决定了你能委托多少工作 | Addy Osmani (@addyosmani) | [打开 HTML](./2026/12/testing-for-coding-agents/testing-for-coding-agents-zh.html) |
 | 2026-12-17 | 审查超大规模 Agent 生成 PR 的 7 种实用方法 | Google Cloud Tech (@GoogleCloudTech) / 执笔：@ykdojo（Google Cloud 高级开发者关系工程师） | [打开 HTML](./2026/12/7-practical-ways-review-agent-generated-prs/7-practical-ways-review-agent-generated-prs-zh.html) |
 | 2026-12-17 | [译] AI 时代普通人怎么赚钱？10 条一人变现路径与 30 天指南 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/ai-era-solo-monetization-10-paths/ai-era-solo-monetization-10-paths-zh.html) |
@@ -22,6 +24,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-17 | 如何运用二阶思维领先 99% 的人 | BookNote (@BookNoteApp) | [打开 HTML](./2026/12/how-to-use-second-order-thinking-to-get-ahead-of-99-of-people/how-to-use-second-order-thinking-to-get-ahead-of-99-of-people-zh.html) |
 | 2026-12-17 | Stripe 与未来的 API | Alex Immerman（@aleximm） | [打开 HTML](./2026/12/stripe-and-the-apis-of-the-future/stripe-and-the-apis-of-the-future-zh.html) |
 | 2026-12-17 | 大致谈谈我对persistent模式的理解 | chengyongru (@chengyongru) | [打开 HTML](./2026/12/understanding-openai-persistent-mode/understanding-openai-persistent-mode-zh.html) |
+| 2026-12-17 | 2027年现金停放完全指南 | The Finance Guy (@TheFinanceGuyyy) | [打开 HTML](./2026/12/where-to-park-your-cash-in-2027/where-to-park-your-cash-in-2027-zh.html) |
 | 2026-12-16 | 2027 年，我们在前沿领域最令人兴奋的几件事 | a16z Frontier 编辑团队（a16z Frontier editorial） | [打开 HTML](./2026/12/a-few-of-the-things-we-re-excited-about-at-the-frontier-2027/a-few-of-the-things-we-re-excited-about-at-the-frontier-2027-zh.html) |
 | 2026-12-16 | ok,这是我关于上下文压缩所知道的一切 | chengyongru (@chengyongru) | [打开 HTML](./2026/12/everything-i-know-about-context-compression/everything-i-know-about-context-compression-zh.html) |
 | 2026-12-16 | 如何用 AI 将任意技能的学习速度提升 10 倍：实证驱动的私教实战指南 | Hasan Toor（@hasantoxr） | [打开 HTML](./2026/12/how-to-use-ai-to-learn-any-skill-10x-faster/how-to-use-ai-to-learn-any-skill-10x-faster-zh.html) |
@@ -115,12 +118,13 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | :--- | :--- | :--- | :--- |
 | 2026-02-10 | 大事正在发生 | Matt Shumer（@mattshumer_） | [打开 HTML](./2026/02/something-big-is-happening/something-big-is-happening-zh.html) |
 
-### 2026 年 1 月（2 篇）
+### 2026 年 1 月（3 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
 | 2026-01-15 | 如何有条理、有智慧地表达自己 | DAN KOE（@thedankoe） | [打开 HTML](./2026/01/how-to-articulate-yourself-intelligently/how-to-articulate-yourself-intelligently-zh.html) |
 | 2026-01-12 | 如何在一天之内彻底重塑你的人生 | DAN KOE (@thedankoe) | [打开 HTML](./2026/01/how-to-fix-your-entire-life-in-1-day/how-to-fix-your-entire-life-in-1-day-zh.html) |
+| 2026-01-10 | 如果你有多个兴趣，千万别浪费接下来的两三年 | DAN KOE (@thedankoe) | [打开 HTML](./2026/01/if-you-have-multiple-interests-do-not-waste-the-next-2-3-years/if-you-have-multiple-interests-do-not-waste-the-next-2-3-years-zh.html) |
 
 ## 目录结构
 
