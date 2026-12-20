@@ -4,9 +4,9 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（91 篇）
+## 已收录文章（92 篇）
 
-### 2026 年 12 月（63 篇）
+### 2026 年 12 月（64 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
@@ -20,6 +20,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-18 | [译] 如何用60天重塑你的大脑：一套神经科学实操计划 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/rewire-your-brain-in-60-days/rewire-your-brain-in-60-days-zh.html) |
 | 2026-12-18 | 为编程 Agent 写测试：你的测试套件决定了你能委托多少工作 | Addy Osmani (@addyosmani) | [打开 HTML](./2026/12/testing-for-coding-agents/testing-for-coding-agents-zh.html) |
 | 2026-12-17 | 审查超大规模 Agent 生成 PR 的 7 种实用方法 | Google Cloud Tech (@GoogleCloudTech) / 执笔：@ykdojo（Google Cloud 高级开发者关系工程师） | [打开 HTML](./2026/12/7-practical-ways-review-agent-generated-prs/7-practical-ways-review-agent-generated-prs-zh.html) |
+| 2026-12-17 | 2027 年 AI 将迎来 10 倍加速 | Elad Gil（@eladgil） | [打开 HTML](./2026/12/ai-10x-acceleration-in-2027/ai-10x-acceleration-in-2027-zh.html) |
 | 2026-12-17 | [译] AI 时代普通人怎么赚钱？10 条一人变现路径与 30 天指南 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/ai-era-solo-monetization-10-paths/ai-era-solo-monetization-10-paths-zh.html) |
 | 2026-12-17 | 从零设计一个 Agent Sandbox：一条命令的完整沙箱生命周期 | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/build-agent-sandbox-from-scratch/build-agent-sandbox-from-scratch-zh.html) |
 | 2026-12-17 | 如何用 GPT-6.3 Astra 和 Agent37 一夜搭起软件工厂（完整指南） | Movez (@0xMovez) | [打开 HTML](./2026/12/build-software-factory-gpt-6-3-astra-agent37/build-software-factory-gpt-6-3-astra-agent37-zh.html) |

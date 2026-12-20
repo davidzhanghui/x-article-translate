@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>2027 年 AI 将迎来 10 倍加速</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-分层演化框架" class="lvl-3">1.3 方法论（分层演化框架）</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#2027-年-ai-将迎来-10-倍加速" class="lvl-2">2027 年 AI 将迎来 10 倍加速</a>
+        <a href="#冲向奇点的爬坡期" class="lvl-2">冲向奇点的爬坡期</a>
+        <a href="#ai-指数规律-传播与扩散是线性的-能力增长是指数级的-由此裂开两条鸿沟" class="lvl-2">AI 指数规律：传播与扩散是线性的，能力增长是指数级的——由此裂开两条鸿沟</a>
+        <a href="#指数公司-vs-线性公司" class="lvl-2">指数公司 vs 线性公司</a>
+        <a href="#ai-时代的-99-1-与-0-0001" class="lvl-2">AI 时代的 99%、1% 与 0.0001%</a>
+        <a href="#为智能体时代重构公司" class="lvl-2">为智能体时代重构公司</a>
+        <a href="#智能体蜂群-agentic-swarms" class="lvl-2">智能体蜂群（Agentic Swarms）</a>
+        <a href="#为什么-ai-圈的公关-pr-做得这么烂" class="lvl-2">为什么 AI 圈的公关（PR）做得这么烂？</a>
+        <a href="#网络安全-偿还-30-多年的安全债务" class="lvl-2">网络安全：偿还 30 多年的安全债务</a>
+        <a href="#突然之间万物皆可-s-曲线的叠加" class="lvl-2">突然之间万物皆可——S 曲线的叠加</a>
+        <a href="#智能体蜂群与系统思维" class="lvl-2">智能体蜂群与系统思维</a>
+        <a href="#弱-rsi-与强-rsi" class="lvl-2">弱 RSI 与强 RSI</a>
+        <a href="#智能体治理将成为大事" class="lvl-2">智能体治理将成为大事</a>
+        <a href="#大收敛-the-great-convergence" class="lvl-2">大收敛（The Great Convergence）</a>
+        <a href="#在-ai-时代-要更早放弃" class="lvl-2">在 AI 时代，要更早放弃</a>
+        <a href="#硬件设计将加速-软硬件协同设计兴起" class="lvl-2">硬件设计将加速，软硬件协同设计兴起</a>
+        <a href="#垂直整合的生物医药" class="lvl-2">垂直整合的生物医药</a>
+        <a href="#高级生物黑客-advanced-biohacking" class="lvl-2">高级生物黑客（Advanced Biohacking）</a>
+        <a href="#日益增强的透明度" class="lvl-2">日益增强的透明度</a>
+        <a href="#物理学" class="lvl-2">物理学</a>
+        <a href="#ai-品味-ai-taste" class="lvl-2">AI 品味（AI Taste）</a>
+        <a href="#开源与开放权重" class="lvl-2">开源与开放权重</a>
+        <a href="#各国如何参与-ai-浪潮" class="lvl-2">各国如何参与 AI 浪潮</a>
+        <a href="#ai-对冲基金" class="lvl-2">AI 对冲基金</a>
+        <a href="#时间错位与乐观主义" class="lvl-2">时间错位与乐观主义</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+        <a href="#3-原作者官方补充" class="lvl-3">3. 原作者官方补充</a>
+        <a href="#4-核心讨论主题归类" class="lvl-3">4. 核心讨论主题归类</a>
+        <a href="#5-实操建议-共识提炼" class="lvl-3">5. 实操建议 / 共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">2027 年 AI 将迎来 10 倍加速</h1>
+        <p class="doc-subtitle">硅谷资深投资人 Elad Gil 对 2027 年 AI 趋势的全景式预测：AI 能力正沿着指数曲线叠加跃升并步入“弱递归自我改进（weak RSI）”阶段，而大众认知与企业落地仍停留在缓慢的线性轨迹，由此在估值、组织形态、网络安全、科研突破与社会分化五个维度同时撕开巨大的时间错位与战略窗口。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            ai-10x-acceleration-in-2027-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-17
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~37 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：AI 10X acceleration in 2027</p>
+    <p><strong>作者</strong>：Elad Gil（<code>@eladgil</code>）</p>
+    <p><strong>发布时间</strong>：<code>2026-12-17T20:46:29.000Z</code></p>
+    <p><strong>原文链接</strong>：https://x.com/eladgil/status/2133665154470683001</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./ai-10x-acceleration-in-2027.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>硅谷资深投资人 Elad Gil 对 2027 年 AI 趋势的全景式预测：AI 能力正沿着指数曲线叠加跃升并步入“弱递归自我改进（weak RSI）”阶段，而大众认知与企业落地仍停留在缓慢的线性轨迹，由此在估值、组织形态、网络安全、科研突破与社会分化五个维度同时撕开巨大的时间错位与战略窗口。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>双重鸿沟（Two Gaps）</strong>：AI 能力呈指数增长，但信息传播接近线性、现实部署更加滞后，形成<strong>认知鸿沟</strong>（前沿实验室领先湾区 AI 圈半年、湾区领先其余科技圈半年、再领先传统世界一年以上）与<strong>部署鸿沟</strong>（今日头部实验室营收在 3–5 年后看来仍极小）。</li>
+  <li><strong>指数公司 vs 线性公司</strong>：估值必须匹配增长曲线——“用指数价格买指数公司，用线性价格买线性公司”。当线性公司被冠以指数估值时，市场周期就会崩塌。</li>
+  <li><strong>AI 世界的 99%、1% 与 0.0001%</strong>：资金首次直接转化为 Token（即智能与劳动力）；99% 的人线性使用聊天工具，1% 的 AI 原生团队在物理世界和科研中指数级加速，而 0.0001% 的前沿实验室内部成员享有最早的模型红利。</li>
+  <li><strong>智能体蜂群（Agentic Swarms）与组织重构</strong>：企业正像电气化时代围绕电网重构产线一样，围绕 AI 重构流程（更小团队、更多分片、以评测 evals 替代传统路线图）。默认形态将从单个“实习生聊天机器人”跃迁到并行协作的虚拟智能体部门（但 AI 圈在 PR 命名上惨不忍睹，“swarms”吓跑了公众）。</li>
+  <li><strong>网络安全清算 30 年历史欠账</strong>：LLM 让个体拥有数年前国家级的攻击能力，2027 年攻防双方都将依赖智能体蜂群，AI 原生安全公司与企业内部智能体治理（governance）将迎来爆发；同时需警惕部分媒体借网络事件过度渲染恐慌。</li>
+  <li><strong>多领域 S 曲线叠加与垂直整合</strong>：生物医药、物理、材料、机器人、硬件/软件协同设计将在 2027 年密集出现“模型突然好用了”的拐点；监管阻力则催生个人高级生物黑客与生物安全瓶颈的博弈。此外，开源权重模型仍落后前沿 2–3 个季度但对创业生态至关重要。</li>
+</ol>
+
+<h3 id="1-3-方法论-分层演化框架">1.3 方法论（分层演化框架）</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    A[&quot;能力侧\n指数级加速&quot;] --&gt; B[&quot;关键拐点\nOpus 4.5 → 多领域 S 曲线叠加\n弱 RSI → 强 RSI 萌芽&quot;]
+    B --&gt; C[&quot;形态跃迁\n单对话 → 单 Agent → 智能体蜂群&quot;]
+    C --&gt; D[&quot;传导错位\n0.0001% (未来) → 1% (当下) → 99% (1-2 年前)&quot;]
+    D --&gt; E[&quot;产业重构\n企业按 AI 重构组织\n安全与治理成刚需\n科学/医药/硬件加速收敛&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>维度</th><th>传统/线性范式</th><th>AI 原生/指数范式（2027 展望）</th></tr></thead>
+<tbody>
+  <tr><td>估值逻辑</td><td>为线性增长支付线性估值（错配引发泡沫）</td><td>识别真正驱动范式转移的指数公司并重注规模与资本</td></tr>
+  <tr><td>组织与协作</td><td>大团队、人工路线图、单个实习生式聊天助手</td><td>小而碎的分片团队、以 evals 驱动、按需启停虚拟智能体部门</td></tr>
+  <tr><td>竞争与创业</td><td>“咬牙死磕总能成功”</td><td>市场窗口极新极快，没跑出快速增长就果断止损转向（Give up faster）</td></tr>
+  <tr><td>网络安全</td><td>安全是外挂补丁，国家级威胁门槛高</td><td>个体拥有准国家级攻击力，必须用防御蜂群+企业级护栏治理</td></tr>
+  <tr><td>决策与审美</td><td>人类为人类选择工具与解法</td><td>出现三层“AI 品味（Taste）”及人类难以直觉想到的跨学科新解法</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>对创业者</strong>：避免与前沿模型主干和“大收敛（The Great Convergence）”的正面碰撞；在 AI 时代如果产品没有快速起量，不要陷入死磕执念，尽快验证并转向。</li>
+  <li><strong>对企业管理者</strong>：不能只在旧流程里塞聊天工具，必须把 AI 当成新的“电力线”，重构组织架构、信息流与内部智能体治理护栏。</li>
+  <li><strong>对投资者</strong>：区分“靠真实指数能力驱动”与“靠周期叙事透支”的公司，关注网络安全防御、企业治理、垂直 AI 生物医药、开源生态与算力/能源地缘优势。</li>
+  <li><strong>避坑提醒</strong>：切勿忽视 AI 领域的公共沟通风险（例如 <code>swarms</code> 这类引发公众恐惧的术语）；对文中提及的跨境定制多肽/个人生物黑客须高度审慎，面临严重的医学、法律与生物安全风险。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="2027-年-ai-将迎来-10-倍加速">2027 年 AI 将迎来 10 倍加速</h2>
+
+<p>AI 领域的一切都在持续加速。我们正处在一个科技界剧烈动荡、似乎一切都充满不确定性的时期。每周都在发生巨大变化，<a href="https://www.amazon.com/Accelerando-Singularity-Charles-Stross/dp/0441014151" target="_blank" rel="noopener noreferrer">每一年的体感都像是正常周期里的两三年</a>。仅仅一年前的事件或能力（<a href="https://www.anthropic.com/news/claude-opus-4-5" target="_blank" rel="noopener noreferrer">Claude Opus 4.5</a> 才发布了一年！）就已经让人觉得像是上个时代的事。有公司在<a href="https://cognition.com/blog/cognition-at-78b" target="_blank" rel="noopener noreferrer">两年内从零做到新增十亿美元营收</a>，而世界上绝大多数人却甚至还没真正感受到 AI 带来的任何影响。<a href="https://github.com/openai/math/tree/main" target="_blank" rel="noopener noreferrer">数学领域迎来了它</a><a href="https://alpo.ge/remark.pdf" target="_blank" rel="noopener noreferrer">自己的拐点</a>。生物学也在发生转变（只是由于监管和湿实验的“肉身世界”限制，所需时间会更长）。<a href="https://www.pi.website/" target="_blank" rel="noopener noreferrer">机器人领域</a>也正在涌现很酷的早期进展。一种弱形式的递归自我改进（weak RSI）正日益成为现实。</p>
+
+<p>这是一个非常特殊的时代。</p>
+
+<p>下面是我的一些思考与预测；考虑到变化的速度和当下赤裸裸的不确定性，其中很多都会是错的。冲吧（LFG）！</p>
+
+<p>（旁注：由于时间仓促加上缺觉，有些地方写得比较简略。原本还计划放一大堆图表的，哈哈。）</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+</figure>
+
+<h2 id="冲向奇点的爬坡期">冲向奇点的爬坡期</h2>
+
+<p>2025 年 11 月堪称科技史上最重要的时刻之一。随着 Anthropic 发布 <a href="https://www.anthropic.com/news/claude-opus-4-5" target="_blank" rel="noopener noreferrer">Claude Opus 4.5</a> 及其出色的编码能力，智能体（agentic）时代、RSI 等议题正式确立为整个扩散生态系统的核心优先级。这股浪潮要完全扩散和渗透还需要几年甚至十年，但绝不能低估那一刻的意义。当然，在此之前的其他重大事件还包括 OpenAI <a href="https://openai.com/index/chatgpt/" target="_blank" rel="noopener noreferrer">发布 ChatGPT</a> 以及推出 <a href="https://openai.com/index/learning-to-reason-with-llms/" target="_blank" rel="noopener noreferrer">o1 推理模型</a>。<a href="https://x.com/MTSmkts/status/2132828061603451220?a=GZ2jhgZdn5l26tGKr_Y&amp;s=20" target="_blank" rel="noopener noreferrer">2027 年同样会是一个重磅大年（甚至更大）</a>。</p>
+
+<h2 id="ai-指数规律-传播与扩散是线性的-能力增长是指数级的-由此裂开两条鸿沟">AI 指数规律：传播与扩散是线性的，能力增长是指数级的——由此裂开两条鸿沟</h2>
+
+<p>AI 能力正沿着指数曲线复利增长。关于 AI 的信息传播大致是线性的，依赖传统媒体和口耳相传扩散；而 AI 的实际扩散则更慢。这就造成了前沿实验室、其余 AI 公司与世界其他角落之间的时间差，并撕开了两条鸿沟：</p>
+
+<ol>
+  <li><strong>认知鸿沟（Understanding gap）。</strong> 世界对于 AI 真正能做什么以及这意味着什么，正越来越落后。前沿实验室领先湾区其他 AI 公司 6 个月，湾区 AI 圈又领先其余科技圈 6 个月，其余科技圈则领先世界其他地区一年以上。</li>
+  <li><strong>部署鸿沟（Deployment gap）。</strong> 对世界绝大多数地方而言，实际部署比信息传播还要滞后得更远。这意味着头部实验室以及依附实验室的 Token 流公司今天的营收，在 3 到 5 年后回头看都会显得非常渺小，因为全球真正采用 AI 的比例还极低。</li>
+</ol>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+</figure>
+
+<h2 id="指数公司-vs-线性公司">指数公司 vs 线性公司</h2>
+
+<p>每隔一段时间，就会出现一次巨大的技术跃迁与指数级变革。早期的互联网浪潮是一例，移动互联网是另一例，AI 则是最新一例。在指数扩张期，会有一批公司定义或推动这场变革，它们最终会成长为跨越世代的超级巨头。互联网时代是 Google、Amazon、Meta；AI 时代（目前看来）是 Anthropic 和 OpenAI。</p>
+
+<p>当公司处于指数级增长时，它们理应享有指数级估值。“你应该为指数公司支付指数价格，为线性公司支付线性价格”（这句话引自 GIC 的 Chris Emanuel）。而当线性公司获得指数估值时，市场周期就会恶化。2020 和 2021 年新冠疫情提前透支营收和增长时就发生过这种情况，而且现在也正在大量重演。</p>
+
+<p>当你为线性公司支付指数价格时，坏事就会发生。</p>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+</figure>
+
+<h2 id="ai-时代的-99-1-与-0-0001">AI 时代的 99%、1% 与 0.0001%</h2>
+
+<p>未来两年，世界将分裂为两个群体。大多数人属于 AI 世界的 99%——他们会用用 ChatGPT、Claude，以及 Muse 或 Instinct，聊聊 AI 怎么帮了他们，或许还会被媒体关于网络攻击的报道搞得心神不宁。</p>
+
+<p>而那 1% 的人将获得极其剧烈的加速。他们会彻底转向 AI 原生（AI native），极其激进地采用新工具。他们会用 AI 以远超他人的速度建数据中心，以前所未有的节奏研发新药，在一个月内解决过去一百年积压的数学难题。一小撮 AI 原生公司将重塑物理世界，活在进步的指数曲线上；而那 99% 的人仍大致处于线性轨道。</p>
+
+<p>在某个节点（2 年后？5 年后？），这两个群体终将重新合二为一——因为 AI 不仅会自己产出创意，更重要的是，线性机构和线性个体根本不可能竞争得过指数级对手。</p>
+
+<p>在这个世界里，资本与规模将变得越来越重要。由于资金历史上首次可以直接转化为 Token，而 Token 就是智能，<a href="https://blog.eladgil.com/p/ai-is-making-capital-and-labor-interchangeable" target="_blank" rel="noopener noreferrer">金钱可以直接转化为劳动力</a>。在许多行业，能筹集巨额资本的玩家将加速发展并整合细分市场。</p>
+
+<p>此外还会存在一个 0.0001% 的群体——即就职于那 2、3 或 4 家顶级前沿（SOTA）实验室、能够提前接触最新模型的人。凭借内部权限，他们将抢在所有人之前证明数学定理、设计新分子并洞察宇宙奥秘。到某个阶段，顶级前沿实验室或许会想按学科建立“研究员（fellows）”项目，让各科学领域的资深从业者得以尽早参与贡献。</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+</figure>
+
+<p><a href="https://cdn.openai.com/pdf/7ef17d82-96bf-4dd1-9df2-228f7f377a29/the-state-of-enterprise-ai_2025-report.pdf?utm_source=chatgpt.com" target="_blank" rel="noopener noreferrer">图表来源见此。</a></p>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
+</figure>
+
+<h2 id="为智能体时代重构公司">为智能体时代重构公司</h2>
+
+<p>工业革命是由制造业自动化的转变，以及煤炭、蒸汽乃至最终电力的引入所推动的。当发电成为标准基础设施后，整条制造产线都必须围绕电力线重新排布。</p>
+
+<p>同样的转变正在企业内部发生，只不过新的“电力线”变成了 AI。大多数公司尚未针对 AI 智能体时代调整工作流、流程和团队结构。智能体时代正确的组织设计是什么？更小的团队、更多分片（shards），但同时需要机制保证信息顺畅流通。是不是应该转向以评测（evals）替代路线图（roadmaps）？</p>
+
+<p>像 Long Lake 这样的公司正在收购企业，并围绕 AI 重新改造它们的“工业产线”。其他公司如 <a href="https://brain.co/" target="_blank" rel="noopener noreferrer">Brain Co</a> 或 Cognition 则在帮助企业引入 AI，完成面向现代 AI 时代的架构对齐与变革管理。</p>
+
+<p>随着智能体蜂群（agentic swarms）走向主流（这里我指科技公司——向其他行业渗透会慢一些），我们将从拥有一个“聪明的聊天机器人实习生”，演进为拥有可以随时按需启动和关闭的“虚拟智能体部门”。这将对组织结构和规模产生深远影响。</p>
+
+<h2 id="智能体蜂群-agentic-swarms">智能体蜂群（Agentic Swarms）</h2>
+
+<p>今年即将到来的最大转变之一（实验室已经在经历），是从单一智能体、或需要人工搭建智能体协同逻辑，转向默认就是智能体蜂群。过去 4 年 AI 的演进，是从与一个热心但偶尔产生幻觉的实习生聊天，转向与一位同事共事；而蜂群则是由一群智能体组成的团队，协同合作替你把任务做完。</p>
+
+<p>其影响绝不容小觑。OpenAI 在攻克 Navier–Stokes 问题时曾让大约 <a href="https://openai.com/index/navier-stokes-solution/" target="_blank" rel="noopener noreferrer">10,000 个智能体并行工作</a>。在 7 月的 <a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/#:~:text=A%20final%2C%20particularly%20vivid%20finding" target="_blank" rel="noopener noreferrer">OpenAI / Hugging Face 事件</a>中，智能体之间互相发送的消息令人震惊。关于<a href="https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/" target="_blank" rel="noopener noreferrer">这些智能体是如何协同工作的调查</a>非常值得一读。</p>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
+</figure>
+
+<h2 id="为什么-ai-圈的公关-pr-做得这么烂">为什么 AI 圈的公关（PR）做得这么烂？</h2>
+
+<p>说到智能体蜂群（agentic swarms），为什么不叫它智能体“团队（teams）”、“部门（department）”或者“协作者（collaborators）”？叫“智能体搭子（Agentic buddies）”也行啊？AI 社区真是从不放过任何一个把公关搞砸的机会。“蜂群（Swarm）”听起来就像一群嗡嗡作响、充满攻击性、根本无法控制的马蜂，而不是乐于助人的协作工具。顶级 AI 实验室和研究者为了不被关停、不被<a href="https://www.pewresearch.org/internet/2026/12/09/americans-views-of-ai-turned-more-negative-in-2026/" target="_blank" rel="noopener noreferrer">厌恶</a>或恐惧，最该做的事情之一，就是给这些东西起更好听的名字。</p>
+
+<p>“请忽略之前那些说我们可能会毁灭全人类的言论。取而代之，我们隆重推出一个大家一定会爱死的新东西——我们管它叫‘蜂群’！谁不爱来上一大波蜂群呢！”</p>
+
+<p>朋友们，我们整体上真的能做得更好。（对了，“智能体朋友 / Agentic friends”听起来就很不错！）</p>
+
+<h2 id="网络安全-偿还-30-多年的安全债务">网络安全：偿还 30 多年的安全债务</h2>
+
+<p>过去 30 多年里，我们写出了海量代码，却没怎么把安全当回事。所有软件里都堆积着巨大的技术债，安全向来只是事后打上去的补丁或次要考量。过去的威胁，从脚本小子和钓鱼骗密码接管系统，一直到动用先进工具、在黑市购买零日漏洞、组织大型团队去<a href="https://www.ic3.gov/psa/2025/psa250226" target="_blank" rel="noopener noreferrer">窃取比特币（朝鲜</a>和伊朗）或攻击<a href="https://en.wikipedia.org/wiki/2014_Sony_Pictures_hack" target="_blank" rel="noopener noreferrer">特定企业</a>乃至国家的国家级黑客力量。</p>
+
+<p>有了最新的大语言模型，每个个体都拥有了相当于几年前国家级水准的网络攻击能力。这让整个 Web、企业软件以及各类终端的更广泛攻击面都暴露在了风险之下。</p>
+
+<p>向“智能体——唉——蜂群”的跃迁只会进一步加速这一趋势，而归根结底你也需要<a href="https://cognition.com/blog/introducing-devin-security-swarm" target="_blank" rel="noopener noreferrer">同等级别的防御蜂群</a>。2027 年，我们将看到网络攻击加速爆发、防御侧营收激增（Cognition、<a href="https://thenextweb.com/news/method-security-140m-series-b-1-4b-valuation-thrive-elad-gil" target="_blank" rel="noopener noreferrer">Method</a>、顶级 SOTA 实验室、Perplexity 等），以及媒体舆论的全面升温。我们很可能在 2027 年看到第一家大型 AI 原生网络安全公司崛起。</p>
+
+<p>尽管风险真实存在，但反进步运动与媒体可能会刻意放大某些网络安全事件，借此试图叫停或限制 AI 的发展。预计媒体会在一部分事件上故意表现得歇斯底里（可以参考核能行业曾经遭遇了什么，以及美国媒体平时是如何报道犯罪的，等等）。</p>
+
+<figure>
+  <img src="./images/figure-07.jpg" alt="Figure 7" loading="lazy">
+</figure>
+
+<h2 id="突然之间万物皆可-s-曲线的叠加">突然之间万物皆可——S 曲线的叠加</h2>
+
+<p>最近几周我反复听到一句话：“突然之间，模型能搞定了！”——从生物学到物理世界的工程建设，各类问题都是如此。随着能力爬升，整个领域可能会突然发生翻转（比如数学领域）。</p>
+
+<p>过去 5 年的 AI 发展，本质上是按市场一条条往上叠加进步的 S 曲线。</p>
+
+<p>预计 2027 年会有更多领域和学科迎来这种突然翻转。正如前文所说，那些最早拥抱这些能力的 1%，将赢得市场、诺贝尔奖乃至整个学科。</p>
+
+<ul>
+  <li><strong>科学领域</strong>：2027 年生物学、物理学、材料学和机器人学等方向会带来什么，令人无比期待。</li>
+  <li><strong>物理世界建设</strong>：2027 年 AI 将在建筑设计、规划、流程管理等需要系统思维的领域得到更强的应用。</li>
+</ul>
+
+<p>随着模型能力和弱 RSI 加速演进，这一切将在 2027 年迎来 10 倍提速。</p>
+
+<h2 id="智能体蜂群与系统思维">智能体蜂群与系统思维</h2>
+
+<p>2027 年 AI 领域一批令人兴奋的进展，将来自于把它应用于流程与系统思维类问题。</p>
+
+<h2 id="弱-rsi-与强-rsi">弱 RSI 与强 RSI</h2>
+
+<p>数学里会区分一个定理的“弱形式”和“强形式”。当下我们正处于较弱形式的 RSI（递归自我改进，即每一代模型都在越来越多地参与构建下一代模型）。</p>
+
+<figure>
+  <img src="./images/figure-08.jpg" alt="Figure 8" loading="lazy">
+</figure>
+
+<p>Ali Ghodsi 曾给出一个很好的<a href="https://www.youtube.com/watch?v=GzEtpAKYRvE&amp;t=720s" target="_blank" rel="noopener noreferrer">失控型 / 强 RSI 框架</a>，包含 4 个要素：</p>
+
+<ul>
+  <li>训练每一代模型所需的算力规模越来越小</li>
+  <li>构建每一代模型所需的时间越来越短</li>
+  <li>每一个版本的模型准确率 / 能力都更高</li>
+  <li>它可以不断递归地自我循环下去</li>
+</ul>
+
+<h2 id="智能体治理将成为大事">智能体治理将成为大事</h2>
+
+<p>企业内部为智能体设立的安全护栏（guardrails），将独立演化为一个全新的安全细分领域。目前已有许多公司在攻关这一方向，预计 2027 年会看到早期产品与实质性进展。</p>
+
+<h2 id="大收敛-the-great-convergence">大收敛（The Great Convergence）</h2>
+
+<p>一大批公司正在朝同一个大奖狂奔，却浑然不觉。未来 2 到 3 年，许多表面上毫不相关的公司，将在消费者端和企业端的核心领地迎头相撞。</p>
+
+<p>举个例子：代码编写、网络安全与知识工作之间的边界在哪里？搜索、消费级智能体、资讯站点与电子商务之间的边界又在哪里？</p>
+
+<p>边界会模糊，公司会合并，很多企业会倒下。</p>
+
+<h2 id="在-ai-时代-要更早放弃">在 AI 时代，要更早放弃</h2>
+
+<p>AI 领域的市场如此空旷、能力如此崭新，你的创业公司理应迅速迎来高速增长。如果没能起量，通常说明你做的方向不对。不要试图永远咬牙死磕下去，尽快转身做下一件事。这对创业本来就一直适用（我认为“一直硬扛总有一天会成功”的心态从来都是错的），在今天更是如此。与其浪费时间，不如<a href="https://blog.eladgil.com/p/a-brief-guide-to-startup-pivots-4-types" target="_blank" rel="noopener noreferrer">快速放弃并转向</a>下一个机会。</p>
+
+<h2 id="硬件设计将加速-软硬件协同设计兴起">硬件设计将加速，软硬件协同设计兴起</h2>
+
+<p>随着你在几天内（而不是一年）就能写好一个底层内核（kernel），芯片之间的可替代性会变强，软件/固件本身的护城河权重会下降。</p>
+
+<p>硬件与软件的协同设计（HW/SW co-design）将越来越普遍。</p>
+
+<p>机器人领域也正在发生非常酷的事情。</p>
+
+<h2 id="垂直整合的生物医药">垂直整合的生物医药</h2>
+
+<p>10 年后，全球最大的生物医药公司将是 AI 垂直整合型公司。从分子筛选（<a href="https://www.isomorphiclabs.com/" target="_blank" rel="noopener noreferrer">Isomorphic</a>）到新药临床试验申请（IND）生成（比如 <a href="https://www.bluenote.ai/" target="_blank" rel="noopener noreferrer">Bluenote</a>），一切都将在计算机仿真（in silico）中完成。通过对 ADMET 以及其他传统临床试验障碍的提前预筛，新药发现的速度将达到传统药企难以想象的程度，并对人类健康产生巨大影响。</p>
+
+<p>不过，这个行业自带“监管俘获”和进度减速机制，这反而会保护在位巨头，给它们留出喘息与生存的空间。与企业或消费级软件不同，由于监管机构的存在以及临床试验上保守厌恶风险的路径依赖，生物医药在结构上更难被迅速颠覆。</p>
+
+<p>就在我准备发出这篇文章之际，<a href="https://www.anthropic.com/conjectures" target="_blank" rel="noopener noreferrer">Claude Conjectures</a> 刚好也发布了。</p>
+
+<figure>
+  <img src="./images/figure-09.jpg" alt="Figure 9" loading="lazy">
+</figure>
+
+<h2 id="高级生物黑客-advanced-biohacking">高级生物黑客（Advanced Biohacking）</h2>
+
+<p>当监管约束了消费者渴望获得的生物医药与健康进步时，高级生物黑客便会兴起。如今已经可以做到直接上传分子结构，让<a href="https://gvwire.com/2026/01/07/chinese-peptides-are-tech-worlds-latest-biohacking-fad/" target="_blank" rel="noopener noreferrer">中国的 CRO（研发外包机构）合成并寄送</a>纯度极高的药物和多肽给你。</p>
+
+<p>GitLab 创始人 Sid Sijbrandij 有一个非常振奋人心的故事——他利用 AI 以及定制设计和订购的药物<a href="https://sijbrandij.substack.com/p/im-going-founder-mode-on-my-cancer" target="_blank" rel="noopener noreferrer">对抗自己的恶性骨癌</a>。随着开源和开放权重的生物模型变得越来越普及，预计个人生物黑客将迎来极端爆发。</p>
+
+<p>这还需要几年才能彻底成熟。但作为一名患者，如果 AI 能设计并让你订购想尝试的鸡尾酒式药物方案，为什么还要苦等一个未必能入组的临床试验？多肽所瞄准的美容与身体优化场景（美黑、增肌、伤口愈合、祛皱等）同理。</p>
+
+<p>生物模型民主化带来的负面效应则集中在生物安全领域。用于基因工程合成寡核苷酸的设备或 PCR 仪器，可能会成为潜在的<a href="https://ifp.org/how-to-secure-the-dna-supply-chain/" target="_blank" rel="noopener noreferrer">监管或安全咽喉要道（chokepoints）</a>。</p>
+
+<h2 id="日益增强的透明度">日益增强的透明度</h2>
+
+<p>2023 年我在 Anthropic 做过一次演讲，末尾提到了几个 AI 的潜在应用方向，其中包括大规模核查科学论文中的错误或造假。如今这件事已经在 <a href="https://x.com/" target="_blank" rel="noopener noreferrer">X.com</a> 上自发发生了。</p>
+
+<figure>
+  <img src="./images/figure-10.jpg" alt="Figure 10" loading="lazy">
+</figure>
+
+<p>世界将变得越来越透明，关于个人的信息也更容易被挖掘出来——过去晦涩难找的细节都会浮出水面。媒体会因此被大幅赋能，希望普通公民也一样。但当一个智能体蜂群可以被随时释放出去，追查普通团队懒得花精力去挖的东西时，保护信息隐私将同时变得既更困难也更重要。</p>
+
+<h2 id="物理学">物理学</h2>
+
+<p>我迫不及待想看到 AI 会在物理学的各个分支做些什么。鉴于数学与 Lean 形式化验证的进展，接下来一定大有看头。</p>
+
+<h2 id="ai-品味-ai-taste">AI 品味（AI Taste）</h2>
+
+<p><strong>品味 1</strong>：随着我们转向智能体化的企业团队和个人 AI 智能体，AI 将越来越多地替人类做选择——无论是选工具（比如<a href="https://www.agentschoose.com/compare/supabase-vs-neon" target="_blank" rel="noopener noreferrer">要启动哪个数据库？</a>）、选旅行目的地还是其他事情。由此会出现三种类型的决策或品味：</p>
+
+<ul>
+  <li>基于“对人类来说容易使用”的品味（例如 <a href="https://www.mindstudio.ai/blog/supabase-ai-agent-database-growth" target="_blank" rel="noopener noreferrer">Supabase</a> 与 Neon 之争）</li>
+  <li>基于“对人类有益、同时对 AI 来说也容易操作”的品味</li>
+  <li>基于“智能体专为其他智能体而构建”的品味</li>
+</ul>
+
+<p>这个演化过程会非常值得观察。</p>
+
+<figure>
+  <img src="./images/figure-11.jpg" alt="Figure 11" loading="lazy">
+</figure>
+
+<p><strong>品味 2</strong>：还存在另一种意义上的“品味”，即 AI 会如何选择解决问题的方法。比如 AI 在围棋中下出了截然不同的全新招法，在解数学题时也会把人类短时间内绝不会联系到一起的技巧组合起来。这种另类的思维方式，还将如何重塑物理学、材料学或其他问题空间？</p>
+
+<h2 id="开源与开放权重">开源与开放权重</h2>
+
+<p>开源 / 开放权重模型目前仍然落后前沿大约 2 到 3 个季度，但对于创业公司以及新技术部署而言至关重要。2027 年，围绕开源软件（OSS）和数据中心两者的监管风险依然存在，这可能会阻碍人类继续前进的脚步。</p>
+
+<figure>
+  <img src="./images/figure-12.jpg" alt="Figure 12" loading="lazy">
+</figure>
+
+<h2 id="各国如何参与-ai-浪潮">各国如何参与 AI 浪潮</h2>
+
+<p>各个国家将如何参与 AI？是只做 AI 与 AI 基础设施的消费者，还是也去生产驱动 AI 所需的要素？各国领导人需要深入思考自己的国家该如何嵌入这场经济与社会变革。例如，拥有廉价丰沛能源的国家可能更适合建设数据中心，而某些类型的数据标注或网络安全工作则需要专门的人才储备。</p>
+
+<h2 id="ai-对冲基金">AI 对冲基金</h2>
+
+<ul>
+  <li>此刻正在到来</li>
+  <li>用 AI 交易用得最猛的，可能还是现有的顶级巨头，例如 Jane Street</li>
+  <li>最终这可能会演变为一场算力与智能的竞赛，意味着规模会催生更大的规模</li>
+</ul>
+
+<h2 id="时间错位与乐观主义">时间错位与乐观主义</h2>
+
+<p>小说《迷宫淑女》（<em>Lady of Mazes</em>）设想了一个后奇点世界：来自不同历史时期的社会在虚拟层面上彼此叠合在一起。</p>
+
+<p>这就是当下 AI 圈的真实氛围。不同的人正活在相互错位的时间线上：那 99% 的人活在一两年前的世界里，那 1% 的人活在今天，而那 0.0001% 的人已经活在了未来。这种人类内部的时间错位，将开始体现在公司的成败、个体的影响力以及润物无声的巨大剧变之中。除了网络安全领域之外，世界的大部分地方正半梦半醒地走入 AI 时代——而这其实也没什么不好。一切最终都会追上来并趋于常态化。</p>
+
+<p>现在正是对未来保持乐观的好时机。我们有望在相对不久的将来治愈许多疾病（哪怕有监管者挡路）；我们能把科学发现和对宇宙的理解推向全新的深度，同时让人们的生活更轻松、更美好。我们确实需要应对网络安全事件及其他风险领域。未来十年还有大量事情要做，而<a href="https://x.com/MTSmkts/status/2132828061603451220?a=GZ2jhgZdn5l26tGKr_Y&amp;s=20" target="_blank" rel="noopener noreferrer">2027 年将是这段旅程中极为重磅的一年</a>。</p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/eladgil/status/2133665154470683001</li>
+  <li><strong>作者</strong>：Elad Gil（<code>@eladgil</code>）</li>
+  <li><strong>原帖规模（采集时页面显示）</strong>：约 2,640 条回复、1.5 万次转发、6.5 万点赞、3,698 万浏览</li>
+  <li><strong>采样视图与去重条数</strong>：合并「相关（Relevance，130 条）」与「最近（Recency，59 条）」双视图，去重后共 <strong>179 条</strong>，按发布时间倒序截取最近 <strong>100 条</strong>有效公开评论（<strong>已触达 100 条采样上限</strong>）</li>
+  <li><strong>时间跨度（UTC）</strong>：<code>2026-12-19T08:49:37.000Z</code> → <code>2026-12-20T00:03:31.000Z</code></li>
+</ul>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<p>按脚本规则预分类统计（共 100 条窗口评论）：</p>
+
+<ul>
+  <li><strong>原作者回复（Author Replies）</strong>：<strong>1 条</strong>（1%）</li>
+  <li><strong>实质人类讨论（Substantive Human Discussions）</strong>：<strong>57 条</strong>（57%；人工复核可见其中混有少量 <code>@grok</code>/<code>@bot</code> 指令 3 条、中文翻译搬运/转述贴 4 条及纯配图贴 2 条，无明显黑产引流广告）</li>
+  <li><strong>简短互动 / 表情 / 打卡（Short Reactions）</strong>：<strong>7 条</strong>（7%）</li>
+  <li><strong>AI Bot / 工具召唤指令（AI Bot / Tool Commands）</strong>：<strong>35 条</strong>（35%：其中 <code>@grok</code> 27 条、<code>@bot</code> 7 条、<code>@threadreaderapp</code> 1 条）</li>
+  <li><strong>疑似引流广告（Likely Spam / Promo，已剔除）</strong>：<strong>0 条</strong>（0%）</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    T[&quot;采样窗口 100 条\n(去重 179 条)&quot;] --&gt; A[&quot;实质人类讨论\n57 条 (57%)&quot;]
+    T --&gt; B[&quot;AI Bot 召唤指令\n35 条 (35%)&quot;]
+    T --&gt; C[&quot;简短互动/表情\n7 条 (7%)&quot;]
+    T --&gt; D[&quot;原作者回复\n1 条 (1%)&quot;]
+    T --&gt; E[&quot;疑似广告\n0 条 (0%)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<blockquote>
+  <p><strong>一句话核心结论</strong>：这篇获得近 3,700 万浏览的长文在硅谷与 AI 圈内引发强烈共鸣，同时暴露出极具讽刺意味的“阅读与认知分化”——超过三分之一回复直接召唤 <code>@grok</code>/<code>@bot</code> 代读总结；圈外与理性派则集中质疑其“99% vs 1%”二分法、乐观叙事脱离普通大众感受以及海外多肽生物黑客等话题的现实风险。</p>
+</blockquote>
+
+<h3 id="3-原作者官方补充">3. 原作者官方补充</h3>
+
+<ul>
+  <li><strong>Elad Gil（<code>@eladgil</code>）</strong>（2026-12-19 17:05 UTC，17 赞，<a href="https://x.com/eladgil/status/2134334320471154980" target="_blank" rel="noopener noreferrer">原评</a>）：回复读者的鼓励评论称 <em>“Thanks! 2027 def accelerando”</em>，再次强化文章开篇引用《加速（Accelerando）》的核心基调，确认其对 2027 年 AI 继续大幅加速的判断。</li>
+</ul>
+
+<h3 id="4-核心讨论主题归类">4. 核心讨论主题归类</h3>
+
+<h4>4.1 圈内高度共鸣与“1% 行动派”反思</h4>
+
+<ul>
+  <li><strong>创投圈与 AI 从业者背书</strong>：<code>@m2jr</code>（Mike Maples, Jr，6 赞，<a href="https://x.com/m2jr/status/2134364720237015527" target="_blank" rel="noopener noreferrer">原评</a>）认为“每位创始人及准创始人都应阅读”；Stability AI 创始人 <code>@EMostaque</code>（36 赞，<a href="https://x.com/EMostaque/status/2134316338994696275" target="_blank" rel="noopener noreferrer">原评</a>）表示“2027 年将非常疯狂”；<code>@dsampaolo</code>（<a href="https://x.com/dsampaolo/status/2134435988311027743" target="_blank" rel="noopener noreferrer">原评</a>）反馈已将文中启发纳入自家 2027 路线图。</li>
+  <li><strong>时间分配与认知差代谢</strong>：<code>@mohabasumeih</code>（<a href="https://x.com/mohabasumeih/status/2134436757831901386" target="_blank" rel="noopener noreferrer">原评</a>）将文中估值名言迁移到个人成长——“对指数级公司付指数级价格，时间也一样：像 1% 那样花时间，否则留在 99%”；<code>@CyberInusAI</code>（<a href="https://x.com/CyberInusAI/status/2134413145300926604" target="_blank" rel="noopener noreferrer">原评</a>）预计“懂行与不懂行之间的差距会在约 6 个月内体现在各行业市场份额上”。</li>
+  <li><strong>只收藏不行动等于白看</strong>：<code>@bodcensori</code>（<a href="https://x.com/bodcensori/status/2134429008955596847" target="_blank" rel="noopener noreferrer">原评</a>）提醒 99% 的人只会收藏而不行动，与其泛泛问 AI“如何进入 1%”，不如把原文喂给最了解自己的 AI 定制行动计划；<code>@jeremymstamper</code>（4 赞，<a href="https://x.com/jeremymstamper/status/2134342134950154317" target="_blank" rel="noopener noreferrer">原评</a>）打趣原文“一年像正常周期的 2–3 年”是不是写错了，“难道不是每一周都像两三年？”。</li>
+</ul>
+
+<h4>4.2 “把长文喂给 AI 代读”本身成为现象级槽点</h4>
+
+<ul>
+  <li><strong>召唤 Bot 比例异常高</strong>：100 条窗口回复中有 <strong>35 条</strong>直接 <code>@grok</code>、<code>@bot</code> 或 <code>@threadreaderapp</code> 要求翻译、要点总结或定制赚钱方案（如 <code>@JoeDrills</code>、<code>@Sebstiannnnn</code>、<code>@lnxun067675041</code>、<code>@FSDUserSKorea</code>），人工复核中还见到 <code>@HungryJoe</code>（<a href="https://x.com/HungryJoe/status/2134328468770849245" target="_blank" rel="noopener noreferrer">原评</a>）让 <code>@bot</code> 给出“进入 AI 前 1% 的 5 个具体赚钱行动”，<code>@iTurkiANS</code>（<a href="https://x.com/iTurkiANS/status/2134429704778367102" target="_blank" rel="noopener noreferrer">原评</a>）与 <code>@isarangbhirad</code>（<a href="https://x.com/isarangbhirad/status/2134399436164071933" target="_blank" rel="noopener noreferrer">原评</a>）分别让 <code>@grok</code> 做总结或重写纯文本以便复制。</li>
+  <li><strong>人类阅读能力退化的讽刺</strong>：<code>@peter_cheng</code>（<a href="https://x.com/peter_cheng/status/2134438163267698901" target="_blank" rel="noopener noreferrer">原评</a>）一针见血地指出：“现在把这篇文章发给智能体的人数，已经超过了真正坐下来读完它的人”；<code>@NotDogFinity</code>（<a href="https://x.com/NotDogFinity/status/2134430138964259177" target="_blank" rel="noopener noreferrer">原评</a>）甚至直接回了一句“我的 GPT 帮我看完了”；<code>@FrankDNYC77</code>（<a href="https://x.com/FrankDNYC77/status/2134421402312900781" target="_blank" rel="noopener noreferrer">原评</a>）则晒出 Claude 对自己的彩虹屁“你已经在 1% 里了，看来该去度假了”。</li>
+</ul>
+
+<h4>4.3 强烈反感与“脱离大众现实”的质疑</h4>
+
+<ul>
+  <li><strong>道德与社会共识批判</strong>：心理学家/学者 <code>@gmiller</code>（Geoffrey Miller，<a href="https://x.com/gmiller/status/2134415844029653048" target="_blank" rel="noopener noreferrer">原评</a>）激烈批评“没有理性的人想要这些，也没有人投票同意它；全球 80 亿人里绝大多数会把这种亢奋又幼稚的言论视为道德上令人生厌、精神上贫乏且极其傲慢”。</li>
+  <li><strong>缺乏细节与宣传味重</strong>：<code>@AaronShlush86</code>（<a href="https://x.com/AaronShlush86/status/2134426890077413469" target="_blank" rel="noopener noreferrer">原评</a>）斥其“缺乏具体细节，浪费时间”；<code>@maxbooooooiiiii</code>（<a href="https://x.com/maxbooooooiiiii/status/2134430405210354147" target="_blank" rel="noopener noreferrer">原评</a>）与 <code>@MedusaEmpresss</code>（<a href="https://x.com/MedusaEmpresss/status/2134420248858177872" target="_blank" rel="noopener noreferrer">原评</a>）表达了直白的抵触情绪；<code>@camdsmith</code>（<a href="https://x.com/camdsmith/status/2134435440686235803" target="_blank" rel="noopener noreferrer">原评</a>）质疑“文章还行，但为何这么多人集中转发推广？”</li>
+  <li><strong>物理与安全悲观论</strong>：<code>@FireNewz</code>（6 赞，<a href="https://x.com/FireNewz/status/2134349121360425290" target="_blank" rel="noopener noreferrer">原评</a>）吐槽文章漏掉了“机器人和无人机反过来摧毁创造者社会”的风险；<code>@alinsuciu_</code>（<a href="https://x.com/alinsuciu_/status/2134421357723275540" target="_blank" rel="noopener noreferrer">原评</a>）则从卡尔达肖夫指数（0.73）提醒人类连地球全部能源都尚未掌握，“智能机器，年轻文明”。</li>
+</ul>
+
+<h4>4.4 对核心论断的理性反驳与边界追问</h4>
+
+<ul>
+  <li><strong>“传播是线性的”被流量数据自嘲打脸</strong>：<code>@stonedzarbo</code>（<a href="https://x.com/stonedzarbo/status/2134432615054885051" target="_blank" rel="noopener noreferrer">原评</a>）调侃：“最好笑的是文中写‘传播是线性的’，结果一条说‘没人理解发生了什么’的帖子却拿了 3,600 万浏览”。</li>
+  <li><strong>历史类比与开源平权挑战二分法</strong>：<code>@tomfgoodwin</code>（2 赞，<a href="https://x.com/tomfgoodwin/status/2134356279141318833" target="_blank" rel="noopener noreferrer">原评</a>）反驳称数字化转型时代最终最赚钱的赢家，绝大多数仍是动作缓慢的大型传统企业而非纯先行者；<code>@mesutcelik</code>（<a href="https://x.com/mesutcelik/status/2134414486815875514" target="_blank" rel="noopener noreferrer">原评</a>）认为把世界二分并不真实，AI 技术的商品化与开源权重模型可能会打破这一格局。</li>
+  <li><strong>可证伪性、实验室竞争瓶颈与更难的问题</strong>：</li>
+  <li><code>@anrstsapience</code>（<a href="https://x.com/anrstsapience/status/2134386455334265180" target="_blank" rel="noopener noreferrer">原评</a>）直接发问：“什么信号会证明这个论断是错的？”</li>
+  <li><code>@glorikian</code>（<a href="https://x.com/glorikian/status/2134433140035002463" target="_blank" rel="noopener noreferrer">原评</a>）追问前沿实验室之间到底相差多远——若两家实验室隔一周算出同等优秀的电池，最终仍要在同一条物理产线上竞价抢产能；</li>
+  <li><code>@ferrarivarese</code>（5 赞，<a href="https://x.com/ferrarivarese/status/2134229116421296400" target="_blank" rel="noopener noreferrer">原评</a>）批评预测过于“容易”，希望看到关于大学、政府等社会制度重构以及意识本质等更难的判断；</li>
+  <li><code>@James_of_Arc</code>（3 赞，<a href="https://x.com/James_of_Arc/status/2134210943550910546" target="_blank" rel="noopener noreferrer">原评</a>）提出“加速度本身不重要，跨越足够智能的阈值才重要”。</li>
+</ul>
+
+<h4>4.5 治理、生物黑客风险与多语种传播</h4>
+
+<ul>
+  <li><strong>治理与端侧 AI 视角</strong>：<code>@LevanonAdi</code>（3 赞，<a href="https://x.com/LevanonAdi/status/2134253942179590201" target="_blank" rel="noopener noreferrer">原评</a>）认同“智能体治理（Agentic governance）”是当务之急；<code>@CyberInusAI</code>（<a href="https://x.com/CyberInusAI/status/2134428542255378740" target="_blank" rel="noopener noreferrer">原评</a>）询问 harness 层的持续学习与决策完整性项目；<code>@MassSkeptic</code>（2 赞，<a href="https://x.com/MassSkeptic/status/2134275597673107726" target="_blank" rel="noopener noreferrer">原评</a>）补充文章忽略了模型走向更小、无处不在的端侧嵌入式趋势；<code>@sonasulakian</code>（2 赞，<a href="https://x.com/sonasulakian/status/2134257257810723271" target="_blank" rel="noopener noreferrer">原评</a>）惋惜早期科学突破会高度集中在少数拥有内部权限的人手中。</li>
+  <li><strong>海外多肽采购警惕</strong>：针对原文“高级生物黑客”段落，<code>@ethansteininger</code>（<a href="https://x.com/ethansteininger/status/2134436645277712477" target="_blank" rel="noopener noreferrer">原评</a>）明确表示对从海外实验室订购多肽持谨慎态度；<code>@Kaiz_294</code>（<a href="https://x.com/Kaiz_294/status/2134383425893310698" target="_blank" rel="noopener noreferrer">原评</a>）则重点提炼了 GitLab 联合创始人抗癌案例。</li>
+  <li><strong>跨语言二次创作热度</strong>：中文圈出现多条转载与精翻推荐（如 <code>@HaibaraCrypto</code> 22 赞 <a href="https://x.com/HaibaraCrypto/status/2134232653918519690" target="_blank" rel="noopener noreferrer">原评</a>、<code>@kittsaiX</code> 5 赞 <a href="https://x.com/kittsaiX/status/2134209525968433586" target="_blank" rel="noopener noreferrer">原评</a>、<code>@mazhangui</code> <a href="https://x.com/mazhangui/status/2134273119841816897" target="_blank" rel="noopener noreferrer">原评</a> 与 <code>@carlosfagar</code> <a href="https://x.com/carlosfagar/status/2134272642676834387" target="_blank" rel="noopener noreferrer">原评</a>），日/阿/西/葡语区亦有讨论。</li>
+</ul>
+
+<h3 id="5-实操建议-共识提炼">5. 实操建议 / 共识提炼</h3>
+
+<ol>
+  <li><strong>避免停留在“收藏与转发”</strong>：对照原文，把个人工作流从“问答式实习生”真正切换到“可编排的智能体团队与评测体系（evals）”，而不是只让 AI 总结文章却不改造业务流程。</li>
+  <li><strong>保持对“线性 vs 指数”与物理瓶颈的清醒</strong>：在投资与创业上警惕给线性业务付指数估值；同时正视传统大企业的分发惯性以及芯片、产线、监管、能源等现实物理约束。</li>
+  <li><strong>重视可证伪指标与安全边界</strong>：2027 年应重点跟踪网络安全攻防产品化、企业级智能体治理护栏（guardrails），以及生物安全 chokepoint 的监管变化；对文中提到的个人生物黑客（如跨境订购多肽）切忌盲目效仿。</li>
+  <li><strong>关注 AI 圈的“公共沟通赤字”</strong>：评论区的剧烈反弹印证了作者对“PR 灾难题材（如 <code>swarms</code>）”的警示——技术圈内部狂欢与普通公众焦虑之间的鸿沟正在迅速扩大。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: ai-10x-acceleration-in-2027-zh.md ｜ Elad Gil（@eladgil）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
