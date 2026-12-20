@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>OpenAI Skydive 内部原理解析：实时 AI 操控电脑背后的架构</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-skydive-六组件实时闭环架构" class="lvl-3">1.3 方法论（Skydive 六组件实时闭环架构）</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#openai-skydive-内部原理解析-实时-ai-操控电脑背后的架构" class="lvl-2">OpenAI Skydive 内部原理解析：实时 AI 操控电脑背后的架构</a>
+        <a href="#1-skydive-究竟是什么" class="lvl-2">1. Skydive 究竟是什么？</a>
+        <a href="#2-skydive-的内部架构" class="lvl-2">2. Skydive 的内部架构</a>
+        <a href="#3-实时多模态流式传输-最大的架构变革" class="lvl-2">3. 实时多模态流式传输：最大的架构变革</a>
+        <a href="#4-ai-如何理解屏幕上正在发生什么" class="lvl-2">4. AI 如何理解屏幕上正在发生什么？</a>
+        <a href="#5-电脑控制层-把决策转化为动作" class="lvl-2">5. 电脑控制层：把决策转化为动作</a>
+        <a href="#6-实时安全-skydive-如何防止危险操作" class="lvl-2">6. 实时安全：Skydive 如何防止危险操作？</a>
+        <a href="#7-为什么-skydive-快了这么多" class="lvl-2">7. 为什么 Skydive 快了这么多？</a>
+        <a href="#8-隐私与数据处理" class="lvl-2">8. 隐私与数据处理</a>
+        <a href="#9-局限性与工程挑战" class="lvl-2">9. 局限性与工程挑战</a>
+        <a href="#10-ai-工程师应该从-skydive-学到什么" class="lvl-2">10. AI 工程师应该从 Skydive 学到什么</a>
+        <a href="#结语与延展阅读" class="lvl-2">结语与延展阅读</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-总体概览与情绪分布" class="lvl-3">1. 总体概览与情绪分布</a>
+        <a href="#2-原作者官方补充" class="lvl-3">2. 原作者官方补充</a>
+        <a href="#3-核心讨论主题归类" class="lvl-3">3. 核心讨论主题归类</a>
+        <a href="#4-实操建议-共识提炼" class="lvl-3">4. 实操建议 / 共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">OpenAI Skydive 内部原理解析：实时 AI 操控电脑背后的架构</h1>
+        <p class="doc-subtitle">本文拆解了 OpenAI 于 2026 年 12 月推出的实时电脑操控界面 Skydive：它最核心的工程突破不是“让模型动鼠标键盘”，而是用持续桌面视频流 + 流式音频 Token + 实时安全层取代了传统的“截图 → 推理 → 操作 → 再截图”回合制循环，将任务耗时从 11 分钟压缩至 2 分钟。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            how-openai-skydive-works-internally-the-architecture-behind-real-time-ai-compute-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-19
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~15 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：How OpenAI Skydive Works Internally: The Architecture Behind Real-Time AI Computer Use</p>
+    <p><strong>作者</strong>：Siddharth（@Siddukharche）</p>
+    <p><strong>发布时间</strong>：2026-12-19T17:42:37.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/Siddukharche/status/2134343660238225901</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./how-openai-skydive-works-internally-the-architecture-behind-real-time-ai-compute.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>本文拆解了 OpenAI 于 2026 年 12 月推出的实时电脑操控界面 <strong>Skydive</strong>：它最核心的工程突破不是“让模型动鼠标键盘”，而是用<strong>持续桌面视频流 + 流式音频 Token + 实时安全层</strong>取代了传统的“截图 → 推理 → 操作 → 再截图”回合制循环，将任务耗时从 11 分钟压缩至 2 分钟。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>交互范式重构</strong>：传统电脑操控 Agent 受限于频繁截屏与轮次等待；Skydive 在动作执行的同时持续接收桌面视频帧与实时语音 Token，使“感知”与“执行”并行运转。</li>
+  <li><strong>六层概念架构</strong>：由“用户输入 → 实时多模态流 → GPT-6 模型族 → 电脑控制层 → 实时安全层 → 桌面应用”构成闭环（作者强调这是基于 OpenAI 公开说明整理的概念架构，并非官方内部实现图）。</li>
+  <li><strong>基准性能大幅跃升</strong>：在 OSWorld 2.1 评测中，Skydive 将任务完成时间从前代的 11 分钟降至 2 分钟（提速 5 倍以上）；模型响应速度据报告默认档提升 17 倍、最快档提升 26 倍，且准确率持平。</li>
+  <li><strong>安全与隐私前置设计</strong>：实时安全层在操作执行前进行监控与阻断，高后果操作（如发邮件、永久删除文件）须暂停等待人工确认，并确保人类输入优先级高于 Agent；默认不留存图像、视频与麦克风音频，仅在触发安全警报时保留文本转写、屏幕内容摘要及动作记录。</li>
+  <li><strong>诚实区分“已披露”与“概念推演”</strong>：OpenAI 尚未公开底层视觉编码器、UI 元素检测算法、精确动作协议与操作系统集成细节，工程师不应将概念示意图等同于官方确认源码。</li>
+</ol>
+
+<h3 id="1-3-方法论-skydive-六组件实时闭环架构">1.3 方法论（Skydive 六组件实时闭环架构）</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    U[&quot;01 用户输入&lt;br/&gt;(语音 + 文本指令)&quot;] --&gt; S[&quot;02 实时多模态流&lt;br/&gt;(持续视频帧 + 音频 Token)&quot;]
+    S --&gt; M[&quot;03 GPT-6 模型族&lt;br/&gt;(视觉理解/意图解析/决策)&quot;]
+    M --&gt; C[&quot;04 电脑控制层&lt;br/&gt;(鼠标/键盘/滚动/导航)&quot;]
+    C --&gt; G[&quot;05 实时安全层&lt;br/&gt;(执行前监控/拦截/人工确认)&quot;]
+    G --&gt; A[&quot;06 桌面应用&lt;br/&gt;(实时执行并更新界面)&quot;]
+    A --&gt; S
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>对比维度</th><th>传统电脑操控（回合制）</th><th>Skydive（实时流式）</th></tr></thead>
+<tbody>
+  <tr><td>视觉输入</td><td>反复抓取静态截图</td><td>持续桌面视频流</td></tr>
+  <tr><td>观测周期</td><td>每次操作后单独截屏验证</td><td>动作执行期间持续观测</td></tr>
+  <tr><td>语音处理</td><td>录完完整语音再走常规回合</td><td>流式音频 Token 直入模型</td></tr>
+  <tr><td>OSWorld 2.1 耗时</td><td>11 分钟</td><td>2 分钟（提速 5×+）</td></tr>
+  <tr><td>模型响应速度</td><td>基准</td><td>默认档 17× / 最快档 26×</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>打造 AI Agent 远不止挑最强 LLM</strong>：真正决定体验的是围绕模型的整套系统工程——输入流化、感知、低延迟推理、控制执行、实时反馈与安全护栏。</li>
+  <li><strong>五大工程短板仍需正视</strong>：慢网页/应用自身延迟（应用延迟）、相似按钮导致误判（视觉歧义）、看对未必点对（动作可靠性）、敏感应用风控（安全）以及高危动作的人类监督（Human-in-the-loop）。</li>
+  <li><strong>隐私设计的“处理 vs 存储”边界</strong>：连续观屏的产品必须在架构上把“实时多模态推理”与“长期数据留存”解耦，才能赢得用户授权。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="openai-skydive-内部原理解析-实时-ai-操控电脑背后的架构">OpenAI Skydive 内部原理解析：实时 AI 操控电脑背后的架构</h2>
+
+<p>本文是一篇工程深度剖析，聚焦 2026 年 12 月推出的实时多模态推理、持续桌面视频与音频 Token 流式传输、电脑操控执行、基准延迟提升以及实时安全系统。</p>
+
+<p><strong>OpenAI Skydive</strong> 是 2026 年 12 月发布的实时电脑操控（computer-use）界面。</p>
+
+<p>真正有意思的地方，并不仅仅是 Skydive 能控制你的电脑，而是 OpenAI 重新设计了整套电脑操控架构：让 AI Agent 能够<strong>持续地</strong>看、理解并与桌面交互，而不是依赖传统的“截图 → 推理 → 操作 → 再截图”循环。</p>
+
+<h2 id="1-skydive-究竟是什么">1. Skydive 究竟是什么？</h2>
+
+<p>传统的 AI 助手主要处理文本，而电脑操控 Agent（computer-use agents）更进一步：它们直接与图形用户界面（GUI）交互。</p>
+
+<p><em>“打开 Photoshop，找到我最新的项目，去掉背景，然后导出图片。”</em></p>
+
+<p>传统聊天机器人或许只会告诉你操作步骤，而电脑操控 Agent 能真正把这件事干完。</p>
+
+<p>Skydive 在 GPT-6 模型族进步的加持下，将六项能力融为一体，进一步推进了这一概念：</p>
+
+<ul>
+  <li><strong>01</strong> 实时视觉感知（Real-time visual perception）</li>
+  <li><strong>02</strong> 多模态 AI 推理（Multimodal AI inference）</li>
+  <li><strong>03</strong> 流式音频处理（Streaming audio processing）</li>
+  <li><strong>04</strong> 电脑交互（Computer interaction）</li>
+  <li><strong>05</strong> 实时动作执行（Real-time action execution）</li>
+  <li><strong>06</strong> 安全监控（Safety monitoring）</li>
+</ul>
+
+<h2 id="2-skydive-的内部架构">2. Skydive 的内部架构</h2>
+
+<p>从宏观层面看，这套架构可以理解为六个相互连接的组件：</p>
+
+<p><strong>01 用户输入（User Input）</strong></p>
+
+<ul>
+  <li>语音指令 + 文本指令</li>
+  <li>接收自然口语请求或文字提示词，描述跨桌面应用的多步任务。</li>
+</ul>
+
+<p><strong>02 实时多模态流（Real-Time Multimodal Streaming）</strong></p>
+
+<ul>
+  <li>实时桌面视频 + 音频 Token 流</li>
+  <li>用持续的视觉帧与实时音频 Token 取代重复截图轮询，直接流式送入推理环节。</li>
+</ul>
+
+<p><strong>03 GPT-6 模型族（GPT-6 Model Family）</strong></p>
+
+<ul>
+  <li>视觉理解 + 指令解读 + 决策制定</li>
+  <li>结合用户意图持续解读实时界面，决定下一步 UI 操作，或在信息不明时暂停确认。</li>
+</ul>
+
+<p><strong>04 电脑控制层（Computer Control Layer）</strong></p>
+
+<ul>
+  <li>鼠标移动 + 点击 + 键盘输入 + 导航</li>
+  <li>将模型决策转化为操作系统级的指针移动、点击、输入、滚动与应用导航。</li>
+</ul>
+
+<p><strong>05 实时安全层（Real-Time Safety Layer）</strong></p>
+
+<ul>
+  <li>动作监控 + 阻断拦截 + 用户确认</li>
+  <li>在执行前审查拟执行操作，对有重大后果的操作暂停等待审阅，并立即将控制权让位于人类输入。</li>
+</ul>
+
+<p><strong>06 桌面应用（Desktop Application）</strong></p>
+
+<ul>
+  <li>动作执行 + 结果观测 + 用户反馈</li>
+  <li>目标软件实时更新，模型则持续观测变更后的状态，无需等待单独的下一轮截图。</li>
+</ul>
+
+<p><em>注：以上为依据 OpenAI 已公开说明整理的概念架构，并非官方内部实现图。</em></p>
+
+<h2 id="3-实时多模态流式传输-最大的架构变革">3. 实时多模态流式传输：最大的架构变革</h2>
+
+<p>这可以说是 Skydive 背后最具看点的工程决策。早期的电脑操控 Agent 需要不断截图、让模型理解每一张静态画面、发出动作，再截一张图来验证结果。</p>
+
+<p><strong>传统电脑操控循环</strong></p>
+
+<ol>
+  <li>截取一张屏幕截图。</li>
+  <li>将截图发送给 AI 模型。</li>
+  <li>模型理解当前屏幕。</li>
+  <li>模型生成一个鼠标或键盘动作。</li>
+  <li>执行该动作。</li>
+  <li>再截取一张截图来验证结果。</li>
+</ol>
+
+<p>每一次截图，都会带来一轮新的观测周期和重复的延迟开销。</p>
+
+<p><strong>Skydive 的实时方案</strong></p>
+
+<ul>
+  <li><strong>持续桌面视频流</strong>：模型持续接收桌面的视觉信息，包括动作正在执行的过程中。</li>
+  <li><strong>流式音频 Token</strong>：口语指令直接以流式方式送入模型，无需等待整段语音录制完成。</li>
+  <li><strong>实时交互</strong>：模型能够在电脑动作发生的同时理解屏幕上的变化。</li>
+</ul>
+
+<h2 id="4-ai-如何理解屏幕上正在发生什么">4. AI 如何理解屏幕上正在发生什么？</h2>
+
+<p>想象你打开了一个带有多个标签页、菜单、按钮和表单的浏览器。与纯文本大模型（LLM）不同，多模态模型会同步处理视觉信息与语言指令，持续回答五个问题：</p>
+
+<ol>
+  <li>当前打开的是哪款应用？</li>
+  <li>屏幕上有哪些可见元素？</li>
+  <li>需要的按钮在哪里？</li>
+  <li>上一步操作之后发生了什么变化？</li>
+  <li>下一步应该做什么？</li>
+</ol>
+
+<p>例如，当用户说<em>“打开最新报告并下载它”</em>时，系统必须解读这条指令、理解当前视觉界面、识别目标报告，并与正确的控件完成交互。</p>
+
+<p><strong>重要的工程区分</strong>：OpenAI 已经披露了持续视频流与音频 Token 流式传输，但尚未公开所有内部视觉编码器、UI 元素检测算法或动作选择实现细节。不应将这些未披露细节与已确认的架构混为一谈。</p>
+
+<h2 id="5-电脑控制层-把决策转化为动作">5. 电脑控制层：把决策转化为动作</h2>
+
+<p>看懂屏幕只是问题的一半。执行层负责把模型决策转化为操作系统级的动作：</p>
+
+<ul>
+  <li>鼠标移动</li>
+  <li>鼠标点击</li>
+  <li>键盘输入</li>
+  <li>页面滚动</li>
+  <li>应用导航</li>
+  <li>界面交互</li>
+</ul>
+
+<p><strong>概念流程 · “打开 Google Sheets 并创建一个新电子表格”</strong></p>
+
+<ol>
+  <li>理解所请求的任务。</li>
+  <li>观测当前桌面。</li>
+  <li>识别浏览器或电子表格应用。</li>
+  <li>导航至相关界面。</li>
+  <li>执行所需的交互操作。</li>
+  <li>观测变更后的屏幕状态。</li>
+</ol>
+
+<p>由于 Skydive 会在动作执行的同时观测屏幕，因此省去了等待独立截图周期的开销。其确切的内部动作协议与操作系统集成细节尚未完全公布。</p>
+
+<h2 id="6-实时安全-skydive-如何防止危险操作">6. 实时安全：Skydive 如何防止危险操作？</h2>
+
+<p>一条错误的文本回复是一回事，一次发错邮件或永久删除文件的错误操作则是另一回事。OpenAI 重新设计了安全栈，使其能够在实时条件下运行：</p>
+
+<ul>
+  <li>在动作执行前进行监控。</li>
+  <li>拦截不安全的响应或动作。</li>
+  <li>让人类输入优先级高于 Agent 输入。</li>
+  <li>允许用户随时中断执行。</li>
+  <li>在某些高后果操作之前暂停等待审阅。</li>
+</ul>
+
+<p>在发送消息或永久删除文件之前，Skydive 会暂停并等待用户复核。用户也可以通过移动鼠标或点击紧急停止控件，立即夺回控制权。</p>
+
+<h2 id="7-为什么-skydive-快了这么多">7. 为什么 Skydive 快了这么多？</h2>
+
+<p>最大的提升来自于改变了模型接收信息的方式——彻底消除了视觉与音频两侧反复的回合制（turn-taking）等待开销：</p>
+
+<ul>
+  <li><strong>重复截图</strong> → Skydive：持续视频流</li>
+  <li><strong>独立的观测周期</strong> → Skydive：持续观测</li>
+  <li><strong>基于截图的反馈</strong> → Skydive：实时视觉反馈</li>
+  <li><strong>按传统回合制处理音频</strong> → Skydive：流式音频 Token</li>
+  <li><strong>重复的交互开销</strong> → Skydive：优化后的实时交互</li>
+</ul>
+
+<p><strong>基准测试对比</strong></p>
+
+<ul>
+  <li><strong>前代电脑操控（Previous Computer Use）</strong>：11 分钟（OSWorld 2.1 评测）</li>
+  <li><strong>Skydive</strong>：2 分钟（任务完成提速 <strong>5×+</strong>）</li>
+  <li><strong>模型响应时间</strong>：报告称默认档提升 <strong>17×</strong>，最快档提升 <strong>26×</strong></li>
+</ul>
+
+<p>OpenAI 报告称其准确率与前代电脑操控方案相近。需要注意，这些结果仅针对特定基准测试，并不保证在所有应用或任务中都能达到同等表现。</p>
+
+<h2 id="8-隐私与数据处理">8. 隐私与数据处理</h2>
+
+<p>一套持续观测桌面的系统，必须具备强有力的隐私控制。OpenAI 表示：<strong>来自 Skydive 应用的图像、视频和麦克风音频不会被存储或留存。</strong></p>
+
+<p>如果安全检查标记了潜在风险，OpenAI 可能会留存：</p>
+
+<ul>
+  <li>所说内容或提示词的文本转写。</li>
+  <li>屏幕内容的文本摘要。</li>
+  <li>Agent 操作行为的记录。</li>
+</ul>
+
+<p>这一区分非常关键，因为“实时视觉处理”与“长期存储”是两码事。</p>
+
+<h2 id="9-局限性与工程挑战">9. 局限性与工程挑战</h2>
+
+<ul>
+  <li><strong>挑战 01 · 应用延迟（Application latency）</strong>：响应缓慢的网站或应用程序可能会拖慢整个工作流。</li>
+  <li><strong>挑战 02 · 视觉歧义（Visual ambiguity）</strong>：不同应用可能存在高度相似的按钮、菜单和界面元素。</li>
+  <li><strong>挑战 03 · 动作可靠性（Action reliability）</strong>：正确的视觉理解，并不保证一定能完成正确的交互。</li>
+  <li><strong>挑战 04 · 安全性（Safety）</strong>：当 Agent 能够操作敏感应用时，实时动作监控不可或缺。</li>
+  <li><strong>挑战 05 · 人类监督（Human supervision）</strong>：用户依然需要随时中断、纠正并审批高后果操作的能力。</li>
+</ul>
+
+<p>OpenAI 也承认，应用本身的响应速度以及软件层施加的交互限制，都会制约整体执行速度。</p>
+
+<h2 id="10-ai-工程师应该从-skydive-学到什么">10. AI 工程师应该从 Skydive 学到什么</h2>
+
+<ul>
+  <li><strong>多模态 AI</strong>：Skydive 示范了如何融合视觉与音频输入</li>
+  <li><strong>流式推理</strong>：Skydive 示范了如何持续处理输入流</li>
+  <li><strong>电脑操控 Agent</strong>：Skydive 示范了如何把模型决策转化为 UI 动作</li>
+  <li><strong>低延迟架构</strong>：Skydive 示范了如何削减观测与交互开销</li>
+  <li><strong>人机协同（Human-in-the-loop）</strong>：Skydive 示范了如何允许用户中断与复核</li>
+  <li><strong>AI 安全</strong>：Skydive 示范了如何在执行前监控动作</li>
+  <li><strong>实时系统</strong>：Skydive 示范了如何协调感知与执行</li>
+</ul>
+
+<p>打造一款 AI Agent，绝不仅仅是挑一个强大的 LLM。它要求你围绕模型完成整套系统工程：输入流化、感知、推理、执行、反馈与安全。</p>
+
+<h2 id="结语与延展阅读">结语与延展阅读</h2>
+
+<p>Skydive 代表了我们对 AI Agent 认知的一次重要转变：我们正从“告诉你该怎么做的 AI 系统”，迈向“能真正进入你日常使用的软件里替你把活干完的 AI 系统”。</p>
+
+<p>真正有趣的创新，并不是简单地把鼠标和键盘交给大模型，而是重新设计交互架构，让模型能够在实时环境中持续地感知、推理、行动并动态适应。</p>
+
+<p>AI Agent 的未来，不只是更好的答案，而是更好的执行。</p>
+
+<p><strong>延展阅读</strong></p>
+
+<ul>
+  <li><a href="https://openai.com/index/meet-skydive/" target="_blank" rel="noopener noreferrer">1. OpenAI: Meet Skydive – 官方工程说明 · openai.com</a></li>
+  <li><a href="https://www.reuters.com/technology/what-is-openais-skydive-how-does-it-let-chatgpt-run-your-computer-2026-12-15/" target="_blank" rel="noopener noreferrer">2. Reuters: What is OpenAI's Skydive? · reuters.com</a></li>
+  <li><a href="https://openai.com/index/meet-skydive/?type=AI" target="_blank" rel="noopener noreferrer">3. OpenAI: Skydive architecture and safety details · openai.com</a></li>
+</ul>
+
+<p><em>注：本文区分了已公开披露的工程细节与概念性的架构解读。OpenAI 尚未公开完整的专有实现代码。</em></p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<blockquote>
+  <p><strong>原帖链接</strong>：https://x.com/Siddukharche/status/2134343660238225901&lt;br&gt;<strong>作者</strong>：Siddharth（@Siddukharche）&lt;br&gt;<strong>采样说明</strong>：双视图抓取（<code>relevance(0)</code> + <code>recency(0)</code>），去重总数 <strong>0 条</strong>，入选窗口 <strong>0 条</strong>（上限 100 条，未触达上限）&lt;br&gt;<strong>时间跨度（UTC）</strong>：N/A → N/A（抓取时刻原帖尚无公开评论）</p>
+</blockquote>
+
+<hr>
+
+<h3 id="1-总体概览与情绪分布">1. 总体概览与情绪分布</h3>
+
+<p><strong>精确分类统计</strong>：</p>
+
+<ul>
+  <li><strong>原作者回复（Author Replies）</strong>：0 条</li>
+  <li><strong>实质人类讨论（Substantive Human Discussions）</strong>：0 条</li>
+  <li><strong>简短赞叹 / 表情 / 打卡（Short Reactions）</strong>：0 条</li>
+  <li><strong>AI Bot / 工具召唤指令（AI Bot Commands）</strong>：0 条</li>
+  <li><strong>疑似引流广告（已剔除）</strong>：0 条</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    Total[&quot;抓取总计: 0 条 (relevance 0 + recency 0)&quot;] --&gt; Author[&quot;原作者回复: 0&quot;]
+    Total --&gt; Human[&quot;实质人类讨论: 0&quot;]
+    Total --&gt; Short[&quot;简短互动: 0&quot;]
+    Total --&gt; Bot[&quot;AI Bot 召唤: 0&quot;]
+    Total --&gt; Spam[&quot;疑似引流广告: 0 (已剔除)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<blockquote>
+  <p><strong>一句话核心结论</strong>：抓取时（UTC 2026-12-20）原帖于 2026-12-19 17:42 UTC 发布不久，当前页面尚未出现任何公开可见评论，暂无可归纳的社区技术讨论或质疑样本。</p>
+</blockquote>
+
+<hr>
+
+<h3 id="2-原作者官方补充">2. 原作者官方补充</h3>
+
+<p>暂无原作者在评论区的额外回复或勘误（正文末尾已附 3 条延展阅读来源，包含 OpenAI 官方说明与 Reuters 报道）。</p>
+
+<hr>
+
+<h3 id="3-核心讨论主题归类">3. 核心讨论主题归类</h3>
+
+<p>当前评论样本数为 0，暂无可归类的社区讨论主题（后续若原帖互动增加，可使用 <code>--force</code> 重新抓取补全评论区观点）。</p>
+
+<hr>
+
+<h3 id="4-实操建议-共识提炼">4. 实操建议 / 共识提炼</h3>
+
+<p>暂无评论区新增观点；当前可落地的工程参考以正文中“流式感知 + 流式音频 + 实时安全拦截 + 人工优先接管”的系统设计原则为主。</p>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: how-openai-skydive-works-internally-the-architecture-behind-real-time-ai-compute-zh.md ｜ Siddharth（@Siddukharche）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
