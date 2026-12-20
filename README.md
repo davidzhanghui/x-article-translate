@@ -4,12 +4,16 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（93 篇）
+## 已收录文章（98 篇）
 
-### 2026 年 12 月（65 篇）
+### 2026 年 12 月（69 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-19 | 2027年AI十倍加速：Elad Gil 24条预言【译】 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/elad-gil-24-predictions-ai-2027-zh/elad-gil-24-predictions-ai-2027-zh-zh.html) |
+| 2026-12-19 | [译] 企业级 RAG 生产架构全景图：3 张神图吃透 26 个核心模块 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/enterprise-rag-production-architecture-26-modules/enterprise-rag-production-architecture-26-modules-zh.html) |
+| 2026-12-19 | 2027 年彻底重塑人生指南：戒掉 10 个慢性毁掉你的习惯 | Pascio (@IAmPascio) | [打开 HTML](./2026/12/how-to-unfuck-your-life-in-2027/how-to-unfuck-your-life-in-2027-zh.html) |
+| 2026-12-19 | [译] 1人+6个Agent：干出8000万美元iOS应用公司 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/solo-founder-6-agents-80m-ios-app-company-zh/solo-founder-6-agents-80m-ios-app-company-zh-zh.html) |
 | 2026-12-19 | 解释互联网一切争论的 85 年前经典随笔：什么是“布尔弗主义” | JA Westenberg（@jawestenberg） | [打开 HTML](./2026/12/the-85-year-old-essay-that-explains-every-argument-on-the-internet/the-85-year-old-essay-that-explains-every-argument-on-the-internet-zh.html) |
 | 2026-12-18 | 从零学习 Agent 上下文工程：从提示词到 Transformer 约束 | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/agent-context-engineering-from-scratch/agent-context-engineering-from-scratch-zh.html) |
 | 2026-12-18 | Anthropic 式 AI 协作指南：基于 4D 框架高效与 AI 共事 | AI Guides（@free_ai_guides） | [打开 HTML](./2026/12/anthropic-on-how-to-work-with-ai/anthropic-on-how-to-work-with-ai-zh.html) |
@@ -111,11 +115,12 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-09-27 | 万字长文（含配图），讲清楚育儿的第一性原理 | 龙海（@longhaiqwe123｜节选编排自陈行甲《你，是孩子的前传》“缘起”第 01–04 节，新增《认知觉醒》风格 AI 配图） | [打开 HTML](./2026/09/parenting-first-principles/parenting-first-principles-zh.html) |
 | 2026-09-12 | 如果 AGI 早已降临，而且它是由无数“子体”构成的呢？ | Pascio（@IAmPascio） | [打开 HTML](./2026/09/what-if-agi-is-already-here-and-it-s-made-of-children/what-if-agi-is-already-here-and-it-s-made-of-children-zh.html) |
 
-### 2026 年 8 月（2 篇）
+### 2026 年 8 月（3 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
 | 2026-08-30 | 学得更快的七大原则 | Hades（@0xHvdes） | [打开 HTML](./2026/08/the-principles-of-learning-faster/the-principles-of-learning-faster-zh.html) |
+| 2026-08-25 | 潜意识重编程：为什么你的大脑更相信“重复”，而不是你 | alexei (@alexeixbt) | [打开 HTML](./2026/08/subconscious-reprogramming-why-your-brain-trusts-repetition-more-than-you/subconscious-reprogramming-why-your-brain-trusts-repetition-more-than-you-zh.html) |
 | 2026-08-08 | 神经可塑性：重复如何悄悄决定你成为谁 | alexei（@alexeixbt） | [打开 HTML](./2026/08/neuroplasticity-how-repetition-quietly-decides-who-you-become/neuroplasticity-how-repetition-quietly-decides-who-you-become-zh.html) |
 
 ### 2026 年 6 月（1 篇）
