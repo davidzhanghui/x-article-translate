@@ -4,9 +4,9 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（103 篇）
+## 已收录文章（104 篇）
 
-### 2026 年 12 月（74 篇）
+### 2026 年 12 月（75 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
@@ -27,6 +27,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-18 | 是时候认真对待 Agent 评测（Evals）了 | Ben Holmes（@BHolmesDev） | [打开 HTML](./2026/12/it-s-time-to-get-serious-about-evals/it-s-time-to-get-serious-about-evals-zh.html) |
 | 2026-12-18 | [译] 如何用60天重塑你的大脑：一套神经科学实操计划 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/rewire-your-brain-in-60-days/rewire-your-brain-in-60-days-zh.html) |
 | 2026-12-18 | 为编程 Agent 写测试：你的测试套件决定了你能委托多少工作 | Addy Osmani (@addyosmani) | [打开 HTML](./2026/12/testing-for-coding-agents/testing-for-coding-agents-zh.html) |
+| 2026-12-18 | 2027年AI领域将发生什么？斯坦福HAI专家的八项预测 | 斯坦福大学以人为本人工智能研究所（Stanford HAI） | [打开 HTML](./2026/12/what-will-happen-in-ai-in-2027-eight-predictions-from-stanford-hai-experts/what-will-happen-in-ai-in-2027-eight-predictions-from-stanford-hai-experts-zh.html) |
 | 2026-12-18 | 为什么扁平化 Agent 记忆会失效 | elvis（@omarsar0） | [打开 HTML](./2026/12/why-flat-agent-memory-breaks/why-flat-agent-memory-breaks-zh.html) |
 | 2026-12-17 | 审查超大规模 Agent 生成 PR 的 7 种实用方法 | Google Cloud Tech (@GoogleCloudTech) / 执笔：@ykdojo（Google Cloud 高级开发者关系工程师） | [打开 HTML](./2026/12/7-practical-ways-review-agent-generated-prs/7-practical-ways-review-agent-generated-prs-zh.html) |
 | 2026-12-17 | 2027 年 AI 将迎来 10 倍加速 | Elad Gil（@eladgil） | [打开 HTML](./2026/12/ai-10x-acceleration-in-2027/ai-10x-acceleration-in-2027-zh.html) |
