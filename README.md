@@ -4,9 +4,9 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（100 篇）
+## 已收录文章（101 篇）
 
-### 2026 年 12 月（71 篇）
+### 2026 年 12 月（72 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
@@ -14,6 +14,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-20 | [译] 如何逃离老鼠赛跑：90 天破除收入天花板的完整地图 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/escape-rat-race-90-day-income-ceiling-map-zh/escape-rat-race-90-day-income-ceiling-map-zh-zh.html) |
 | 2026-12-19 | 2027年AI十倍加速：Elad Gil 24条预言【译】 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/elad-gil-24-predictions-ai-2027-zh/elad-gil-24-predictions-ai-2027-zh-zh.html) |
 | 2026-12-19 | [译] 企业级 RAG 生产架构全景图：3 张神图吃透 26 个核心模块 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/enterprise-rag-production-architecture-26-modules/enterprise-rag-production-architecture-26-modules-zh.html) |
+| 2026-12-19 | 人人都能做软件，但很少有人能掌握数据 | Sh（@wva__） | [打开 HTML](./2026/12/everyone-will-be-able-to-build-software-few-will-own-the-data/everyone-will-be-able-to-build-software-few-will-own-the-data-zh.html) |
 | 2026-12-19 | 2027 年彻底重塑人生指南：戒掉 10 个慢性毁掉你的习惯 | Pascio (@IAmPascio) | [打开 HTML](./2026/12/how-to-unfuck-your-life-in-2027/how-to-unfuck-your-life-in-2027-zh.html) |
 | 2026-12-19 | [译] 1人+6个Agent：干出8000万美元iOS应用公司 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/solo-founder-6-agents-80m-ios-app-company-zh/solo-founder-6-agents-80m-ios-app-company-zh-zh.html) |
 | 2026-12-19 | 解释互联网一切争论的 85 年前经典随笔：什么是“布尔弗主义” | JA Westenberg（@jawestenberg） | [打开 HTML](./2026/12/the-85-year-old-essay-that-explains-every-argument-on-the-internet/the-85-year-old-essay-that-explains-every-argument-on-the-internet-zh.html) |
