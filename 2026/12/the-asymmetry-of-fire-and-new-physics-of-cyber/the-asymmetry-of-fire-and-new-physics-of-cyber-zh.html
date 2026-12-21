@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>火的不对称性与网络安全的新物理学</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-重塑攻防平衡三大支柱" class="lvl-3">1.3 方法论：重塑攻防平衡三大支柱</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#火的不对称性与网络安全的新物理学" class="lvl-2">火的不对称性与网络安全的新物理学</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+        <a href="#3-原作者官方补充" class="lvl-3">3. 原作者官方补充</a>
+        <a href="#4-核心讨论主题归类" class="lvl-3">4. 核心讨论主题归类</a>
+        <a href="#5-实操建议-共识提炼" class="lvl-3">5. 实操建议 / 共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">火的不对称性与网络安全的新物理学</h1>
+        <p class="doc-subtitle">微软 CEO 萨提亚·纳德拉（Satya Nadella）正面回应摩根大通 CEO 杰米·戴蒙（Jamie Dimon）「向纵火犯买灭火器」的尖锐比喻，剖析 AI 时代网络安全攻防失衡的「新物理学」，并提出通过防御方先发优势、打破单一模型「安全税」、构建低可见/高响应的新运行基点三大支柱，在战火已燃之时重构数字防火规范。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            the-asymmetry-of-fire-and-new-physics-of-cyber-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-20
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~21 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：The asymmetry of fire and new physics of cyber</p>
+    <p><strong>作者</strong>：Satya Nadella（<code>@satyanadella</code>）</p>
+    <p><strong>发布时间</strong>：<code>2026-12-20T15:36:03.000Z</code></p>
+    <p><strong>原文链接</strong>：https://x.com/satyanadella/status/2134674194805731805</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./the-asymmetry-of-fire-and-new-physics-of-cyber.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>微软 CEO 萨提亚·纳德拉（Satya Nadella）正面回应摩根大通 CEO 杰米·戴蒙（Jamie Dimon）「向纵火犯买灭火器」的尖锐比喻，剖析 AI 时代网络安全攻防失衡的「新物理学」，并提出通过<strong>防御方先发优势、打破单一模型「安全税」、构建低可见/高响应的新运行基点</strong>三大支柱，在战火已燃之时重构数字防火规范。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>网络攻击门槛骤降，攻防时间窗呈乘法级压缩</strong>：过去需要国家级能力才能发动的持续性攻击，如今一条发给 AI Agent 的简单指令就能触发；企业测试关键补丁的窗口从「一周」被压缩到「几分钟」，因为漏洞在野利用几乎同步发生。</li>
+  <li><strong>「火柴成本」与「防火体系」的极端不对称</strong>：借用 Michael Nielsen 的比喻，火柴极其廉价，但人类花费数世纪、每年投入数千亿美元才建起壁炉、防火规范、消防队和保险制度；而面对 AI，我们没有几个世纪的时间——更棘手的是，最强大的「灭火工具」本身就是可攻可守的两用技术。</li>
+  <li><strong>呼吁前沿实验室从挖漏洞转向「设计即验证」</strong>：如果防守力量全被抽调到救火前线，就没有人去构建从底层出发、可验证、机器速度运行且具备自愈能力的数字基础原语。</li>
+  <li><strong>必须警惕永久性的「安全税（Tax）」</strong>：如果每次前沿模型升级，企业都必须花更多钱才能仅仅维持昨天的安全水平，这就是对全经济征收的永久税。破局之道是构建跨模型家族的防御编排系统，并按<strong>算力成本（而非高毛利 Token）</strong>向全行业防御者定价。</li>
+</ol>
+
+<h3 id="1-3-方法论-重塑攻防平衡三大支柱">1.3 方法论：重塑攻防平衡三大支柱</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  P[&quot;痛点：AI 攻防不对称\n时间窗口呈乘法级流失&quot;] --&gt; A[&quot;支柱 1：让防御者先走一步\n(Head Start)&quot;]
+  P --&gt; B[&quot;支柱 2：降低安全税\n(Reduce the Tax)&quot;]
+  P --&gt; C[&quot;支柱 3：建立新运行基点\n(New Operating Point)&quot;]
+  A --&gt; A1[&quot;限制高危能力扩散\n可信防御者早期准入 + 国家执法威慑&quot;]
+  B --&gt; B1[&quot;多模型混编编排系统\n摆脱单一家族绑定，按算力成本定价&quot;]
+  C --&gt; C1[&quot;网络隔离降可见度 + 更快挖洞与补丁\n密码敏捷性 + 防范内部新风险&quot;]
+  A1 --&gt; G[&quot;目标：从底层重塑\n防御者的结构性优势&quot;]
+  B1 --&gt; G
+  C1 --&gt; G
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>支柱</th><th>核心主张</th><th>关键抓手</th><th>责任主体</th></tr></thead>
+<tbody>
+  <tr><td>1. 给防御者先发优势</td><td>遏制高危攻击能力扩散，拉大防御时间差</td><td>可信防御者早期访问政策、限制恶意使用、外交与执法追责</td><td>前沿 AI 实验室、各国政府</td></tr>
+  <tr><td>2. 降低安全税</td><td>避免企业被迫为防御不断支付高昂溢价</td><td>跨模型家族混编系统，逼近「成本-效果前沿」，按算力成本定价</td><td>行业标准组织、市场机制</td></tr>
+  <tr><td>3. 新运行基点</td><td>压缩攻击面与响应时间，且不引入新内鬼</td><td>网络隔离、发布前后极速查修与补丁、密码敏捷性、托管侧拦截</td><td>企业、云与基础设施厂商</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>别把希望寄托在「静态周级打补丁」</strong>：防御策略必须从「定期巡检修复」切换到「默认在野利用正在发生」的分钟级响应与网络隔离思维。</li>
+  <li><strong>警惕AI 防御引入新的「内部人风险（insider risk）」</strong>：用 AI 压缩响应时间的同时，必须严格约束高权限安全 Agent 的边界与审计。</li>
+  <li><strong>读懂平台视角的潜台词（结合评论区）</strong>：文中「限制高危能力扩散」「可信防御者早期访问」虽出发点合理，但也引发了关于<strong>监管俘获与打压开源</strong>的强烈争论；中小组织不能只等大厂让利，更需同步推进零信任、热补丁与多模型防锁定方案。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="火的不对称性与网络安全的新物理学">火的不对称性与网络安全的新物理学</h2>
+
+<p>杰米·戴蒙（Jamie Dimon）<a href="https://www.ft.com/content/523d684d-0aca-409b-9ba6-5f8623f189f1?syn-25a6b1a6=1" target="_blank" rel="noopener noreferrer">最近把</a>花钱向顶尖 AI 实验室购买网络安全防御服务，比喻成「向纵火犯买灭火器」。</p>
+
+<p>我一直在反复琢磨这句话，也完全理解他的挫败感。事实上，它恰恰戳中了我最深的担忧之一：随着 AI 不断突飞猛进，我们毁掉的东西，是不是正在比我们建设的东西更多？</p>
+
+<p>现实是，网络安全已经出现了一套全新的「物理学」。AI 模型正在各处揪出漏洞，东西被攻破的速度，远远超过了它们被修复的速度。网络攻击的门槛已经崩塌。如今，随便什么人只要给一个 AI Agent 发一条简单的消息，就能释放出一个持久化的攻击者——它拥有的能力，在过去需要国家级力量才能做到。这给整个系统注入了巨大的脆弱性。</p>
+
+<p>与此同时，过去企业或许还有一周时间来测试一个关键补丁，如今可能只剩几分钟就必须把它推上生产环境，因为攻击者很可能已经在野利用这个漏洞了。攻击者往往只需要找到一个漏洞；而防御者却必须找出并修补每一个漏洞，以及它的所有变体。</p>
+
+<p>迈克尔·尼尔森（Michael Nielsen）<a href="https://neuralnetworksanddeeplearning.com/" target="_blank" rel="noopener noreferrer">最近指出</a>，一根火柴的成本，与社会每年为防火所花费的数千亿美元之间，存在着惊人的不对称性。我们花了几个世纪，才发展出壁炉、防火规范、消防队以及保险体系，让人类大体上得以安全生活。但面对 AI，我们没有那么长的时间。</p>
+
+<p>而在最糟糕的版本里，我们手里最强大的一部分灭火工具，本身就是极其昂贵且军民两用（攻防双用）的技术——它们同样擅长纵火，丝毫不亚于灭火。</p>
+
+<p>核心张力在于：我们仅剩的时间，与重构全球所依赖的底层系统所需要的时间之间的差距。而眼下，我们正在以乘法级的速度流失时间。进攻型 AI 能力的每一次跃进，都会带来更多、更快的攻击。</p>
+
+<p>事实上，我真希望前沿实验室能把更多精力投入到防御性突破上——比如「设计即验证」（verification by design），而不是一味去二进制文件里挖掘漏洞利用（exploits）。随着进攻能力膨胀，越来越多防御人员被迫抽调到前线救火，留下来做底层根基工作的人越来越少：从零开始，在一套「设计即验证」、以机器速度运转且能自愈的数字技术栈上构建全新原语。我们需要去发明它们、投资它们，并让它们成为软件构建的新标准。</p>
+
+<p>我们必须从根本上扭转攻防失衡的局面，赋予防御者结构性优势。这意味着要做好三件事。</p>
+
+<p>第一，我们需要<strong>给防御者先发优势（give defenders a head start）</strong>。我们这些开发 AI 的人负有责任，必须限制那些可能造成最大危害的能力肆意扩散。这既包括制定政策，让可信的防御者优先获得最先进的 AI 能力，同时限制恶意行为者使用这些能力；也要求各国政府通过外交与国家安全渠道，向国家级行为体明确释放攻击必有后果的信号，并对网络犯罪分子采取强力执法行动。</p>
+
+<p>第二，我们需要<strong>降低「安全税」（reduce the tax）</strong>。如果每当某家前沿实验室发布一个更强大的模型，企业就必须掏出更多的钱，才能仅仅维持和前一天同等的安全水平——对于这样的世界，我们所有人都应该保持警惕。若放任不管，AI 能力的每一次进步都会推高所有其他人在防御上的支出，相当于向全世界征收了一笔永久性的税。</p>
+
+<p>其余所有经济部门，都应该能够把 AI 当作工具去使用，而无需为了防范它作为武器反噬自己，去缴纳一笔永无止境递增的税金。这意味着我们要构建全新的模型系统：它们不依附于任何单一模型家族，而是能够自由混编、协同调用各类模型，以最低的成本交付最优的防御效果。网络安全，正是「<a href="https://x.com/satyanadella/status/2129601701812592963" target="_blank" rel="noopener noreferrer">成本-效果前沿（cost-to-outcome frontier）</a>」最具决定性意义的领域。</p>
+
+<p>试想一下，如果我们拥有一套网络安全模型系统，能够编排并调用所有顶尖前沿模型，并且面向全经济中的所有防御者按<strong>算力成本</strong>（而不是高毛利的 Token 价格）计费，那将会是什么样子！要实现这一点，需要行业标准与市场激励机制共同倒逼出这样的结果。</p>
+
+<p>第三，我们需要为自己的数字资产确立一个<strong>全新的运行基点（new operating point）</strong>：让它们对攻击者更不可见（通过网络隔离），更不容易被攻破（涵盖发布前后更快的漏洞挖掘、更快的补丁部署，一直到密码敏捷性），并且在不引入「<a href="https://x.com/satyanadella/status/2108931348857827686" target="_blank" rel="noopener noreferrer">新的内部人风险（new insider risk）</a>」的前提下，借助 AI 极限压缩应急响应时间。</p>
+
+<p>我们这些为这些模型提供底层运行基础设施的厂商，同样负有责任，必须携手合作，去检测并阻断源自这些基础设施的攻击行为。</p>
+
+<p>我亲眼看着这一切对微软自己的团队意味着什么：眼下大家正不知疲倦地隔离环境、排查漏洞、部署补丁、与客户并肩开展应急响应，同时还在打造面向网络安全防御的全新平台原语、模型系统与产品。</p>
+
+<p>我知道全球所有的网络安全从业者也同样如此。我想向每一位在这个假期依然坚守在这场永不停歇战斗前线、守护我们安全的人，致以由衷的感谢。</p>
+
+<p>人类学会驾驭火，是因为我们越来越擅长约束它。而这一次，我们必须在烈火已经熊熊燃烧的同时，边烧边砌起壁炉、写下防火规范。</p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/satyanadella/status/2134674194805731805</li>
+  <li><strong>作者</strong>：Satya Nadella（<code>@satyanadella</code>）</li>
+  <li><strong>采样视图</strong>：相关（<code>relevance</code>：130 条） + 最近（<code>recency</code>：36 条），去重合并后共 <strong>147 条</strong>，按时间降序截取最近 <strong>100 条</strong>（<strong>已触达 100 条窗口上限</strong>）</li>
+  <li><strong>采样时间跨度（UTC）</strong>：<code>2026-12-20T16:50:25.000Z</code> 至 <code>2026-12-21T00:04:30.000Z</code>（仅约 7 小时内的高热度讨论）</li>
+</ul>
+
+<blockquote>
+  <p><strong>人工复核降噪说明</strong>：脚本在抓取时已截断「发现更多 / Discover more」推荐流区域，本次 100 条窗口内<strong>未发现明显外部卖货/引流广告</strong>（0 条）；存在少量情绪化宣泄或攻击性短评（含 1 条人身/族群偏见评论 <code>@laodengshe</code> 及若干纯发泄贴），已在统计中保留真实计数、在主题归类中聚焦实质技术与商业争论。此外 1 条股票代码喊单（<code>@MikeLongTerm</code> 的 <code>$AMD $MSFT More CPUs</code>）及 1 条含空白正文的配图帖（<code>@AiVisionary21</code>）已排除出核心议题归纳。</p>
+</blockquote>
+
+<hr>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<ul>
+  <li><strong>预分类精确统计</strong>（窗口 100 条 / 总去重 147 条）：</li>
+  <li>原作者回复（<code>@satyanadella</code>）：<strong>0 条</strong></li>
+  <li>实质人类讨论：<strong>87 条</strong>（其中绝大多数为强烈质疑、反讽、问责或政策辩论，少部分为认同与补充方案）</li>
+  <li>简短赞叹 / 表情 / 短评：<strong>5 条</strong></li>
+  <li>AI Bot / 工具召唤指令：<strong>8 条</strong>（全部为 <code>@grok</code>）</li>
+  <li>疑似引流广告（已剔除）：<strong>0 条</strong></li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  Total[&quot;采样窗口 (100 条 / 去重 147)&quot;] --&gt; Hum[&quot;实质人类讨论 (87 条)&quot;]
+  Total --&gt; Bot[&quot;AI Bot 召唤 @grok (8 条)&quot;]
+  Total --&gt; Short[&quot;简短反应 (5 条)&quot;]
+  Hum --&gt; Blame[&quot;反讽微软历史安全债与裁员 (主力声量)&quot;]
+  Hum --&gt; Reg[&quot;监管俘获 vs 开源 / 责任立法之争&quot;]
+  Hum --&gt; Tech[&quot;架构防御 / 零信任 / 保险定价&quot;]
+  Hum --&gt; Agree[&quot;认同「安全税」与现实索赔激增&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<p><strong>一句话核心结论</strong>：萨提亚·纳德拉（Satya Nadella）罕见坦承「AI 攻击不对称」与「安全税」困境，引发高管与从业者热议，但评论区舆论<strong>压倒性趋于尖锐和怀疑</strong>——大量读者反讽微软自身正是「最大的纵火犯/历史技术债制造者」，另一派（以 Epic CEO Tim Sweeney 为代表）警惕所谓「限制危险能力普及」实为<strong>监管俘获（regulatory capture）</strong>，仅少数声音肯定其「按算力成本定价的多模型防御系统」并补充了零信任、热补丁与保险定价等实操路径。</p>
+
+<hr>
+
+<h3 id="3-原作者官方补充">3. 原作者官方补充</h3>
+
+<p>本次采样窗口内（截至 <code>2026-12-21T00:04:30Z</code>），原作者 <code>@satyanadella</code> <strong>未在评论区做进一步回复或答疑</strong>（0 条）。</p>
+
+<hr>
+
+<h3 id="4-核心讨论主题归类">4. 核心讨论主题归类</h3>
+
+<h4>4.1 猛烈反讽：微软自身的「安全债」、裁员与中小企业缺口</h4>
+
+<p>评论区最高频的质疑直指微软自身产品安全与资源配置，认为其没有资格只做行业布道：</p>
+
+<ul>
+  <li><strong>先修好自己的操作系统与旧漏洞</strong>：<code>@kgu87</code>（<a href="https://x.com/kgu87/status/2134802151071461588" target="_blank" rel="noopener noreferrer">原评</a>）、<code>@BuNnYbOy5569</code>（赞 9，<a href="https://x.com/BuNnYbOy5569/status/2134726761736986940" target="_blank" rel="noopener noreferrer">原评</a>）、<code>@oj_xpr</code>（<a href="https://x.com/oj_xpr/status/2134750633244897390" target="_blank" rel="noopener noreferrer">原评</a>）、<code>@pepemoonboy</code>（赞 54，<a href="https://x.com/pepemoonboy/status/2134718726553342418" target="_blank" rel="noopener noreferrer">原评</a>）均讽刺微软是漏洞最多的公司之一，要求把精力放回修好 Windows 与核心产品。<code>@losslandscape</code> 直言：“我们需要你管好公司，而不是对世界发表思考”（<a href="https://x.com/losslandscape/status/2134742659277463573" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>追问过往安全计划与裁员决策</strong>：<code>@sherrod_im</code>（赞 15）追问微软此前高调宣传的 SFI（安全未来倡议）是否已被搁置（<a href="https://x.com/sherrod_im/status/2134705269389361388" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@tmdsport</code> 质疑微软已参与「Project Glasswing」获得了先发优势，却仍在抱怨防守落后（<a href="https://x.com/tmdsport/status/2134741642494238872" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@CircumjovialLLC</code>、<code>@AccordingToSamu</code> 与 <code>@parth30500445</code>（赞 6）批评微软裁撤软件与安全工程师，而非把他们再培训去排查 Azure/Windows 的高危 CVE（<a href="https://x.com/CircumjovialLLC/status/2134747118351032503" target="_blank" rel="noopener noreferrer">Circumjovial 原评</a>、<a href="https://x.com/parth30500445/status/2134694906572702170" target="_blank" rel="noopener noreferrer">parth 原评</a>）。</li>
+  <li><strong>中小企业与工控终端痛点</strong>：<code>@RajGoel_NY</code> 指出并非人人都付得起每年 5,000 万美元的安全预算，希望微软多帮跑着 M365 E3 的 10 人小公司和 MSP 防钓鱼（<a href="https://x.com/RajGoel_NY/status/2134766940925165980" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@Scoytkof2005</code> 吐槽工厂里的 Windows 工控机连 AI 攻防的门槛都够不上（<a href="https://x.com/Scoytkof2005/status/2134794234691518646" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>4.2 监管俘获 vs 开源防御：谁该进入「消防队」？</h4>
+
+<p>围绕文章第一点「限制能力扩散、让可信防御者先用」爆发激烈理念冲突：</p>
+
+<ul>
+  <li><strong>Epic Games CEO <code>@TimSweeneyEpic</code>（赞 376，全场最高赞评论）</strong>：直言希望这不是在暗中游说“政府专员”接管 AI 模型开发与运营，从而扼杀初创公司与开源模型竞争（<a href="https://x.com/TimSweeneyEpic/status/2134726014739574979" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>反对寡头垄断防御工具</strong>：<code>@BradGroux</code>（<a href="https://x.com/BradGroux/status/2134772739495837736" target="_blank" rel="noopener noreferrer">原评</a>）、<code>@Cryptomonicom</code>（<a href="https://x.com/Cryptomonicom/status/2134755879522283940" target="_blank" rel="noopener noreferrer">原评</a>）、<code>@AJ91761930</code>（<a href="https://x.com/AJ91761930/status/2134748742725296201" target="_blank" rel="noopener noreferrer">原评</a>）与 <code>@Chaos2Cured</code>（<a href="https://x.com/Chaos2Cured/status/2134712396249751615" target="_blank" rel="noopener noreferrer">原评</a>）均担忧只给“精选可信大厂”早期访问权会沦为<strong>监管俘获</strong>，让中小企业裸奔。</li>
+  <li><strong>开源模型才是降税之道</strong>：<code>@EERandomness</code> 简明总结：“降低安全税（Reduce the tax）= 支持开放权重模型！”（<a href="https://x.com/EERandomness/status/2134789993130594738" target="_blank" rel="noopener noreferrer">原评</a>）。<code>@bg_anders</code>（赞 8）补充称，当企业自查系统安全时，商业实验室不应把请求降级到更笨的模型（<a href="https://x.com/bg_anders/status/2134692912944283728" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>4.3 问责、法律责任与商业激励错位</h4>
+
+<p>多位读者认为「呼吁厂商自律或自愿按算力成本定价」不现实，必须引入硬约束：</p>
+
+<ul>
+  <li><strong>比照药企与车企的产品责任</strong>：<code>@libertarian007</code> 提出药企需为药物/病毒负责，为什么 AI 超大厂不用（<a href="https://x.com/libertarian007/status/2134781142142501028" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@retailtrader321</code> 类比车企不得销售已知缺陷车辆（<a href="https://x.com/retailtrader321/status/2134702620111417464" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@chupkechupke</code> 与 <code>@jg_fen</code> 甚至呼吁立法追责与专属的 AI 网络犯罪《RICO 法案》（<a href="https://x.com/chupkechupke/status/2134725630608675184" target="_blank" rel="noopener noreferrer">chupkechupke 原评</a>、<a href="https://x.com/jg_fen/status/2134758943263993910" target="_blank" rel="noopener noreferrer">jg_fen 原评</a>）。</li>
+  <li><strong>保险定价才是真正推动「防火规范」的力量</strong>：<code>@srimisra</code> 一针见血指出，市场很少主动放弃利润率，“真正让消防规范奏效的，是保险和责任险给烂建筑定了高价”——网络安全唯有等保险公司开始给软件架构本身定价（而非仅查基础卫生）才会真正改变（<a href="https://x.com/srimisra/status/2134741554460070219" target="_blank" rel="noopener noreferrer">原评</a>）。<code>@FaisMasud</code> 也认为前沿实验室只在意能力与营收，缺乏外部强制很难扭转激励错位（<a href="https://x.com/FaisMasud/status/2134710863554859405" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>4.4 认同信号：索赔数据激增与「安全税」共鸣</h4>
+
+<p>也有部分行业人士强烈认同纳德拉的判断：</p>
+
+<ul>
+  <li><strong>真实索赔数据印证</strong>：<code>@YukoWatanabe_US</code> 补充称，达信（Marsh）本月单周收到 141 起美国网络安全保险索赔，而今年 5 月每周仅 13 起（<a href="https://x.com/YukoWatanabe_US/status/2134794155981459959" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>「纵火犯卖灭火器」与无声安全税</strong>：<code>@Trace_Cohen</code> 与 <code>@Mrinal_Deb_</code>（<a href="https://x.com/Trace_Cohen/status/2134786509987520950" target="_blank" rel="noopener noreferrer">Trace_Cohen 原评</a>、<a href="https://x.com/Mrinal_Deb_/status/2134696806680592750" target="_blank" rel="noopener noreferrer">Mrinal_Deb_ 原评</a>）均认同无论企业自己用不用 AI，都在被迫为少数大厂的新模型缴纳「防御税」；<code>@hackedpodcast</code> 对纳德拉公开回应 Jamie Dimon 的尖锐比喻表示尊重，称若真能提供按算力成本计价的多模型防御系统，自己愿意买这只灭火器（<a href="https://x.com/hackedpodcast/status/2134747326233084170" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>历史辩证与反思</strong>：<code>@jacktech5000</code> 认为 AI 只是揭穿了人类“靠晦涩来伪装安全（security through obscurity）”的旧事实（<a href="https://x.com/jacktech5000/status/2134774599841923128" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@nuovus</code> 则指出安全工具本就长期由攻防双栖者提供，并非 AI 时代独有（<a href="https://x.com/nuovus/status/2134794748221182189" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>4.5 技术与防御架构建议</h4>
+
+<ul>
+  <li><strong>零信任与无重启热补丁</strong>：<code>@rafal_fitt</code> 呼吁别再迷信 VPN 给出的缓冲假象，直接走向零信任、默认一切存在漏洞，并开启每日热补丁（hotpatching）（<a href="https://x.com/rafal_fitt/status/2134700499731386430" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>云与模型托管层拦截异常多步利用</strong>：<code>@AlokANYC</code> 建议像 Claude 这类模型宿主平台，应直接识别并阻断呈现多步漏洞利用特征的未授权 Agent 流量（<a href="https://x.com/AlokANYC/status/2134738381007618267" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>反向「以 AI 护盾挡 AI」与可塑性软件</strong>：<code>@SCinPL</code> 提出用防火墙外层的 AI 护盾反向扫漏洞挡 Agent（<a href="https://x.com/SCinPL/status/2134763117213302930" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@Michaelzsguo</code> 建议加入第四条支柱——「可塑软件系统（malleable software system）」（<a href="https://x.com/Michaelzsguo/status/2134713634525684000" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>4.6 AI Bot 召唤（<code>@grok</code>：8 条）</h4>
+
+<p>8 条 <code>@grok</code> 指令几乎全部集中在快速摘要（“总结为两段/100 字/一段”）以及 1 条投资角度追问（<code>@mgsavla</code> 询问利好哪些美股上市公司），反映了行业长文在 X 平台上高频的「快速消化」诉求。</p>
+
+<hr>
+
+<h3 id="5-实操建议-共识提炼">5. 实操建议 / 共识提炼</h3>
+
+<ol>
+  <li><strong>防御侧别等厂商「良心降价」，先推进可落地的三件套</strong>：零信任微隔离、自动化热补丁（hotpatching）与面向自身资产的前置 AI 审计，比期待超大厂自愿按算力成本让利更可控。</li>
+  <li><strong>关注「安全责任险 + 架构审计」的外部硬约束趋势</strong>：如 <code>@srimisra</code> 所言，软件架构安全性正加速被保险定价量化；同时从 <code>@YukoWatanabe_US</code> 提及的理赔激增信号看，企业应在 2027 年预算中提前纳入更短的补丁 SLA 与离线备份方案。</li>
+  <li><strong>警惕防御能力寡头化</strong>：无论是企业安全负责人还是开发者，都应评估多模型混编与开放权重防御模型的部署可行性，避免被单一前沿闭源供应商绑定「安全税」。</li>
+  <li><strong>对科技巨头的公共倡议保持冷静审视</strong>：在讨论「给可信防御者先发优势」时，需同时区分「真正的防御共享」与「限制中小企业和开源参与竞争的准入门槛」。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: the-asymmetry-of-fire-and-new-physics-of-cyber-zh.md ｜ Satya Nadella（@satyanadella）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
