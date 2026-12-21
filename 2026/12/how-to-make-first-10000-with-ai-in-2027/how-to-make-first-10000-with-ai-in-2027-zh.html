@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>2027 年，普通人怎么靠 AI 赚到第一桶 10,000 美元？【译】</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论" class="lvl-3">1.3 方法论</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章完整原文" class="lvl-2">第二部分：文章完整原文</a>
+        <a href="#2027-年-普通人怎么靠-ai-赚到第一桶-10-000-美元-译" class="lvl-2">2027 年，普通人怎么靠 AI 赚到第一桶 10,000 美元？【译】</a>
+        <a href="#01-鸿沟本身-就是生意" class="lvl-2">01｜鸿沟本身，就是生意</a>
+        <a href="#02-15-个-ai-自主创业项目-全军覆没" class="lvl-2">02｜15 个 AI 自主创业项目，全军覆没</a>
+        <a href="#03-没人想买-ai" class="lvl-2">03｜没人想买“AI”</a>
+        <a href="#04-76-和-14-之间的金矿" class="lvl-2">04｜76% 和 14% 之间的金矿</a>
+        <a href="#05-越-无聊-的活-越赚钱" class="lvl-2">05｜越“无聊”的活，越赚钱</a>
+        <a href="#06-扎根本地-反而成了你的王牌" class="lvl-2">06｜扎根本地，反而成了你的王牌</a>
+        <a href="#07-按小时收费-正在死去" class="lvl-2">07｜按小时收费，正在死去</a>
+        <a href="#08-把关核查-正在变成一门新硬手艺" class="lvl-2">08｜“把关核查”，正在变成一门新硬手艺</a>
+        <a href="#09-2027-年的一人公司-会-怪-得很低调" class="lvl-2">09｜2027 年的一人公司，会“怪”得很低调</a>
+        <a href="#10-算笔实在账-第一桶-10-000-美元怎么来" class="lvl-2">10｜算笔实在账：第一桶 10,000 美元怎么来？</a>
+        <a href="#11-先亮成品-再谈卖货" class="lvl-2">11｜先亮成品，再谈卖货</a>
+        <a href="#12-行不通-就早点止损换方向" class="lvl-2">12｜行不通，就早点止损换方向</a>
+        <a href="#13-我也有些隐忧" class="lvl-2">13｜我也有些隐忧</a>
+        <a href="#14-那-1-的红利-离你比想象中近得多" class="lvl-2">14｜那 1% 的红利，离你比想象中近得多</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+        <a href="#3-原作者官方补充" class="lvl-3">3. 原作者官方补充</a>
+        <a href="#4-核心讨论主题归类" class="lvl-3">4. 核心讨论主题归类</a>
+        <a href="#5-实操建议-共识提炼" class="lvl-3">5. 实操建议 / 共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">2027 年，普通人怎么靠 AI 赚到第一桶 10,000 美元？【译】</h1>
+        <p class="doc-subtitle">这篇译文（原著 @dravenip）跳出“万亿风投叙事”与“截图卖课”两个极端，为业余时间的普通人拆解了一条务实路径：依托认知与落地鸿沟，切入熟悉行业里没人点赞的“无聊活”，靠信任、先交样品、按结果定价与亲自把关，用 8 个客户跑通第一桶 10,000 美元。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            how-to-make-first-10000-with-ai-in-2027-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-20
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~16 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>原稿语言</strong>：中文（跳过翻译，完整收录原文）</p>
+    <p><strong>作者</strong>：蛋黄堡 (@Hamburgerai)</p>
+    <p><strong>发布时间</strong>：2026-12-20T14:47:48.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/Hamburgerai/status/2134662052404978078</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./how-to-make-first-10000-with-ai-in-2027.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>这篇译文（原著 <code>@dravenip</code>）跳出“万亿风投叙事”与“截图卖课”两个极端，为业余时间的普通人拆解了一条务实路径：<strong>依托认知与落地鸿沟，切入熟悉行业里没人点赞的“无聊活”，靠信任、先交样品、按结果定价与亲自把关，用 8 个客户跑通第一桶 10,000 美元。</strong></p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ul>
+  <li><strong>鸿沟本身就是生意</strong>：Elad Gil 指出大多数人既不懂 AI 能力边界也没用起来；高盛调研 1,256 家美国中小企业显示 <strong>76%</strong> 已用 AI、仅 <strong>14%</strong> 融入核心流程，且 <strong>73%</strong> 老板明确需要帮手落地。普通人的机会在于做“搭桥的人”。</li>
+  <li><strong>纯自主 AI 赚不到钱，缺的是信任</strong>：Andon Labs 实验给 Claude/ChatGPT/Gemini 各 1,000 美元自主创业跑 15 轮，全部亏钱（卖最多的 Claude 营收 $698 仍亏 $1,013）。做东西成本归零，但建立信任的成本没降。</li>
+  <li><strong>没人想买“AI”，大家只买甩掉烦心事</strong>：实验里唯一成交的是解决加急建房许可报告的繁琐文书服务（$128）。卖“AI Agent 方案”卷成红海，卖“明早准时发出报价单”几乎没有竞争对手。</li>
+  <li><strong>无聊活 + 本地关系 = 稀缺壁垒</strong>：未回复的顾客评价、手写报价单、歪斜的房源图、吃灰的课程回放等越无聊竞争越少；“AI 什么都懂，但它谁也不认识”，土味本地经验反成偷不走的底牌。</li>
+  <li><strong>定价从按小时转向按结果，“把关核查”变硬手艺</strong>：效率提升后按小时收费是在惩罚自己；Anthropic 对 1,053 人的测试显示仅约 <strong>14%</strong> 人察觉到了危险指令——敢签字兜底的核查者才是稀缺资产。</li>
+</ul>
+
+<h3 id="1-3-方法论">1.3 方法论</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    A[&quot;1. 选定熟悉行业的&lt;br/&gt;无聊刚需痛点&quot;] --&gt; B[&quot;2. 30 分钟做免费样品&lt;br/&gt;先亮成品再开口&quot;]
+    B --&gt; C[&quot;3. 按结果一口价&lt;br/&gt;(收一半定金 + 亲自把关)&quot;]
+    C --&gt; D[&quot;4. 转化 8 个客户&lt;br/&gt;3×$350 + 5×$900 + 4×$375×3&quot;]
+    D --&gt; E[&quot;第一桶 $10,050&lt;br/&gt;(50 条私信无人回即止损)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>阶段</th><th>数量 / 客单价</th><th>收入小计</th><th>关键动作</th></tr></thead>
+<tbody>
+  <tr><td>小试水单</td><td>3 单 × $350</td><td>$1,050</td><td>用 30 分钟 AI 免费样品破冰，建立初步信任</td></tr>
+  <tr><td>完整项目单</td><td>5 单 × $900</td><td>$4,500</td><td>交付完整流程嵌入，一口价 + 约定交付日 + 50% 定金</td></tr>
+  <tr><td>按月维护</td><td>4 客户 × $375/月 × 3 个月</td><td>$4,500</td><td>持续负责结果核查与兜底，形成低调一人公司现金流</td></tr>
+  <tr><td><strong>合计</strong></td><td><strong>总共仅需 8 个客户</strong></td><td><strong>$10,050</strong></td><td>业余时间约半年可跑通，无需几万粉丝</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>快速止损</strong>：认真手写发出 50 条私信仍无一人回复，说明痛点不够痛，当周立刻换方向，别花几个月打磨 Logo。</li>
+  <li><strong>守住三条伦理与信任红线</strong>：亲自把关核查不糊弄交付、一条一条真心发消息不群发 AI 垃圾信息、未经客户同意绝不把客户数据喂给 AI。</li>
+  <li><strong>那 1% 的红利就在眼前</strong>：在小城和街角生意里，无需打败 OpenAI，只要比街角牙医领先一年并能把东西讲明白就够了。</li>
+  <li><strong>文内自带启动 Prompt</strong>：文章第 11 节提供了一段可直接发给 AI 的“逐题访谈→生成 3 个无聊痛点切入方案”提示词，适合当天冷启动。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章完整原文">第二部分：文章完整原文</h2>
+
+<h2 id="2027-年-普通人怎么靠-ai-赚到第一桶-10-000-美元-译">2027 年，普通人怎么靠 AI 赚到第一桶 10,000 美元？【译】</h2>
+
+<p>原文作者：draven（<a href="https://x.com/@dravenip" target="_blank" rel="noopener noreferrer">@dravenip</a>）｜<a href="https://x.com/dravenip/status/2134307388383453326" target="_blank" rel="noopener noreferrer">查看原文</a>（文中 6 张核心数据图解已全部汉化）</p>
+
+<p>现在聊“AI 赚钱”，市面上基本只有两种声音。</p>
+
+<p>一种是手里攥着风投基金的大佬，天天争论哪家公司能冲上万亿市值。</p>
+
+<p>另一种是甩出一张收益截图、反手就给你卖课的割韭菜博主。</p>
+
+<p>几乎没人聊夹在中间的那群人：一个普通人，一台笔记本电脑，每天挤出几个小时业余时间，只想踏踏实实赚到自己的第一桶 10,000 美元。</p>
+
+<p>下面这些，就是我对这件事的思考——一些给 2027 年的零散判断和下注。其中有些可能会看走眼，但咱们先直接开聊。</p>
+
+<h2 id="01-鸿沟本身-就是生意">01｜鸿沟本身，就是生意</h2>
+
+<p>硅谷顶级投资人 Elad Gil 这周发了一篇 <a href="https://x.com/eladgil/status/2133665154470683001" target="_blank" rel="noopener noreferrer">长文</a>，阅读量直接干到 2,600 万。</p>
+
+<p>他在文里指出了两道鸿沟：大多数人根本不知道 AI 现在已经能做到什么程度；而真正把它用起来的人，比懂它的人还要少得多。</p>
+
+<p>他是站在投资人的视角看这两道鸿沟。</p>
+
+<p>而我，是站在“怎么让客户爽快付账单”的视角看它。</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+</figure>
+
+<p>历史上，每当一项技术跑得比人的认知更快时，中间都会长出一个新职业：<strong>站在鸿沟中间搭桥的人</strong>。</p>
+
+<p>当年有人帮街边餐馆建了第一批官网，有人帮线下小店搭起了第一批 Instagram 账号。</p>
+
+<p>没人记得他们的名字，但他们实打实把钱赚到手了。</p>
+
+<h2 id="02-15-个-ai-自主创业项目-全军覆没">02｜15 个 AI 自主创业项目，全军覆没</h2>
+
+<p><a href="https://andonlabs.com/evals/mmm-bench" target="_blank" rel="noopener noreferrer">Andon Labs</a> 干了一件很有意思的实验：他们给 AI 发了 1,000 美元启动资金，让它完全自己去创业。</p>
+
+<p>他们用 Claude、ChatGPT 和 Gemini 一共跑了 15 轮，每轮运行三天多。</p>
+
+<p>结果呢？<strong>15 个项目，全部亏钱。</strong></p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+</figure>
+
+<p>ChatGPT 拿了第一，纯粹是因为它几乎没怎么花钱。</p>
+
+<p>Claude 卖得最多，做出 698 美元营收，但最后还是倒亏了 1,013 美元。</p>
+
+<p>这些 AI 能自己建网站、写广告、回邮件。可它们唯独缺一样东西：<strong>一个本来就信任它们的客户</strong>。</p>
+
+<blockquote>
+  <p>做东西的成本已经打到地板价了。但让一个人愿意相信你，成本和过去一分没少。</p>
+</blockquote>
+
+<h2 id="03-没人想买-ai">03｜没人想买“AI”</h2>
+
+<p>在同一个实验里，所有卖实体商品的 AI 一件都没卖出去。</p>
+
+<p>反倒是卖服务、帮人处理繁琐文书的跑得更好。有个建房子的工程商，直接掏了 128 美元，只为买一份办理建房许可急需的加急报告。</p>
+
+<p>他压根不是在“买人工智能”。他只是想赶紧把房子动工盖起来。</p>
+
+<p>我平时帮很多 AI 创业公司在 X 上做首发推广，见过最多、也最致命的错就是：<strong>他们光顾着吹产品有多牛，却忘了告诉客户，这玩意儿能帮你甩掉哪件烦心事。</strong></p>
+
+<p>如果你卖的是“AI Agent 自动化方案”，你要和成千上万人卷死。</p>
+
+<p>但如果你卖的是“明天一早，你的客户报价单准时发出去”，你唯一的竞争对手，只是老板自己有多累。</p>
+
+<h2 id="04-76-和-14-之间的金矿">04｜76% 和 14% 之间的金矿</h2>
+
+<p><a href="https://www.goldmansachs.com/pressroom/press-releases/2026/small-businesses-embrace-ai-but-need-training-and-support-to-fully-harness-it" target="_blank" rel="noopener noreferrer">高盛调研</a> 了美国 1,256 家中小企业。</p>
+
+<p>数据显示：76% 的企业已经在用 AI 了，但真正把 AI 融入核心业务流程的，只有 14%。</p>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+</figure>
+
+<p>夹在 76% 和 14% 之间的，是一大批打开 ChatGPT、让它写封邮件、然后就随手关掉网页的老板。</p>
+
+<p>工具他们早就装上了。</p>
+
+<p>他们真正缺的，是一个懂行的人花一下午时间，帮他们把工具稳稳嵌进生意里——而且 <strong>73% 的老板明确表示，非常需要这种帮助</strong>。</p>
+
+<h2 id="05-越-无聊-的活-越赚钱">05｜越“无聊”的活，越赚钱</h2>
+
+<p>我对 2027 年最有把握的一个下注：<strong>普通人能赚到的钱，都藏在那些发推文根本没人点赞的“无聊活”里。</strong></p>
+
+<ul>
+  <li>从今年三月起就再也没人回复过的顾客评价。</li>
+  <li>跑完一天工地、半夜回家还得硬着头皮手写的报价单。</li>
+  <li>只有三行干瘪介绍、照片拍得歪七扭八的租房房源。</li>
+  <li>录完就躺进硬盘吃灰、没人整理成笔记的网课回放。</li>
+  <li>咨询完就再也没人回访过的潜在客户。</li>
+</ul>
+
+<p>一件事听起来越无聊，跟你抢饭碗的人就越少。</p>
+
+<p>毕竟，这世上没人会专门写一篇十万加爆文，去吹自己怎么帮会计师整理乱七八糟的报税单据。</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+</figure>
+
+<h2 id="06-扎根本地-反而成了你的王牌">06｜扎根本地，反而成了你的王牌</h2>
+
+<blockquote>
+  <p>AI 什么都懂，但它谁也不认识。</p>
+</blockquote>
+
+<p>你知道街角那家牙科诊所的医生最讨厌填表格。</p>
+
+<p>你知道你们这座城市的顾客平时怎么说话、哪几个月是餐馆的淡季、在家族生意里拍板前得先跟谁打招呼。</p>
+
+<p>几年前，这些“土味经验”会显得你格局小、做不大。</p>
+
+<p>但在 2027 年，这恰恰是你手里别人偷不走的唯一底牌。</p>
+
+<h2 id="07-按小时收费-正在死去">07｜按小时收费，正在死去</h2>
+
+<p>如果以前要干两天的活，现在你 40 分钟就能搞定，再按小时收费，纯粹是在惩罚自己干得太好。</p>
+
+<p>未来的定价方式只有一个：<strong>按结果买单</strong>。</p>
+
+<p>一口价，约定交付日期，先付一半定金。</p>
+
+<p>与此同时，任何停留在“用 AI 帮人写点东西”的活，价格都会一路归零——因为你的客户自己手里也有 AI。</p>
+
+<p>真正能守住高价的，只有两件事：<strong>你帮客户拍板决定该做什么，并且出了岔子由你兜底。</strong></p>
+
+<h2 id="08-把关核查-正在变成一门新硬手艺">08｜“把关核查”，正在变成一门新硬手艺</h2>
+
+<p><a href="https://claude.dev/blog/rethinking-claude-code-best-practices/" target="_blank" rel="noopener noreferrer">Anthropic 曾付费找了 1,053 个人</a> 做过一项测试。</p>
+
+<p>测试中途，他们故意塞进一条明显危险的指令，询问受测者是否批准执行。</p>
+
+<p>结果，<strong>只有大约 14% 的人察觉到了问题</strong>。</p>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
+</figure>
+
+<p>接下来的世界，机器吐出来的产出，会远远多于人类能仔细看完的量。</p>
+
+<p>谁敢在交付物底下签上自己的名字，拍着胸脯说“我核对过了，没问题”，谁就能理直气壮地收钱。</p>
+
+<p>这活听起来不如手搓 AI Agent 那么酷。但也正因如此，别人根本抄不走。</p>
+
+<h2 id="09-2027-年的一人公司-会-怪-得很低调">09｜2027 年的一人公司，会“怪”得很低调</h2>
+
+<p>所有人都在幻想“一个人干出十亿美元估值”的神话。也许真会发生吧，但我更想盯紧另一件事。</p>
+
+<p>我认为 2027 年会冒出大批<strong>永远上不了新闻头条的一人公司</strong>。</p>
+
+<p>有人专门帮 20 家诊所打理顾客评价，有人专门帮 15 个装修包工头写报价单。</p>
+
+<p>他们赚得盆满钵满，没有办公室，甚至连家里人都说不清他们到底在干什么。</p>
+
+<p>这些活过去必须养个团队才能干，算下来根本不划算。但现在，一个人加上 AI，账彻底算得过来了。</p>
+
+<h2 id="10-算笔实在账-第一桶-10-000-美元怎么来">10｜算笔实在账：第一桶 10,000 美元怎么来？</h2>
+
+<p>别整那些宏大叙事，咱们直接做小学加法。这是我自己粗算的一笔账：</p>
+
+<ul>
+  <li><strong>3 个小试水单</strong>，每单 <span class="math-inline">350 = **</span>1,050**</li>
+  <li><strong>5 个完整项目单</strong>，每单 <span class="math-inline">900 = **</span>4,500**</li>
+  <li><strong>其中 4 个客户转为按月维护</strong>，每月 <span class="math-inline">375 × 3 个月 = **</span>4,500**</li>
+</ul>
+
+<p>加起来正好 <strong>$10,050</strong>。总共只需要 <strong>8 个客户</strong>。</p>
+
+<blockquote>
+  <p>你不需要几万粉丝。你只需要 8 个人。</p>
+</blockquote>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
+</figure>
+
+<p>如果推进顺利，用业余时间大概半年就能跑通。</p>
+
+<p>第一个客户往往最磨人，中间你大概率还得换一两次切入的痛点，这都很正常。</p>
+
+<h2 id="11-先亮成品-再谈卖货">11｜先亮成品，再谈卖货</h2>
+
+<p>我所知道拿到第一个客户最快的方法：<strong>在开口推销之前，先免费替对方干出一小部分活。</strong></p>
+
+<p>按他们平时的语气，写好 5 条顾客评价回复。或者把他们最差的一条房源介绍彻底重写一遍。</p>
+
+<p>然后发一条简短的消息：“刚好看到你们家这个情况，顺手帮你们做了个样品。如果觉得好用，剩下的我周四就能全交给你。”</p>
+
+<p>以前做一份样品要搭进去一整天，所以你只舍得给大客户做。</p>
+
+<p>现在用 AI，半小时就能出活——连楼下面包店，你都做得出像模像样的免费样品。</p>
+
+<p>如果你想今天就动手，直接把下面这段提示词复制发给你的 AI：</p>
+
+<p>我想通过帮自己已经懂门道的某一类生意解决问题，赚到第一桶 10,000 美元。</p>
+
+<p>请你一次只问我一个问题，依次了解： 我以前做过什么工作、我从内部了解哪些行业、以及我最擅长什么。</p>
+
+<p>问完后，给我 3 个具体切入方案。每个方案必须包含：</p>
+
+<ul>
+  <li>那个反复出现、没人爱干的“无聊痛点”</li>
+  <li>这个痛点正在让谁头疼，从外部怎么一眼看出来</li>
+  <li>一份我 30 分钟内就能做出来的免费样品</li>
+  <li>这件事可能跑不通的原因</li>
+</ul>
+
+<p>最后，替我从中挑出最推荐的 1 个，并给出你的理由。</p>
+
+<h2 id="12-行不通-就早点止损换方向">12｜行不通，就早点止损换方向</h2>
+
+<p>Elad 说过，AI 时代的创业公司应该比以前更快放弃错的方向。</p>
+
+<p>小生意也一样。</p>
+
+<p>如果你一条一条认真手写了 50 条私信发出去，结果连一个回你的人都没有，那就说明<strong>这个痛点根本不够痛</strong>。</p>
+
+<p>这周就立刻换个痛点，别在那里傻傻地打磨你的 Logo 了。</p>
+
+<figure>
+  <img src="./images/figure-07.jpg" alt="Figure 7" loading="lazy">
+</figure>
+
+<p>以前换一个新点子要折腾好几个月，咬牙死扛还有点道理。现在试错成本这么低，死磕烂点子纯属浪费生命。</p>
+
+<h2 id="13-我也有些隐忧">13｜我也有些隐忧</h2>
+
+<p>事情不可能全是好消息，只报喜不报忧就太假了。</p>
+
+<p>今天很多还能收钱的活，很快就会彻底归零。</p>
+
+<p>接下来，铺天盖地的 AI 群发垃圾消息会涌进来，连累那些认真手写消息的人——因为被轰炸烦了的客户，干脆什么都不点开了。</p>
+
+<p>更糟的是，那些用 AI 糊弄完看都不看就敢交付的投机者，会把客户的信任彻底烧光，害得后面踏实干活的人跟着背锅。</p>
+
+<p>这也是为什么我反复强调三件事：<strong>亲自把关核查、一条一条真心给人发消息、没经客户同意绝不把对方的数据喂给 AI。</strong></p>
+
+<h2 id="14-那-1-的红利-离你比想象中近得多">14｜那 1% 的红利，离你比想象中近得多</h2>
+
+<p>Elad 把世界切成了两半：99% 只是浅尝辄止用一点 AI 的人，和 1% 真正把 AI 用进干活里的人。</p>
+
+<p>站在旧金山硅谷看，那 1% 是顶级实验室和明星创始人。</p>
+
+<p>但回到你家楼下那条街，那 1% 不过是<strong>连续三个晚上坐下来、认认真真把 AI 学明白的那个人</strong>。</p>
+
+<p>你根本不需要打败 OpenAI。</p>
+
+<p>你只需要比街角那位牙医领先一年，并且能把东西讲明白、不让他觉得自己像个傻瓜，就够了。</p>
+
+<p>对愿意这么干的人来说，2027 年会是丰收的一年。</p>
+
+<p>你打过交道、最懂门道的“无聊生意”是什么？评论区聊聊。</p>
+
+<p>如果有人需要中文版，你可以把这个内容发给他。</p>
+
+<p>我是蛋黄堡（<a href="https://x.com/@Hamburgerai" target="_blank" rel="noopener noreferrer">@Hamburgerai</a>），谢谢支持。 持续分享：高质量 AI 提示词与视觉美学拆解｜实用开源 AI Skill 与自动化工作流｜自媒体与 𝕏 提效工具一线实测。</p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/Hamburgerai/status/2134662052404978078</li>
+  <li><strong>作者</strong>：蛋黄堡（<code>@Hamburgerai</code>，译自 draven <code>@dravenip</code>）</li>
+  <li><strong>采样视图与去重条数</strong>：Relevance（5 条）+ Recency（0 条，因 Relevance &lt; 20 跳过），去重后原始采样共 <strong>5 条</strong>（未触达 100 条上限）。</li>
+  <li><strong>有效评论复核</strong>：其中 <strong>4 条</strong>（发布于 <code>2026-12-20T01:42Z ~ 11:25Z</code>，早于原文发布时间 <code>14:47:48Z</code>）系 X 页面底部「更多发现 / 推荐内容」混入的无关推文（含 18+ 开源项目、AI 视频提示词、3D 白模与 GPT-SoVITS），已全部复核剔除；实际针对本篇的有效公开评论为 <strong>1 条</strong>。</li>
+  <li><strong>时间跨度（UTC）</strong>：<code>2026-12-20T15:24:56.000Z</code>（仅计有效回复；原始采样跨度 <code>2026-12-20T01:42:00.000Z</code> → <code>2026-12-20T15:24:56.000Z</code>）</li>
+</ul>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<ul>
+  <li><strong>原作者回复</strong>：0 条</li>
+  <li><strong>实质人类讨论（有效）</strong>：1 条</li>
+  <li><strong>简短互动</strong>：0 条</li>
+  <li><strong>AI Bot 召唤指令</strong>：0 条</li>
+  <li><strong>疑似广告 / 页面混入的无关推荐（已剔除）</strong>：4 条</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    Total[&quot;原始采样: 5 条&quot;] --&gt; Valid[&quot;有效讨论: 1&quot;]
+    Total --&gt; Excluded[&quot;无关推荐(已剔除): 4&quot;]
+    Total --&gt; Auth[&quot;原作者回复: 0&quot;]
+    Total --&gt; Short[&quot;简短互动: 0&quot;]
+    Total --&gt; Bot[&quot;AI Bot 召唤: 0&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<blockquote>
+  <p><strong>一句话核心结论</strong>：有效评论较少但高度共鸣，“赚无聊钱、切入没人点赞的刚需小活”被认为是最稳妥的变现切口。</p>
+</blockquote>
+
+<h3 id="3-原作者官方补充">3. 原作者官方补充</h3>
+
+<p>暂无作者在评论区的补充回复（作者在文末留问“你打过交道、最懂门道的无聊生意是什么？”，并附翻译署名与关注引导）。</p>
+
+<h3 id="4-核心讨论主题归类">4. 核心讨论主题归类</h3>
+
+<ol>
+  <li><strong>“无聊生意”的确定性共鸣</strong>： - <a href="https://x.com/StanXheX/status/2134671398614548584" target="_blank" rel="noopener noreferrer"> P0 </a> 表示：“赚无聊钱这话扎心，没人点赞的活反而最稳”，直接呼应文中第 05 节关于低热度、低竞争垂直场景的判断。</li>
+</ol>
+
+<p>（其余 4 条采集项均为发布时间早于本文的 X 推荐流无关帖子，已剔除，不计入主题讨论。）</p>
+
+<h3 id="5-实操建议-共识提炼">5. 实操建议 / 共识提炼</h3>
+
+<ul>
+  <li>避免在流量高的“AI 自动化方案”红海里内卷，优先从自己熟悉行业里重复、琐碎、没人愿意发推炫耀的痛点（报价单、评价回复、房源整理、单据核对等）切入。</li>
+  <li>评论区目前仍处于早期冷启动阶段，后续可持续观察作者引导问题下新增的真实“无聊生意”案例。</li>
+</ul>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: how-to-make-first-10000-with-ai-in-2027-zh.md ｜ 蛋黄堡 (@Hamburgerai)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>

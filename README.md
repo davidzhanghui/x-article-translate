@@ -4,15 +4,17 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（106 篇）
+## 已收录文章（110 篇）
 
-### 2026 年 12 月（77 篇）
+### 2026 年 12 月（81 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
 | 2026-12-20 | 在 1 月 1 日之前做这件事：如何让 2027 年真正算数 | JA Westenberg (@jawestenberg) | [打开 HTML](./2026/12/do-this-before-january-1-how-to-make-2027-actually-count/do-this-before-january-1-how-to-make-2027-actually-count-zh.html) |
 | 2026-12-20 | [译] 如何逃离老鼠赛跑：90 天破除收入天花板的完整地图 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/escape-rat-race-90-day-income-ceiling-map-zh/escape-rat-race-90-day-income-ceiling-map-zh-zh.html) |
+| 2026-12-20 | 2027 年，普通人怎么靠 AI 赚到第一桶 10,000 美元？【译】 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/how-to-make-first-10000-with-ai-in-2027/how-to-make-first-10000-with-ai-in-2027-zh.html) |
 | 2026-12-20 | 火的不对称性与网络安全的新物理学 | Satya Nadella（@satyanadella） | [打开 HTML](./2026/12/the-asymmetry-of-fire-and-new-physics-of-cyber/the-asymmetry-of-fire-and-new-physics-of-cyber-zh.html) |
+| 2026-12-20 | 每个团队都将需要的编程智能体脚手架 | Zach Lloyd (@zachlloydtweets) | [打开 HTML](./2026/12/the-coding-agent-scaffold-every-team-will-need/the-coding-agent-scaffold-every-team-will-need-zh.html) |
 | 2026-12-19 | 2027年AI十倍加速：Elad Gil 24条预言【译】 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/elad-gil-24-predictions-ai-2027-zh/elad-gil-24-predictions-ai-2027-zh-zh.html) |
 | 2026-12-19 | [译] 企业级 RAG 生产架构全景图：3 张神图吃透 26 个核心模块 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/enterprise-rag-production-architecture-26-modules/enterprise-rag-production-architecture-26-modules-zh.html) |
 | 2026-12-19 | 人人都能做软件，但很少有人能掌握数据 | Sh（@wva__） | [打开 HTML](./2026/12/everyone-will-be-able-to-build-software-few-will-own-the-data/everyone-will-be-able-to-build-software-few-will-own-the-data-zh.html) |
@@ -20,6 +22,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-19 | 2027 年彻底重塑人生指南：戒掉 10 个慢性毁掉你的习惯 | Pascio (@IAmPascio) | [打开 HTML](./2026/12/how-to-unfuck-your-life-in-2027/how-to-unfuck-your-life-in-2027-zh.html) |
 | 2026-12-19 | [译] 1人+6个Agent：干出8000万美元iOS应用公司 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/solo-founder-6-agents-80m-ios-app-company-zh/solo-founder-6-agents-80m-ios-app-company-zh-zh.html) |
 | 2026-12-19 | 解释互联网一切争论的 85 年前经典随笔：什么是“布尔弗主义” | JA Westenberg（@jawestenberg） | [打开 HTML](./2026/12/the-85-year-old-essay-that-explains-every-argument-on-the-internet/the-85-year-old-essay-that-explains-every-argument-on-the-internet-zh.html) |
+| 2026-12-18 | 从零学习 Agent 上下文工程：有效上下文的四大核心设计 | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/agent-context-engineering-four-core-designs/agent-context-engineering-four-core-designs-zh.html) |
 | 2026-12-18 | 从零学习 Agent 上下文工程：从提示词到 Transformer 约束 | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/agent-context-engineering-from-scratch/agent-context-engineering-from-scratch-zh.html) |
 | 2026-12-18 | Anthropic 式 AI 协作指南：基于 4D 框架高效与 AI 共事 | AI Guides（@free_ai_guides） | [打开 HTML](./2026/12/anthropic-on-how-to-work-with-ai/anthropic-on-how-to-work-with-ai-zh.html) |
 | 2026-12-18 | 毫无保留地分享一下，我用GPT-6.3 Astra复原圆明园的完整工作流。 | 数字生命卡兹克 (@Khazix0918) | [打开 HTML](./2026/12/gpt-6-3-astra-yuanmingyuan-restoration-workflow/gpt-6-3-astra-yuanmingyuan-restoration-workflow-zh.html) |
@@ -33,6 +36,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-17 | 审查超大规模 Agent 生成 PR 的 7 种实用方法 | Google Cloud Tech (@GoogleCloudTech) / 执笔：@ykdojo（Google Cloud 高级开发者关系工程师） | [打开 HTML](./2026/12/7-practical-ways-review-agent-generated-prs/7-practical-ways-review-agent-generated-prs-zh.html) |
 | 2026-12-17 | 2027 年 AI 将迎来 10 倍加速 | Elad Gil（@eladgil） | [打开 HTML](./2026/12/ai-10x-acceleration-in-2027/ai-10x-acceleration-in-2027-zh.html) |
 | 2026-12-17 | [译] AI 时代普通人怎么赚钱？10 条一人变现路径与 30 天指南 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/ai-era-solo-monetization-10-paths/ai-era-solo-monetization-10-paths-zh.html) |
+| 2026-12-17 | AI正在校园里，制造一种新的不公平。 | 数字生命卡兹克 (@Khazix0918) | [打开 HTML](./2026/12/ai-new-inequality-on-campus/ai-new-inequality-on-campus-zh.html) |
 | 2026-12-17 | 从零设计一个 Agent Sandbox：一条命令的完整沙箱生命周期 | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/build-agent-sandbox-from-scratch/build-agent-sandbox-from-scratch-zh.html) |
 | 2026-12-17 | 如何用 GPT-6.3 Astra 和 Agent37 一夜搭起软件工厂（完整指南） | Movez (@0xMovez) | [打开 HTML](./2026/12/build-software-factory-gpt-6-3-astra-agent37/build-software-factory-gpt-6-3-astra-agent37-zh.html) |
 | 2026-12-17 | 一切皆无意义，而这正是你的自由 | JA Westenberg (@jawestenberg) | [打开 HTML](./2026/12/everything-is-pointless/everything-is-pointless-zh.html) |
