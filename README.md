@@ -4,13 +4,15 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（122 篇）
+## 已收录文章（124 篇）
 
-### 2026 年 12 月（93 篇）
+### 2026 年 12 月（95 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-22 | 100 天，从 8 星到 3000 星：我的 Build in Public 复盘 | Yifan Xu (@yifanxu_ephai) | [打开 HTML](./2026/12/build-in-public-100-days-8-to-3000-stars/build-in-public-100-days-8-to-3000-stars-zh.html) |
 | 2026-12-22 | [译] 90%代码由AI写：给编程Agent建6层测试闭环 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/six-layer-test-loop-for-coding-agents/six-layer-test-loop-for-coding-agents-zh.html) |
+| 2026-12-22 | 你不需要又一个 AI 工具，你需要这套 500 年前的威尼斯笔记系统 | JA Westenberg (@jawestenberg) | [打开 HTML](./2026/12/you-don-t-need-another-ai-tool-you-need-this-500-year-old-venetian-note-taking-s/you-don-t-need-another-ai-tool-you-need-this-500-year-old-venetian-note-taking-s-zh.html) |
 | 2026-12-21 | Claude Opus 5.6 全面拆解：动效设计、基准、Effort、成本与安全护栏 | seeco (@seeconvm) | [打开 HTML](./2026/12/claude-opus-5-6-the-full-breakdown-motion-design-benchmarks-effort-costs-safegua/claude-opus-5-6-the-full-breakdown-motion-design-benchmarks-effort-costs-safegua-zh.html) |
 | 2026-12-21 | MiniMax Code 的分层并发 PTC 设计与横向对比 | RonnyHe (@Ronny_MiniMax) | [打开 HTML](./2026/12/layered-concurrent-ptc-in-minimax-code-and-how-it-compares-with-other-designs/layered-concurrent-ptc-in-minimax-code-and-how-it-compares-with-other-designs-zh.html) |
 | 2026-12-21 | 2027 年最具价值的技能：用好 GitHub + AI Agents | The Startup Ideas Podcast (SIP) 🧃 (@startupideaspod，嘉宾 Louise @LouiseDSadeleer) | [打开 HTML](./2026/12/most-valuable-skill-of-2027-using-github-ai-agents/most-valuable-skill-of-2027-using-github-ai-agents-zh.html) |
