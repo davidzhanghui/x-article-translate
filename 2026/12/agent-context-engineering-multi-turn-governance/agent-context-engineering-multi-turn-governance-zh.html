@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>从零学习 Agent 上下文工程：多轮任务的上下文治理方案</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论" class="lvl-3">1.3 方法论</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章完整原文" class="lvl-2">第二部分：文章完整原文</a>
+        <a href="#从零学习-agent-上下文工程-多轮任务的上下文治理方案" class="lvl-2">从零学习 Agent 上下文工程：多轮任务的上下文治理方案</a>
+        <a href="#1-为什么非得做压缩" class="lvl-2">1. 为什么非得做压缩？</a>
+        <a href="#2-最难的不是怎么缩-而是召回与精简的取舍" class="lvl-2">2. 最难的不是怎么缩，而是召回与精简的取舍</a>
+        <a href="#1-怎么判断旧的工具结果后面还有没有用" class="lvl-2">1. 怎么判断旧的工具结果后面还有没有用？</a>
+        <a href="#2-留热数据-清旧结果-大不了重查" class="lvl-2">2. 留热数据、清旧结果、大不了重查</a>
+        <a href="#1-跳出窗口主动记录" class="lvl-2">1. 跳出窗口主动记录</a>
+        <a href="#2-和传统-rag-的区别-离线只读-vs-运行时可读写" class="lvl-2">2. 和传统 RAG 的区别：离线只读 vs 运行时可读写</a>
+        <a href="#1-单开一个干净窗口去收集上下文" class="lvl-2">1. 单开一个干净窗口去收集上下文</a>
+        <a href="#2-不只是并发分工-更是注意力隔离" class="lvl-2">2. 不只是并发分工，更是注意力隔离</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#总体概览与情绪分布" class="lvl-3">总体概览与情绪分布</a>
+        <a href="#原作者官方补充" class="lvl-3">原作者官方补充</a>
+        <a href="#核心讨论主题归类" class="lvl-3">核心讨论主题归类</a>
+        <a href="#实操建议-共识提炼" class="lvl-3">实操建议 / 共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">从零学习 Agent 上下文工程：多轮任务的上下文治理方案</h1>
+        <p class="doc-subtitle">本文是 Anthropic《Effective context engineering for AI agents》学习系列的收官篇，用后端工程与日常类比拆解了长程多轮任务防止上下文失控的四大治理手段：上下文压缩、工具结果清理、外部结构化笔记、子代理隔离。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            agent-context-engineering-multi-turn-governance-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-20
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~16 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>原稿语言</strong>：中文（跳过翻译，完整收录原文）</p>
+    <p><strong>作者</strong>：纳米AI (@antiAIvo)</p>
+    <p><strong>发布时间</strong>：2026-12-20T09:19:43.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/antiAIvo/status/2134963967424680341</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./agent-context-engineering-multi-turn-governance.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>本文是 Anthropic《Effective context engineering for AI agents》学习系列的收官篇，用后端工程与日常类比拆解了长程多轮任务防止上下文失控的四大治理手段：<strong>上下文压缩、工具结果清理、外部结构化笔记、子代理隔离</strong>。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ul>
+  <li><strong>上下文压缩（Compaction）= 先保召回，再抠精简</strong>：线上通常只调一次模型产出一份摘要；“召回（Recall）”与“精简（Precision）”是衡量同一份摘要的两个维度，调优提示词时必须先确保不漏硬约束、关键决策与未修报错，再逐步剔除废话。</li>
+  <li><strong>工具结果清理（Tool Result Clearing）= 窗口里的 LRU 缓存淘汰</strong>：零额外模型调用成本，保留调用痕迹并将陈旧大返回替换成占位符，遵循 3 条机械规则——仅留最近 N 轮热数据、优先清可重查工具（<code>read_file</code>/<code>grep</code>/只读查库）、直接清被覆盖的旧版本。</li>
+  <li><strong>外部结构化笔记（Structured Note-taking）= 核心状态落盘</strong>：区别于离线只读的 RAG，外部笔记（<code>NOTES.md</code> / <code>TODO.md</code>）是 Agent 在运行时随时可读写的轻量状态文件，用于跨多次窗口重置保留目标、进度与踩坑记录。</li>
+  <li><strong>子代理隔离（Sub-agent Isolation）= 注意力隔离</strong>：其更深层价值不只是并发分工，而是把海量搜索与翻日志产生的脏上下文关在独立子窗口里，干完活只交回精炼结论并销毁子窗口。</li>
+</ul>
+
+<h3 id="1-3-方法论">1.3 方法论</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  Task[&quot;长程多轮 Agent 任务&quot;] --&gt; InWin[&quot;窗口内减负&quot;]
+  Task --&gt; OutWin[&quot;窗口外解耦&quot;]
+  InWin --&gt; C1[&quot;工具结果清理\n(LRU 淘汰冷数据)&quot;]
+  InWin --&gt; C2[&quot;上下文压缩\n(先保召回再抠精简)&quot;]
+  OutWin --&gt; C3[&quot;外部结构化笔记\n(运行时可读写落盘)&quot;]
+  OutWin --&gt; C4[&quot;子代理隔离\n(关住探索噪音)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>手段</th><th>作用位置</th><th>后端工程类比</th><th>适用场景</th><th>成本/风险</th></tr></thead>
+<tbody>
+  <tr><td><strong>工具结果清理</strong></td><td>窗口内</td><td>LRU 缓存淘汰</td><td><code>read_file</code>/<code>grep</code> 等大返回且可重查</td><td>零模型调用，极低风险</td></tr>
+  <tr><td><strong>上下文压缩</strong></td><td>窗口内</td><td>快照 / 摘要</td><td>逼近窗口上限时的阶段重置</td><td>单次摘要调用；漏点会失忆</td></tr>
+  <tr><td><strong>外部结构化笔记</strong></td><td>窗口外</td><td>持久化状态文件</td><td>跨小时、多次重置的长任务</td><td>无向量库依赖，按路径整读</td></tr>
+  <tr><td><strong>子代理隔离</strong></td><td>窗口外</td><td>独立进程/沙盒</td><td>搜索面广、噪音多、结论短的调研</td><td>不适合强耦合主线的细碎步骤</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ol>
+  <li><strong>治理优先级从轻到重</strong>：先上零成本的工具结果清理，再上压缩与笔记，最后针对重噪音探索任务派发子代理。</li>
+  <li><strong>切忌把一切都拆给子代理</strong>：每步强依赖主线完整上下文的细碎改动，硬拆反而增加传话损耗、丢失细节。</li>
+  <li><strong>区分 RAG 与笔记</strong>：不要为几百行的任务进度清单上向量数据库，普通文件系统读写更可靠直接。</li>
+</ol>
+
+<hr>
+
+<h2 id="第二部分-文章完整原文">第二部分：文章完整原文</h2>
+
+<h2 id="从零学习-agent-上下文工程-多轮任务的上下文治理方案">从零学习 Agent 上下文工程：多轮任务的上下文治理方案</h2>
+
+<p>前两篇我把 Anthropic 工程团队发布的 <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">Effective context engineering for AI agents</a> 前大半部分理清楚了：第一篇从 Transformer 底层约束解释了为什么不能把资料全塞进窗口，第二篇拆解了系统提示词、工具设计、提示词示例和按需检索这四个静态与动态组件。</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+</figure>
+
+<p><em>纳米AI @antiAIvo · 12月20日 文章 从零学习 Agent 上下文工程：有效上下文的四大核心设计 上一篇我从 Transformer 底层架构出发，聊清楚了为什么大窗口也会出现注意力稀释和越长越钝的现象，最后落回上下文工程的第一性原理：在每一轮推理前，找到能最大化预期行为概率的、最小的高信噪比 token 集合。... 3 17 110</em></p>
+
+<p>这一篇是这个系列的收官篇，把原文最后一部分完整学完。就算你开局把所有规则和工具都写得非常干净，只要 Agent 进入动辄几十上百轮的长程任务，对话历史和工具输出还是会不断往窗口里堆，早晚撞上注意力稀释和越长越钝。</p>
+
+<p>对照 Anthropic 的总结，长程任务防上下文失控主要有四个核心方法：<strong>上下文压缩、工具结果清理、外部结构化笔记、子代理隔离</strong>。</p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+</figure>
+
+<p>学这一章时我最大的收获，不是记住了四个英文名词，而是把每个方法背后的先决条件想明白了。一旦用平时写后端和日常生活里的经验对上号，整套逻辑其实非常顺。</p>
+
+<p><strong>一、上下文压缩（Compaction）：先保召回，再抠精简</strong></p>
+
+<p>学一个新知识点，我习惯先不急着看它怎么实现，而是先想清楚它到底在解决什么问题、为什么非做不可。</p>
+
+<h2 id="1-为什么非得做压缩">1. 为什么非得做压缩？</h2>
+
+<p>大模型服务端本身是无状态的，它自己不会在后台记着你俩上一句聊到了哪里。所以每多聊一轮，外面的 Agent 程序都要做一件很朴素的事：像拼字符串一样，把系统提示词、历史对话、所有工具的入参和返回结果，加上最新一句话，整包重新发给模型。</p>
+
+<p>虽然底层有 Prompt Caching 可以帮着省掉一部分重复计算，但在模型这一端的上下文窗口和注意力计算里，前面拼进去的东西一个字都没少。轮数一多，这个列表只增不减，早晚把窗口撑爆或者把注意力挤垮。</p>
+
+<p>所以 Compaction 的核心做法很直白：当对话快逼近窗口上限时，让模型自己把前面的长历史浓缩成一份高密度摘要，然后丢掉旧历史，拿这份摘要（外加最近刚访问过的少数关键文件）作为新起点，开一个干净窗口接着跑。</p>
+
+<h2 id="2-最难的不是怎么缩-而是召回与精简的取舍">2. 最难的不是怎么缩，而是召回与精简的取舍</h2>
+
+<p>压缩最难的地方在于取舍：留哪些、扔哪些。Anthropic 在原文里提到了两个指标：<strong>召回（Recall）</strong>和<strong>精简（Precision）</strong>，并建议按<strong>先保召回，再抠精简</strong>的顺序去调优。</p>
+
+<p>一开始听这两个词有点绕，很容易误以为是线上先后跑两道管道：先跑一遍召回，再跑一遍精简。其实不是。线上执行压缩时往往只调用一次模型、只产出一份摘要；这两个词是用来衡量这同一份摘要质量好不好的两个维度，说的只是你迭代压缩提示词时的先后顺序。</p>
+
+<p>理清之后，我自己想出两个特别贴切的类比：</p>
+
+<ol>
+  <li><strong>写作文</strong>：交上去的那一篇作文，就是压缩后的上下文摘要。题目要求的核心观点必须全写出来、不能跑题漏点，这就是召回；同时不能废话连篇、不能超过 800 字，这就是精简。考场上交的永远只是这一篇作文，但平时练习时，得先把不漏点练稳了，再去砍多余的废话。</li>
+  <li><strong>后台打日志</strong>：关键的 error log 打全了，出了问题能查到关键现场，这就是召回率高；别让没意义的 debug log 泛滥刷屏占满磁盘，这就是精简度高。管的是同一份日志的质量，不是两套日志系统。</li>
+</ol>
+
+<p>放到 Agent 干活的场景里也一样：如果一上来就拼命压字数，很容易把用户的硬约束、已经拍板的架构决策、或者还没修好的报错漏掉，模型重开窗口后就会失忆、重复踩坑。所以调优时宁可先多留一点保住关键信息，确认稳了，再一步步剔除那些无效试错和客套话。</p>
+
+<p><strong>二、工具结果清理（Tool Result Clearing）：窗口里的 LRU 缓存淘汰</strong></p>
+
+<p>在真正动用模型去做摘要总结之前，工程里还有一个成本最低、见效最快的动作：<strong>Tool Result Clearing（工具结果清理）</strong>。在 Anthropic 原文里，它本来就归在压缩这一节下面，算是最轻量的一种减负手段。</p>
+
+<h2 id="1-怎么判断旧的工具结果后面还有没有用">1. 怎么判断旧的工具结果后面还有没有用？</h2>
+
+<p>多轮任务里最吃窗口的，往往不是你和模型的对话，而是工具吐回来的原始数据。Agent 调一次 read_file 读了 500 行代码，或者查接口拿回几百行 JSON，下一轮它其实已经把结论用上了。到了第 20 轮，那几百行原文还赖在历史数组里白白占地方。</p>
+
+<p>清理的做法很简单：保留调用过这个工具的痕迹，但把久远的原始返回值替换成一句占位提示（比如 [已清理]）。不用额外花钱调模型总结，就能腾出一大片窗口。</p>
+
+<p>不过刚看到这里时我冒出一个疑问：如果一个任务连调十几个工具，每个都有返回值，程序怎么判断上一轮的结果后面几轮到底还有没有用？删早了怎么办？</p>
+
+<p>想通之后发现，模型自己不会主动删，决定清不清的是外面的 Agent 程序；而且工程上也不靠玄学猜测，本质上就是一个 <strong>LRU（最近最少使用）缓存淘汰</strong> 的过程。</p>
+
+<h2 id="2-留热数据-清旧结果-大不了重查">2. 留热数据、清旧结果、大不了重查</h2>
+
+<p>上下文窗口里能留给工具返回值的空间是有限的，你可以把它看成一块大小固定的缓存。程序在干活的当下，根本没办法提前预测某条结果 10 轮以后还会不会被用到，最务实的办法就是靠 3 条机械规则：</p>
+
+<ol>
+  <li><strong>只保留最近 N 次调用的热数据</strong>：比如留最近 3 到 5 轮的原始返回值，更早之前的先标成冷数据；一旦总 token 超了水位线，就按时间顺序从最久没碰过的旧结果开始踢掉，给新结果腾地方。</li>
+  <li><strong>看可重查性</strong>：像 read_file、grep、只读查库这类工具，文件和数据本身就在外面，清理的风险其实很低。万一后面真的需要再对照某一行，大不了让模型再调一次工具重新查一遍。</li>
+  <li><strong>被覆盖的旧版本直接清</strong>：同一个文件第 2 轮读过，第 6 轮修改完又读了一遍，那第 2 轮的旧全文已经过期，直接清掉没有任何损失。</li>
+</ol>
+
+<p>这跟后端做缓存淘汰一模一样：没法百分百预判命中率，宁可极少数时候多回源查一次，也别让旧数据一直撑爆内存拖垮推理。</p>
+
+<p><strong>三、外部结构化笔记（Structured Note-taking）：把核心状态落盘</strong></p>
+
+<p>前两块方法干的都是同一件事：在上下文窗口内部腾地方。但只要任务拉得够长，比如跨好几小时、中间重开了好几次上下文窗口，光靠压缩总会磨损掉一些细节。</p>
+
+<h2 id="1-跳出窗口主动记录">1. 跳出窗口主动记录</h2>
+
+<p>Anthropic 给出的第三招是直接跳出窗口，让 Agent 自己往硬盘上写一份持久化的结构化笔记（比如 NOTES.md 或 TODO.md），干活过程中随时更新目标、进度、已经确认的结论和踩过的坑；哪怕上下文窗口彻底清空重开，重新把这份文件读进来，就能接着上回的进度继续做。</p>
+
+<p>原文举了个很直观的例子：Claude 玩宝可梦游戏。玩一款 RPG 动辄几千步，根本不可能靠聊天历史记住所有事。它就是靠自己在窗口外维护笔记，记着当前目标、所在位置、卡在哪个关口以及过去试出来的规律，跨过一次次上下文重置往下玩。</p>
+
+<p>放在写代码里也一样，现在很多 Agent 都会边干活边维护一份待办清单或计划文件（比如 DeepSeek Harness 里的 todo_write），干的就是同一件事。</p>
+
+<h2 id="2-和传统-rag-的区别-离线只读-vs-运行时可读写">2. 和传统 RAG 的区别：离线只读 vs 运行时可读写</h2>
+
+<p>看到把数据放在窗口外面、需要时再读回来，很容易把它和 RAG 混为一谈。顺着工程视角对比一下，它俩的区别其实非常清楚：</p>
+
+<ol>
+  <li><strong>RAG 偏向离线建好、长期只读</strong>：把公司文档、产品手册或海量 PDF 提前切块建好向量索引，一次建完一直供查询，除非下次重建。它主要帮模型补上本身不掌握的静态外部资料。</li>
+  <li><strong>外部结构化笔记是运行时随时可读写的轻量状态文件</strong>：内容是 Agent 在当前任务里自己边干活边写、边改、边删的。它体量很小，不需要向量数据库，直接按路径整份读回就行，主要帮模型记住自己刚才做到哪、试过什么、还有哪些没做完。</li>
+</ol>
+
+<p>如果把上一节的工具结果清理看成 LRU 缓存，外部结构化笔记就是把核心状态落盘持久化。窗口是易失的、有限的，真正跨轮次的关键状态必须落到硬盘上。</p>
+
+<p><strong>四、子代理隔离（Sub-agent Isolation）：关住探索噪音</strong></p>
+
+<p>第四招也是最后一块：<strong>子代理隔离（Sub-agent）</strong>。</p>
+
+<h2 id="1-单开一个干净窗口去收集上下文">1. 单开一个干净窗口去收集上下文</h2>
+
+<p>复杂任务里有很多探索型的脏活，比如去一个几十万行的代码库里排查一个 bug 的根因，或者翻阅十几份资料做调研。Agent 可能得先搜好几次关键字，再打开十几个文件来回对照。</p>
+
+<p>如果这些事全在主 Agent 自己的窗口里干，查完以后那几万 token 的搜索结果和无关代码原文全留在主窗口里了，后面做核心决策时全得拖着这堆噪音算注意力。</p>
+
+<p>子代理的做法很简单：单独再开一个 Agent，给它一个独立干净的窗口，专门去干收集上下文的脏活。它在自己的窗口里随便搜、随便读文件、烧掉好几万 token 都无所谓；干完活之后，只把一两千 token 的精炼结论交回给主 Agent，中间那堆杂乱的原文和搜索过程，跟着子窗口直接销毁，主窗口自始至终保持干净。</p>
+
+<h2 id="2-不只是并发分工-更是注意力隔离">2. 不只是并发分工，更是注意力隔离</h2>
+
+<p>以前学 Subagent 专题时，我总觉得它的主要价值是分工、多开几个并发跑得快。现在从上下文工程回头看，它更深一层的本质其实是<strong>注意力隔离</strong>。</p>
+
+<p>当然，子代理也不是拆得越多越好：</p>
+
+<ul>
+  <li><strong>适合拆出去的</strong>：搜索范围大、中间噪音多、但最终结论很短的任务（比如查调用链、翻日志定位问题、读文档做调研）。</li>
+  <li><strong>不适合硬拆的</strong>：每一步都强依赖主线完整上下文、需要跟着前面改动微调的细碎任务。硬拆反而多了一层来回传话的损耗，也容易传丢细节。</li>
+</ul>
+
+<p><strong>五、小结</strong></p>
+
+<p>把这三篇连起来看，Anthropic 这篇 <em>Effective context engineering for AI agents</em> 的脉络就非常完整了：</p>
+
+<ol>
+  <li><strong>第一篇（为什么）</strong>：Transformer 的 n² 计算、Softmax 注意力稀释、训练分布偏差和 RoPE 位置插值，决定了不能无脑把所有信息塞进窗口。</li>
+  <li><strong>第二篇（怎么配好开局）</strong>：系统提示词守住合适高度，工具设计精简无重叠，示例少而典型，动态资料按需检索与混合加载。</li>
+  <li><strong>第三篇（长程任务怎么防失控）</strong>：窗口内用上下文压缩拍快照、用 LRU 式的工具结果清理腾地方；窗口外用外部结构化笔记做状态落盘、用子代理隔离关住探索噪音。</li>
+</ol>
+
+<p>原文参考：Anthropic Engineering，<a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">Effective context engineering for AI agents</a></p>
+
+<p>这一篇写完，Anthropic 原文的全部内容就彻底过完了。写下来最大的体感是：做 Agent 越往深处学，越能看到它和 LLM 底层机制以及传统后端工程之间的关联。后面如果有时间，我再把这三篇的理论对照回真实的 Agent Harness 源码里，做一次落地复盘。</p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<blockquote>
+  <p><strong>原帖链接</strong>：https://x.com/antiAIvo/status/2134963967424680341&lt;br&gt;<strong>作者</strong>：纳米AI（<code>@antiAIvo</code>）&lt;br&gt;<strong>采样说明</strong>：采集「相关（Relevance）」视图 5 条（因评论数 &lt; 20 跳过「最近」视图），去重后共 <strong>5 条</strong>（未触达 100 条上限）。&lt;br&gt;<strong>时间跨度（UTC）</strong>：<code>2026-12-21T03:35:07Z</code> → <code>2026-12-22T05:24:25Z</code></p>
+</blockquote>
+
+<h3 id="总体概览与情绪分布">总体概览与情绪分布</h3>
+
+<p>精确分类统计（人工复核后：脚本将 4 条 X「发现更多 / 相关推荐」信息流卡片误归入实质人类讨论，已剔除，真实有效评论为 <strong>1 条</strong>）：</p>
+
+<ul>
+  <li><strong>原作者回复</strong>：0 条</li>
+  <li><strong>实质人类讨论（复核有效）</strong>：1 条（20.0%）</li>
+  <li><strong>简短互动 / 表情</strong>：0 条</li>
+  <li><strong>AI Bot / 工具召唤指令</strong>：0 条</li>
+  <li><strong>已剔除的推荐流噪声 / 无关帖</strong>（<code>#2</code> <code>@thsottiaux</code>、<code>#3</code> <code>@esrhengwu</code>、<code>#4</code> <code>@xulijian1994</code>、<code>#5</code> <code>@GeminiApp</code>）：4 条（80.0%）</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  Total[&quot;总计采集条目 (5条)&quot;] --&gt; Valid[&quot;有效读者评论 (1条 · 20.0%)&quot;]
+  Total --&gt; Noise[&quot;已剔除推荐流噪声 (4条 · 80.0%)&quot;]
+  Total --&gt; Author[&quot;原作者回复 (0条)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<p><strong>一句话核心结论</strong>：有效评论样本较少（仅 1 条），反映出普通开发者面对 AI / Agent 工程学习门槛时的普遍焦虑——纠结是否需要从头补线性代数与机器学习基础。</p>
+
+<h3 id="原作者官方补充">原作者官方补充</h3>
+
+<p>本次采样窗口内原作者 <code>@antiAIvo</code> 尚未在评论区回复。</p>
+
+<h3 id="核心讨论主题归类">核心讨论主题归类</h3>
+
+<h4>1. 普通开发者的转型焦虑与学习路径疑问</h4>
+
+<ul>
+  <li><code>@ChaunceyZhong</code>（<a href="https://x.com/ChaunceyZhong/status/2135245048799473863" target="_blank" rel="noopener noreferrer">原评</a>）发问：“从 0 开始需要学习代数和机器学习么，感觉普通开发没出路了。”</li>
+</ul>
+
+<p><em>(注：其余 4 条采集条目经核对为 X 页面底部自动推荐的无关热门帖，已全部剔除，不纳入讨论主题。)</em></p>
+
+<h3 id="实操建议-共识提炼">实操建议 / 共识提炼</h3>
+
+<ul>
+  <li><strong>工程侧切入 Agent 未必需要先补全套数学/ML 理论</strong>：正如本文所示，多轮上下文治理的核心思路（LRU 缓存淘汰、状态落盘、子代理注意力隔离、召回与精简权衡）高度贴近传统后端与系统工程经验；普通开发者完全可以从 <strong>Harness 工程与上下文治理</strong> 先行上手，遇到瓶颈再按需回补底层模型原理。</li>
+</ul>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: agent-context-engineering-multi-turn-governance-zh.md ｜ 纳米AI (@antiAIvo)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>

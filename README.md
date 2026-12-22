@@ -4,14 +4,19 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（112 篇）
+## 已收录文章（117 篇）
 
-### 2026 年 12 月（83 篇）
+### 2026 年 12 月（88 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-21 | MiniMax Code 的分层并发 PTC 设计与横向对比 | RonnyHe (@Ronny_MiniMax) | [打开 HTML](./2026/12/layered-concurrent-ptc-in-minimax-code-and-how-it-compares-with-other-designs/layered-concurrent-ptc-in-minimax-code-and-how-it-compares-with-other-designs-zh.html) |
+| 2026-12-21 | [译] 2027从零做个人品牌：7150万曝光的5步打法 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/personal-brand-from-zero-2027-five-step-playbook/personal-brand-from-zero-2027-five-step-playbook-zh.html) |
 | 2026-12-21 | 智能的归属：谁有权拥有并限制这项新权力？ | Anish Acharya (@illscience) | [打开 HTML](./2026/12/the-possession-of-intelligence/the-possession-of-intelligence-zh.html) |
 | 2026-12-21 | 我们正在进入软件奇点 | Boris Cherny (@bcherny) | [打开 HTML](./2026/12/we-are-entering-the-software-singularity/we-are-entering-the-software-singularity-zh.html) |
+| 2026-12-21 | [译] 13年100粉到9周13.6万：X从零起号实战手册 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/x-growth-from-zero-136k-in-9-weeks-playbook/x-growth-from-zero-136k-in-9-weeks-playbook-zh.html) |
+| 2026-12-21 | 当你真正理解“致富是个技能问题”，整个人生都会改变 | Tim Denning (@Tim_Denning) | [打开 HTML](./2026/12/your-entire-life-changes-when-you-understand-that-getting-wealthy-is-a-skill-iss/your-entire-life-changes-when-you-understand-that-getting-wealthy-is-a-skill-iss-zh.html) |
+| 2026-12-20 | 从零学习 Agent 上下文工程：多轮任务的上下文治理方案 | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/agent-context-engineering-multi-turn-governance/agent-context-engineering-multi-turn-governance-zh.html) |
 | 2026-12-20 | 在 1 月 1 日之前做这件事：如何让 2027 年真正算数 | JA Westenberg (@jawestenberg) | [打开 HTML](./2026/12/do-this-before-january-1-how-to-make-2027-actually-count/do-this-before-january-1-how-to-make-2027-actually-count-zh.html) |
 | 2026-12-20 | [译] 如何逃离老鼠赛跑：90 天破除收入天花板的完整地图 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/escape-rat-race-90-day-income-ceiling-map-zh/escape-rat-race-90-day-income-ceiling-map-zh-zh.html) |
 | 2026-12-20 | 2027 年，普通人怎么靠 AI 赚到第一桶 10,000 美元？【译】 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/how-to-make-first-10000-with-ai-in-2027/how-to-make-first-10000-with-ai-in-2027-zh.html) |
