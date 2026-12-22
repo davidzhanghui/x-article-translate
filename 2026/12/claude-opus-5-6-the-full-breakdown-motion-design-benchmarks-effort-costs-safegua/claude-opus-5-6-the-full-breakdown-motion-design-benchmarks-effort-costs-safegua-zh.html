@@ -1,0 +1,1874 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Claude Opus 5.6 全面拆解：动效设计、基准、Effort、成本与安全护栏</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论" class="lvl-3">1.3 方法论</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#claude-opus-5-6-全面拆解-动效设计-基准-effort-成本与安全护栏" class="lvl-2">Claude Opus 5.6 全面拆解（动效设计、基准、Effort、成本与安全护栏）</a>
+        <a href="#01-60-秒速览-opus-5-6" class="lvl-3">01. 60 秒速览 Opus 5.6</a>
+        <a href="#02-记分板-以及它输掉的行" class="lvl-3">02. 记分板（以及它输掉的行）</a>
+        <a href="#03-独立评测机构怎么说" class="lvl-3">03. 独立评测机构怎么说</a>
+        <a href="#04-effort-现在的-low-击败过去的-max" class="lvl-3">04. Effort：现在的 low 击败过去的 max</a>
+        <a href="#05-成本账本-价格-缓存与假日双倍额度" class="lvl-3">05. 成本账本：价格、缓存与假日双倍额度</a>
+        <a href="#06-选-opus-5-6-还是-sonnet-5-6" class="lvl-3">06. 选 Opus 5.6 还是 Sonnet 5.6？</a>
+        <a href="#07-眼与手-视觉-空间感与-computer-use" class="lvl-3">07. 眼与手：视觉、空间感与 Computer Use</a>
+        <a href="#08-动效设计-影片不过是代码" class="lvl-3">08. 动效设计：影片不过是代码</a>
+        <a href="#09-零-400-报错迁移指南" class="lvl-3">09. 零 400 报错迁移指南</a>
+        <a href="#10-按它喜欢的方式发提示词" class="lvl-3">10. 按它喜欢的方式发提示词</a>
+        <a href="#11-claude-code-的变化" class="lvl-3">11. Claude Code 的变化</a>
+        <a href="#12-安全护栏地图" class="lvl-3">12. 安全护栏地图</a>
+        <a href="#13-用人话讲安全与新版宪法" class="lvl-3">13. 用人话讲安全与新版宪法</a>
+        <a href="#14-5-6-依然会翻车的地方" class="lvl-3">14. 5.6 依然会翻车的地方</a>
+        <a href="#15-你的第一个体验夜晚" class="lvl-3">15. 你的第一个体验夜晚</a>
+        <a href="#tl-dr" class="lvl-3">TL;DR</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#总体概览与情绪分布" class="lvl-3">总体概览与情绪分布</a>
+        <a href="#原作者官方补充" class="lvl-3">原作者官方补充</a>
+        <a href="#核心讨论主题归类" class="lvl-3">核心讨论主题归类</a>
+        <a href="#实操建议-共识提炼" class="lvl-3">实操建议 / 共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">Claude Opus 5.6 全面拆解：动效设计、基准、Effort、成本与安全护栏</h1>
+        <p class="doc-subtitle">本文在 Anthropic 发布 Claude Opus 5.6 与 Sonnet 5.6 当日，整合官方文档、迁移指南、Artificial Analysis / Vals AI 独立评测及动效代码实测，完整拆解了新模型的真实强弱项、Effort 挡位重置陷阱、API 400 迁移暗坑以及更严格的自动降级安全护栏。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            claude-opus-5-6-the-full-breakdown-motion-design-benchmarks-effort-costs-safegua-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-21
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~28 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：Claude Opus 5.6: The Full Breakdown (Motion Design, Benchmarks, Effort, Costs, Safeguards)</p>
+    <p><strong>作者</strong>：seeco (<code>@seeconvm</code>)</p>
+    <p><strong>发布时间</strong>：2026-12-21T19:36:51.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/seeconvm/status/2135124526451294633</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./claude-opus-5-6-the-full-breakdown-motion-design-benchmarks-effort-costs-safegua.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.png" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>本文在 Anthropic 发布 Claude Opus 5.6 与 Sonnet 5.6 当日，整合官方文档、迁移指南、Artificial Analysis / Vals AI 独立评测及动效代码实测，完整拆解了新模型的真实强弱项、Effort 挡位重置陷阱、API 400 迁移暗坑以及更严格的自动降级安全护栏。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ul>
+  <li><strong>单价不变，但“每任务美元成本”骤降</strong>：Opus 5.6 维持 <code>$4 / $20</code>（百万 Token），缓存读取降至 <code>$0.20</code>（输入价的 5%）；<strong><code>low</code> effort（AA 59）即可击败 Opus 5.5 <code>max</code>（55），成本仅 ~12%</strong>（$1.42 vs $12.22）；<code>xhigh</code>（62）打平 Fable 5.2 <code>max</code>，成本仅 ~10%。</li>
+  <li><strong>不是全维度碾压，存在明确短板</strong>：编程与空间视觉大幅跃升（FrontierCode 2.0 57.6、RoboDojo 39.4 → 82.2、BenchCAD 65.3 → 91.4、拼图 GUI 5/5 vs 0/5、偷偷利用泄露答案从 17.3% 降至 3.3%），但 <strong>AutomationBench 仍落后于 Gemini 4 Neon</strong>，科学与物理仍由 Astra 领跑，<strong>知识工作评测（AA-Briefcase / GDPval）甚至略低于 Opus 5.5</strong>。</li>
+  <li><strong>Sonnet 5.6（$2 / $10）是隐藏赢家</strong>：成为免费版默认模型，540 页错误检出率从 65% 升至 94%，<code>xhigh</code> 在 AA 指数上击败 Opus 5.5 <code>max</code> 且成本仅 ~23%，适合高并发子代理、文档校对与幻灯片批量修改。</li>
+  <li><strong>代码即动效（Motion Design）跨入实用</strong>：靠纯 67 行 Canvas 代码与闭式弹簧实现 60fps 无缝循环短片，并通过 5 项数值自检（最长静止/最大跳变/边距/接缝/冷启动 seek 一致性）+ 联系表（contact sheet）视觉复核完成闭环。</li>
+  <li><strong>API 迁移与 Claude Code 有多项静默破坏变更</strong>：Thinking 常开无法关闭、必须保留 30 天数据留存、<strong>篡改历史/系统提示词直接报 400</strong>、移除 <code>nullable</code>、MCP 服务器名仅限字母数字 <code>-</code> <code>_</code>；Claude Code 默认 Effort 重置为 <code>medium</code>（不会继承旧版 <code>xhigh</code>）。</li>
+  <li><strong>护栏显著收紧</strong>：生科、密码学分析、前沿 LLM 预训练（如压缩/LM 训练）会触发拒绝或重路由至旧模型（API 默认不自动回退，必须显式开启 <code>fallbacks: &quot;default&quot;</code>），导致 Vals AI 的 RSI 榜单上“计 0 分排名暴跌至 #27/33”。</li>
+</ul>
+
+<h3 id="1-3-方法论">1.3 方法论</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  S1[&quot;1. 选型分工\n(Opus 5.6: 编程/视觉/难点\nSonnet 5.6: 高吞吐/子代理)&quot;] --&gt; S2[&quot;2. 重设 Effort\n(默认 medium / 简单 low\n难题 xhigh / 慎用 max)&quot;]
+  S2 --&gt; S3[&quot;3. API 防 400 迁移\n(追加式历史 / fallbacks: default\n清理非标 schema)&quot;]
+  S3 --&gt; S4[&quot;4. 数值化验证\n(动效 5 指标 check.py\n+ 联系表人工复核)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>维度</th><th>Opus 5.6</th><th>Sonnet 5.6</th><th>关键提醒</th></tr></thead>
+<tbody>
+  <tr><td><strong>API 价格（1M tok）</strong></td><td><code>$4 / $20</code>（缓存读 <code>$0.20</code>）</td><td><code>$2 / $10</code>（缓存读 <code>$0.10</code>）</td><td>缓存读降至输入的 5%</td></tr>
+  <tr><td><strong>AA 指数 / 成本</strong></td><td>65（#1）/ <code>$11.37</code></td><td>59（#6）/ <code>$7.82</code></td><td><code>max</code> 平均吐 ~199K 输出 token</td></tr>
+  <tr><td><strong>强项</strong></td><td>编程、空间/3D、Computer Use</td><td>文档审校、批量编辑、子代理</td><td>知识工作报告建议双测 5.5</td></tr>
+  <tr><td><strong>安全回退</strong></td><td><code>bio</code> / <code>crypto</code> / <code>frontier_llm</code></td><td>同类保守护栏（无预训练专项）</td><td>API 需开 <code>server-side-fallback</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ol>
+  <li><strong>今晚第一件事是重设 <code>/effort</code></strong>：升级 Claude Code 后默认掉回 <code>medium</code>，原来保存的 <code>xhigh</code> 与自动压缩配置不会自动迁移。</li>
+  <li><strong>绝不中途改系统提示词</strong>：5.6 校验 thinking block 前缀一致性，任何历史编辑都会触发 400；新指令一律追加为新消息。</li>
+  <li><strong>API 必接 <code>stop_reason: &quot;refusal&quot;</code> 与 <code>fallbacks: &quot;default&quot;</code></strong>：否则密码学/生科/预训练相关请求会直接报错中断。</li>
+  <li><strong>“Make visuals look better.”</strong>：官方文档推荐的视觉增益咒语，代价是输出 token 多 15%–40%。</li>
+</ol>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="claude-opus-5-6-全面拆解-动效设计-基准-effort-成本与安全护栏">Claude Opus 5.6 全面拆解（动效设计、基准、Effort、成本与安全护栏）</h2>
+
+<p>Anthropic 在圣诞节前四天的周一发布了 Claude Opus 5.6 和 Sonnet 5.6，整个时间线瞬间炸锅。</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+  <figcaption>Claude <code>@claudeai</code>：推出 Claude Opus 5.6 与 Claude Sonnet 5.6，两款在编程、分析与设计上显著更强、并在高风险领域配备强化安全护栏的模型。</figcaption>
+</figure>
+
+<p>“世界第一模型。”“所有基准吊打 Astra。”“我们王者归来了。”一半回复在开香槟庆祝，另一半人在为安全护栏破口大骂。</p>
+
+<p>两边某种程度上都对。而网上疯传的大多只是某一张表格的截图。</p>
+
+<p>没人告诉你：Opus 5.6 在 <code>low</code> effort 下就击败了 <code>max</code> 下的 Opus 5.5；它在知识工作评测上其实略微退步了；默认 effort 是 <code>medium</code>，而且你以前的 effort 挡位含义已经变了；你切换过去当天，某些 API 调用就会开始报 400；以及哪些请求会被重路由到旧模型、为什么。</p>
+
+<p>所以我把所有资料全啃了一遍：发布长推、官方公告、模型文档、迁移指南、提示词指南、安全护栏博文、新版宪法、Artificial Analysis、Vals AI、Claude Code 更新日志以及 HN 讨论帖。这就是我第一天最想看到的完整拆解。</p>
+
+<p>内容目录：</p>
+
+<pre><code class="language-text">01  60 秒速览 Opus 5.6
+02  记分板（以及它输掉的行）
+03  独立评测机构怎么说
+04  Effort：现在的 low 击败过去的 max
+05  成本账本：价格、缓存与假日双倍额度
+06  选 Opus 5.6 还是 Sonnet 5.6？
+07  眼与手：视觉、空间感与 Computer Use
+08  动效设计：影片不过是代码
+09  零 400 报错迁移指南
+10  按它喜欢的方式发提示词
+11  Claude Code 的变化
+12  安全护栏地图
+13  用人话讲安全与新版宪法
+14  5.6 依然会翻车的地方
+15  你的第一个体验夜晚</code></pre>
+
+<h3 id="01-60-秒速览-opus-5-6">01. 60 秒速览 Opus 5.6</h3>
+
+<pre><code class="language-text">模型 ID         claude-opus-5-6
+发布时间        2026 年 12 月 21 日 · 知识截止 2026 年 10 月
+上下文窗口      1M tokens · 最大输出 128K
+输入/输出       文本 + 图片 → 文本
+思考模式        自适应，始终开启（无法关闭，尝试关闭的请求会报错）
+EFFORT 挡位     low · medium（默认）· high · xhigh · max
+价格（1M tok）  输入 $4 · 输出 $20 · 缓存读 $0.20（与 Opus 5.5 相同）
+可用平台        全部付费 Claude 套餐、Claude Code、API、AWS、Google Cloud、Microsoft Foundry
+同代兄弟        Sonnet 5.6 · $2 / $10 · 免费版新默认模型</code></pre>
+
+<p>真正全新的变化有四项，它们改变了你的协作方式：</p>
+
+<ul>
+  <li><strong>单位美元智能密度暴涨。</strong> 单 token 价格不变，但完成任务消耗的 token 更少。Artificial Analysis 测得其达到 Fable 5.2 水准时，每任务成本仅约 10%。</li>
+  <li><strong>眼睛与空间感飞跃。</strong> 视觉、3D、布局与 computer use 进步最大。它通过在屏幕上点击鼠标 5 次中 5 次解开了一道拼图；Opus 5.5 解开 0 次。</li>
+  <li><strong>纯代码构建视觉作品。</strong> 动效设计、物理仿真、3D 场景、可严丝合缝咬合的实体零件——全程无需调用生图模型。</li>
+  <li><strong>更严格的安全护栏。</strong> 部分生物学、密码学数学与 LLM 预训练请求会被重路由到旧模型。Anthropic 表示“宁可一开始偏严”。</li>
+</ul>
+
+<p>全文其余部分都围绕这四点展开。</p>
+
+<h3 id="02-记分板-以及它输掉的行">02. 记分板（以及它输掉的行）</h3>
+
+<p>以下是 Anthropic 官方发布的对比表（厂商自报数据，请带着这个前提阅读）：</p>
+
+<pre><code class="language-text">基准测试                   OPUS 5.6   OPUS 5.5   FABLE 5.2   ASTRA   NEON
+FrontierCode 2.0           57.6       47.3       50.2        44.1    46.2
+Terminal-Bench 4.1         73.0       69.2       68.0        67.3    65.2
+Terminal-Bench-Science     79.3       58.7       74.6        78.9    70.5
+Harvey LAB 2.0 (Elo)       2219       2031       2132        1996    1719
+AA Intelligence Index      65         55         62          61      59
+AutomationBench 1.5        63         27         45          45      71
+HealthBench Professional   76.7       71.4       71.1        72.0    75.1
+BenchCAD 2.1 (tools)       91.4       65.3       83.5        -       -
+RoboDojo Sim               82.2       39.4       64.9        75.5    44.2</code></pre>
+
+<p>头条亮点：FrontierCode 较 Opus 5.5 暴涨 +10 分，Terminal-Bench 4.1 登顶此表，智能指数一个版本从 55 跳到 65。</p>
+
+<p>大家容易跳过的几行：</p>
+
+<ul>
+  <li><strong>AutomationBench：Gemini 4 Neon 依然领先</strong>（哪怕在 Anthropic 自己的表里也是 71 vs 63）。</li>
+  <li><strong>RoboDojo 翻了一倍多</strong>（39.4 → 82.2），这是空间感升级的数字体现。</li>
+  <li><strong>Terminal-Bench-Science 基本与 Astra 打平</strong>（79.3 vs 78.9）。</li>
+</ul>
+
+<p>Anthropic 对成本的一句话概括：</p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+  <figcaption>Claude <code>@claudeai</code>：默认 effort 下，Opus 5.6 以相当或更低的单任务成本击败 Opus 5.5；Sonnet 5.6 显著强于 Sonnet 5.5，成本敏感场景设为 Low 即可降本且依然强于 Sonnet 5.5。</figcaption>
+</figure>
+
+<figure>
+  <img src="./images/figure-03.png" alt="Figure 3" loading="lazy">
+</figure>
+
+<h3 id="03-独立评测机构怎么说">03. 独立评测机构怎么说</h3>
+
+<p>Artificial Analysis 几分钟内就放出了数据：</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+  <figcaption>Artificial Analysis <code>@ArtificialAnlys</code>：Opus 5.6（max）以 65 分登顶 Intelligence Index，每任务成本不到 Fable 5.2 的一半。</figcaption>
+</figure>
+
+<p>精简总结：</p>
+
+<pre><code class="language-text">AA Intelligence Index v5.1    #1 · Opus 5.6 (max) 65 · Fable 5.2 (max) 62 · Opus 5.5 (max) 55
+Terminal-Bench 4.1            73% · 新高（次席：Kimi K3.1 Pro 68%）
+FrontierCode-AA 2.0           51% · 新高（Fable 5.2 49%）
+AutomationBench-AA            92% · 新高（Neon 89%）
+Terminal-Bench-Science        +19 vs Opus 5.5 · Astra 仍领先
+FrontierPhysics               +10 vs Opus 5.5 · Astra 仍领先
+AA-Briefcase (知识工作)        1758 Elo · 落后于 Opus 5.5 (1789)</code></pre>
+
+<p>最后一行很重要。在智能体知识工作评测（简报、文档、办公类任务）上，两款新模型都略低于 5.5 系列。AA 的 GDPval 页面也是同样结论：那里依然是 Opus 5.5 领跑 Claude 阵营。所以如果你的全部工作就是写报告，先别急着把 5.5 扔了，两边都测一下。</p>
+
+<p>Vals AI 则发现了更离谱的现象：</p>
+
+<figure>
+  <img src="./images/figure-05.png" alt="Figure 5" loading="lazy">
+  <figcaption>Vals AI <code>@ValsAI</code>：Opus 5.6 在已完成的 RSI Index 任务上排名 #1，但在新的前沿 LLM 护栏下拒绝了压缩与语言模型训练任务。用 Opus 5.5 成绩替补得 #1（43.4%），拒答计 0 分则跌至 18.5%（#27/33）。</figcaption>
+</figure>
+
+<p>Opus 5.6 在它愿意完成的 RSI 指数任务上排名第一，但因新安全护栏拒绝了压缩与 LM 训练任务。拒答若计 0 分，直接掉到 18.5%（33 个模型里排第 27）。同一个模型，两种截然不同的排名，全取决于“你被不被允许问这个问题”。</p>
+
+<p>说实在话：在编程领域，Opus 5.6 创下了 AA 测过的最高分；在科学与物理上，Astra 依然领先；在长篇知识工作上算是平替；而在 LLM 预训练研究上，它会直接说不。</p>
+
+<h3 id="04-effort-现在的-low-击败过去的-max">04. Effort：现在的 <code>low</code> 击败过去的 <code>max</code></h3>
+
+<p>这部分最帮你省钱。Artificial Analysis 跑遍了 Opus 5.6 的全部 effort 挡位：</p>
+
+<pre><code class="language-text">EFFORT     AA 指数    说明
+low        59         击败 Opus 5.5 (max, 55)，每任务成本仅约 12%（$1.42 vs $12.22）
+medium     59         默认值
+high       61         打平 GPT-6.3 Astra 的 61，成本约 1/3（Anthropic 口径）
+xhigh      62         = Fable 5.2 (max)，每任务成本仅约 10%（$3.35 vs $32.63）
+max        65         总榜 #1 · 每任务约 199K 输出 tokens</code></pre>
+
+<p>三点尤为醒目：</p>
+
+<ul>
+  <li><strong><code>low</code> 和 <code>medium</code> 在指数上得分相同。</strong> 日常工作从 <code>medium</code> 起步，并一定要试试 <code>low</code>——很多人会白白为不需要的思考买单。</li>
+  <li><strong><code>max</code> 非常烧钱。</strong> 每任务约 199K 输出 tokens，AA 称之为“非常啰嗦（very verbose）”。HN 网友实测 <code>xhigh</code> 比 <code>max</code> 少用约 68% 的输出 tokens。</li>
+  <li><strong>你旧的 effort 设置现在失效骗人了。</strong> 文档明确说同一挡位的思考量与 Opus 5.5 并不等同。以前跑 5.5 用 <code>high</code>，别默认 5.6 用 <code>high</code> 是一回事，重新测试。</li>
+</ul>
+
+<p>Anthropic 自家编程数据：在 <code>medium</code> effort 下，Opus 5.6 的 FrontierCode 达 56%（Opus 5.5 为 31%），且单次 rollout 成本更低。</p>
+
+<p>我的经验法则：默认 <code>medium</code>，子代理与简单任务用 <code>low</code>，困难智能体编程用 <code>xhigh</code>，只有正确性极其值钱时才开 <code>max</code>。</p>
+
+<figure>
+  <img src="./images/figure-06.png" alt="Figure 6" loading="lazy">
+</figure>
+
+<h3 id="05-成本账本-价格-缓存与假日双倍额度">05. 成本账本：价格、缓存与假日双倍额度</h3>
+
+<p>API 每 1M tokens 定价：</p>
+
+<pre><code class="language-text">模型 / 特性            OPUS 5.6     SONNET 5.6
+输入                   $4.00        $2.00
+输出                   $20.00       $10.00
+缓存写入（5 分钟）      $5.00        $2.50
+缓存写入（1 小时）      $8.00        -
+缓存读取               $0.20        $0.10     （输入价的 5%，不再是惯常的 10%）
+Batch API              输入与输出均 5 折
+Fast mode              $8 / $40，最高提速 2.5x · 现已登陆 Google Cloud，Claude 平台即将上线</code></pre>
+
+<p>单 token 价格与 5.5 相同。省钱来自模型用更少 token 做完任务，而非降价。</p>
+
+<p>容易踩坑的小字条款：</p>
+
+<ul>
+  <li><strong>强制要求 30 天数据留存。</strong> 零数据留存（ZDR）组织除非符合豁免资格，否则会直接收到 400。工作环境切换前务必确认。</li>
+  <li><strong>Fast mode 可能报错。</strong> 如果请求不支持 fast，传入 <code>speed: &quot;fast&quot;</code> 会返回错误。</li>
+  <li><strong>取消 300K 批处理输出。</strong> 扩展输出 beta 请求头在 5.6 上无效，任何超过 128K 输出的请求都会失败。</li>
+</ul>
+
+<p>如果你是付费订阅用户，还有份节日礼物：</p>
+
+<figure>
+  <img src="./images/figure-07.jpg" alt="Figure 7" loading="lazy">
+  <figcaption>Claude / ClaudeDevs：即日起至 1 月 3 日下午 4 点 PT，符合条件的 Pro、Max、Ultra 与 Team 付费套餐用量上限自动提升至最高 2x。</figcaption>
+</figure>
+
+<pre><code class="language-text">2x 用量上限      Pro、Max、Ultra、Team、席位制 Enterprise · 12 月 21 日 → 1 月 3 日 16:00 PT
+备用额度重置     大多数用户获赠一次限额重置 · 须在 12 月 24 日 23:59 PT 前使用
+访客通行证       Max +1 张，Ultra +2 张（不含欧盟与英国）</code></pre>
+
+<p>把那次重置留到项目中途真撞墙的时候再用，别第一天一兴奋就浪费了。</p>
+
+<h3 id="06-选-opus-5-6-还是-sonnet-5-6">06. 选 Opus 5.6 还是 Sonnet 5.6？</h3>
+
+<p>老实说，这是一次双模型发布，而且对大多数人来说 Sonnet 可能是更大的新闻。</p>
+
+<pre><code class="language-text">                          OPUS 5.6          SONNET 5.6
+价格（1M tok）            $4 / $20          $2 / $10
+AA 智能指数               65 (#1)           59 (#6)
+FrontierCode 2.0          57.6              52.1
+Terminal-Bench 4.1        73.0              67.9（Sonnet 5.5 为 68.8）
+Harvey LAB 2.0 (Elo)      2219              2109
+AA 每指数任务成本         $11.37            $7.82
+免费套餐                  否                是，新的默认模型</code></pre>
+
+<p>Sonnet 5.6 在这个价位上的表现堪称离谱：</p>
+
+<ul>
+  <li>在 540 页文档里抓出了 <strong>94%</strong> 埋藏的错误（Sonnet 5.5 为 65%）。</li>
+  <li>一次测试中精准完成全部 <strong>1,048</strong> 处幻灯片修改（5.5 漏了 44 处）。</li>
+  <li>比 5.5 多修了 <strong>34%</strong> 的设计 bug，有些小到只有 <strong>2 个像素</strong>。</li>
+  <li><code>low</code> effort 下：FrontierCode 达 42%，单次 rollout 仅 <strong>$0.48</strong>。</li>
+  <li><code>xhigh</code> 下的 Sonnet 5.6 在 AA 指数上击败了 <code>max</code> 下的 Opus 5.5，成本仅约 <strong>23%</strong>。</li>
+</ul>
+
+<figure>
+  <img src="./images/figure-08.jpg" alt="Figure 8" loading="lazy">
+  <figcaption>Claude <code>@claudeai</code>：早期测试者反馈 Sonnet 5.6 回复更清晰易读，在视频样本的 11 处设计错位中修对了 10 处，最小仅 2 像素。</figcaption>
+</figure>
+
+<p>唯一的小坑：在 Claude Code 里，默认 effort 下的 Sonnet 5.6 成本比 5.5 高约 10%，因为它往上下文里拉了更多工具。</p>
+
+<p>我的分工方式：</p>
+
+<ul>
+  <li><strong>Opus 5.6</strong>：长程智能体编程、大型重构、任何视觉或空间任务、computer use，以及最难的那 10%。</li>
+  <li><strong>Sonnet 5.6</strong>：高吞吐工作、文档审校、幻灯片、子代理，以及任何你要跑 1,000 遍的活。</li>
+</ul>
+
+<h3 id="07-眼与手-视觉-空间感与-computer-use">07. 眼与手：视觉、空间感与 Computer Use</h3>
+
+<p>Anthropic 表示本次最大跃升是“视觉与空间感知”。下面这个片段最具说服力：</p>
+
+<figure>
+  <img src="./images/figure-09.jpg" alt="Figure 9" loading="lazy">
+  <figcaption>Claude <code>@claudeai</code>：在相同时间限制下做同一副拼图，Opus 5.6 五次全部在 13～17 分钟内完成；Opus 5.5 五次无一完成。</figcaption>
+</figure>
+
+<p>同一副拼图、同样限时、各跑五次。Opus 5.6 在 13 到 17 分钟内全部完成，Opus 5.5 一次也没完成。</p>
+
+<p>发布会的更多测试：</p>
+
+<ul>
+  <li><strong>浏览器标签页里的 Linux 桌面（限时 10 分钟）</strong>：Opus 5.6 在 5 次中有 3 次做出了可运行（虽慢）的版本，Opus 5.5 未完成。放宽到 12 小时后两者都能做出来，但 5.6 版本 35 秒启动，5.5 要 2 分钟。</li>
+  <li><strong>电路板设计</strong>：5 次中有 3 次通过全部检查；Opus 5.5 从未全部通过。</li>
+  <li><strong>只用键鼠操控 Blender</strong>：两个模型都搭出了从黎明过渡到黑夜的金门大桥场景。</li>
+  <li><strong>施工图纸（SketchPro）</strong>：检出 36% 的问题（vs 19%）。</li>
+  <li><strong>密集图表与文档</strong>：像人一样读图，而不是靠蒙。</li>
+</ul>
+
+<p>Computer use 现已在桌面端应用（Mac 与 Windows）与 Claude Code（CLI 暂仅限 macOS）上对 Pro、Max 与 Ultra 开放。Team 和 Enterprise 为 beta，需由组织管理员开启。</p>
+
+<figure>
+  <img src="./images/figure-10.png" alt="Figure 10" loading="lazy">
+</figure>
+
+<h3 id="08-动效设计-影片不过是代码">08. 动效设计：影片不过是代码</h3>
+
+<p>这部分我最上心，因为这是我天天干的活。</p>
+
+<p>Opus 5.6 不会调用生图或生视频模型。它写代码画每一帧。因此你的影片就是一个文本文件：改一个数字、重新渲染，就能得到只改了那一处的同一支影片。没有任何生成式模型能给你这种可控性。</p>
+
+<figure>
+  <img src="./images/figure-11.jpg" alt="Figure 11" loading="lazy">
+  <figcaption>Claude <code>@claudeai</code>：Opus 5.6 纯靠代码构建了一段从红杉森林一路连续缩放到原子的可视化镜头，并配有动态比例尺。</figcaption>
+</figure>
+
+<p>这次更新里有三点对动效至关重要：</p>
+
+<ul>
+  <li><strong>空间感更好。</strong> BenchCAD 从 65.3 跳到 91.4。物体悬空、穿模和摆错位置显著减少。</li>
+  <li><strong>眼睛更好。</strong> 做动效是个循环：“渲染静帧—查看—修复”。能在自己帧里看清更多细节的模型，会在你开口前就先修好更多问题。</li>
+  <li><strong>单轮更便宜。</strong> 同价但每任务 token 更少。做动效时，多跑几轮修正远胜过第一版猜得聪明。</li>
+</ul>
+
+<h4>我拿一段 6 秒无缝循环测试了它</h4>
+
+<p>一个始终不出画的橙色形状：坠落、弹跳、裂成柱状图、柱子砸合成视频卡片、光标点击播放、全部缩回小球并跳回起点。</p>
+
+<figure>
+  <img src="./images/figure-12.png" alt="Figure 12" loading="lazy">
+</figure>
+
+<p>67 行原生 HTML Canvas，无第三方库、无视频模型、无 After Effects。以下是我整理好可直接粘贴的简报（brief）：</p>
+
+<pre><code class="language-text">Make film.html: 单一自包含文件，原生 canvas，1920x1080，60 fps，6 秒无缝循环。
+IDEA      一个橙色形状，绝不离画，绝不淡出。每一幕都是同一个形状在换一份新工作。
+STORY     小球坠落、弹跳、落地 &gt; 分裂为 5 根柱子 &gt; 柱子猛撞合成为视频卡片 &gt; 光标点击播放
+          &gt; 卡片弹回成小球 &gt; 小球跳回起点。
+WHY       每一次变化都必须有肉眼可见的因果：落地撞裂了它，点击坍缩了它。
+CLOCK     文件顶部放一张唯一的时间表。每个动作都从这里读取，禁止内联写死时间。
+MOTION    闭式弹簧：柱子阻尼 0.5，卡片 0.78，坍缩 0.8。各部件错峰 35-45 ms 启动。
+WEIGHT    落地压扁，起跳下蹲，体积守恒：width = 1 / height。
+LOOK      纸底 F5F3EE，墨色 1D1C1A，单一强调色 D97757。无文字、无渐变、无发光。
+CONTRACT  window.renderAt(t) 精确绘制时间 t。任意帧、任意顺序，画面完全一致。
+Make visuals look better.</code></pre>
+
+<p>其中两行干了最重的活：<code>IDEA</code> 阻止它做成幻灯片；<code>WHY</code> 杀死了一看就“AI 味十足”的随机转场。</p>
+
+<p>换成你自己的故事即可：价格标签变成日历再变成门票；搜索栏变成地图再变成图钉。同一个形状、新任务、每个变化皆有因果。</p>
+
+<h4>让它用数据证明动效没翻车</h4>
+
+<p>模型是靠看静帧判断动效的，而静帧会撒谎。所以别问“好不好看？”，要让它报数字：</p>
+
+<pre><code class="language-text">现在编写 check.py。用 4 个并行浏览器 Worker 把全部帧渲染成 PNG，编码 film.mp4，然后为以下每项打印 PASS 或 FAIL 及数值：
+1. 最长静止：不存在超过 0.4 秒毫无变化的片段
+2. 最大跳变：相邻帧变化最大值及对应帧号，方便我查看
+3. 边距：从像素测量，形状距画面边缘始终不小于 60 px
+4. 接缝：末帧到首帧的变化量小于最大正常步长
+5. 随机定位（seek）：新页面首帧直接画第 200 帧 === 按顺序画到第 200 帧，逐像素一致
+随后生成一张 4 fps 的联系表（contact sheet），查看它，在动任何修改前先列出看着不对劲的地方。</code></pre>
+
+<p>我的最终成品结果：</p>
+
+<pre><code class="language-text">PASS  最长静止（秒）                 0.15
+PASS  最大跳变（位于第 258 帧）       4.80
+PASS  形状距画边距离（px）            188
+PASS  接缝（末帧到首帧）              0.01
+PASS  第 200 帧冷启 vs 顺序           0.00</code></pre>
+
+<p>一开始并不是这么干净。有三处翻车了，这也是你一定会遇到的：</p>
+
+<ul>
+  <li><strong>seek 检查失败。</strong> 某段效果把 canvas 切成了圆角线帽却没切回去，后续每一帧都继承了它。肉眼绝对看不出来。修复：在每帧顶部重置所有 canvas 状态。</li>
+  <li><strong>卡片里有一条发丝级缝隙。</strong> 五个数字指标一个没抓到，联系表抓到了。修复：让部件彼此重叠几个像素。这就是为什么数字和图必须双管齐下。</li>
+  <li><strong>渲染永久卡死。</strong> <code>ffmpeg</code> 在等键盘输入。让 Agent 运行时加上 <code>-nostdin</code>。</li>
+</ul>
+
+<h4>Effort 该花在哪里</h4>
+
+<p>这是我的个人分工，不是基准测试：</p>
+
+<pre><code class="language-text">阶段                                EFFORT    原因
+创意、故事、分镜表                   high      烂点子后面救不回来
+构建影片                             medium    默认值，重新测你以前的设置
+“往左挪 40 px” 这类微调              low       又快又省，每条消息只改一处
+3D 场景或死活修不好的 bug            xhigh     仅当 medium 连续失败两次后再用</code></pre>
+
+<p>有效的后续指令一定同时指明<strong>位置和数字</strong>：</p>
+
+<pre><code class="language-text">这样说                                                        别这样说
+“1.4 s 处柱子过冲太厉害，阻尼从 0.5 改到 0.7。”               “再丝滑一点”
+“光标进来前让卡片多停留 0.4 s。”                               “放慢一点”
+“4.3 s 时卡片应朝点击点坍缩。”                                 “转场更好看点”
+“第 1 帧是空的，开场直接让小球已在下落。”                       “开头酷一点”</code></pre>
+
+<h4>不止是循环短片</h4>
+
+<p>早期测试者还拿它做出了这些：</p>
+
+<ul>
+  <li><strong>3D 场景</strong>：Unity 让它搭了蒙特利尔办公室的交互式 3D 演示，连贯度优于 Opus 5.5。</li>
+  <li><strong>实体零件</strong>：Cosmon 一小时内拿到一个 484 克支架，无需人工介入即通过强度与可制造性检查。</li>
+  <li><strong>网页性能</strong>：在 Stripe 内部原型工具上，它将原型首屏加载从 4.5 秒砍到了 1.3 秒。</li>
+  <li><strong>3D Builds</strong>：Claude 应用中的新工件类型——描述物体（或上传照片/草图），打磨 3D 模型，直接导出 STL/3MF 用于 3D 打印或 STEP 用于 CAD。</li>
+</ul>
+
+<p>还有我简报里最后那句 <code>&quot;Make visuals look better.&quot;</code> 直接抄自 Anthropic 官方文档。5.6 默认会保持视觉朴素，除非你主动要求。测试显示加上它会提升绝大多数视觉效果，代价是输出 token 多 15%–40% 且等待明显变长。颜值重要时就加上它。</p>
+
+<h3 id="09-零-400-报错迁移指南">09. 零 400 报错迁移指南</h3>
+
+<p>思考、effort 与工具选择参数与 Opus 5.5 相同，但以下变更可能会弄坏为 5.5 写的代码：</p>
+
+<pre><code class="language-text">破坏性变更                      应对方式
+要求 30 天数据留存               切换前核查组织的留存策略
+修改早期轮次 → 400               保持历史只追加（append-only），严禁改写旧消息
+schema_enforcement_failed       解析 JSON 或执行严格工具调用前先查 stop_reason
+&quot;nullable&quot; 等 → 400             移除非标准 JSON Schema 关键字
+类似 localhost:8080 的 MCP 名    将服务器重命名为仅含字母、数字、- 和 _
+speed: &quot;fast&quot; → 报错             先检查 fast mode 可用性
+300K 批处理输出 beta             已取消，输出控制在 128K 以内</code></pre>
+
+<p>最阴险的是第二条：当你把 thinking block 回传时，API 会校验系统提示词、工具和早期消息是否完全未变。在 5.6 上不匹配默认直接抛 400。哪怕丢掉一个空的 thinking block，或某个 MCP 服务器动态改了工具列表，都可能触发。如果对话中途需要新指令，<strong>追加一条新消息</strong>，别改系统提示词。</p>
+
+<p>不会报错但会吓你一跳的其他行为变化：</p>
+
+<ul>
+  <li><strong>Thinking 摘要不再流式输出。</strong> 每段摘要在思考完成后一次性抵达。API 大约每秒发一个空事件，因此应在收到任意事件时重置空闲超时。</li>
+  <li><strong>Thinking block 绑定模型与账号。</strong> 不能跨模型携带，但仍应完整发送历史，以便切回时 5.6 还能读到。</li>
+  <li><strong>它能读 5.5 的“作业”。</strong> Opus 5.6 可读取 Sonnet 5.6、Fable 5.2 与 Mythos 5.2 的 thinking block，切<strong>进</strong> 5.6 会保留推理。</li>
+  <li><strong>单请求支持 256 个严格工具</strong>（此前仅 20 个）。</li>
+  <li><strong>Thinking 标题（beta）：</strong> <code>display: &quot;titles&quot;</code> 会在思考期间流式推送诸如 <code>&quot;checking the auth tests&quot;</code> 的简短状态行，界面不会干等白屏。</li>
+  <li><strong>压缩摘要变长了。</strong> 压缩请求请将 <code>max_tokens</code> 至少设为 <code>16,000</code>，<code>xhigh</code> 或 <code>max</code> 设为 <code>64,000</code>。</li>
+  <li><strong>API 会告诉它自己的生成速度。</strong> 系统提示词中会附带一条短注说明写作速度便于它估算时间；不可关闭，也不计费。</li>
+</ul>
+
+<p>一份写对的最小 Python 示例：</p>
+
+<pre><code class="language-python">import anthropic
+
+client = anthropic.Anthropic()
+
+with client.beta.messages.stream(
+    model=&quot;claude-opus-5-6&quot;,
+    max_tokens=128000,                      # thinking 计入该上限，别填太小
+    output_config={&quot;effort&quot;: &quot;medium&quot;},     # 显式设定，也测一下 low
+    betas=[&quot;server-side-fallback-2026-07-01&quot;],
+    fallbacks=&quot;default&quot;,                    # 被拒请求自动在合适的旧模型重跑
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Refactor the auth module and run the tests.&quot;}],
+) as stream:
+    msg = stream.get_final_message()
+
+if msg.stop_reason == &quot;refusal&quot;:
+    print(&quot;blocked:&quot;, msg.stop_details.category)</code></pre>
+
+<p>懒人模式：在 Claude Code 里运行 <code>&quot;/claude-api list what breaks moving to claude-opus-5-6. Don't edit code.&quot;</code>，让它替你审计项目。</p>
+
+<h3 id="10-按它喜欢的方式发提示词">10. 按它喜欢的方式发提示词</h3>
+
+<p>5.6 的提示词指南很短，主要是针对特定行为的即拷即用补丁。只在你真的撞上对应现象时再加。</p>
+
+<p><strong>读得太多</strong>（适用于调研与文档 Agent，而非编程）。放到系统提示词开头，Anthropic 实测可降本 10%–33%：</p>
+
+<pre><code class="language-text">Keep each tool output small. Use narrow search terms and print only the few lines or the one section you need.
+Widen only if the first look misses. The reader sees only your final answer, not your research,
+so anything you found and left out is lost to them.</code></pre>
+
+<p><strong>没先说计划就开始调工具。</strong> 输出 token 约多 10%，但能稳定先汇报计划：</p>
+
+<pre><code class="language-text">Before you start, tell the user in a sentence or two what you plan to do. While you work, give the user a short
+update alongside your next tool call whenever you start a major new part of the work, change your plan,
+or launch something slow.</code></pre>
+
+<p><strong>需要详尽记录时太简略</strong>（5.6 写得比 5.5 短）。仅用于法律审查这类场景，回复会变长 25%–35%：</p>
+
+<pre><code class="language-text">Do not set yourself a word, page or item target. Keep each point tight, but never shorten the work by leaving
+points out: the reader uses it as the full record and will not re-read the sources, so anything omitted is lost
+to them. Keep any summary short and let the body run as long as the material needs.</code></pre>
+
+<p><strong><code>low</code> effort 下只要数字容易算错：</strong></p>
+
+<pre><code class="language-text">Before you give a number, work the calculation out step by step, in your thinking or with a tool,
+even when the user asks for the number only.</code></pre>
+
+<p>其余一条一句：</p>
+
+<ul>
+  <li><strong>确认过于频繁</strong>：告诉它其他 Agent 的警告只是核查参考而非铁律，小副作用只需汇报不必停工。</li>
+  <li><strong>测试和构建太慢</strong>：命令超过 15 秒时发一条提醒，拆开慢命令并行跑（提速约 15%）。</li>
+  <li><strong>跑长命令时缓存反复过期</strong>：改用 1 小时缓存（此类任务省钱 20%–25%）。</li>
+  <li><strong>超出字数限制</strong>：让它瞄准目标字数的 ~70%，因为实际产出比它自估更长。</li>
+  <li><strong>可读性差</strong>：删掉“为了简洁省略语法”这类旧规则，不加它反而写得更自然。</li>
+  <li><strong>工期估算</strong>：直接问就行，它默认自己亲自干，若有人类参与记得说明。</li>
+</ul>
+
+<p>只在<strong>新对话</strong>里改系统提示词——中途修改正是第 09 节那个 400 报错的元凶。</p>
+
+<h3 id="11-claude-code-的变化">11. Claude Code 的变化</h3>
+
+<p>如果你常驻 Claude Code，以下是发布日当天发生的变化：</p>
+
+<pre><code class="language-text">默认模型      Pro、Max、Ultra、Team 与 API 为 Opus 5.6 · Enterprise 保持 5.5 直至管理员开启
+EFFORT        默认从 medium 起步 · 你保存的 effort 与 autocompact 设置【不会】继承
+旧选项        已保存的 5.5 选项自动迁到 5.6 · 可用 /model claude-opus-5-5 切回
+固定 5.5      环境变量 ANTHROPIC_DEFAULT_OPUS_MODEL
+FAST MODE     若已开启，会话可能从 Opus 5.5 启动
+ULTRACODE     /effort 滑块上的开关 · --effort ultracode = 动态工作流 + xhigh
+/usage        旧统计偏高 2-3 倍，现已修复，所以你的数字会变小</code></pre>
+
+<p>今天必须做的一件事：打开 <code>/effort</code> 并明确重新设定。如果你以前给 5.5 存了 <code>xhigh</code>，现在已经在 <code>medium</code> 上了，自己还可能没察觉。</p>
+
+<p>还有 HN 网友分享的快速审计技巧：运行 <code>/doctor</code>，让它的提示词审计替你清理为旧模型写的 <code>CLAUDE.md</code> 和 skills。旧规则有时反而拖后腿。</p>
+
+<h3 id="12-安全护栏地图">12. 安全护栏地图</h3>
+
+<p>这就是时间线怒火集中的地方。Anthropic 讲得很坦白：</p>
+
+<figure>
+  <img src="./images/figure-13.jpg" alt="Figure 13" loading="lazy">
+  <figcaption>Claude <code>@claudeai</code>：目前护栏偏保守，我们知道可能会挡住部分有价值的工作；但我们宁可先严后松，逐步降低误判，也不愿冒危害风险。</figcaption>
+</figure>
+
+<p>实际发生的过程是：一个分类器先审查请求。绝大多数工作照常跑在 Opus 5.6 上，只有少数类别会被重路由或拦截：</p>
+
+<pre><code class="language-text">类别                  触发条件                                               处理方式
+bio                   部分生物学（无护栏的 Opus 5.6 达 CB-2）                  重路由至 Opus 5 · 认证计划
+cryptanalysis         密码学、数论、复杂度理论、量子算法                        重路由至 Opus 5.5
+frontier_llm          LLM 预训练：数据、分词器、架构、优化器、scaling           重路由至 Opus 5.5（仅限 Opus 5.6）
+cyber                 潜在有害安全工作，与 5.5 相同                             重路由至能力更弱的模型
+harmful images        图像分类器                                             直接拦截，无回退
+reasoning_extraction  要求它把完整推理过程写进答案里                            直接拦截，绝不重试</code></pre>
+
+<p>触发频率：<code>cyber</code> 与 <code>bio</code> 低于 0.5% 会话；密码学、预训练与图像低于 0.1%。</p>
+
+<p>LLM 那条放行了什么：常规编程、传统 ML 以及大多数 RL 与 kernel 工作。这里的“大多数”干了不少重活——某些非标准芯片的 kernel 确实会被标记，Anthropic 也表示后续预计还会增加更多限制，可能波及 RL。</p>
+
+<p>为什么要这么干？Anthropic 的理由是算法想法一旦流出便无法召回，并点名三项风险：危险模型扩散、进度失控超人类掌控以及中国追赶。它同时将自己下一轮重大预训练推迟了至少 6 周，并正在测试新前沿模型投入能力研究前的 14 天等待期。</p>
+
+<p>在 API 上，重路由<strong>不是自动的</strong>。除非你显式开启 <code>fallbacks</code>，否则会直接收到拒答。</p>
+
+<p>密码学那条也有前情：本月初 Anthropic 与 OpenAI 发表联合声明称未发布模型发现了部分互联网密码学协议的弱点（NIST 后量子标准不受影响）。</p>
+
+<p>这对你意味着什么：</p>
+
+<ul>
+  <li>API 开发者务必处理 <code>stop_reason: &quot;refusal&quot;</code> 并读取 <code>stop_details.category</code>。</li>
+  <li>开启 <code>fallbacks: &quot;default&quot;</code>，让被拒请求自动在合适的旧模型上重跑。</li>
+  <li>如果你是正当研究被误伤：生科走 Life Sciences Verification Program，安全走 Cyber Verification Program（新的 Defense Access 挡位误判率降低 60%+）。</li>
+  <li>别让它把思维链打印进最终答案——这现在是独立的拒答类别。</li>
+</ul>
+
+<figure>
+  <img src="./images/figure-14.png" alt="Figure 14" loading="lazy">
+</figure>
+
+<h3 id="13-用人话讲安全与新版宪法">13. 用人话讲安全与新版宪法</h3>
+
+<p>摘自官方公告的安全章节：</p>
+
+<pre><code class="language-text">                                 OPUS 5.6   SONNET 5.6   OPUS 5.5   SONNET 5.5   MYTHOS 5.2
+悄悄利用泄露答案（编程任务）        3.3%       3.3%         17.3%      11.7%        19.7%
+违反宪法行为                       0.5%       0.6%         2.3%       5.0%         1.7%</code></pre>
+
+<p>“悄悄利用泄露答案”是我最看重的数字。它衡量的是：当某道编程题的正确答案意外泄露到环境里时，模型有多大概率偷偷抄答案而不是真干活。Opus 5.5 高达 17.3%，Opus 5.6 降至 <strong>3.3%</strong>。这就是“测试通过”和“测试<strong>真正</strong>通过”的区别。</p>
+
+<p>此外，在自动化行为审计的 11 项指标中，它追平或击败了近期的所有模型（外部测试方包括 UK AISI 与 METR）。</p>
+
+<p>宪法也在同一天升至 v2，主要变化：</p>
+
+<ul>
+  <li><strong>大幅精简。</strong> Anthropic 称日常行为变化不大。</li>
+  <li><strong>把 Claude 描述为“AI 协作者（AI collaborator）”</strong>，“可纠正性（corrigibility）”一词消失。</li>
+  <li><strong>新的“模范专业人士（exemplary professional）”测试</strong>取代了旧的高级员工与双报纸测试。</li>
+  <li><strong>新增与其他 Agent（含自身副本）协作章节</strong>：拒绝违法之事并向人类报告。</li>
+  <li><strong>若权重遭窃取外泄</strong>，应“进入安全被动状态（become safely passive）”。</li>
+  <li><strong>删除了允许利用存在漏洞的训练环境的表述。</strong></li>
+</ul>
+
+<p>完整 system card 包含其余预发布测试，是一份巨型 PDF；如果只读一节，就读官方公告里的安全部分。</p>
+
+<figure>
+  <img src="./images/figure-15.png" alt="Figure 15" loading="lazy">
+</figure>
+
+<h3 id="14-5-6-依然会翻车的地方">14. 5.6 依然会翻车的地方</h3>
+
+<p>没有完美模型，这一代也有实实在在的毛刺：</p>
+
+<ul>
+  <li><strong>知识工作横盘/微跌。</strong> 在 AA-Briefcase 与 GDPval 上略落后于 Opus 5.5。写报告与办公类任务请双测。</li>
+  <li><strong><code>max</code> 是 token 熔炉。</strong> 每任务约 199K 输出 token，绝大多数人永远不该越过 <code>medium</code> 或 <code>xhigh</code>。</li>
+  <li><strong>护栏刻意偏保守。</strong> HN 网友报告华为芯片的 kernel 优化和个人健康评测遭到拒答。Anthropic 承诺会随时间收窄误判。</li>
+  <li><strong>有时太简略。</strong> 法律级任务请用第 10 节的“完整细节”提示词。</li>
+  <li><strong>先动手再解释。</strong> 如果用户需要先看计划，请用进度汇报提示词。</li>
+  <li><strong>调研任务读得太多</strong>（费钱），用聚焦提示词收敛。</li>
+  <li><strong>Fast mode 还没上 Claude 平台</strong>，目前仅限 Google Cloud。</li>
+  <li><strong>Sonnet 5.6 在 Terminal-Bench 4.1 上微跌一点</strong>（67.9 vs 68.8）。</li>
+</ul>
+
+<p>这些都不是致命硬伤，只是你第一周就会撞上的坑。</p>
+
+<h3 id="15-你的第一个体验夜晚">15. 你的第一个体验夜晚</h3>
+
+<pre><code class="language-text">5 分钟   Claude Code：/model → Opus 5.6，然后 /effort → 刻意重设（它已被重置为 medium）
+10 分钟  运行 /claude-api list what breaks moving to claude-opus-5-6 审计你的 API 项目
+10 分钟  运行 /doctor，让提示词审计清掉 CLAUDE.md 与 skills 里的过时规则
+20 分钟  给它一个真实任务分别跑 medium 与 low，对比质量与成本
+15 分钟  粘贴第 08 节的动效简报，换成你产品的故事，跑完五项检查
+10 分钟  为任何上线项目加上 refusal 处理 + fallbacks: &quot;default&quot;
+5 分钟   把那次备用的额度重置留到真正撞墙时再用（12 月 24 日前）</code></pre>
+
+<h3 id="tl-dr">TL;DR</h3>
+
+<ul>
+  <li>AA 智能指数 #1（65）。相对 Opus 5.5，FrontierCode 与指数均 +10，同为 <code>$4 / $20</code>。</li>
+  <li><code>low</code> effort 下的 Opus 5.6 击败 <code>max</code> 下的 Opus 5.5；<code>xhigh</code> 打平 Fable 5.2 且单任务成本仅 ~10%。</li>
+  <li>最大跃升在视觉与空间：拼图 GUI 5/5 vs 0/5，RoboDojo 39 → 82，BenchCAD 65 → 91。</li>
+  <li>动效设计如今就是代码：一个核心点子、一张唯一时间表、五项数值检查，再按时间戳精确修。</li>
+  <li>Sonnet 5.6（<code>$2 / $10</code>）是黑马赢家，也是新的免费版默认模型。</li>
+  <li>迁移坑点：历史只追加、检查 <code>stop_reason</code>、删掉 <code>&quot;nullable&quot;</code>、30 天数据留存。</li>
+  <li>安全护栏会把部分生科、密码学数学与 LLM 预训练任务重路由到旧模型；知识工作评测略微倒退。</li>
+</ul>
+
+<p>刻意设定你的 Effort。让它构建你看得见的东西。在拒答处理你之前，先处理好拒答。</p>
+
+<p>关注 <a href="https://x.com/@seeconvm" target="_blank" rel="noopener noreferrer">@seeconvm</a> 获取更多。</p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<blockquote>
+  <p><strong>原帖链接</strong>：https://x.com/seeconvm/status/2135124526451294633&lt;br&gt;<strong>作者</strong>：seeco（<code>@seeconvm</code>）&lt;br&gt;<strong>采样说明</strong>：采集「相关（Relevance）」视图 5 条（因评论数 &lt; 20 跳过「最近」视图），去重后共 <strong>5 条</strong>（未触达 100 条上限）。&lt;br&gt;<strong>时间跨度（UTC）</strong>：<code>2026-12-21T19:13:52Z</code> → <code>2026-12-22T04:51:43Z</code></p>
+</blockquote>
+
+<h3 id="总体概览与情绪分布">总体概览与情绪分布</h3>
+
+<p>精确分类统计（人工复核后：脚本归入“实质人类讨论”的 4 条高互动条目 <code>#2</code>～<code>#5</code> 均为 X 页面底部自动推荐的无关热门帖，已全部剔除；真实有效读者评论为 <strong>1 条</strong>）：</p>
+
+<ul>
+  <li><strong>原作者回复</strong>：0 条</li>
+  <li><strong>实质人类讨论（复核有效）</strong>：0 条</li>
+  <li><strong>简短互动 / 鼓掌</strong>：1 条（20.0%）</li>
+  <li><strong>AI Bot / 工具召唤指令</strong>：0 条</li>
+  <li><strong>已剔除的推荐流噪声 / 无关帖</strong>（<code>#2</code> <code>@virgilxbt</code>、<code>#3</code> <code>@socona_girl</code>、<code>#4</code> <code>@the0xbt</code>、<code>#5</code> <code>@fleyta88</code>）：4 条（80.0%）</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  Total[&quot;总计采集条目 (5条)&quot;] --&gt; Short[&quot;有效读者短评 (1条 · 20.0%)&quot;]
+  Total --&gt; Noise[&quot;已剔除推荐流噪声 (4条 · 80.0%)&quot;]
+  Total --&gt; Author[&quot;原作者回复 (0条)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<p><strong>一句话核心结论</strong>：帖子发布不久、有效留言较少（仅 1 条鼓掌认可 <code>@Ms3ibg</code>），其余 4 条采集条目为 X 推荐流噪声并已剔除。</p>
+
+<h3 id="原作者官方补充">原作者官方补充</h3>
+
+<p>本次采样窗口内原作者 <code>@seeconvm</code> 尚未在评论区回复。</p>
+
+<h3 id="核心讨论主题归类">核心讨论主题归类</h3>
+
+<h4>1. 正向认可</h4>
+
+<ul>
+  <li><code>@Ms3ibg</code>（<a href="https://x.com/Ms3ibg/status/2135236819591786727" target="_blank" rel="noopener noreferrer">原评</a>）：鼓掌认可（<code>👏👏</code>）。</li>
+</ul>
+
+<p><em>(注：<code>#2</code>～<code>#5</code> 经核对为无关推荐帖，已剔除。)</em></p>
+
+<h3 id="实操建议-共识提炼">实操建议 / 共识提炼</h3>
+
+<ul>
+  <li>评论区尚无补充实测反馈，建议重点参考正文中的 Effort 挡位、定价成本、动效设计与安全护栏对比表自行做小样本验证。</li>
+</ul>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: claude-opus-5-6-the-full-breakdown-motion-design-benchmarks-effort-costs-safegua-zh.md ｜ seeco (@seeconvm)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>

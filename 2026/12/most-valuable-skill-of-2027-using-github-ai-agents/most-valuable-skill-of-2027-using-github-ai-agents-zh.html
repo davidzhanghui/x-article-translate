@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>2027 年最具价值的技能：用好 GitHub + AI Agents</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论" class="lvl-3">1.3 方法论</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#2027-年最具价值的技能-用好-github-ai-agents" class="lvl-2">2027 年最具价值的技能：用好 GitHub + AI Agents</a>
+        <a href="#为什么现在就该学-github" class="lvl-2">为什么现在就该学 GitHub</a>
+        <a href="#先搞懂-github-是干嘛的" class="lvl-2">先搞懂 GitHub 是干嘛的</a>
+        <a href="#读懂一个仓库页面" class="lvl-2">读懂一个仓库页面</a>
+        <a href="#找仓库-并在安装前给它做体检" class="lvl-2">找仓库，并在安装前给它做体检</a>
+        <a href="#把仓库交给-claude" class="lvl-2">把仓库交给 Claude</a>
+        <a href="#发布你自己的仓库" class="lvl-2">发布你自己的仓库</a>
+        <a href="#好好装扮你的主页与-readme" class="lvl-2">好好装扮你的主页与 README</a>
+        <a href="#围绕趋势来造东西" class="lvl-2">围绕趋势来造东西</a>
+        <a href="#本期节目提到的-6-个仓库" class="lvl-2">本期节目提到的 6 个仓库</a>
+        <a href="#行动检查清单" class="lvl-2">行动检查清单</a>
+        <a href="#结语" class="lvl-2">结语</a>
+        <a href="#收听-观看完整节目" class="lvl-2">收听/观看完整节目</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#总体概览与情绪分布" class="lvl-3">总体概览与情绪分布</a>
+        <a href="#原作者-主持人补充" class="lvl-3">原作者 / 主持人补充</a>
+        <a href="#核心讨论主题归类" class="lvl-3">核心讨论主题归类</a>
+        <a href="#实操建议-共识提炼" class="lvl-3">实操建议 / 共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">2027 年最具价值的技能：用好 GitHub + AI Agents</h1>
+        <p class="doc-subtitle">本文是一份面向营销人、销售与非技术从业者的 GitHub + AI Agent 零门槛指南：教你像逛“免费应用商店”一样读懂仓库、做安全体检、把链接丢给 Claude 直接用，并把自己的工作流发布成开源仓库获取流量与商机。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            most-valuable-skill-of-2027-using-github-ai-agents-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-21
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~18 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：Most Valuable Skill of 2027: Using GitHub + AI Agents</p>
+    <p><strong>作者</strong>：The Startup Ideas Podcast (SIP) 🧃 (<code>@startupideaspod</code>，嘉宾 Louise <code>@LouiseDSadeleer</code>)</p>
+    <p><strong>发布时间</strong>：2026-12-21T22:43:35.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/startupideaspod/status/2135144176828453199</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./most-valuable-skill-of-2027-using-github-ai-agents.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>本文是一份面向营销人、销售与非技术从业者的 GitHub + AI Agent 零门槛指南：教你像逛“免费应用商店”一样读懂仓库、做安全体检、把链接丢给 Claude 直接用，并把自己的工作流发布成开源仓库获取流量与商机。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ul>
+  <li><strong>非工程师反而拥有最大的产品洞察优势</strong>：营销与销售离客户最近，知道用 AI 造什么真正有用；只要掌握少量核心概念与词汇（Repo、README、Fork、Stars、Issues），就能与 Agent 无障碍协作。</li>
+  <li><strong>GitHub 的本质 = 面向代码与 AI 技能的 Google Drive</strong>：承担“分享最新版本”与“协作审查改动”两大任务；<code>Fork</code> 类比成引用转发（quote retweet），让你在他人模板上二次构建。</li>
+  <li><strong>安装前必过 6 项体检 + 防 Prompt Injection</strong>：依次核查星标（Stars）、Issues 是否满屏报错、索要的 API 密钥/密码权限、隐藏模型订阅成本、协议（常见 MIT）以及新版本观察几天；尤其警惕仓库夹带恶意提示词注入（prompt injection）。</li>
+  <li><strong>懒人用法极其简单</strong>：复制仓库 URL → 粘进 Claude Code → 问一句 “What do I do with this?” → 按步骤装好依赖（如 Homebrew / Node / Python / FFmpeg）即可。</li>
+  <li><strong>开源即分发，免费仓库也能变现</strong>：不仅可发布完整软件，还可发布 <strong>Skills、小脚本与项目模板</strong>；把 GitHub 主页和 README 当成销售页来装扮（封面图 + 可视化图解 + 示例对话），围绕 X 上的早期趋势做免费工具，再通过托管、咨询或衍生工具变现。</li>
+</ul>
+
+<h3 id="1-3-方法论">1.3 方法论</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  S1[&quot;1. 发现仓库\n(X 爆款 / GitHub 趋势 / 关键词)&quot;] --&gt; S2[&quot;2. 六维体检\n(Stars/Issues/权限/成本/协议/更新)&quot;]
+  S2 --&gt; S3[&quot;3. 交给 Claude\n(粘链接问 '怎么用它？')&quot;]
+  S3 --&gt; S4[&quot;4. 沉淀与发布\n(脱敏后发布 Skill/脚本/模板)&quot;]
+  S4 --&gt; S5[&quot;5. 包装与分发\n(封面图 + 可视化 + 对话示例)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>仓库核心概念</th><th>非技术人员直白类比</th><th>实操建议</th></tr></thead>
+<tbody>
+  <tr><td><strong>Repo（仓库）</strong></td><td>一个项目文件夹</td><td>先跳过文件墙，直接看 README</td></tr>
+  <tr><td><strong>README</strong></td><td>项目说明书 / 销售页</td><td>自己读或丢给 Claude 读</td></tr>
+  <tr><td><strong>Fork（派生）</strong></td><td>课程模板复制一份 / 引用转发</td><td>在别人基础上改出自己的版本</td></tr>
+  <tr><td><strong>Stars / Issues</strong></td><td>收藏数 / 报错与待办清单</td><td>Issues 满屏“坏了”直接换仓库</td></tr>
+  <tr><td><strong>Branches / Commits</strong></td><td>支线草稿 / 历史修改记录</td><td>仅复用他人项目时可先跳过分支</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ol>
+  <li><strong>先定隐私红线再让 Claude 发仓库</strong>：发布前务必与 Agent 约定“剔除一切私密信息、密钥与个人数据”。</li>
+  <li><strong>免费下载 ≠ 零使用成本</strong>：很多开源工具免费克隆，但运行依赖付费大模型 API 或额外本地工具（如 FFmpeg）。</li>
+  <li><strong>别怕仓库显得“花哨”</strong>：视觉友好的主页与 README 封面能显著降低新手门槛，VC 与招聘方同样会浏览 GitHub 主页。</li>
+  <li><strong>文中推荐的 6 个起步技能库</strong>：Superpowers、Taste Skill、Production-grade engineering skills、UI UX Pro Max、Agent skills for Claude、Matt Pocock's skills（文中星标数为节目披露口径，引用时建议核对仓库实时数据）。</li>
+</ol>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="2027-年最具价值的技能-用好-github-ai-agents">2027 年最具价值的技能：用好 GitHub + AI Agents</h2>
+
+<p><em>一份写给营销人、销售以及所有拥有 AI Agent 的人的 GitHub 指南</em></p>
+
+<p><strong>让 2027 年成为你学会 GitHub 的一年</strong></p>
+
+<p>看看 Louise 是如何把 GitHub 和 Claude 搭在一起用的：读懂仓库页面、在安装前做安全核查、把它直接交给 Agent，以及发布属于你自己的作品。</p>
+
+<p>The Startup Ideas Podcast，特邀嘉宾 Louise（<a href="https://x.com/@LouiseDSadeleer" target="_blank" rel="noopener noreferrer">@LouiseDSadeleer</a>）</p>
+
+<h2 id="为什么现在就该学-github">为什么现在就该学 GitHub</h2>
+
+<p>为什么工程圈之外的人现在也离不开它。</p>
+
+<p>Louise 是从用 Claude 剪辑视频后开始在 GitHub 上分享的。她做了个工具，把长播客剪成适合发社媒的短视频片段，然后开源出来，让别人不用再从零写代码。</p>
+
+<p>GitHub 以前总吓到她。每次有人给她发仓库链接，哪怕她本来就打算直接丢给 Agent 去跑，她心里还是犯怵。</p>
+
+<p>Greg 开场就给出判断：在 2027 年，不管是不是工程师，学会 GitHub 都是“没得商量（non-negotiable）的必修课”。AI Agent 需要住在这里的技能库和仓库。Louise 对此非常赞同，并且尤其替销售和营销人发声：</p>
+
+<p><strong>“你们离客户那么近，最清楚该用 AI 造出什么东西。”</strong></p>
+
+<p>Greg 认为，想把脑子里的点子变成现实扔到世界上，多少得带点技术感；掌握几个核心概念、够用的行话，就足够带你通关了——他自己当年就是计算机专业辍学出来的。</p>
+
+<p>本指南拆解了从零起步的全部步骤：</p>
+
+<ul>
+  <li>GitHub 到底是干嘛的</li>
+  <li>怎么读懂一个仓库页面</li>
+  <li>怎么找仓库、怎么在装之前体检</li>
+  <li>怎么把仓库和 Claude 搭在一起用</li>
+  <li>怎么发布你自己的作品</li>
+  <li>怎么让别人注意到你的仓库</li>
+  <li>一个免费仓库怎么赚到钱</li>
+  <li>本期节目推荐先看的 6 个仓库</li>
+</ul>
+
+<h2 id="先搞懂-github-是干嘛的">先搞懂 GitHub 是干嘛的</h2>
+
+<p>把它想成 Google Drive，只不过里面存的是代码和 AI 技能。</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+</figure>
+
+<p>Louise 把 GitHub 叫作“文件管理网站”。里面大多数文件是代码，你也可以放 AI 技能（skills）和纯文本文档。它主要干两件事：</p>
+
+<ul>
+  <li><strong>分享</strong>：别人永远能拿到你作品的最新版本。</li>
+  <li><strong>协作</strong>：整个团队能一起改同一份代码，并在上线前审查每一处改动。</li>
+</ul>
+
+<p>打个比方，队友改了你网站上的标题。每个人都需要知道哪一版才是最新的，而且你肯定想在它覆盖正式代码前先看一眼。</p>
+
+<p>你其实早就在网课里见过另一项核心概念了：老师发一份模板，你复制一份填自己的内容。在 GitHub 上，这种复制就叫 <strong>fork（派生）</strong>，你可以在它上面继续构建。</p>
+
+<p>Greg 把 fork 比作推特里的“引用转发（quote retweet）”。</p>
+
+<h2 id="读懂一个仓库页面">读懂一个仓库页面</h2>
+
+<p>大多数人打开链接第一眼落在这里，先把这几个部位认全。</p>
+
+<p><strong>repo</strong>（repository 的缩写，仓库）就是一个项目文件夹。里面可以装代码、图片、提示词或文本文件，每个项目通常拥有自己独立的页面。</p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+</figure>
+
+<p>页面上的核心组成部分：</p>
+
+<ul>
+  <li><strong>Files（文件）</strong>：项目文件夹里的全部东西。你可以先别展开，直接看下面的概览。</li>
+  <li><strong>README</strong>：对这个文件夹里装了什么的说明书。虽然全大写的名字让 Louise 挺烦，但它依然是你第一个该读的东西——自己读或和 Claude 一起读都行。</li>
+  <li><strong>Commits（提交）</strong>：大家提交到代码里的历史修改记录。</li>
+  <li><strong>Branches（分支）</strong>：先在旁边开的支线，等别人审核接受后才会合入主代码。Louise 说如果你只是复用别人的代码，大多数时候可以跳过这一块。</li>
+  <li><strong>Stars（星标）</strong>：书签收藏数，反映有多少人喜欢或收藏了这个仓库。</li>
+  <li><strong>Forks（派生数）</strong>：有多少人复制了自己的一份副本。</li>
+  <li><strong>Issues（议题）</strong>：bug、吐槽与新功能需求的待办清单。</li>
+</ul>
+
+<p>GStack 是个很好的练手例子。一打开你会被满屏文件墙吓一跳——Louise 觉得这就是劝退新手的地方。往下滚到 README，里面的配图会把原理讲得明明白白。</p>
+
+<h2 id="找仓库-并在安装前给它做体检">找仓库，并在安装前给它做体检</h2>
+
+<p>按需求搜，装之前先扫一遍红灯信号。</p>
+
+<p>Louise 的绝大多数仓库都是在 X 上发现的——她一整天都泡在 X 上。按她的话说，“酷东西自己会找上你，因为它会火出圈”。</p>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+</figure>
+
+<p>你也可以在 GitHub 上按主题搜索。如果想把衣柜数字化，直接搜 <code>&quot;wardrobe&quot;</code>，从星标最多的结果看起。GitHub 还有自己的 Trending 热门榜。</p>
+
+<p>找到之后，按顺序做这几项检查：</p>
+
+<ul>
+  <li><strong>Stars（星标）</strong>：高星标意味着靠谱的概率更大——但也别只看星标，继续往下查。</li>
+  <li><strong>Issues</strong>：如果页面里塞满了“根本跑不起来（this is broken）”的抱怨，直接换下一个仓库。</li>
+  <li><strong>Access（权限）</strong>：看清楚这个工具索要哪些 API Key 和密码。</li>
+  <li><strong>Cost（成本）</strong>：有些仓库运行起来需要付费大模型订阅。</li>
+  <li><strong>License（开源协议）</strong>：MIT 是最常见的开源协议。（Louise 和 Greg 赶紧补充：我们不是律师。）</li>
+  <li><strong>Updates（更新）</strong>：新版本出来先观望几天，看清楚改了什么再装。</li>
+</ul>
+
+<p>Greg 指出，<strong>提示词注入（prompt injection）</strong>是新手逛 GitHub 最该提防的风险：你下载了一段内藏恶意提示词的代码，而那段提示词会诱导 Agent 违背你的意愿行事。</p>
+
+<p>一个仓库哪怕过了上面全部检查，仍可能有风险。Greg 的建议是自己做好调研，保持常识判断。</p>
+
+<h2 id="把仓库交给-claude">把仓库交给 Claude</h2>
+
+<p>复制链接，只问一个问题。</p>
+
+<p>Louise 管这叫她的“懒人版流程”：</p>
+
+<p>复制仓库 URL → 粘贴进 Claude Code → 问一句 “What do I do with this?”（这玩意儿我该怎么用？）→ 跟着步骤走</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+</figure>
+
+<p>她说这一招通常都能顺顺当当跑通。更硬核一点的路线，是从仓库页面上那个绿色按钮复制克隆链接，在终端里把它 <code>clone</code>（复制到你本地设备）下来。</p>
+
+<p>如果这是你第一次安装，多半还需要几个辅助工具，比如 Homebrew、Node 或 Python。视频类项目通常还需要 FFmpeg。直接告诉 Claude 你想用这个仓库里的东西，它会自动帮你检查缺了什么。</p>
+
+<p>贴心的创作者会把依赖清单写在 README 里。Louise 有个视频仓库同时支持 Mac、Linux 与 Windows，注明需要 Claude Code 与 FFmpeg。</p>
+
+<h2 id="发布你自己的仓库">发布你自己的仓库</h2>
+
+<p>先为自己做个好用的东西，再让 Claude 帮你分享出去。</p>
+
+<p>Louise 的仓库页面全是 Claude 帮她写的。只要她跑顺了某个好用的工作流，就会跟它说“publish this as a repo to GitHub（把这个发布成 GitHub 仓库）”供大家使用。她和 Claude 早就定好了默契：绝不能把她的隐私信息放进去——在你第一次发布前，务必也先和 Agent 约好这条规矩。</p>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
+</figure>
+
+<p>她的调色工具就是这么发上去的。她做了几组自己喜欢的视频滤镜，Claude 把整篇介绍和每种风格的概览全写好了。</p>
+
+<p>你能分享的东西，远不止“成品软件”：</p>
+
+<ul>
+  <li><strong>Skills（技能）</strong>：Louise 的视频切片工具就是一个供 Agent 调用的 skill。</li>
+  <li><strong>Scripts（脚本）</strong>：在你本地设备运行的小程序。</li>
+  <li><strong>Templates（模板）</strong>：一个应用的起步框架，让别人能在此基础上搭自己的版本。</li>
+</ul>
+
+<p>Louise 就用最后一种方式分享了一个根据天气每日推荐穿搭的衣柜 App。上架 App Store 并长期维护实在太累，她干脆把框架代码开源在了 GitHub 上。</p>
+
+<p>发布前你可能需要先装好 Git 或 GitHub CLI，Claude Code 会手把手带你配好。至于选哪个开源协议，Greg 建议直接问 LLM 哪种最契合你的目标。</p>
+
+<h2 id="好好装扮你的主页与-readme">好好装扮你的主页与 README</h2>
+
+<p>把这两样都当成你的销售落地页。</p>
+
+<p>Greg 很惊讶居然这么少人认真打理自己的 GitHub 主页。VC 会跑这儿挖掘爆火仓库；如果你想找工作或融资，一份好看的主页同样是强背书。</p>
+
+<p><strong>“你多少得推销一下你的仓库。”</strong></p>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
+</figure>
+
+<p>Louise 的个人简介写着 <code>&quot;gone surfing&quot;</code>（去冲浪了），头像/装饰里有精灵、她的狗狗 Maggie 以及社交链接，而且她还特热衷于收集更多 GitHub 成就徽章。</p>
+
+<p>她说很多开发者都在“假装自己不在乎颜值”。她自家的 CTO 甚至曾告诉她，主页搞太花哨会让人怀疑是不是花了太多时间在门面上。Louise 认为这是全世界都该抛弃的偏见，她的建议很简单：<strong>“搞好看点就行了。”</strong></p>
+
+<p>写 README 时可以借用三个点子：</p>
+
+<ul>
+  <li><strong>封面图</strong>：Louise 的封面图都是 Claude 生成的，她只给一点风格方向。她觉得加张图能让 GitHub 页面对新手不那么吓人。</li>
+  <li><strong>可视化图解</strong>：像 GStack 那样用图展示这个 skill 到底怎么运作。</li>
+  <li><strong>示例对话</strong>：展示 Agent 装上这个 skill 之后会怎么和你对话。</li>
+</ul>
+
+<h2 id="围绕趋势来造东西">围绕趋势来造东西</h2>
+
+<p>去做大家已经在求购的免费工具。</p>
+
+<p>Greg 的方法论从“高强度冲浪 X”开始：盯着大家想要什么，趁趋势刚起苗头就把它造出来。</p>
+
+<p>X 上的趋势 → 免费仓库 → 获取下载量 → 付费托管、咨询或其他工具</p>
+
+<figure>
+  <img src="./images/figure-07.jpg" alt="Figure 7" loading="lazy">
+</figure>
+
+<p>他往期节目也聊过“开源即分发”：一个免费工具拿到几千次下载，之后你就可以在上面卖增值服务——也可以限时免费，或者靠代托管收费。</p>
+
+<p>Louise 把 GitHub 形容成“几乎像一个免费的应用商店”。Greg 补了一个提醒：下载是免费的，但工具运行起来可能要花钱。</p>
+
+<p>他还认为，哪怕一分钱不赚，做一个免费工具也完全值得，因为它本身就是一个很酷、又能帮到别人的项目。</p>
+
+<h2 id="本期节目提到的-6-个仓库">本期节目提到的 6 个仓库</h2>
+
+<p>以下是 Greg 精选的 6 个项目（附节目提及的星标口径）：</p>
+
+<figure>
+  <img src="./images/figure-08.jpg" alt="Figure 8" loading="lazy">
+</figure>
+
+<ul>
+  <li><strong>Superpowers</strong>：面向编程 Agent 的完整软件开发方法论，由可组合的 skills 构成。</li>
+  <li><strong>Taste Skill</strong>：给编程 Agent 装上艺术指导、参考图与浏览器检查能力，让做出来的页面少一点模板感。作者 Jacob 曾就职于 Greg 的设计机构。</li>
+  <li><strong>Production-grade engineering skills</strong>：面向想跨越 vibe coding、交付真正可用于生产环境软件的人。</li>
+  <li><strong>UI UX Pro Max</strong>：跨平台专业界面构建的设计辅助技能。</li>
+  <li><strong>Agent skills for Claude</strong>：收录海量不同技能的公共库，207,000 星标。</li>
+  <li><strong>Matt Pocock's skills</strong>：面向 Agent 的硬核工程技能，344,000 星标。</li>
+</ul>
+
+<p>Louise 从中看出了一个规律：装一个 skill，几乎就像雇了一位专家来替你监督项目——在你完全不熟的领域里尤其管用。</p>
+
+<p><strong>“让你的 AI 当你的规划师。”</strong></p>
+
+<h2 id="行动检查清单">行动检查清单</h2>
+
+<figure>
+  <img src="./images/figure-09.jpg" alt="Figure 9" loading="lazy">
+</figure>
+
+<ul>
+  <li>打开一个别人发给你的仓库，和 Claude 一起读完 README</li>
+  <li>安装前核查 Stars、Issues、访问权限、成本与开源协议</li>
+  <li>把仓库 URL 粘贴进 Claude Code，问它“我该怎么用这个？”</li>
+  <li>挑一个你为自己搭建的工作流，脱敏后发布成一个仓库</li>
+  <li>给 README 加一张封面图</li>
+  <li>在你的个人主页放上照片、一句话简介和社交链接</li>
+  <li>盯着 X 上大家反复在求的工具，先造一个免费版出来</li>
+</ul>
+
+<h2 id="结语">结语</h2>
+
+<p>Louise 相信，营销人和销售只要把自己定位得更懂技术一点，依然握有巨大优势。她的切入方式是“边玩边造”——哪怕纯属兴趣项目，也先造个好玩的东西出来，放到别人能用的地方。</p>
+
+<p>这会向所有人证明：“你确实能帮上忙，而且能把自己的工作流变成造福别人的工具。”</p>
+
+<p>想为你的第一个仓库找点子，可以去 <a href="https://ideabrowser.com/" target="_blank" rel="noopener noreferrer">ideabrowser.com</a> 逛逛创业想法与趋势。</p>
+
+<h2 id="收听-观看完整节目">收听/观看完整节目</h2>
+
+<p>Apple Podcasts：<a href="https://podcasts.apple.com/us/podcast/the-startup-ideas-podcast/id1593424985?i=1000808743551" target="_blank" rel="noopener noreferrer">https://podcasts.apple.com/us/podcast/the-startup-ideas-podcast/id1593424985?i=1000808743551</a></p>
+
+<p>Spotify：<a href="https://open.spotify.com/episode/2ukxiVmvM4XbtPT766D6NL?si=9c7059b75454443f" target="_blank" rel="noopener noreferrer">https://open.spotify.com/episode/2ukxiVmvM4XbtPT766D6NL?si=9c7059b75454443f</a></p>
+
+<p>YouTube：<a href="https://www.youtube.com/watch?v=JUw0z5xuh14" target="_blank" rel="noopener noreferrer">https://www.youtube.com/watch?v=JUw0z5xuh14</a></p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<blockquote>
+  <p><strong>原帖链接</strong>：https://x.com/startupideaspod/status/2135144176828453199&lt;br&gt;<strong>作者</strong>：The Startup Ideas Podcast (<code>@startupideaspod</code>)&lt;br&gt;<strong>采样说明</strong>：采集「相关（Relevance）」视图 4 条（因评论数 &lt; 20 跳过「最近」视图），去重后共 <strong>4 条</strong>（未触达 100 条上限）。&lt;br&gt;<strong>时间跨度（UTC）</strong>：<code>2026-12-21T09:17:03Z</code> → <code>2026-12-21T22:43:56Z</code></p>
+</blockquote>
+
+<h3 id="总体概览与情绪分布">总体概览与情绪分布</h3>
+
+<p>精确分类统计（人工复核后：采集到的 4 条条目中，<code>#1</code>、<code>#3</code>、<code>#4</code> 为 X 推荐流无关热门帖，<code>#2</code> 为播客主持人 <code>@gregisenberg</code> 的关联引流主帖，均非第三方读者针对长文的直接回复）：</p>
+
+<ul>
+  <li><strong>原作者/关联主持人帖</strong>：1 条（25.0%，<code>@gregisenberg</code>）</li>
+  <li><strong>实质人类讨论（复核有效）</strong>：0 条</li>
+  <li><strong>简短互动 / 表情</strong>：0 条</li>
+  <li><strong>AI Bot / 工具召唤指令</strong>：0 条</li>
+  <li><strong>已剔除的推荐流噪声 / 无关帖</strong>（<code>#1</code> <code>@aura_uniiiii</code>、<code>#3</code> <code>@benln</code>、<code>#4</code> <code>@HKFinalThird</code>）：3 条（75.0%）</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  Total[&quot;总计采集条目 (4条)&quot;] --&gt; Host[&quot;主持人关联帖 (1条 · 25.0%)&quot;]
+  Total --&gt; Noise[&quot;已剔除推荐流噪声 (3条 · 75.0%)&quot;]
+  Total --&gt; Valid[&quot;独立读者评论 (0条)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<p><strong>一句话核心结论</strong>：本篇刚发布不久，暂无第三方读者留言；主持人 <code>@gregisenberg</code> 的关联导语再次强调“GitHub 不再只属于工程师，而是给 Agent 升级技能的地方”。</p>
+
+<h3 id="原作者-主持人补充">原作者 / 主持人补充</h3>
+
+<ul>
+  <li><code>@gregisenberg</code>（<a href="https://x.com/gregisenberg/status/2135132724583112868" target="_blank" rel="noopener noreferrer">关联帖</a>，♥1,612）：将其定位为面向非技术人员（尤其是营销人）的 GitHub + AI Agent 速成课，核心观点是“GitHub 已不只是工程师的地盘，而是让你的 Agent 升级的地方”。</li>
+</ul>
+
+<h3 id="核心讨论主题归类">核心讨论主题归类</h3>
+
+<p>本篇暂无针对正文的独立读者评论（3 条无关推荐流帖已剔除）。</p>
+
+<h3 id="实操建议-共识提炼">实操建议 / 共识提炼</h3>
+
+<ul>
+  <li>可直接执行正文末尾的 7 项入门清单：先找一个别人发的仓库和 Claude 一起读 README、检查星标/Issue/权限/成本/协议，再尝试把自己的一个常用工作流发布成开源仓库。</li>
+</ul>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: most-valuable-skill-of-2027-using-github-ai-agents-zh.md ｜ The Startup Ideas Podcast (SIP) 🧃 (@startupideaspod，嘉宾 Louise @LouiseDSadeleer)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>

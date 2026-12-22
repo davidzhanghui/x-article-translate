@@ -4,14 +4,19 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（117 篇）
+## 已收录文章（122 篇）
 
-### 2026 年 12 月（88 篇）
+### 2026 年 12 月（93 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-22 | [译] 90%代码由AI写：给编程Agent建6层测试闭环 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/six-layer-test-loop-for-coding-agents/six-layer-test-loop-for-coding-agents-zh.html) |
+| 2026-12-21 | Claude Opus 5.6 全面拆解：动效设计、基准、Effort、成本与安全护栏 | seeco (@seeconvm) | [打开 HTML](./2026/12/claude-opus-5-6-the-full-breakdown-motion-design-benchmarks-effort-costs-safegua/claude-opus-5-6-the-full-breakdown-motion-design-benchmarks-effort-costs-safegua-zh.html) |
 | 2026-12-21 | MiniMax Code 的分层并发 PTC 设计与横向对比 | RonnyHe (@Ronny_MiniMax) | [打开 HTML](./2026/12/layered-concurrent-ptc-in-minimax-code-and-how-it-compares-with-other-designs/layered-concurrent-ptc-in-minimax-code-and-how-it-compares-with-other-designs-zh.html) |
+| 2026-12-21 | 2027 年最具价值的技能：用好 GitHub + AI Agents | The Startup Ideas Podcast (SIP) 🧃 (@startupideaspod，嘉宾 Louise @LouiseDSadeleer) | [打开 HTML](./2026/12/most-valuable-skill-of-2027-using-github-ai-agents/most-valuable-skill-of-2027-using-github-ai-agents-zh.html) |
+| 2026-12-21 | OpenAI发布最强模型GPT-Ada，只是这一次，它不再属于所有人了。 | 数字生命卡兹克 (@Khazix0918) | [打开 HTML](./2026/12/openai-gpt-ada-not-for-everyone/openai-gpt-ada-not-for-everyone-zh.html) |
 | 2026-12-21 | [译] 2027从零做个人品牌：7150万曝光的5步打法 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/personal-brand-from-zero-2027-five-step-playbook/personal-brand-from-zero-2027-five-step-playbook-zh.html) |
+| 2026-12-21 | 2027 年精通 AI Agents 终极实战指南 | Avid (@Av1dlive) | [打开 HTML](./2026/12/the-2027-guide-to-getting-f-king-good-with-ai-agents/the-2027-guide-to-getting-f-king-good-with-ai-agents-zh.html) |
 | 2026-12-21 | 智能的归属：谁有权拥有并限制这项新权力？ | Anish Acharya (@illscience) | [打开 HTML](./2026/12/the-possession-of-intelligence/the-possession-of-intelligence-zh.html) |
 | 2026-12-21 | 我们正在进入软件奇点 | Boris Cherny (@bcherny) | [打开 HTML](./2026/12/we-are-entering-the-software-singularity/we-are-entering-the-software-singularity-zh.html) |
 | 2026-12-21 | [译] 13年100粉到9周13.6万：X从零起号实战手册 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/x-growth-from-zero-136k-in-9-weeks-playbook/x-growth-from-zero-136k-in-9-weeks-playbook-zh.html) |

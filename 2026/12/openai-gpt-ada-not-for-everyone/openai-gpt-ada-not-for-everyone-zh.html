@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>OpenAI发布最强模型GPT-Ada，只是这一次，它不再属于所有人了。</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论" class="lvl-3">1.3 方法论</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章完整原文" class="lvl-2">第二部分：文章完整原文</a>
+        <a href="#openai发布最强模型gpt-ada-只是这一次-它不再属于所有人了" class="lvl-2">OpenAI发布最强模型GPT-Ada，只是这一次，它不再属于所有人了。</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#总体概览与情绪分布" class="lvl-3">总体概览与情绪分布</a>
+        <a href="#原作者官方补充" class="lvl-3">原作者官方补充</a>
+        <a href="#核心讨论主题归类" class="lvl-3">核心讨论主题归类</a>
+        <a href="#实操建议-共识提炼" class="lvl-3">实操建议 / 共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">OpenAI发布最强模型GPT-Ada，只是这一次，它不再属于所有人了。</h1>
+        <p class="doc-subtitle">本文解读了 OpenAI 在 GPT-6.3 Astra 发布仅十天后推出的 Voyager（旅行者）定向开放计划及其首发模型 GPT-Ada：从芯片/PCB、AI 自优化、具身智能到 3D/UE5 游戏生成的跨越式实力，并深入反思“智能获取鸿沟”正在如何把世界切分为 99% / 1% / 0.0001%。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            openai-gpt-ada-not-for-everyone-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-21
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~25 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>原稿语言</strong>：中文（跳过翻译，完整收录原文）</p>
+    <p><strong>作者</strong>：数字生命卡兹克 (@Khazix0918)</p>
+    <p><strong>发布时间</strong>：2026-12-21T14:08:05.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/Khazix0918/status/2135202142826975414</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./openai-gpt-ada-not-for-everyone.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>本文解读了 OpenAI 在 GPT-6.3 Astra 发布仅十天后推出的 <strong>Voyager（旅行者）定向开放计划</strong>及其首发模型 <strong>GPT-Ada</strong>：从芯片/PCB、AI 自优化、具身智能到 3D/UE5 游戏生成的跨越式实力，并深入反思“智能获取鸿沟”正在如何把世界切分为 99% / 1% / 0.0001%。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ul>
+  <li><strong>Voyager 计划标志前沿智能转向定向开放</strong>：首批合作方为 AMD、Shopify、Epic Games、Higgsfield 等企业与科研机构，普通公众无法直接使用 GPT-Ada。</li>
+  <li><strong>多项硬核指标出现“代际跃迁”</strong>：GPQA Diamond 达 <code>96.97%</code>；芯片设计 GDPx 达 <code>37.1%</code>（vs Astra <code>29.4%</code>、Fable 5.2 <code>15.6%</code>）；PCB 设计翻倍（<code>33.1 → 62.6</code>）；无思维链 No-CoT 可达 15 步心算；NanoGPT 训练加速从省 <code>89.43%</code> 提至 <code>94.63%</code>（<strong>剩余训练时间几乎再砍一半</strong>）。</li>
+  <li><strong>具身智能与 3D 泛化震撼全场</strong>：RoboColiseum II 零样本裸考 <code>58.4</code>（超越经训练+专用 Harness 的 HexaShell <code>54.1</code>）；BEHAVIOR-1K 家务成功率从 <code>40.4%</code> 飙至 <code>60.8%</code>；实际案例包括双臂互借视角扶正 3D 打印花瓶（加速视频，真实耗时约 73 分钟）、仿真迭代 20 分钟弹对 59 音符钢琴曲、从零设计笔记本、UE5 把《CRITTERZ》做成可探索游戏及 Blender 480Hz 物理仿真拉力赛车 3D 场景。</li>
+  <li><strong>认知活动正在工业化与分层化</strong>：呼应 Elad Gil 的 <strong>99% / 1% / 0.0001%</strong> 框架——当“一天内能调用多少智能”取代“每人一天 24 小时”成为核心变量时，我们很容易把“智能获取上的鸿沟”误判为“人与人的能力差距”。</li>
+  <li><strong>作者对开放路径的立场</strong>：理解高危能力需谨慎部署，但更赞赏 Voyager 给外部学者/小实验室留口的做法，批评过度保守的护栏把前沿锁在内部（文末 PS 顺带提及同晚发布的 Claude Opus 5.6 视觉/剪辑动效提升但体感偶有幻觉）。</li>
+</ul>
+
+<h3 id="1-3-方法论">1.3 方法论</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  Core[&quot;GPT-Ada 核心跃迁&quot;] --&gt; Chip[&quot;芯片/硬件\n(GDPx 37.1% / PCB 62.6)&quot;]
+  Core --&gt; RSI[&quot;AI 研发飞轮\n(NanoGPT 剩余耗时减半)&quot;]
+  Core --&gt; Emb[&quot;具身智能\n(RoboColiseum 58.4 / 自主纠错)&quot;]
+  Core --&gt; Sim3D[&quot;3D 与游戏引擎\n(UE5 / Blender 480Hz 仿真)&quot;]
+  Core --&gt; Gap[&quot;社会结构影响\n(Voyager 定向开放 → 99%/1%/0.0001% 分层)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>基准/案例</th><th>对比基线</th><th>GPT-Ada 表现</th><th>备注</th></tr></thead>
+<tbody>
+  <tr><td><strong>GDPx（芯片设计）</strong></td><td>Astra <code>29.4%</code> / Fable 5.2 <code>15.6%</code></td><td><code>37.1%</code></td><td>物理功耗/面积约束优化</td></tr>
+  <tr><td><strong>PCB 设计</strong></td><td>Astra <code>33.1</code></td><td><code>62.6</code></td><td>间隔仅 10 天接近翻倍</td></tr>
+  <tr><td><strong>NanoGPT（AI 自优化）</strong></td><td>Astra 省 <code>89.43%</code>（余 10.57h）</td><td>省 <code>94.63%</code>（余 5.37h）</td><td>剩余训练时间近腰斩</td></tr>
+  <tr><td><strong>RoboColiseum II</strong></td><td>Fable 5.2 <code>18.3</code> / HexaShell <code>54.1</code></td><td><code>58.4</code>（零预练裸考）</td><td>泛化能力碾压专用微调</td></tr>
+  <tr><td><strong>BEHAVIOR-1K</strong></td><td>Astra <code>40.4%</code></td><td><code>60.8%</code></td><td>家庭日常泛化任务</td></tr>
+  <tr><td><strong>取花瓶实机视频</strong></td><td>—</td><td>加速至 58s 播放</td><td>实际含连接问题耗时 ~73 分钟</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ol>
+  <li><strong>看加速视频务必核实真实耗时</strong>：取花瓶演示剪辑为 58 秒，但真实耗时约 73 分钟，既要看到泛化纠错的惊人趋势，也要保持对当下商业落地速度的冷静预期。</li>
+  <li><strong>用“剩余量”重估进步幅度</strong>：正如评论区 <code>@jiandaobuwu</code> 所指出，接近 100% 时看百分点会严重低估真实突破，应盯剩余耗时与失败率的相对降幅。</li>
+  <li><strong>跨代际信息不对称已开始显现</strong>：在顶级模型逐步转向企业/科研邀请制的背景下，保持多模型工具链（同时跟进可公开调用的 Opus 5.6 与国产开源）才是最务实的应对策略。</li>
+</ol>
+
+<hr>
+
+<h2 id="第二部分-文章完整原文">第二部分：文章完整原文</h2>
+
+<h2 id="openai发布最强模型gpt-ada-只是这一次-它不再属于所有人了">OpenAI发布最强模型GPT-Ada，只是这一次，它不再属于所有人了。</h2>
+
+<p>距离GPT-6.3 Astra发布仅仅才过去十来天。</p>
+
+<p>OpenAI就又发布了一款新模型，GPT-Ada。</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="方形资料图片" loading="lazy">
+</figure>
+
+<p>*OpenAI @OpenAI · 18小时 We are extending the frontier of AI beyond our lab with a new program, OpenAI Voyager, giving companies and researchers access to the next major leaps in AI capabilities to solve longstanding problems and achieve previously impossible results.</p>
+
+<p>The first model in this program is 显示更多 2,575 1万 5.1万*</p>
+
+<p>只是悲哀的是，这次的新智能，并不属于所有人。</p>
+
+<p>起因是OpenAI推出了一款全新的计划，叫OpenAI Voyager，翻译过来就是“旅行者”。</p>
+
+<p>这个计划简单来说，就是OpenAI会把一些原本只有自己内部研究人员才能用到的前沿模型，提前开放给部分企业和科研机构。</p>
+
+<p>这个举措，基本就是直接对着Anthropic的脸上开炮了。。。</p>
+
+<p>甚至有些合作伙伴，可以直接让OpenAI的研究人员，用他们还在开发中的模型，帮自己解决一些极其复杂的科研和工程问题。</p>
+
+<p>目前的首批合作伙伴，包括AMD、Shopify、Epic Games、Higgsfield等等。</p>
+
+<p>而作为Voyager计划的开山之作，OpenAI也正式亮相了他们的新模型。</p>
+
+<p>也就是我们上面提到的GPT-Ada。</p>
+
+<p>而Ada这个名字的来源也很有趣，它出自<strong>Ada Lovelace，她是19世纪的一位英国数学家，同时，也被大家认为，这是人类历史上第一位计算机程序员，为一台尚未建成的计算机，写下了程序。</strong></p>
+
+<figure>
+  <img src="./images/figure-02.png" alt="Figure 2" loading="lazy">
+</figure>
+
+<p>OpenAI之所以取这个名字，是因为他们希望继承Ada超越算术、探索机器潜能的精神，从而加速人类的科学发现。</p>
+
+<p>不过很有意思的是，Ada当年虽然预见了机器的巨大潜力，却依然认为，分析机只能执行人类为它设定的操作，无法主动发现人类尚未知晓的真理。</p>
+
+<p>而如今，183年后，人类已经可以把那些连自己都不知道该如何解决的问题，交给一个以她名字命名的AI，让它自己去探索解法，尝试发现新的知识。</p>
+
+<p>历史有时候，真的浪漫得让人恍惚。</p>
+
+<p>至于这次的GPT-Ada这玩意有多强呢，我觉得直接看社区大佬做的这个跑分图吧。。。</p>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+</figure>
+
+<p>这张图里，有几个数据可以单独看一下。</p>
+
+<p>像GPQA Diamond这种博士级科学问答的Benchmark其实已经没啥意义，GPT-Ada已经到了96.97%，基本就属于做穿状态。</p>
+
+<p>真正离谱的，其实是下面这几个东西。</p>
+
+<p>首先是芯片设计。</p>
+
+<p>GDPx是SemiAnalysis推出的一套芯片设计评测，看的是AI能不能在功耗、芯片面积等各种物理限制下，发现设计缺陷，并且优化芯片的性能。</p>
+
+<p>GPT-Ada拿到了37.1%，比第二名GPT-6.3 Astra的29.4%高出一截，而Claude Fable 5.2只有一半的分数15.6%，Gemini 4 Neno更惨了只有个位数就不提了。</p>
+
+<p>然后是PCB电路板设计，GPT-6.3 Astra的得分是33.1，GPT-Ada直接翻倍干到了62.6，就非常的离谱。。。</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+</figure>
+
+<p>要知道，这两个模型的发布时间，仅仅就差了十天。。。</p>
+
+<p>再往下，还有一个很有意思的东西，叫No-CoT。</p>
+
+<p>简单理解，就是不给模型写思维链的机会，让它只输出一个Token，看看它能在内部连续完成多少步推理。</p>
+
+<p>GPT-Ada在这项实验性评测里，可以做到15步。</p>
+
+<p>某种意义上，它的“心算”能力，已经越来越强了。</p>
+
+<p>然后，最重要的，就是AI Research这一栏。</p>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
+</figure>
+
+<p>这里面有个叫NanoGPT的测试，考的是让AI自己去优化一个小型语言模型的训练过程，在达到相同训练效果的前提下，尽可能缩短训练时间。</p>
+
+<p>GPT-6.3 Astra能节省89.43%的基准训练时间。</p>
+
+<p>GPT-Ada能节省94.63%。</p>
+
+<p>看着好像只涨了5个百分点，但你换算一下就知道有多离谱了。</p>
+
+<p>假设原本需要100个小时的训练任务，Astra需要10.57个小时，而Ada只需要5.37个小时。</p>
+
+<p>在一个已经被AI大幅优化过的任务上，新一代AI又把训练时间砍掉了一半。</p>
+
+<p>当然，这只是一个小规模的实验，但这个能力本身的发展方向，实在是太值得关注了。</p>
+
+<p>因为<strong>AI的进步，正在逐渐成为AI进一步进步的原因，飞轮已经形成了，未来的速度只会越来越恐怖，越来越快。</strong></p>
+
+<p>一年前，很多人都在说大模型遇到了瓶颈，现在没有任何人知道，瓶颈在何方。</p>
+
+<p>然后是具身智能，这次GPT-Ada在这块的进步，也极其离谱。</p>
+
+<p>我的很多具身智能朋友，今天晚上已经是一片哀嚎了。</p>
+
+<p>RoboColiseum II是一个在物理仿真环境里测试机器人能力的Benchmark，里面有精细操作、全身协调等各种复杂任务。</p>
+
+<p>在不提前练习测试任务的设置下，Claude Fable 5.2拿到了18.3分，Gemini 4 Neon是24.4分。</p>
+
+<p>GPT-Ada是58.4。</p>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
+</figure>
+
+<p>而且这个榜单里，有一个非常有意思的细节。</p>
+
+<p>第二名HexaShell，拿到了54.1分。</p>
+
+<p>这玩意其实就是基于GPT-6.2 Astra，加了一套专门为机器人设计的Harness，还针对这些测试任务进行了提前练习，把反复试错积累下来的经验，做成了一个个专门的Skill。</p>
+
+<p>原本GPT-6.2 Astra的基准得分只有27.37，这一套下来，分数接近翻倍。</p>
+
+<p>然后GPT-Ada，直接裸考，什么提前的训练都没有，纯靠泛化能力，拿到了58.4分。。。</p>
+
+<p>所以大家也可以理解，具身智能行业今天晚上为什么会哀嚎遍野了。</p>
+
+<p>还有一个叫BEHAVIOR-1K的Benchmark，主要是让机器人在模拟的家庭环境里，真正去完成日常生活中的各种任务。</p>
+
+<p>比如拿取东西、整理物品、操作各种家用设施，这种其实是最难的，因为每一个人家里的环境是不一样的，所以对于机器人的泛化要求非常高。</p>
+
+<p>十天前GPT-6.3 Astra的完整任务成功率是40.4%，Ada已经到了60.8%。</p>
+
+<p>而且这次官方还公布了几个视频案例。</p>
+
+<p>比如OpenAI让GPT-Ada控制一个机器人，把刚刚打印好的花瓶从3D打印机里取出来，然后关上打印机的门。</p>
+
+<figure>
+  <img src="./images/figure-07.jpg" alt="Figure 7" loading="lazy">
+</figure>
+
+<p>这个视频里面有个好玩的细节。</p>
+
+<p>就是这个机器人在把花瓶抓出来的过程中，Ada发现花瓶有点歪，但是它当前的视角又很难判断到底歪了多少。</p>
+
+<p>于是这玩意，自己把另一只空着的机械臂抬了起来，利用另一只手腕上的摄像头，从侧面观察花瓶，再控制拿着花瓶的那只手，把花瓶扶正，放到旁边。</p>
+
+<p>这种自己学习纠错的能力太强了。</p>
+
+<p>当然大家也不要被这个视频所误导了，官方这个58秒的视频是加速过的，实际四段操作加上连接问题一共用了大约73分钟，离人类随手拿个东西的速度还远得很。</p>
+
+<p>但还是那句话，莫欺AI此时笨，因为你又不知道，在如此恐怖的加速下，再过两个月，这个行业会是什么样子呢？</p>
+
+<p>还有一个非常有意思的案例，OpenAI找了个研究人员，教GPT-Ada控制的机器人弹钢琴。</p>
+
+<p>曲子是柴可夫斯基的《糖梅仙子之舞》。</p>
+
+<figure>
+  <img src="./images/figure-08.jpg" alt="Figure 8" loading="lazy">
+</figure>
+
+<p>一开始弹得也不咋地，一段59个音符的乐句里，漏了12个。</p>
+
+<p>研究人员像钢琴老师教学生一样，给它一些反馈。</p>
+
+<p>然后Ada自己在仿真环境里尝试不同的手部动作，再去现实的钢琴上弹，继续根据结果来修正。</p>
+
+<p>不到20分钟。。。59个音符，全部弹对。</p>
+
+<p>只能说，离谱。</p>
+
+<p>而除了具身智能以外，GPT-Ada现在还在逐渐吞噬的，是一个又一个的产业。</p>
+
+<p>比如这次，OpenAI还让GPT-Ada从零设计了一台笔记本电脑。</p>
+
+<figure>
+  <img src="./images/figure-09.jpg" alt="Figure 9" loading="lazy">
+</figure>
+
+<p>比如，OpenAI跟动画电影《CRITTERZ》的创作团队合作，给GPT-Ada一些原电影里的视频片段和2D概念图，然后，GPT-Ada直接在UE5里把那个电影世界做成了一个可以自由探索的游戏。。。</p>
+
+<figure>
+  <img src="./images/figure-10.jpg" alt="Figure 10" loading="lazy">
+</figure>
+
+<p>这里面人物的三维模型、贴图、动画、游戏场景、交互逻辑等等，基本都是Ada做的。。。</p>
+
+<p>原片里从来没出现过角色从池塘里爬出来的动作，但是Ada自己理解了原角色的动作方式，再为角色创造了一个爬出来以后抖干身上水的动画，甚至为了让他们的美术师精准地调控表情，还直接创造了一个工具。</p>
+
+<figure>
+  <img src="./images/figure-11.jpg" alt="Figure 11" loading="lazy">
+</figure>
+
+<p>3D更是进化到究极离谱的阶段了。</p>
+
+<p>比如GPT-Ada从一段文字描述出发，使用Blender构建了拉力赛车行驶在湿滑林间道路上的3D场景。为准确呈现摄像机抖动，它还编写了一个物理仿真程序，每秒检测每个轮胎下方的路面480次。每一次颠簸都会压缩悬架，让驾驶员在座椅上晃动，并通过摄像机支架传递振动。</p>
+
+<p>模型甚至呈现了路面积水中倒映的天空，以及驾驶员每次转头时，掠过的树木倒影是如何在其头盔面罩上移动的，全部12 音轨也都完全由代码生成。</p>
+
+<p>而且，由于是3D，所以底层场景可以全面编辑，动画师可以随意改变车外的天气，或者改车辆改人改所有的细节，同时保持场景其他部分不变。</p>
+
+<figure>
+  <img src="./images/figure-12.jpg" alt="Figure 12" loading="lazy">
+  <figcaption>GIF</figcaption>
+</figure>
+
+<p>还有他们首批合作伙伴Higgsfield的3D片子。</p>
+
+<figure>
+  <img src="./images/figure-13.jpg" alt="Figure 13" loading="lazy">
+</figure>
+
+<p>一时之间有些语塞。</p>
+
+<p>我现在无比希望我大睡一觉，醒来的时候，GPT-Ada已经面向所有公众正式开放了。</p>
+
+<p>反正我就做做3D，大概率也不会有任何阉割的。。。</p>
+
+<p>真的馋哭了。</p>
+
+<p>那换个角度想，又有一种无能为力的感觉。</p>
+
+<p>那些真正处于最前沿的研究人员，他们现在每天醒来看到的世界，和我每天醒来看到的世界，究竟还有多大的重合？</p>
+
+<p>大家看到这篇文章的时候，是12月22号，我们都是同一天醒来的。</p>
+
+<p>我们可能还在用Agent来去做一些我们普通的工作，过着普通的生活。</p>
+
+<p>可他们全用着类似于GPT-Ada这样的最新的模型，以我们成千成万倍的效率去探索着全人类甚至都没有答案的命题。</p>
+
+<p>我不知道该怎么去形容这种感觉。</p>
+
+<p>就是从一个人能认识、甚创造、甚至是改变这个世界的尺度来说，我们好像完全不处于一个时空。</p>
+
+<p>昨天那篇在讲校园里面AI不公平的文章里的现象，现在赤裸裸地发生在这个世界的所有人身上。</p>
+
+<p>就像Elad Gil那篇传播极广的《AI 10X in 2027》，有三组非常有意思的数字。</p>
+
+<p>99%、1%、0.0001%。</p>
+
+<figure>
+  <img src="./images/figure-14.png" alt="Figure 14" loading="lazy">
+</figure>
+
+<p>大致意思就是，99%的人会在生活里用一些AI，聊个天，写点东西，处理一些工作。</p>
+
+<p>1%的人会极其激进地采用AI，逐渐用AI去重构整个公司的生产方式，重构科研，甚至重构现实的物理世界。</p>
+
+<p>还有一群极少数的人，0.0001%。</p>
+
+<p>他们就在少数最前沿的AI实验室里，有着提前接触最新模型的权利。所以他们会比其他人更早得到数学定理的证明，更早研究出新的分子，更早获得关于宇宙的知识。</p>
+
+<p>他觉得，这些人的差距会变得极其大，因为AI能力增长的速度，已经远远超过了世界理解AI、采用AI的速度。</p>
+
+<p>甚至他在文中还提了一个建议，那几家最前沿的AI实验室，未来可能会面向不同科学领域，建立类似研究员的计划，让更多相关的专家提前获得内部模型的能力。</p>
+
+<p>这篇文章在12月17日发出来。</p>
+
+<p>12月21日，OpenAI Voyager来了。</p>
+
+<p>一切再次被印证。</p>
+
+<p>有时候我觉得，过去人类虽然在财富、教育、资源上一直有非常非常大的差异，但是人类有一个很珍贵的东西，大概就是人的生命的时间。</p>
+
+<p>再有钱的人，一天也只有24个小时。</p>
+
+<p>一个天赋再高的数学家，一生中能真正深入思考的问题也是有限的。</p>
+
+<p>而现在，越来越多的认知活动，已经可以像工业生产一样，被分配、被并行、被规模化了。</p>
+
+<p>你可以调动1万个Agent去探索一个数学问题，这个项目结束了，再把它们调去探索下一个。</p>
+
+<p>然后，一个过去可能会让全世界的数学家为之激动很多年的突破，有一天，它突然就变成了某个人发在X上的一条帖子。</p>
+
+<p>发完以后，他并不觉得有任何波澜，喝口咖啡，继续去思考下一个问题了。</p>
+
+<p>我觉得我们这代人很幸运，也很奇怪。</p>
+
+<p>幸运的是，我们正在亲眼见证人类认识世界的边界，在以我们从未见过的速度不断向外扩张，星辰大海，破译宇宙，好像不再是幻想了，有生之年，我们这一代人类，真的有可能会见到。</p>
+
+<p>奇怪的是，我们可能也是人类历史上很特殊的一代人，在那么短的时间里，就亲眼看见了一群原本跟我们拥有差不多的生理智力边界的人，逐渐获得了成千上万个智能帮助他们思考的能力。</p>
+
+<p>有时候我甚至在想，未来当我们说某一个人有多么厉害的时候，我们究竟在评价什么？</p>
+
+<p>他本身的天赋？他这些年所付出的努力？又有多少来自他一天之内，能够调用的智能？</p>
+
+<p>如果一个人可以用2027年的智能去解决一个问题，另外一个人只能够用2026年的智能去解决同一个问题。</p>
+
+<p>随后这个世界又以第一个人所创造出来的东西，去评价第二个人。</p>
+
+<p>我们很可能会把智能获取上的鸿沟，误以为是人与人之间的鸿沟。</p>
+
+<p>我非常理解，像GPT-Ada这种模型越来越强大，也意味着越来越需要谨慎地部署，我当然不希望一些危险的能力可以毫无限制地被使用。</p>
+
+<p>所以我觉得像Voyager这样的计划很棒，未来能给那些规模很小的实验室、没有那么多科研经费的学者、甚至是一些普通的创作者，留下参与的可能性。</p>
+
+<p>而不是像Anthropic一样大幅更新安全护栏，把前沿智能锁死在内部，防外面所有人跟防强盗一样。因为世界上那些等待着被解决的问题、等待着被发现的知识，以及等待着被实现的一些很有意思的想象力，并不只存在于那几家最前沿的AI公司里。</p>
+
+<p>（哦此处PS一下：今晚Anthropic还更新了Claude Opus 5.6，常规更新，3D、视觉都有了一些进步，剪辑和动效能力大幅增强，后面我们会单独开一期我们的剪辑工作流详细分享，然后自己用着不知道为啥幻觉很强，沟通感突然感觉回到了Opus 4.8那种很拉的感觉，用着有点奇怪，不细说了，看看就行了，反正也没多少人能用。）</p>
+
+<figure>
+  <img src="./images/figure-15.jpg" alt="Figure 15" loading="lazy">
+</figure>
+
+<p>以前提到人类的未来，我经常会有一种特别浪漫的想象。</p>
+
+<p>就好像有一天，AGI来了，那天所有人的手机上都弹出了一条新闻。</p>
+
+<p>大家一起抬起头，去看人类崭新的时代。</p>
+
+<p>可我现在觉得，未来的到来，大概率会是一个很缓慢、很不均匀的过程。</p>
+
+<p>有些人已经到了那里，有些人正在路上，而有些人甚至还不知道，这个世界已经发生了什么变化。</p>
+
+<p>我们生活在同一个年份里。</p>
+
+<p>我只是希望，在那个人类从未生活过的未来里。</p>
+
+<p>我们，最终还一定能相遇。</p>
+
+<p><strong>以上，既然看到这里了，如果觉得不错，随手点个赞、评论、转发三连吧，这对我们有特别大的帮助~</strong></p>
+
+<p><strong>谢谢你看我的文章，我们，下次再见。</strong></p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<blockquote>
+  <p><strong>原帖链接</strong>：https://x.com/Khazix0918/status/2135202142826975414&lt;br&gt;<strong>作者</strong>：数字生命卡兹克（<code>@Khazix0918</code>）&lt;br&gt;<strong>采样说明</strong>：采集「相关（Relevance）」视图 36 条 +「最近（Recency）」视图 45 条，去重后共 <strong>53 条</strong>（未触达 100 条上限）。&lt;br&gt;<strong>时间跨度（UTC）</strong>：<code>2026-12-22T02:35:03Z</code> → <code>2026-12-22T07:52:36Z</code></p>
+</blockquote>
+
+<h3 id="总体概览与情绪分布">总体概览与情绪分布</h3>
+
+<p>精确分类统计（总计 53 条，无明显广告/Bot 指令）：</p>
+
+<ul>
+  <li><strong>原作者回复</strong>：0 条</li>
+  <li><strong>实质人类讨论</strong>：36 条（67.9%）</li>
+  <li><strong>简短互动 / 感叹 / 表情</strong>：17 条（32.1%，其中 <code>#14</code> 含无意义谩骂词、<code>#45</code> 为纯空文本，已忽略）</li>
+  <li><strong>AI Bot / 工具召唤指令</strong>：0 条</li>
+  <li><strong>疑似垃圾引流 / 广告（已剔除）</strong>：0 条</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  Total[&quot;总计去重评论 (53条)&quot;] --&gt; Human[&quot;实质人类讨论 (36条 · 67.9%)&quot;]
+  Total --&gt; Short[&quot;简短互动与感叹 (17条 · 32.1%)&quot;]
+  Total --&gt; Author[&quot;原作者回复 (0条)&quot;]
+  Total --&gt; Noise[&quot;Bot / 广告 (0条)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<p><strong>一句话核心结论</strong>：评论区高度聚焦“AI 分级时代正式到来、普通人只能看跑分”的集体震撼与无力感，同时不乏专业读者指出 NanoGPT 百分比分母效应的严谨视角，以及关于 GPT-Ada vs Opus 5.6 与中美模型竞争的理性碰撞。</p>
+
+<h3 id="原作者官方补充">原作者官方补充</h3>
+
+<p>本次采样窗口内原作者 <code>@Khazix0918</code> 尚未在评论区回复。</p>
+
+<h3 id="核心讨论主题归类">核心讨论主题归类</h3>
+
+<h4>1. “AI 分级时代”与马太效应焦虑</h4>
+
+<ul>
+  <li><code>@BruceYcZhao</code>（<a href="https://x.com/BruceYcZhao/status/2135203148356813251" target="_blank" rel="noopener noreferrer">原评</a>，♥7）直击痛点：“AI 已经开始分级了，全世界都用消费者模型的窗口期估计要结束了。”</li>
+  <li><code>@super_builds</code>（<a href="https://x.com/super_builds/status/2135203042597494985" target="_blank" rel="noopener noreferrer">原评</a>）：“前沿智能开始分层，普通人能摸到的永远是上一代。手里多留几个备胎，比追最强那个实在。”</li>
+  <li><code>@theleoyang</code>（<a href="https://x.com/theleoyang/status/2135210056283017388" target="_blank" rel="noopener noreferrer">原评</a>）、<code>@we1ddy</code>（<a href="https://x.com/we1ddy/status/2135209614585262227" target="_blank" rel="noopener noreferrer">原评</a>，♥2）、<code>@airoxoo</code>（<a href="https://x.com/airoxoo/status/2135209498046611524" target="_blank" rel="noopener noreferrer">原评</a>，♥5）、<code>@CryY666666</code>（<a href="https://x.com/CryY666666/status/2135213322823954587" target="_blank" rel="noopener noreferrer">原评</a>，♥1）与 <code>@SAzizxcom</code>（<a href="https://x.com/SAzizxcom/status/2135206693009342822" target="_blank" rel="noopener noreferrer">原评</a>）均对“顶级模型变大厂邀请制、财富与认知鸿沟拉大”表示强烈担忧；<code>@bufcapy</code>、<code>@s9crisp</code> 等短评也戏称“普通用户负责鼓掌就行”。</li>
+  <li><code>@Tony10241</code>（<a href="https://x.com/Tony10241/status/2135207782844620973" target="_blank" rel="noopener noreferrer">原评</a>，♥2）批评“不公开，小家子气啦，人类需要共同进步”；<code>@fujiahuan0924</code>（<a href="https://x.com/fujiahuan0924/status/2135237757643682115" target="_blank" rel="noopener noreferrer">原评</a>，♥1）则认为不开放是安全考量兼预热吊胃口。</li>
+</ul>
+
+<h4>2. 评测指标的理性拆解：分母效应与竞品对比</h4>
+
+<ul>
+  <li><code>@jiandaobuwu</code>（<a href="https://x.com/jiandaobuwu/status/2135212421400916267" target="_blank" rel="noopener noreferrer">原评</a>）贡献了本帖最硬核的数据洞察：“NanoGPT 从节省 89.43% 到 94.63%，表面只差 5.2 个百分点，剩余时间却从 10.57% 压到 5.37%，接近再砍一半。越接近上限，百分点越会低估真实差距，看这类评测更该盯剩余量和失败率的相对变化。”</li>
+  <li><code>@guyu_inst</code>（<a href="https://x.com/guyu_inst/status/2135222910260551816" target="_blank" rel="noopener noreferrer">原评</a>）泼冷水质疑：“问题是它连面向所有人的 Opus 5.6 都没打过（Vals RSI 输了 5 个点）。不是不给普通人用，是真放出来怕被开发者按在地上拆账单吧。”</li>
+  <li><code>@Yango667788</code>（<a href="https://x.com/Yango667788/status/2135204929996513519" target="_blank" rel="noopener noreferrer">原评</a>，♥2）调侃“难怪 Astra 6.3 降智，原来给 Ada 让路去了”。</li>
+</ul>
+
+<h4>3. 具身智能与“可纠错闭环”演示震撼</h4>
+
+<ul>
+  <li><code>@JimmyTang9nk</code>（<a href="https://x.com/JimmyTang9nk/status/2135265563836633129" target="_blank" rel="noopener noreferrer">原评</a>）强调弹钢琴案例的核心不是“一次弹对”，而是“59 个音符漏 12 个后，听老师反馈、在仿真里试手势再回真琴改，20 分钟全弹对”。</li>
+  <li><code>@Akjhj6</code>（<a href="https://x.com/Akjhj6/status/2135210059714154898" target="_blank" rel="noopener noreferrer">原评</a>）对机器人自己抬起另一只机械臂换视角校准花瓶感到震撼；<code>@kevinlh678</code>（<a href="https://x.com/kevinlh678/status/2135213993937768914" target="_blank" rel="noopener noreferrer">原评</a>）则对 UE5 游戏开发演示眼馋不已。</li>
+</ul>
+
+<h4>4. 中美闭源/开源博弈与巨头攻防</h4>
+
+<ul>
+  <li><code>@iamfromMars5</code>（<a href="https://x.com/iamfromMars5/status/2135223955925659844" target="_blank" rel="noopener noreferrer">原评</a>）担忧：前沿闭源模型不对中国开放，而中国开源模型可被美企无限制使用，差距可能急剧拉大，呼吁国内也需要强力闭源模型。</li>
+  <li><code>@AgentWangCN</code>（<a href="https://x.com/AgentWangCN/status/2135204676647985410" target="_blank" rel="noopener noreferrer">原评</a>，♥1）认为 Voyager 是对 Anthropic 限制 Claude 预训练研究的直接反击；<code>@leemie6</code>（<a href="https://x.com/leemie6/status/2135205637550489635" target="_blank" rel="noopener noreferrer">原评</a>，♥1）则猜测 OpenAI 各团队在密集平级上线抢声量。</li>
+</ul>
+
+<h4>5. “十天一代”的节奏焦虑与幽默调侃</h4>
+
+<ul>
+  <li><code>@linnanyi9</code>（<a href="https://x.com/linnanyi9/status/2135256502525215000" target="_blank" rel="noopener noreferrer">原评</a>）感叹“十天就迭代一代，普通用户还没摸熟上一代，前沿已经换人了”；<code>@xyAlpha2</code> 亦有同类焦虑；<code>@LhTy26</code>（♥11）、<code>@FunkyTaff</code>、<code>@yuezi321</code>（♥1）则以“大睡理论走起”“遇到卡点干脆摆烂睡觉”“柔性面条流体力学课题申 Voyager”轻松自嘲。</li>
+</ul>
+
+<h3 id="实操建议-共识提炼">实操建议 / 共识提炼</h3>
+
+<ol>
+  <li><strong>看前沿跑分要看“剩余误差/耗时”而非绝对百分点</strong>：<code>89.43% → 94.63%</code> 实为剩余时间腰斩，评估新模型突破幅度时优先看相对缩减率。</li>
+  <li><strong>多模型冗余优于押注单一不可达旗舰</strong>：既然顶级前沿模型逐步走向定向合作/邀请制，个人与小团队应保持跨生态备胎（如 Opus 5.6 + 国产强开源/高性价比 API），把重心放在真实业务工作流而非等待未开放模型。</li>
+  <li><strong>关注“反馈—仿真—修正”闭环能力</strong>：无论是弹钢琴还是工程编程，当前最值得借鉴的范式都是让模型具备自我观测与迭代纠错机制。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: openai-gpt-ada-not-for-everyone-zh.md ｜ 数字生命卡兹克 (@Khazix0918)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
