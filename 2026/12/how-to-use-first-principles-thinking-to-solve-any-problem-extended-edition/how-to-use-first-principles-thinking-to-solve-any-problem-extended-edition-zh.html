@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>如何用第一性原理思维解决任何问题（扩展版）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-90-分钟纸笔-拆解工作法-the-breakdown" class="lvl-3">1.3 方法论：90 分钟纸笔“拆解工作法（The Breakdown）”</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#如何用第一性原理思维解决任何问题-扩展版" class="lvl-2">如何用第一性原理思维解决任何问题（扩展版）</a>
+        <a href="#1-大多数时候-模仿才是正确答案" class="lvl-2">1. 大多数时候，模仿才是正确答案。</a>
+        <a href="#2-事实是你核实过的东西-其余皆是信念" class="lvl-2">2. 事实是你核实过的东西，其余皆是信念。</a>
+        <a href="#3-你想要什么-和你打算怎么拿到它-是两码事" class="lvl-2">3. 你想要什么，和你打算怎么拿到它，是两码事。</a>
+        <a href="#4-有些限制是真的-另一些是某个人当年立的-但原因已经消失" class="lvl-2">4. 有些限制是真的；另一些是某个人当年立的，但原因已经消失。</a>
+        <a href="#5-对-为什么-的第一个回答-几乎从来都不是根本原因" class="lvl-2">5. 对“为什么”的第一个回答，几乎从来都不是根本原因。</a>
+        <a href="#6-大部分成本-并不在你以为的那个地方" class="lvl-2">6. 大部分成本，并不在你以为的那个地方。</a>
+        <a href="#7-拆解问题-只完成了一半工作" class="lvl-2">7. 拆解问题，只完成了一半工作。</a>
+        <a href="#8-一个计划的稳固程度-取决于你漏查的那一个事实" class="lvl-2">8. 一个计划的稳固程度，取决于你漏查的那一个事实。</a>
+        <a href="#9-最基本的问题-问起来反而显得很蠢" class="lvl-2">9. 最基本的问题，问起来反而显得很蠢。</a>
+        <a href="#练习概览" class="lvl-2">练习概览</a>
+        <a href="#步骤-0-选定问题-5-分钟" class="lvl-2">步骤 0：选定问题（5 分钟）</a>
+        <a href="#步骤-1-写出不含任何方案的目标-10-分钟" class="lvl-2">步骤 1：写出不含任何方案的目标（10 分钟）</a>
+        <a href="#步骤-2-列出关于这个问题的所有信念-10-分钟" class="lvl-2">步骤 2：列出关于这个问题的所有信念（10 分钟）</a>
+        <a href="#步骤-3-给每条信念打标-15-分钟" class="lvl-2">步骤 3：给每条信念打标（15 分钟）</a>
+        <a href="#步骤-4-核查最重要的三条信念-15-分钟" class="lvl-2">步骤 4：核查最重要的三条信念（15 分钟）</a>
+        <a href="#步骤-5-找出可行的最小版本-10-分钟" class="lvl-2">步骤 5：找出可行的最小版本（10 分钟）</a>
+        <a href="#步骤-6-基于核查过的事实写出三条路径-10-分钟" class="lvl-2">步骤 6：基于核查过的事实写出三条路径（10 分钟）</a>
+        <a href="#步骤-7-将你的路径与标准方案对比-5-分钟" class="lvl-2">步骤 7：将你的路径与标准方案对比（5 分钟）</a>
+        <a href="#步骤-8-设计一次小规模测试-5-分钟" class="lvl-2">步骤 8：设计一次小规模测试（5 分钟）</a>
+        <a href="#步骤-9-抄录到一页纸上-5-分钟" class="lvl-2">步骤 9：抄录到一页纸上（5 分钟）</a>
+        <a href="#练习结束之后" class="lvl-2">练习结束之后</a>
+        <a href="#填好内容的范例页" class="lvl-2">填好内容的范例页</a>
+        <a href="#空白模板页-the-blank-page" class="lvl-2">空白模板页（The blank page）</a>
+        <a href="#从哪里开始" class="lvl-2">从哪里开始</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+        <a href="#3-原作者官方补充" class="lvl-3">3. 原作者官方补充</a>
+        <a href="#4-核心讨论主题归类" class="lvl-3">4. 核心讨论主题归类</a>
+        <a href="#5-实操建议-共识提炼" class="lvl-3">5. 实操建议 / 共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">如何用第一性原理思维解决任何问题（扩展版）</h1>
+        <p class="doc-subtitle">这是一份从概念到纸笔落地的第一性原理完整指南：前半部分用 9 个核心理念与 6 个经典历史案例拆解“何时该复制、如何区分事实与习惯、怎样重构与小步验证”，后半部分提供一套 90 分钟、10 个步骤的“一页纸拆解工作法（The Breakdown）”，帮助你绕过“标准答案”的隐性成本与假性限制，针对任意卡住自己的现实难题设计出可验证的新方案。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            how-to-use-first-principles-thinking-to-solve-any-problem-extended-edition-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-22
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~44 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：How to use First Principles Thinking to solve any problem (extended edition)</p>
+    <p><strong>作者</strong>：BookNote（<code>@BookNoteApp</code>）</p>
+    <p><strong>发布时间</strong>：2026-12-22T13:20:07.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/BookNoteApp/status/2135364763454456047</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./how-to-use-first-principles-thinking-to-solve-any-problem-extended-edition.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>这是一份从概念到纸笔落地的第一性原理完整指南：前半部分用 9 个核心理念与 6 个经典历史案例拆解“何时该复制、如何区分事实与习惯、怎样重构与小步验证”，后半部分提供一套 90 分钟、10 个步骤的“一页纸拆解工作法（The Breakdown）”，帮助你绕过“标准答案”的隐性成本与假性限制，针对任意卡住自己的现实难题设计出可验证的新方案。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>模仿在日常小事上是正确答案，但会连同隐性假设一起复制</strong>：只有当你“卡住了”、“代价大且难逆转”或“人人照做却没人说得出原因”时，才值得投入高精力动用第一性原理。</li>
+  <li><strong>区分“事实（Facts）”与“惯例/习惯（Custom/Habit）”</strong>：日常问题中真正的硬事实只有三类——自然法则、成文规则原文、你真正想要的结果；其余大多是可以被质疑和改写的习惯。</li>
+  <li><strong>把“想要的结果”与“实现手段”剥离</strong>：通过连问 3～4 次“这是为了什么”找到真实目标（既别停在太近的手段上，也别飘到“为了幸福”这种无法衡量的终点）。</li>
+  <li><strong>先找原因再破限制，用“五问法”挖到可改变的根因</strong>：不要把“找不到原因”等同于“没有原因”，追问根因时避开“归咎于某个人”和“大到无法改变的宏观因素”两个陷阱。</li>
+  <li><strong>拆解只是前半程，重构与小成本测试才决定成败</strong>：遮住标准方案、仅用核实过的事实设计至少 3 条新路径；同时意识到多步骤连乘会拉低整体成功率（10 步 × 90% ≈ 35%），因此在投入重金之前，必须先为最关键假设设计“预先写明成败判据”的小型测试。</li>
+</ol>
+
+<h3 id="1-3-方法论-90-分钟纸笔-拆解工作法-the-breakdown">1.3 方法论：90 分钟纸笔“拆解工作法（The Breakdown）”</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  S0[&quot;步骤 0: 选定问题 (5m)&quot;] --&gt; S1[&quot;步骤 1: 去手段化目标 (10m)&quot;]
+  S1 --&gt; S2[&quot;步骤 2: 列出 15+ 信念 (10m)&quot;]
+  S2 --&gt; S3[&quot;步骤 3: 标注 F/R/H/G (15m)&quot;]
+  S3 --&gt; S4[&quot;步骤 4: 核验最关键 3 项 (15m)&quot;]
+  S4 --&gt; S5[&quot;步骤 5: 对比最小可行版 (10m)&quot;]
+  S5 --&gt; S6[&quot;步骤 6: 遮住旧案写 3 条路径 (10m)&quot;]
+  S6 --&gt; S7[&quot;步骤 7: 与标准方案对照 (5m)&quot;]
+  S7 --&gt; S8[&quot;步骤 8: 设计小测试 (5m)&quot;]
+  S8 --&gt; S9[&quot;步骤 9: 抄成带日期一页纸 (5m)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>阶段</th><th>核心工具 / 规则</th><th>关键产出</th></tr></thead>
+<tbody>
+  <tr><td><strong>定位与剥离</strong>（步骤 0–1）</td><td>3 大适用情境筛查 + 追问“这是为了什么” + 名词排雷</td><td>1 个具体问题 + 1 句不含手段的目标</td></tr>
+  <tr><td><strong>清点与核验</strong>（步骤 2–4）</td><td>写满 15+ 行信念 → 标注 <code>F</code>（事实）/ <code>R</code>（规则）/ <code>H</code>（习惯）/ <code>G</code>（猜测）→ 只核验影响决策的 3 项</td><td>经过源头核验的约束清单</td></tr>
+  <tr><td><strong>测算与重构</strong>（步骤 5–7）</td><td>拆解成本对比最小版本（Gap = 潜在习惯成本）→ 翻面遮住旧案构思 3 条路径 → 逆向核查差异</td><td>1 条选定路线 + 对标准方案的防护审查</td></tr>
+  <tr><td><strong>验证与沉淀</strong>（步骤 8–9）</td><td>找出最核心假设 → 设低成本直测并预先写定“继续/放弃”阈值 → 抄录一页纸并标注日期</td><td>可执行、可复用的单页行动计划</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>印刷出来的数字最容易伪装成事实</strong>：像斯米顿系数被抄写引用 140 年一样，“十个人都这么说”不等于验证，因为他们可能来自同一个未经核实的源头；必须回到一手来源、条款原文或亲自实测。</li>
+  <li><strong>别把“自我结论”当事实</strong>：写信念清单时警惕“做不到”“没时间”这类总结词，继续追问它们背后依赖的具体假设。</li>
+  <li><strong>小测试最容易漏掉“提前写死放弃标准”</strong>：一旦投入数周心血，人会本能地为模糊失败找借口；事先写明什么结果意味着继续、什么结果意味着止损，才能真正保护自己。</li>
+  <li><strong>提问语气决定你能否问出真相</strong>：问“为什么我们一直这么做”容易引发防御，改问“当初这么做的原因是什么”并去问资历最久的人，更容易得到真实背景。</li>
+  <li><strong>即便最后验证“标准方案就是最优”，也没白做</strong>：你会清楚它究竟依赖哪些事实，以及未来什么条件变化时才值得重新审视。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="如何用第一性原理思维解决任何问题-扩展版">如何用第一性原理思维解决任何问题（扩展版）</h2>
+
+<p>大多数人靠模仿来解决问题。他们看看其他大多数人面对同一个问题时是怎么做的——本文将这种做法称为<strong>标准方案（standard solution）</strong>——然后大致照着做。对于绝大多数决策来说，这非常管用。它速度很快，而且在你之前已经有许多人验证过这套方案。</p>
+
+<p>模仿只有一个弱点。每一个方案都建立在一系列关于这个问题的信念之上：应该花多少钱、需要多长时间、开始前必须具备哪些条件，以及适用哪些规则。当你照搬这个方案时，你也一并复制了这些信念，而且往往没有意识到它们的存在。如果其中某一条放在你的处境里并不成立，方案就可能失败，而方案本身不会有任何线索告诉你为什么。</p>
+
+<p>当你正准备放弃某个目标时，这一点尤为重要。人们通常会放弃，是因为标准方案要花的钱超出自己所有、要耗费的年头超出自己愿意付出的时间，或者要求自己并不具备的某项资质或许可。但这些价格、年限和资质全都属于“标准方案”。也许存在另一条不需要它们的路径能抵达同一个目标，而大多数人甚至还没去检查就放弃了。</p>
+
+<p>第一性原理思维（First principles thinking）就是一种检查的方法。你不再从标准方案出发，而是从问题本身出发：把它拆成各个组成部分，弄清楚你对每一部分的信念里哪些是真的，然后只用这些真实的东西搭建属于你自己的方案。</p>
+
+<p>本文分为两部分。第一部分有九章，每一章讲解第一性原理思维背后的一个核心理念，并以一条规则收尾。第二部分是<strong>“拆解练习”（The Breakdown）</strong>——一场需要你在纸上完成的九十分钟练习，专门用来对付你自己的某一个问题。结束时，你会得到一页纸，上面写着你的问题、你核实过的事实，以及由这些事实构建出的行动计划。</p>
+
+<p>第一部分：九个核心理念</p>
+
+<h2 id="1-大多数时候-模仿才是正确答案">1. 大多数时候，模仿才是正确答案。</h2>
+
+<p>做决策有两种方式。第一种是模仿：你采用别人用的方案，因为它在他们身上似乎行得通。这叫做<strong>类比推理（reasoning by analogy）</strong>。第二种是从你自身处境的事实出发，据此推导出一个解决方案。这叫做<strong>第一性原理推理（reasoning from first principles）</strong>。</p>
+
+<p>大多数决策都应该用第一种方式来做。在你之前采用该方案的人已经踩过坑并修好了它们，所以留存下来的做法通常是管用的。而且绝大多数日常问题与数百万人遇到的问题别无二致，因此对他们管用的方案，多半对你也管用。</p>
+
+<p>模仿的麻烦在于，你只拿到了方案，却没拿到方案背后的原因。最早选择它的人当时有自己的理由，而那些理由在他们的处境里是成立的。如果你的处境和他们一样，这个方案对你也有效；如果你的处境不同，它就可能失效，而且你无法提前察觉，因为从来没有人告诉过你那些原因。</p>
+
+<p>此外，你也很难察觉自己正在模仿，因为照搬来的方案感觉就像常识。有三个迹象值得留意：第一，这个方案瞬间就跳进了你的脑海，完全没有经过任何推演；第二，你能点出好多这么做的人，却说不出其中任何一个当初为什么选择它；第三，你会把它描述成一个人“本来就该”这么做的事。</p>
+
+<p>看到其中一个迹象，并不意味着你必须改变主意。第一性原理思维缓慢且费神，如果每个决策都要动用它，你就没时间做任何别的事了。它只在三种情境下值得你付出这份精力。</p>
+
+<p>第一种是<strong>当你卡住的时候</strong>。你已经不止一次尝试标准方案，却始终没有奏效。加大力气再试一次多半还是会失败，因为它赖以建立的某条信念放在你身上可能根本不成立。</p>
+
+<p>第二种是<strong>当一个决策影响重大且难以逆转的时候</strong>。如果一个小决策做错了，下周改过来就行，代价微乎其微。但一个要伴随你很多年的决定，值得花一两个小时去核实它所依赖的事实。</p>
+
+<p>第三种是<strong>当你周围所有人都在做同一件事，却没人说得清为什么的时候</strong>。如果原因已经被遗忘，那很有可能很久都没有人核查过它今天是否依然适用。</p>
+
+<p><strong>规则：</strong> 日常小决策直接模仿；当你卡住了，或者赌注很大时，动用第一性原理思维。</p>
+
+<h2 id="2-事实是你核实过的东西-其余皆是信念">2. 事实是你核实过的东西，其余皆是信念。</h2>
+
+<p>人们自以为对某个问题了解的大多数东西，其实从未经过核实。它们只是<strong>假设（assumption）</strong>——你之所以相信，是因为听别人说过，或者因为身边每个人表现得都仿佛它是真的一样。从内部感受来看，假设和事实一模一样，这就是为什么假设如此难以被识破。</p>
+
+<p>第一性原理，是不依赖任何其他信念而成立的事实。两千多年前，古希腊哲学家亚里士多德把第一性原理描述为知识的起点：那些你无需从任何其他事物中推导就能确立的东西。</p>
+
+<p>你持有的每一条信念，底下都支撑着另一些信念。如果你不断追问每一条信念依赖什么，最终会抵达一个无法再往下拆的事实——那就是第一性原理。它之上的所有东西都是可以改变的，哪怕人们已经相信它们很久了。</p>
+
+<p>在物理学中，最底层的事实是自然法则。而在关于工作、金钱或健康的日常问题里，你会发现三种事实。</p>
+
+<p>第一种是<strong>自然规定好的东西</strong>。一天只有二十四小时，任何计划都无法多变出一个小时来。</p>
+
+<p>第二种是<strong>成文规则里写明的东西</strong>，比如法律或合同。正因为规则落在了纸面上，你可以去读它的精确措辞——而字面要求的东西，往往比人们口口相传的要少得多。</p>
+
+<p>第三种是<strong>你想要什么</strong>。这一点比听起来更难界定清楚，第 3 章会专门讲怎么做到。</p>
+
+<p>除此之外，人们关于某个问题所说的几乎所有话都属于<strong>惯例（custom）</strong>，比如大多数人付的价格，或者大多数人习惯先考取的资格证。惯例往往颇有道理，许多惯例也值得遵循；但与上面三种事实不同，惯例是可以改变的。</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="事实与惯例对比：自然规定、成文规则、你想要什么属于事实，惯例可以改变" loading="lazy">
+</figure>
+
+<p>最难识破的假设，是一个被印成白纸黑字、反复引用了很多年的数字，因为它看上去简直就是事实。</p>
+
+<p>1901 年，威尔伯和奥维尔·莱特兄弟正在制造滑翔机，朝着发明第一架飞机的目标迈进。为了计算一只机翼能产生多大升力，他们沿用了当时其他设计师都在用的同一套公式。公式里有一个常数，用来描述流动空气对平面的推力有多大。它源自英国工程师约翰·斯米顿（John Smeaton）在 1759 年写的一篇论文。</p>
+
+<p>那年夏天，莱特兄弟的新滑翔机实际产生的升力只有公式预测值的三分之一左右。他们在试飞中进行了实测，测量结果表明斯米顿的数值偏高了——真实数值大约只有印刷值的三分之二。于是他们不再相信书本上的数字，决定自己算出结果。那年秋天，他们造了一座风洞——一个六英尺长、一端装有风扇的木箱——并在里面测试了大约两百片小型机翼模型。风洞证实了斯米顿的数值确实过高，并为他们提供了一组用于设计的新数据。1902 年他们依据这组数据造出的滑翔机，飞行表现与计算完全吻合；而在 1903 年 12 月，他们完成了人类首次动力飞行。</p>
+
+<p>到那时，斯米顿的数值已经被使用了大约 140 年。每一本新书都从更早的书里照抄它，设计师们则因为它是白纸黑字印出来的就深信不疑。</p>
+
+<p>要核实一条信念，你必须像莱特兄弟那样追溯到它的源头：亲自测量、亲自阅读文件，或者直接去问那个做决定的人。听十个人讲同一套说法算不上核实，因为这十个人很可能是从同一个地方听来的。</p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="核查源头：听十个人重复同一个观点不算验证，必须直接追溯到单一源头核查" loading="lazy">
+</figure>
+
+<p>关于你自己的信念同样需要核实。像“我永远也学不会这个”这样的念头通常显得板上钉钉，但它往往源自多年前一次糟糕的经历，而且从那之后再也没有被重新检验过。</p>
+
+<p><strong>规则：</strong> 把你对这个问题的所有信念都写下来。在每一条旁边标上“事实”或“假设”。只有你亲自核实过的信念，才算作事实。</p>
+
+<h2 id="3-你想要什么-和你打算怎么拿到它-是两码事">3. 你想要什么，和你打算怎么拿到它，是两码事。</h2>
+
+<p>人们常常把自己“想要什么”和最初脑海里浮现的“获取方式”混为一谈。一旦两者纠缠在一起，他们就只会考虑那些长得像最初想法的方案，从而看不见其他可能。你的<strong>真实目标（real goal）</strong>是你想要的结果——无论你最终通过什么方式到达那里。</p>
+
+<p>20 世纪 50 年代，航运公司把自己的业务定义为“经营船只”，所以他们只顾着想办法把船跑得更便宜。北卡罗来纳州一家货运公司的老板马尔科姆·麦克莱恩（Malcom McLean）则审视了货物从工厂到客户的整个旅程。他发现大部分成本其实耗费在港口。当时货物都是一件一件人工装卸的：工人把每一个木箱和麻袋从卡车上搬下来，扛上船，码进货舱；到了另一端，另一批工人又把每件货重新搬出来装上另一辆卡车。就为了干这件事，一艘船能在码头一停好几天。</p>
+
+<p>麦克莱恩提出的问题是：如何花更少的钱把货物从工厂送到客户手中？他的答案是：别再一件一件地搬运货物。他把卡车挂车的车厢从车轮上卸下来，当作大型金属箱使用。货物在工厂就直接装进箱子；到了港口，起重机把整只箱子从卡车吊上轮船；到了终点，另一台起重机再把它吊上另一辆卡车。在抵达客户手里之前，谁都不用打开箱子。</p>
+
+<p>1956 年 4 月，麦克莱恩用一艘旧油轮把 58 个这样的箱子从纽瓦克运往休斯敦。当时人工装船的成本是每吨 5.83 美元，而给麦克莱恩的船装货大约只需要每吨 16 美分。他的箱子就是集装箱——如今世界各地港口都在使用的东西。</p>
+
+<p>要找出你自己的真实目标，写下你以为自己想要的东西，然后问“这是为了什么”。再对得到的答案问“这又是为了什么”，如此继续。通常经过三四轮之后，你就会抵达一个你纯粹为了它本身而想要的目标。这个目标不会提及任何达成方式，于是你可以自由地考虑所有可能路径。</p>
+
+<p>当然，也可能问得太远了。如果你不停地追问每一层答案是为了什么，最后会落到“为了幸福”这类结论上——它虽然正确，却没法给你提供任何着力点。停在<strong>最后一个仍然能告诉你“成功长什么样”的答案</strong>上。对麦克莱恩而言，那个答案是“花更少的钱把货物送到客户手里”。他可以衡量自己有没有做到，而且这句话没有规定货物应该怎么运输。</p>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="寻找真实目标：从最初想法出发反复追问“这是为了什么”，停在可衡量且不含手段的真实目标上" loading="lazy">
+</figure>
+
+<p><strong>规则：</strong> 在寻找解决方案之前，先把你要达成的目标写下来，且不要提及任何具体方案。</p>
+
+<h2 id="4-有些限制是真的-另一些是某个人当年立的-但原因已经消失">4. 有些限制是真的；另一些是某个人当年立的，但原因已经消失。</h2>
+
+<p>有些限制来自事实，你必须绕着它们想办法。另一些限制则来自<strong>习惯（habit）</strong>：很久以前有人为了一个如今已经不复存在的原因定下了它们，而后来的人再也没问过为什么，一直照着遵守到现在。</p>
+
+<p>习惯之所以能活这么久，源于它们的传递方式。人们看得见别人在怎么做，于是就模仿；他们看不见为什么要这么做，于是原因在传递中丢失了。等日后这个原因彻底消失时，没人注意到，习惯也就独自延续了下去。</p>
+
+<p>这一点在体育运动里尤其容易看清，因为每项运动都有成文规则，谁都能拿它去和运动员的实际做法做对照。在跳高运动的大部分历史里，选手们都是双脚先过杆，或者面朝下俯卧过杆。他们曾经有充分的理由：当年落地处是沙坑或锯末坑，背朝下摔进沙子里很疼。到了 20 世纪 60 年代，沙坑被换成了厚海绵垫。旧姿势存在的理由消失了，但几乎所有跳高选手依然在用老方法。</p>
+
+<p>规则其实从来没有规定过那些姿势。规则只说选手必须单脚起跳，压根没说过必须朝哪一面过杆。一位名叫迪克·福斯贝里（Dick Fosbury）的美国大学生开始尝试头朝前、背朝下倒着越过横杆，并用双肩落在海绵垫上。在 1968 年墨西哥城奥运会上，他凭这个姿势夺得了金牌。四年后的奥运会上，40 名跳高选手里有 28 人都在用他的姿势。</p>
+
+<p>第 2 章提到的三种事实可以帮你理清这个故事里的限制：重力把人往下拉，这是自然规定好的；单脚起跳，这是成文规则；面朝下过杆，这是习惯。你也可以用同样的方法梳理自己问题中的限制。如果一条限制既不是自然定下的，也不是成文规则要求的，更不是你想要的，那它就是一种习惯——不管它有多古老，也不管有多少人在遵守它。</p>
+
+<p>不过，在扔掉它之前一定要小心。你找不到某个限制的原因，并不代表它真的没有原因。当年立下规矩的人，可能知道某个你并不知道的事实。所以先弄清楚这个限制为什么存在：如果原因已经消失，你就可以去掉它；如果原因依然成立，那这就是一条真实的限制，应当放进你的事实清单。</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="限制检验决策树：原因已消失则舍弃，原因仍适用则作为事实保留，未找到原因则先提问再测试" loading="lazy">
+</figure>
+
+<p><strong>规则：</strong> 当别人告诉你“向来都是这么做的”时，去问是谁最先决定的、为什么。如果那个原因已经不适用了，你就不必再遵守这条规矩。</p>
+
+<h2 id="5-对-为什么-的第一个回答-几乎从来都不是根本原因">5. 对“为什么”的第一个回答，几乎从来都不是根本原因。</h2>
+
+<p>当问题发生时，人们通常怪罪在它之前出现的最后一件事。那件事确实发生了，修好它也能让问题暂时消失；但真正的原因还在那里，所以问题会卷土重来。</p>
+
+<p>找到根本原因最快的办法，是先问问题为什么发生，再针对这个回答继续问为什么，如此一路追下去。丰田在汽车工厂里把这套方法变成了标准流程，并称之为<strong>五问法（Five Whys）</strong>，因为大约追问五轮通常就够了。</p>
+
+<p>设计了丰田工厂运作方式的工程师大野耐一（Taiichi Ohno）在他的书中用一台停机的机器解释了这个方法。机器为什么停了？因为过载导致保险丝烧断。为什么过载？因为某个轴承润滑油不足。为什么润滑油不足？因为油泵抽油不正常。为什么油泵抽油不正常？因为泵轴磨损晃动。为什么泵轴会磨损？因为油泵没有安装滤网，细小的金属碎屑混了进去。</p>
+
+<p>停留在第一个答案上的人只会换根保险丝，几个月后机器又会停摆。追问到第五个答案的人给油泵装上了一枚滤网，机器就此持续运转下去。</p>
+
+<p>使用这个方法时，有两种常见的跑偏方式。第一种是停在“某个人”身上。“某人太粗心了”听起来像个答案，但它只告诉你在故障发生时谁离机器最近。应该接着问：是什么让这个错误有可能发生？那个答案通常关乎工作是如何组织的——而工作组织方式是可以改变的。</p>
+
+<p>第二种是停在一个大到无法改变的原因上，比如“大环境不好”或“没时间”。当你的回答撞到这类墙时，往回退一步，为同一个问题寻找另一个不同的答案。大多数问题都不止一个原因，而你只需要找到一个你自己能够改变的原因。</p>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="五问法分支路径：避开“归咎个人”与“大到无法改变”，沿可干预路径追问至可改变根因" loading="lazy">
+</figure>
+
+<p>当你问完之后，可以从最后一个答案倒着读回第一个，中间用“因此（therefore）”连接，来检验你的逻辑。油泵没有滤网，<em>因此</em>混进了金属碎屑，<em>因此</em>泵轴磨损了，依此类推，一直推到机器停机。如果哪一步无法顺理成章地推出下一步，说明你的某个答案有问题，那里就是需要重新核查的地方。</p>
+
+<p><strong>规则：</strong> 当一个问题反复出现时，先问它为什么发生，再对你的回答继续追问为什么；当你抵达一个自己能亲手改变的原因时，就停下来。</p>
+
+<h2 id="6-大部分成本-并不在你以为的那个地方">6. 大部分成本，并不在你以为的那个地方。</h2>
+
+<p>价格只是一个单独的数字，面对一个孤立的数字，除了乖乖付钱或者转身走人，你几乎无能为力。当你把价格拆成各个组成部分，就会得到一张可以下手的清单：你能看清哪些部分占大头、哪些占小头，以及哪些项目的存在压根没人能解释清楚。</p>
+
+<p>2001 年，埃隆·马斯克（Elon Musk）想往火星送一座小型温室，结果发现买一枚足够大的火箭要花几千万美元。他没有接受这个报价，而是去问火箭是由什么材料做成的：铝、钛、铜和碳纤维。接着他去查这些材料在公开市场上的价格。答案大约是一枚成品火箭售价的 2%。剩下那 98%，来自火箭向来被制造和售卖的方式，而不是来自制造它所用的原料。</p>
+
+<p>你也可以在一张纸上对自己的问题做同样的拆解。把成本的每一项单独写一行，旁边标上它要花多少钱或多少小时。每个数字都取自你能指认的来源，比如书面报价单、收据，或者你自己计时记录的一周开销。然后从最大的那个数字开始，追问它到底是在为谁、为什么买单。</p>
+
+<p>此外，还值得算出第二个数字：如果从零开始，仍能达成你目标的<strong>最小可行版本（smallest solution）</strong>需要花多少钱。这个数字与你目前所付代价之间的差距，正揭示了有多少成本可能源自习惯，而非真正需要。</p>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="标准方案与最小版本成本拆解对比：二者间的差距极可能源自习惯" loading="lazy">
+</figure>
+
+<p>拿火箭来说，第二个数字就是原材料成本。没人能只花那么多钱就造出火箭，因为总得有人加工金属并把火箭组装起来。但成品火箭的价格大约是原材料成本的五十倍——这个差距大到绝对值得深挖。</p>
+
+<p><strong>规则：</strong> 把问题拆成各个组成部分，逐个单独审视。成本最高的那一部分，往往不是你原本以为的那个。</p>
+
+<h2 id="7-拆解问题-只完成了一半工作">7. 拆解问题，只完成了一半工作。</h2>
+
+<p>把问题拆开后，你手里拿到了一张事实清单。另一半工作是<strong>重构（rebuild）</strong>——也就是把这些事实重新拼装成一个全新的解决方案，而不去照搬标准方案。</p>
+
+<p>许多人做完前半程就停下了。拆开问题本身让人感觉很有进展，因为你会发现自己原先有好几条信念都是错的。但问题依然摆在那里，直到你拿出一套新方案，它才会真正被解决。</p>
+
+<p>后半程也比看上去要难得多。一旦你见识过标准方案，就很难再想出一个长得不像它的方案。人们完全可能把自己清单上的每条信念都质疑了一遍，最后却又把同一套标准方案原样搭了出来，只是稍微便宜了一点点。</p>
+
+<p>当马斯克弄清原材料其实便宜得多之后，他不再试图购买成品火箭。2002 年，他创办了自己的公司 SpaceX，直接采购原材料并自行制造绝大多数零部件。在随后的岁月里，公司还学会了在火箭发射后将其回收着陆并重复使用——这是老牌火箭制造商从来没有做过的事。</p>
+
+<p>要想做好重构，就在工作时<strong>把标准方案从视线里挪开</strong>。面前只留两样东西：你的目标，以及你核实过的事实。然后找出不止一种从这些事实通往目标的路径，因为你冒出来的第一个点子，往往不过是标准方案换了身马甲。</p>
+
+<p>等你的新方案成型后，把它放到标准方案旁边逐项对照。凡是两者存在差异的地方，都有两种可能的解释：要么标准方案是出于习惯才这么做的，要么它背后藏着一个你此前没发现的合理理由。在砸进任何金钱或时间之前，你必须先弄清属于哪一种。</p>
+
+<p><strong>规则：</strong> 一旦拿齐了事实，就仅凭这些事实去设计你的方案；直到设计完成后，再拿它去和标准方案对比。</p>
+
+<h2 id="8-一个计划的稳固程度-取决于你漏查的那一个事实">8. 一个计划的稳固程度，取决于你漏查的那一个事实。</h2>
+
+<p>从第一性原理搭建出来的方案，稳固程度完全取决于它底下的事实。如果其中某一条事实最后被证明其实是个假设，那么不管你其余推理有多缜密，整座建在上面的大厦都可能轰然倒塌。</p>
+
+<p>这里还有第二个弱点，它来源于<strong>步骤的数量</strong>。一个新计划就是一串环环相扣的步骤，而你对其中任何一步都不可能有百分之百的把握。概率是相乘的：如果一个计划有十个步骤，哪怕你对每一步都有 90% 的把握，整个计划能跑通的概率也只剩大约 35%。把每一步想得再周密，对改变这个数字帮助也有限，因为真正的病根在于步骤太多。</p>
+
+<figure>
+  <img src="./images/figure-07.jpg" alt="步骤数量与成功率连乘曲线：每步 90% 把握时，10 步后的整体成功率降至约 35%" loading="lazy">
+</figure>
+
+<p>不过，计划包含多少步骤是由你决定的，所以让它更稳妥最简单的办法，就是<strong>少用几个步骤</strong>。当两个方案都能达到同一个目标时，更短的那个通常是更好的选择，哪怕更长的那个在纸面上显得更漂亮。</p>
+
+<p>标准方案在这两个弱点上都要吃亏少得多，这也是模仿为什么常常管用的原因之一：当成千上万的人用过同一套方案，他们已经替你测试了成千上万次。而你昨天刚构思出来的新计划还没人测过，所以必须由你亲自来测。找出整个计划最依赖的那一条信念，然后为它设计一次<strong>小规模测试（small test）</strong>。</p>
+
+<p>1986 年 1 月，“挑战者号”航天飞机在发射 73 秒后解体，机上七名宇航员全部遇难。其助推火箭各段之间的接缝是用橡胶圈密封的。发射那天早晨的气温比以往任何一次航天飞机发射都低，寒冷让橡胶圈变硬，其中一处接缝未能密封，助推器内部的高温燃气就此泄漏出来。</p>
+
+<p>物理学家理查德·费曼（Richard Feynman）是事故调查委员会成员。在一场公开听证会上，他用一只小夹子夹住一块相同的橡胶材料，放进一杯冰水里。当他松开夹子后，橡胶并没有立刻弹回原状，而是维持了数秒的压缩变形。当年那次发射依赖于“密封圈在低温下依然有效”的信念，而一个像费曼当场演示那样微小的测试，本来就能在发射前戳破这个信念。</p>
+
+<p>一次好的测试有三个特征。第一，它测的是<strong>整个计划最依赖的那条信念</strong>，哪怕另一条信念更容易测。第二，它足够<strong>小</strong>，一旦结果不如意，损失的只是几天时间，而不是你的全部积蓄。第三，你在测试开始前就<strong>提前写定</strong>哪种结果会让你改变主意。</p>
+
+<p>第三个特征最容易被跳过，却恰恰在结果糟糕时最为关键。在为一个计划倾注数周心血之后，你会本能地想方设法解释为什么这次失败的测试“不算数”。如果你早就白纸黑字写下了失败长什么样，就很难再把自己糊弄过去。</p>
+
+<p><strong>规则：</strong> 找出新计划最依赖的那一条信念，在全力投入之前，用一种小成本、便宜的方式先测试它。</p>
+
+<h2 id="9-最基本的问题-问起来反而显得很蠢">9. 最基本的问题，问起来反而显得很蠢。</h2>
+
+<p>核实一条信念往往意味着要去问别人一个非常基础的问题，而这可能让人浑身不自在。在会议上举手问“我们为什么要这么做？”，听起来可能显得很天真，仿佛漏掉了人人都懂的常识。</p>
+
+<p>但现实往往是，你周围的人其实也不知道答案。他们只是在重复前人做过的事。然而，每个不知道原因的人都默认别人都知道，于是谁也不敢开口问。这个问题就这样被搁置了多年，一整群人都在盲目遵循一条组里谁也解释不清的惯例。</p>
+
+<p>怎么问，会直接决定你能得到什么回答。“当初这么做的原因是什么？”是在索取信息，人们通常乐意告诉你；“我们怎么还在这么做？”听起来像在挑刺，人们马上就会开始自我防御。此外，去问最有可能知道答案的人也会很有帮助——那通常是待在那里时间最久的人。</p>
+
+<p>你会得到三种回答之一：可能有一个依然成立的充分理由，那你就学到了关于这个问题的一个真实事实；可能有一个已经失效的旧理由，那你就挖出了一条习惯；也可能谁都不知道，这就告诉你这项做法一直在无人核查的状态下靠惯性延续着。</p>
+
+<p>哪怕只有你一个人时，这种尴尬感也会冒出来。在一条自己信奉了十年的信念旁边画一个问号，可能会让人觉得自己有点傻。这也是为什么你要独自一人、在纸上做“拆解练习”——没有旁人盯着你发问。</p>
+
+<p><strong>规则：</strong> 当你不知道某项惯例为什么存在时，哪怕觉得尴尬，也要去问“当初这么做的原因是什么？”。去问在那里待得最久的人。</p>
+
+<p>第二部分：拆解练习（The Breakdown）</p>
+
+<p>在“拆解练习”中，你要拿自己遇到的某一个问题，在纸上走完十个步骤。整个过程大约耗时九十分钟，结束时你会得到一页可以直接付诸行动的纸。</p>
+
+<figure>
+  <img src="./images/figure-08.jpg" alt="拆解练习漏斗总览：1 个问题 → 15+ 条信念 → 3 项核查 → 3 条路径 → 1 个选择 → 1 次小测试" loading="lazy">
+</figure>
+
+<p>之所以要在纸上进行，是因为在纸上你能同时看见关于这个问题的每一条信念。而在脑海里，你一次只能装下三四条，且根本不会去质疑那些当下没想起来的信念。</p>
+
+<p>你需要一支笔、几张纸和一个没人打扰的地方。电脑屏幕上的文档也可以，前提是所有内容都放在同一个文档里。</p>
+
+<p>本次练习有三条规则。</p>
+
+<ul>
+  <li><strong>每次只攻克一个问题。</strong> 如果脑海里冒出第二个问题，先记下来，改天单独开一场练习处理它。</li>
+  <li><strong>把一切都写下来</strong>，包括那些显得过于显而易见、仿佛不屑一提的信念——通常正是它们从未被核查过。</li>
+  <li><strong>今天不要立刻照着结果行动。</strong> 最后几个步骤会设计一次小规模测试，你的新计划要等这次测试做完之后再启动。</li>
+</ul>
+
+<h2 id="练习概览">练习概览</h2>
+
+<ul>
+  <li>步骤 0：选定问题（5 分钟）</li>
+  <li>步骤 1：写出不含任何方案的目标（10 分钟）</li>
+  <li>步骤 2：列出关于这个问题的所有信念（10 分钟）</li>
+  <li>步骤 3：给每条信念打标（15 分钟）</li>
+  <li>步骤 4：核查最重要的三条信念（15 分钟）</li>
+  <li>步骤 5：找出可行的最小版本（10 分钟）</li>
+  <li>步骤 6：基于核查过的事实写出三条路径（10 分钟）</li>
+  <li>步骤 7：将你的路径与标准方案对比（5 分钟）</li>
+  <li>步骤 8：设计一次小规模测试（5 分钟）</li>
+  <li>步骤 9：抄录到一页纸上（5 分钟）</li>
+</ul>
+
+<h2 id="步骤-0-选定问题-5-分钟">步骤 0：选定问题（5 分钟）</h2>
+
+<p>第 1 章点明了值得花时间动用第一性原理思维的三种情境：你卡住了且标准方案没奏效；决策影响重大且难以逆转；或者人人都这么做却没人说得出为什么。选一个至少符合其中之一的问题。如果有好几个符合，就挑那个一旦决策失误代价最大的。如果手头的问题三条全不符合，那就直接照搬标准方案，省下这九十分钟。</p>
+
+<p>用一句话把问题写在纸的最上方，就像讲给朋友听那样自然。不要修饰润色。如果这句话里已经塞进了你原本想好的解决方案，先留着它——下一步正是用来处理它的。</p>
+
+<p>避免挑选过于宏大的问题，比如“你的职业生涯”或“你的整盘生意”。那样会冒出远超一场练习所能核查的信念数量。如果你的句子描述的是一场需要一年才能完成的变革，那就找出这个月正卡住你的那一部分，只写那一部分。</p>
+
+<p>当纸上写好了这一句话，且你能指明它符合上述三种情境中的哪一种时，这一步就完成了。</p>
+
+<h2 id="步骤-1-写出不含任何方案的目标-10-分钟">步骤 1：写出不含任何方案的目标（10 分钟）</h2>
+
+<p>看着步骤 0 写下的那句话，问自己：“这是为了什么？”把答案写在下面。然后再对这个答案问：“这又是为了什么？”，再写下来。持续追问，直到抵达一个你纯粹为了它本身而想要的目标。通常三四轮就足够了。</p>
+
+<p>然后写下一行以“<strong>目标：</strong>”开头的句子。它应当只说明你想要达成什么结果，绝不涉及你将如何达成它。检查的方法是看里面的<strong>名词</strong>：如果这句话里点名了某个产品、某种方法、某个地点、某项资质或某个特定的人，说明里面仍然藏着一个方案。在第 3 章的航运故事里，“把船跑得更便宜”点名了一种方法，而“花更少的钱把货物从工厂送到客户手里”则没有。</p>
+
+<p>小心不要提前一轮停下，落脚在“只是把最初想法换了个说法”的假目标上。排查方式是问自己：如果最初的那个想法被证明根本不可能实现，你还会想要这个目标吗？如果答案是“不”，那就再往深追问一轮。</p>
+
+<p>当你的目标句通过了这两项检验时，这一步就完成了。</p>
+
+<h2 id="步骤-2-列出关于这个问题的所有信念-10-分钟">步骤 2：列出关于这个问题的所有信念（10 分钟）</h2>
+
+<p>在目标句下方，写下你对这个问题相信的一切，每行一条。此时不要分类，也不要评判。写快一点，因为那些你其实很难为之辩护的信念，往往只有在你不逐条停顿琢磨时才会浮出水面。</p>
+
+<p>如果写到卡壳，逐一过一遍下面这些问题：</p>
+
+<ul>
+  <li>它要花多少钱？你是怎么知道的？</li>
+  <li>它需要多长时间？</li>
+  <li>必须先发生什么？</li>
+  <li>必须得到谁的点头同意？</li>
+  <li>什么事情是你不被允许做的？</li>
+  <li>如果搞砸了，会发生什么？</li>
+  <li>处在你这个位置的人通常怎么做？</li>
+  <li>关于你自己，你相信哪些会影响这件事的看法？</li>
+</ul>
+
+<p>目标是至少写满<strong>十五行</strong>。</p>
+
+<p>落笔时，警惕那些其实是“结论”的句子。“这不可能做到”和“没时间干这个”都是结论，每一个结论底下都支撑着好几条具体的信念。你清单上真正需要的，是底下的那些信念。每当你发现自己写下了一句结论，就追问是什么让它成立的，然后把每个答案各自单独占一行。</p>
+
+<p>当你再也想不出自己对这个问题还相信什么时，这一步就完成了。</p>
+
+<h2 id="步骤-3-给每条信念打标-15-分钟">步骤 3：给每条信念打标（15 分钟）</h2>
+
+<p>现在回到清单顶部，在每一行旁边标上下列四个字母之一：</p>
+
+<ul>
+  <li><strong>F（Fact，事实）</strong>：你自己核实过的事实。你亲眼看过数字、读过文件或做过测量。</li>
+  <li><strong>R（Rule，规则）</strong>：成文规则，比如法律、合同或公开条款，而且你亲自读过原文。</li>
+  <li><strong>H（Habit，习惯）</strong>：惯常做法。大家平时都这么干，而这就是你相信它的唯一理由。</li>
+  <li><strong>G（Guess，猜测）</strong>：你觉得它是真的，但还没有核查过。</li>
+</ul>
+
+<p>拿不准某一行该标哪个字母时，问自己：“我怎么知道它是真的？”如果答案是“大家都是这么干的”，就标 <strong>H</strong>；如果答案是“我觉得是这样”，就标 <strong>G</strong>。哪怕是一条规则，只要你只是听别人提起过而没亲自读过原文，在读到之前它也只能算作 <strong>G</strong>。</p>
+
+<p>对 <strong>F</strong> 这个字母要格外严格，因为“感觉很确定”绝不等于“核查过”。在每一条 <strong>F</strong> 旁边，写明你是怎么核查它的。如果你写不出任何东西，就换个字母。</p>
+
+<p>预计最终只有寥寥几行能保住 <strong>F</strong> 的标签。而标着 <strong>H</strong> 和 <strong>G</strong> 的那些行，才是下一步要集中火力攻克的对象。</p>
+
+<p>当每一行都标上字母时，这一步就完成了。</p>
+
+<h2 id="步骤-4-核查最重要的三条信念-15-分钟">步骤 4：核查最重要的三条信念（15 分钟）</h2>
+
+<p>你不可能在一场练习里核查二十条信念，也没这个必要。即便其中大多数被证明是错的，也不会改变你的行动。通读清单，挑出<strong>一旦结果反转就会改变你做法的那三条</strong>。它们通常标着 <strong>G</strong> 或 <strong>H</strong>，而且多半关乎方案要花多少钱、谁有权批准，或者别人到底愿意接受什么。</p>
+
+<figure>
+  <img src="./images/figure-09.jpg" alt="信念核查优先级矩阵：优先核查左上象限“尚未核查”且“一旦改变就会影响计划”的 G 与 H 类信念" loading="lazy">
+</figure>
+
+<p>核查的方式取决于信念的类型：</p>
+
+<ul>
+  <li><strong>对于价格或任何其他数字</strong>：直奔数字的源头——价目表、书面报价单、你自己的银行账单，或者你亲自做的一次测量。</li>
+  <li><strong>对于规则</strong>：去读规则原文。人们口中“规则要求什么”与白纸黑字写的，往往大相径庭。</li>
+  <li><strong>对于别人会接受什么的信念</strong>：直接去问那个人本人。去问替他猜测的旁观者不算数。</li>
+  <li><strong>对于你自己能做到什么的信念</strong>：先试着做其中一小部分，并给自己计时。</li>
+</ul>
+
+<p>如果这三条中有一条涉及“某个问题为什么反复出现”，就动用第 5 章的方法：问它为什么发生，再对回答继续追问为什么，直到抵达一个你自己能改变的原因。</p>
+
+<p>在这三条信念各自旁边，写明你是怎么核查的，以及查到了什么。有些核查无法在书桌前十五分钟内完成；对于这种，写下你打算做什么、准备去问谁、截止日期是哪一天，并在旁边标上 <strong>“待核查（open）”</strong>，然后继续推进本次练习。</p>
+
+<p>其中有些信念最终会被证明确实是真的，而这些核查同样没有白费：那一行晋升为 <strong>F</strong>，你现在确切知道它是一条任何计划都必须绕着走的真实限制。</p>
+
+<p>不要靠去问同样没核查过的人来“核查”信念。他们只会把同一条信念原封不动地复述给你听，让你在没有学到任何新东西的前提下变得更盲目自信。</p>
+
+<p>当这三条信念每一条旁边都写好了核查结果，或是带截止日期的核查计划时，这一步就完成了。</p>
+
+<h2 id="步骤-5-找出可行的最小版本-10-分钟">步骤 5：找出可行的最小版本（10 分钟）</h2>
+
+<p>另取一张干净的纸。把你问题的标准方案拆成一条条组成部分，每行写一个。在每一部分旁边写下它要花多少钱、多少小时，或两者都写。有你在步骤 4 核查过的数字就用核查过的，靠猜的就在旁边打个问号。把整列加总。</p>
+
+<p>接下来，倒推出仍然能达成你在步骤 1 所写目标的<strong>最小版本</strong>。逐一审视这些组成部分，问自己：没有这一部分，或者用更少一点，我还能不能达成目标？把剩下的部分写下来，同样加总。</p>
+
+<p>现在你手里有了两个数字，它们之间的差距就显示了标准方案里有多少成本可能是来自习惯。如果两个数字相差悬殊，说明有大量成本或许可以砍掉；如果两者很接近，说明标准方案已经接近成本底线，真正卡住你的并非成本——此时你应该转而检查清单上的其他信念。</p>
+
+<p>暂时先别把这个最小版本直接当成你的计划。你删掉的某些部分，回头看可能会非常重要——步骤 7 就是用来检验这一点的。</p>
+
+<p>当这两个数字都落在了纸上时，这一步就完成了。</p>
+
+<h2 id="步骤-6-基于核查过的事实写出三条路径-10-分钟">步骤 6：基于核查过的事实写出三条路径（10 分钟）</h2>
+
+<p>把步骤 5 那张纸<strong>翻面扣过去</strong>，让标准方案彻底离开视线。你面前此时只应留着两样东西：你的目标句，以及标着 <strong>F</strong> 和 <strong>R</strong> 的那几行。</p>
+
+<p>仅凭面前这些内容，写出<strong>三种不同的方式</strong>来达成你的目标。其中一条可以是步骤 5 里的最小版本。写的时候不要急着评判任何一条。头两条往往是你坐下来之前就已经有过的老想法，通常要到第三条，才会真正逼你只基于纸上的事实来重新思考。</p>
+
+<p>接着，把每条路径用大白话大声讲一遍，就好像讲给一个对你的问题一无所知的人听。凡是你卡壳的地方，或是下意识想拽出一个高大上专业名词的地方，都说明你找到了一处尚未真正想透的环节。把它标为 <strong>“尚未想透（not worked out）”</strong>。</p>
+
+<p>现在检验你的路径是不是真的新。对每一条都问：一个从没见过标准方案的人，仅凭你纸上的这些事实，有没有可能自己想出这条路径？如果不可能，说明这条路径不过是标准方案改头换面，你需要重新再写一条。</p>
+
+<p>从中选定一条路径，用两三句大白话写清楚。</p>
+
+<p>当你选定并写下了一条路径时，这一步就完成了。</p>
+
+<h2 id="步骤-7-将你的路径与标准方案对比-5-分钟">步骤 7：将你的路径与标准方案对比（5 分钟）</h2>
+
+<p>把步骤 5 的纸重新翻过来，逐一列出你的路径与标准方案之间每一处不同的地方。对每一处差异，追问：“标准方案这么做，是在防范什么？”这就是第 4 章的检验法——在扔掉一条限制之前先查清它为何存在。反复解决过这个问题许多次的人，可能掌握着某个你纸上还没有的事实。</p>
+
+<p>面对每一处差异，你会得到以下三种结论之一：</p>
+
+<ul>
+  <li><strong>找到了原因，且它依然适用</strong>：把它作为一条新事实写下来，并修改你的路径以容纳它。</li>
+  <li><strong>找到了原因，但它已经不再适用</strong>：保持你的路径不变。</li>
+  <li><strong>找不到原因</strong>：不要假定“没有原因”。去问一个用标准方式干了很多年的人。如果连他也说不出来，就把这处差异记为一项风险，留到步骤 8 去测试。</li>
+</ul>
+
+<p>这一步要避开两个误区：一是刚看到第一处差异就对自己的新路径打退堂鼓，因为标准方案感觉更安全；二是把所有差异全都敷衍过去，因为新路径是你想出来的、你偏爱它。</p>
+
+<p>当每一处差异旁边都写下了三种结论之一时，这一步就完成了。</p>
+
+<h2 id="步骤-8-设计一次小规模测试-5-分钟">步骤 8：设计一次小规模测试（5 分钟）</h2>
+
+<p>审视你选定的路径，找出它<strong>最依赖的那一条信念</strong>。那通常也是你最不希望它出错的那一条。</p>
+
+<p>为这条信念设计一次只需要耗费几天时间和少量金钱的测试。测试必须<strong>直接检验</strong>这条信念本身：如果你的路径依赖于别人愿意为你的产品付费，那测试就应该是<strong>请他们真的掏钱</strong>。光问他们“你会不会付钱”要弱得多，因为口头答应“会”对他们来说毫无成本。</p>
+
+<p>在启动测试之前，预先写下两个结果判据：第一个是什么结果意味着<strong>继续推进</strong>，第二个是什么结果意味着<strong>放弃这条路径</strong>。现在就必须把两者都写下来，因为一旦测试结束，你会本能地希望它成功，很容易把模棱两可的结果强行解读成好消息。</p>
+
+<p>有些信念没法做小规模测试，因为检验它们的唯一办法就是把整个计划彻底干完。如果你的路径最依赖的那条信念恰好属于这种，<strong>千万不要退而求其次去测另一条更容易测的信念</strong>。这意味着这条路径比看上去风险大得多。回头翻看你在步骤 6 写的另外两条路径，看看其中有没有哪一条依赖的是可以被小规模测试的信念。</p>
+
+<p>当测试内容、执行日期以及那两种判据结果都写好时，这一步就完成了。</p>
+
+<h2 id="步骤-9-抄录到一页纸上-5-分钟">步骤 9：抄录到一页纸上（5 分钟）</h2>
+
+<p>取一张干净的纸，照着本文末尾那张空白模板页的栏目标题，把整场练习的成果抄录上去。在最顶部写上<strong>今天的日期</strong>。</p>
+
+<p>把这张纸放在你抬头就能看见的地方。等步骤 8 的测试做完后，把结果填在纸上。如果结果说“继续推进”，你就拥有了一套建立在已核查事实上的行动计划；如果结果说“放弃路径”，你损失的也仅仅是那次测试的小代价——你的另外两条路径早已写在纸上，你的事实也依然是核查过的，所以下一次重新针对这个问题做练习时，可以直接从步骤 6 起步。</p>
+
+<h2 id="练习结束之后">练习结束之后</h2>
+
+<p>即便问题解决了，这页纸依然很有用。下次再遇到同一个或相似的问题时，你可以直接从已经核查过的事实出发。</p>
+
+<p>不过，事实确实会过期。价格会变，规则会被重写，人们愿意接受的条件也会变。这就是为什么纸张顶部要写日期。每次拿它去做新决策之前，先重新核查一下新决策所依赖的那些事实。</p>
+
+<h2 id="填好内容的范例页">填好内容的范例页</h2>
+
+<p>下面把第 6 章和第 7 章里的火箭故事填进这张一页纸里。由于它是事后根据公开资料拼凑出来的，所以它在要求写三条路径的地方只列了两条。</p>
+
+<p><strong>问题最初的样子（The problem as it first looked）：</strong> 一枚能把载荷送上火星的火箭，买下来要花几千万美元。</p>
+
+<p><strong>目标（Goal）：</strong> 花远低于一枚成品火箭售价的成本，把载荷送上火星。</p>
+
+<p><strong>已核查的事实（Checked facts）：</strong> 火箭由铝、钛、铜和碳纤维制成。在公开市场上，这些材料的价格大约只占一枚成品火箭售价的 2%。</p>
+
+<p><strong>曾伪装成限制的习惯（Habits that had looked like limits）：</strong> 火箭只能从少数几家制造商那里买成品；一枚火箭发射一次就被丢弃。</p>
+
+<p><strong>标准方案与最小版本（The standard solution and the smallest version）：</strong> 标准方案要花几千万美元；原材料只占其中的约 2%。</p>
+
+<p><strong>备选路径（Routes）：</strong> 从俄罗斯购买旧导弹（当时报价每枚 800 万美元）；或者采购原材料、创办新公司自己造火箭。最终选择了第二条路径。</p>
+
+<p><strong>标准方案做对了什么（What the standard solution gets right）：</strong> 火箭极难制造，而老牌厂商拥有数十年的实践积累。</p>
+
+<p><strong>该路径最依赖的信念（The belief the route depends on most）：</strong> 一家新公司能够造出一枚进入轨道的火箭。</p>
+
+<p><strong>测试（The test）：</strong> 在造大火箭之前先造一枚小火箭。它在 2006 年、2007 年和 2008 年 8 月接连失败，终于在 2008 年 9 月的第四次飞行中成功入轨。</p>
+
+<h2 id="空白模板页-the-blank-page">空白模板页（The blank page）</h2>
+
+<figure>
+  <img src="./images/figure-10.jpg" alt="一页纸拆解练习空白模板页" loading="lazy">
+</figure>
+
+<blockquote>
+  <p><strong>图片栏位中文对照（便于打印或抄录到纸上）：</strong>&lt;br&gt;- <strong>Top</strong>：<code>THE PROBLEM AS IT FIRST LOOKED</code>（问题最初的样子） ｜ <code>DATE</code>（日期）&lt;br&gt;- <strong>GOAL, WITH NO SOLUTION IN IT</strong>：不含任何方案的目标&lt;br&gt;- <strong>CHECKED FACTS, AND HOW EACH ONE WAS CHECKED</strong>（1. / 2. / 3.）：已核查的事实，以及各自的核查方式&lt;br&gt;- <strong>HABITS THAT HAD LOOKED LIKE LIMITS</strong>：曾伪装成限制的习惯&lt;br&gt;- <strong>THE STANDARD SOLUTION COSTS</strong>（标准方案成本） ｜ <strong>THE SMALLEST VERSION COSTS</strong>（最小版本成本）&lt;br&gt;- <strong>THREE ROUTES</strong>（A. / B. / C.）：三条备选路径&lt;br&gt;- <strong>ROUTE CHOSEN</strong>：最终选定的路径&lt;br&gt;- <strong>WHAT THE STANDARD SOLUTION GETS RIGHT</strong>：标准方案做对了什么&lt;br&gt;- <strong>THE BELIEF THIS ROUTE DEPENDS ON MOST</strong>：该路径最依赖的信念&lt;br&gt;- <strong>THE TEST</strong>（小规模测试内容） ｜ <strong>BY (DATE)</strong>（完成日期）&lt;br&gt;- <strong>GO AHEAD IF</strong>（满足什么结果则继续推进） ｜ <strong>DROP THE ROUTE IF</strong>（满足什么结果则放弃该路径）&lt;br&gt;- <strong>RESULT OF THE TEST</strong>：测试结果</p>
+</blockquote>
+
+<h2 id="从哪里开始">从哪里开始</h2>
+
+<p>本文开头提到了人们因为标准方案太贵、耗时太长，或要求自己没有的资质或许可而放弃的那些目标。如果你曾因为上述某个原因放弃过一个目标，而它至今对你依然重要，那么它就是“拆解练习”绝佳的第一个题。</p>
+
+<p>这场练习并不总会给你变出一条更便宜或更快的路径。有时核查结果会告诉你，标准方案恰恰是最适合你的——这同样非常值得知道，因为你会明白它<em>为什么</em>对、它依赖哪些事实，以及将来必须发生什么变化才值得你重新审视它。</p>
+
+<p>而在另一些时候，你清单上的好几条信念最终会被揭穿为习惯，其中某一条，也许正是当初让你放弃的罪魁祸首。</p>
+
+<p>挑一个问题，用一句话写下来，从步骤 0 开始吧。</p>
+
+<p>希望本文对你有所启发。</p>
+
+<p><strong>参考资料（Sources）：</strong></p>
+
+<p><strong>书籍</strong></p>
+
+<ul>
+  <li>Aristotle, <em>Metaphysics</em>, Book V（亚里士多德《形而上学》第五卷）</li>
+  <li>Taiichi Ohno, <em>Toyota Production System: Beyond Large-Scale Production</em> (1988)（大野耐一《丰田生产方式》）</li>
+  <li>Marc Levinson, <em>The Box: How the Shipping Container Made the World Smaller and the World Economy Bigger</em> (2006)（马克·莱文森《集装箱改变世界》）</li>
+</ul>
+
+<p><strong>报告与参考页面</strong></p>
+
+<ul>
+  <li>Report of the Presidential Commission on the Space Shuttle Challenger Accident (1986), Volume 1, Chapters 3 and 4</li>
+  <li>The same report, Volume 4, transcript of the public hearing of February 11, 1986</li>
+  <li>NASA Glenn Research Center, &quot;Smeaton Coefficient&quot; and &quot;1901 Wind Tunnel Tests&quot;</li>
+  <li>Smithsonian National Air and Space Museum, &quot;Researching the Wright Way&quot;</li>
+  <li>U.S. Centennial of Flight Commission, &quot;Smeaton's Coefficient&quot;</li>
+  <li>Jean-Paul Rodrigue, <em>The Geography of Transport Systems</em>, &quot;First Containership, Ideal-X, 1956&quot;</li>
+  <li>Lean Enterprise Institute, &quot;5 Whys&quot;</li>
+</ul>
+
+<p><strong>文章</strong></p>
+
+<ul>
+  <li>Chris Anderson, &quot;Elon Musk's Mission to Mars&quot;, <em>Wired</em>, October 2012</li>
+  <li>Ashlee Vance, &quot;Elon Musk's Space Dream Almost Killed Tesla&quot;, <em>Bloomberg Businessweek</em>, May 2015</li>
+  <li>&quot;SpaceX Successfully Launches Falcon 1 Rocket Into Orbit&quot;, <a href="https://space.com/" target="_blank" rel="noopener noreferrer"><em>Space.com</em></a>, September 2008</li>
+  <li>World Athletics, &quot;50 years since the day Dick Fosbury revolutionised the high jump&quot;, October 2018</li>
+  <li><a href="https://olympics.com/" target="_blank" rel="noopener noreferrer">Olympics.com</a>, &quot;When high jumper Dick Fosbury changed the game forever&quot;</li>
+</ul>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/BookNoteApp/status/2135364763454456047</li>
+  <li><strong>文章作者</strong>：BookNote（<code>@BookNoteApp</code>）</li>
+  <li><strong>发布时间（UTC）</strong>：<code>2026-12-22T13:20:07.000Z</code></li>
+  <li><strong>原帖实时互动数据（页面可见计数）</strong>：9 条回复 · 92 次转发 · 537 次喜欢 · 1,075 次书签 · 3.3 万次浏览</li>
+  <li><strong>采样视图与去重条数</strong>：<code>relevance</code>（0 条）+ <code>recency</code>（0 条）→ 去重后 <strong>0 条</strong>（未触达 100 条上限）</li>
+  <li><strong>评论时间跨度（UTC）</strong>：N/A（本次未采集到评论正文）</li>
+  <li><strong>采集说明</strong>：本次通过 Browse MCP 抓取时，Chrome 窗口报告 <code>visibilityState: hidden</code>，X 评论区持续处于加载占位状态（<code>progressbar</code>），先后尝试向下滚动及切换「相关 → 最近」排序均未渲染出回复列表，因此本次报告未包含那 9 条回复的具体正文，亦不做任何臆测或补全。</li>
+</ul>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<p><strong>精确分类统计</strong>（基于本次实际采集到的 0 条去重评论）：</p>
+
+<ul>
+  <li><strong>原作者回复</strong>：0 条</li>
+  <li><strong>实质人类讨论</strong>：0 条</li>
+  <li><strong>简短赞叹 / 表情 / 打卡</strong>：0 条</li>
+  <li><strong>AI Bot / 工具召唤指令</strong>：0 条</li>
+  <li><strong>疑似引流广告（已剔除）</strong>：0 条</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  A[&quot;页面显示总回复: 9 条&quot;] --&gt; B[&quot;实际采集去重: 0 条&quot;]
+  B --&gt; C[&quot;原作者回复: 0&quot;]
+  B --&gt; D[&quot;实质人类讨论: 0&quot;]
+  B --&gt; E[&quot;简短互动: 0&quot;]
+  B --&gt; F[&quot;AI Bot 召唤: 0&quot;]
+  B --&gt; G[&quot;疑似广告剔除: 0&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<p><strong>一句话核心结论</strong>：原帖上线约 13 小时即获得 3.3 万浏览、537 赞与 1,075 书签（高收藏比），显示读者高度认可其参考与实操价值；但受限于抓取时浏览器窗口处于后台隐藏态，9 条回复正文未能加载，当前无可供归类的具体评论内容。</p>
+
+<h3 id="3-原作者官方补充">3. 原作者官方补充</h3>
+
+<p>本次未采集到 <code>@BookNoteApp</code> 的评论区回复记录。</p>
+
+<h3 id="4-核心讨论主题归类">4. 核心讨论主题归类</h3>
+
+<p>本次未采集到评论正文，暂无可归类的具体讨论主题（不编造任何观点或 <code>@handle</code> 引用）。</p>
+
+<h3 id="5-实操建议-共识提炼">5. 实操建议 / 共识提炼</h3>
+
+<ul>
+  <li><strong>互动信号观察</strong>：书签数（1,075）约为点赞数（537）的 2 倍，说明读者更倾向于将其当作可反复翻阅的思考框架与 90 分钟纸笔清单保存。</li>
+  <li><strong>补采建议</strong>：如需补齐评论区那 9 条回复的洞察，可在浏览器窗口置于前台可见状态时使用 <code>--force</code> 重新抓取并更新本报告。</li>
+</ul>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: how-to-use-first-principles-thinking-to-solve-any-problem-extended-edition-zh.md ｜ BookNote（@BookNoteApp）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
