@@ -4,12 +4,13 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（134 篇）
+## 已收录文章（135 篇）
 
-### 2026 年 12 月（104 篇）
+### 2026 年 12 月（105 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-23 | [译] 一晚烧掉$1000后，1300万播放大神救了我 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/burn-1000-overnight-13m-views-creator-saved-me/burn-1000-overnight-13m-views-creator-saved-me-zh.html) |
 | 2026-12-22 | 【译】如何打造睡后赚钱的AI员工：6个零粉丝岗位+完整提示词 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/ai-employees-passive-income-6-roles-prompts/ai-employees-passive-income-6-roles-prompts-zh.html) |
 | 2026-12-22 | 100 天，从 8 星到 3000 星：我的 Build in Public 复盘 | Yifan Xu (@yifanxu_ephai) | [打开 HTML](./2026/12/build-in-public-100-days-8-to-3000-stars/build-in-public-100-days-8-to-3000-stars-zh.html) |
 | 2026-12-22 | ChengYongRu，见字如面。 | chengyongru (@chengyongru) | [打开 HTML](./2026/12/chengyongru-letter-to-readers/chengyongru-letter-to-readers-zh.html) |
