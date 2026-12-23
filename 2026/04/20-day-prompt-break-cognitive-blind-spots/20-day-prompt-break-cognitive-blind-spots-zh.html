@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>分享一个我连用了20天的Prompt，让AI每天主动帮你打破认知盲区。</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-每日认知拓展闭环" class="lvl-3">1.3 方法论（每日认知拓展闭环）</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章完整原文" class="lvl-2">第二部分：文章完整原文</a>
+        <a href="#分享一个我连用了20天的prompt-让ai每天主动帮你打破认知盲区" class="lvl-2">分享一个我连用了20天的Prompt，让AI每天主动帮你打破认知盲区。</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#元信息与采样说明" class="lvl-3">元信息与采样说明</a>
+        <a href="#总体概览与情绪分布" class="lvl-3">总体概览与情绪分布</a>
+        <a href="#原作者官方补充" class="lvl-3">原作者官方补充</a>
+        <a href="#核心讨论主题归类" class="lvl-3">核心讨论主题归类</a>
+        <a href="#实操建议-共识提炼" class="lvl-3">实操建议 / 共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">分享一个我连用了20天的Prompt，让AI每天主动帮你打破认知盲区。</h1>
+        <p class="doc-subtitle">作者（数字生命卡兹克）结合 xQc 直播学编程的案例与万维钢的阅读方法，分享了一套连用 20 天的定时主动认知拓展 Prompt：引入教育心理学“最近发展区（ZPD）”理论、记忆系统、防重复机制与 3 道非开放题检验，让 AI 从“被动找答案”转为“每天主动帮你发现认知盲区与新问题”。（注：原稿发布于北京时间 2026-12-23 10:30；抓取头部的 2026-04-13 为文内引用旧文的时间</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            20-day-prompt-break-cognitive-blind-spots-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-04-13
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~24 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>原稿语言</strong>：中文（跳过翻译，完整收录原文）</p>
+    <p><strong>作者</strong>：数字生命卡兹克 (@Khazix0918)</p>
+    <p><strong>发布时间</strong>：2026-04-13T05:04:21.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/Khazix0918/status/2135563695250092493</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./20-day-prompt-break-cognitive-blind-spots.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>作者（数字生命卡兹克）结合 xQc 直播学编程的案例与万维钢的阅读方法，分享了一套连用 20 天的<strong>定时主动认知拓展 Prompt</strong>：引入教育心理学“最近发展区（ZPD）”理论、记忆系统、防重复机制与 3 道非开放题检验，让 AI 从“被动找答案”转为“每天主动帮你发现认知盲区与新问题”。（注：原稿发布于北京时间 <code>2026-12-23 10:30</code>；抓取头部的 <code>2026-04-13</code> 为文内引用旧文的时间戳。）</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ul>
+  <li><strong>提问上限取决于已有认知</strong>：不知道的事分两种——“知道自己不懂”与“不知道自己不懂（Unknown Unknowns）”。人无法去搜索自己连名字都没听说过的东西，所以 AI 的另一大价值是<strong>帮你寻找问题</strong>。</li>
+  <li><strong>用最近发展区（ZPD）控制推荐难度</strong>：如果只是让 AI 随机讲“你不知道的事”，它很容易抛出过难的前沿定理。必须结合有记忆的 AI，把内容锚定在“稍微点拨就能懂”的 ZPD 区间内。</li>
+  <li><strong>把“收藏即学会”变成闭环检验</strong>：每篇推送要求附带真实可核实的参考来源、参考历史记录防重复，并在末尾出 <strong>3 道具体、可回答且非开放性的问题</strong>检验是否理解核心原理。</li>
+  <li><strong>学习载体不局限于文字</strong>：同一知识可进一步让 AI 做成<strong>交互式动态网页</strong>（如弹琴听音程体验十二平均律）、<strong>科普视频</strong>，甚至<strong>可打印的连环画报纸</strong>。</li>
+  <li><strong>打破信息茧房的另一种个性化推荐</strong>：传统推荐算法不断迎合已有兴趣，而 AI 主动推送是在帮你发现“尚未形成的兴趣”。</li>
+</ul>
+
+<h3 id="1-3-方法论-每日认知拓展闭环">1.3 方法论（每日认知拓展闭环）</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  Mem[&quot;记忆底座\n选聊天最多、带记忆的 AI\n(ChatGPT / Claude / Gemini 等)&quot;] --&gt; Cron[&quot;定时任务\n每日早间推送 1 篇&quot;]
+  Cron --&gt; ZPD[&quot;ZPD 难度锚定\n结合已有兴趣/项目\n动态调整挑战度&quot;]
+  ZPD --&gt; Gen[&quot;内容生成\n案例 + 反问 + 跨学科联想\n+ 真实来源链接 + 历史去重&quot;]
+  Gen --&gt; Quiz[&quot;内化检验\n3 道具体非开放题&quot;]
+  Gen --&gt; Form[&quot;可选载体升级\n交互 HTML / 科普视频 / 打印连环画&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ol>
+  <li><strong>必须开启记忆功能并选最了解你的平台</strong>：不要扔给零上下文的新账号，否则它根本校准不出你的 ZPD（详见评论区“第一天就给一堆公式”与“显得我很弱智”两极翻车案例）。</li>
+  <li><strong>用好评论区的高赞补丁</strong>：建议加上 <code>@venmax</code> 的筛选判据（是否会改变我的提问、决策、行动或评价标准）以及历史标题去重清单，防止 1–3 周后滑向车轱辘话或吃灰。</li>
+  <li><strong>保留“无用之用”的松弛感</strong>：并非每篇都要立刻变现提效；把它当作每天早上给大脑透气的窗口，用交互网页或纸质打印提高长期留存率。</li>
+</ol>
+
+<hr>
+
+<h2 id="第二部分-文章完整原文">第二部分：文章完整原文</h2>
+
+<h2 id="分享一个我连用了20天的prompt-让ai每天主动帮你打破认知盲区">分享一个我连用了20天的Prompt，让AI每天主动帮你打破认知盲区。</h2>
+
+<p>最近，xQc的这个状态的变化，我觉得非常有意思。</p>
+
+<p>可能还有人不知道他和最近的故事，我简单的说一下。</p>
+
+<p>xQc，国外一个人气非常高的游戏主播，也是最近AI圈里的大红人。</p>
+
+<p>这哥们最近一直在直播用AI做游戏。</p>
+
+<p>一开始，他甚至连Git是个啥都不知道，主打一个有什么需求就跟AI说，AI做得不好就骂，骂完了让它接着改。</p>
+
+<p>各种视频和梗图直接传得满天飞。</p>
+
+<p>然后，特别有意思的事情发生了。</p>
+
+<p>随着他越做越深入，对自己游戏的要求越来越高，他发现，很多东西，任凭他怎么跟AI描述，怎么骂，骂得有多脏，AI做出来的效果，始终跟他脑子里想象的东西还是有差距的。</p>
+
+<p>于是，这哥们没招了，决定主动找各种专业人士取经，在这个过程中，Grok的工程师Lauren和OpenAI的工程师Thariq，都先后来到过他的直播间，现场教他怎么更好地使用AI。</p>
+
+<p>在一通神圣的知识洗礼和沐浴之后，这哥们完成心态的转变。</p>
+
+<p>从最开始的我管它那是个啥。</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+</figure>
+
+<p>变成了，不行了兄弟，我得再去读点书了兄弟。</p>
+
+<figure>
+  <img src="./images/figure-02.png" alt="Figure 2" loading="lazy">
+</figure>
+
+<p>这可能就是AI给我们带来的变化吧。</p>
+
+<p>当你用AI去做一件自己完全不熟悉的事情的时候，你很容易遇到一个问题。</p>
+
+<p>你明明知道自己想要什么，也知道现在做出来的东西不够好，但你甚至都不知道，这中间究竟差了些什么。</p>
+
+<p>其中，Lauren跟他分享了一个我觉得特别好的学习方法。</p>
+
+<p><strong>很多时候，你不知道自己不知道什么。那为什么不干脆让AI告诉你，你还有哪些东西，是你应该知道，却压根不知道的呢？</strong></p>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+</figure>
+
+<p>这句话，点出了我们在学习这件事上的一个很大的局限。</p>
+
+<p>我们很难察觉自己的认知盲区。</p>
+
+<p>我们不知道的东西，大概可以分为两种。</p>
+
+<p>一种是我们知道自己不懂的东西，还有一种，是我们甚至不知道自己不懂的东西。</p>
+
+<p>比如xQc，在知道Git这个东西以后，他完全可以花几分钟，让AI给他讲明白Git到底是啥，有什么用。</p>
+
+<p>但在此之前，他甚至都想不到，自己应该去问这么一个问题。</p>
+
+<p><strong>一个人能提出什么样的问题，本身就取决于他已经知道些什么。</strong></p>
+
+<p>所以，我们平时用AI学习，也很难绕开这个局限。</p>
+
+<p>之前我也分享过一些我自己的学习方法，比如碰到一个感兴趣的领域，可以用<a href="https://x.com/Khazix0918/status/2043555868902637845" target="_blank" rel="noopener noreferrer">横纵分析法</a>去研究，还有其他的，比如说寓言分析法呀之类的。</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+</figure>
+
+<p><em>数字生命卡兹克 @Khazix0918 · 4月13日 文章 分享一个我用了2年的深度研究Prompt，半小时帮你搞懂任何陌生领域。 前两天办完大会，然后昨天周末跟一个朋友吃饭，聊着聊着他突然放下筷子看着我说了一句，不是哥们，你怎么什么都懂一点？ 我说我不懂啊，我懂个屁。 他说怎么感觉啥你都能聊一聊，什么Harness、什么Claude... 31 304 1,413</em></p>
+
+<p>但这些方法，其实都有一个共同的前提。</p>
+
+<p><strong>我得先知道，世界上有这么个东西。</strong></p>
+
+<p>而过去，我们是怎么发现那些自己从未接触过的知识的呢？</p>
+
+<p>很多时候，真的全靠缘分。</p>
+
+<p>可能是偶然读到了一本书，刷到了一条视频，也可能是跟一个其他领域的朋友吃了顿饭，聊着聊着，突然发现，卧槽，原来世界上还有这么有意思的东西。</p>
+
+<p>我甚至经常会有一种遗憾，这么有意思、这么有用的知识，我怎么到了今天才知道。</p>
+
+<p>但现在想想，有了AI以后，我们其实完全可以主动去创造这样的契机。</p>
+
+<p>我们可以把自己正在做的事情、已有的知识、遇到的困惑，全部告诉AI，然后让它帮我们看看，在我们现有的认知之外，还有哪些值得我们去探索的东西。</p>
+
+<p><strong>过去，我们一直在用AI寻找答案，但现在，我们也可以用AI帮自己寻找问题。</strong></p>
+
+<p>这个月初，我就在社媒上分享过一个类似思路的Prompt。</p>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
+</figure>
+
+<p>这个学习方法，脱胎于之前看过的万维钢老师的一个访谈。</p>
+
+<p>他当时分享的用法巨简单，就是让Claude每天给他写一篇文章，题材不限，讲一些AI觉得他可能不知道的事。</p>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
+</figure>
+
+<p>按照万维钢老师自己的说法，Claude每天写的东西，都让他感到震惊。</p>
+
+<p>从语言学、气象学到人口学，很多都是如果AI不主动跟他讲，他可能压根就不会去关注的知识。</p>
+
+<p>不过我我后来又一直在深度使用，但是过程中发现了一个问题。</p>
+
+<p>就是，AI想找些我们不知道的知识，其实太容易了。</p>
+
+<p>比如给我讲一个前沿数学领域的定理，我大概率确实没听说过，但它讲了半天，我可能连这个定理想解决什么问题都没搞明白。。。</p>
+
+<p>我们不知道的东西有很多，但并非所有的知识，都适合现阶段的我们去学习。</p>
+
+<p>所以后来我自己为了解决这个问题，就引入了教育心理学里一个非常经典的理论，维果茨基提出的最近发展区（ZPD）。</p>
+
+<p>这个理论也很好理解。</p>
+
+<p>比如一道题，你自己怎么都解不出来，但老师稍微点拨你一下，你就能自己做出来了，那这道题其实就处在你的最近发展区里。</p>
+
+<p>我希望AI每天给我推荐的知识，就尽可能处在这个范围内。</p>
+
+<p>有一定的挑战性，但经过适当的引导和独立思考，我又确实能够学明白。</p>
+
+<p>每个人的最近发展区又不一样，所以特别推荐大家，把这个Prompt发给那个有记忆能力、平时跟你聊得最多、最了解你的AI。</p>
+
+<p>就像我自己，那必然就是ChatGPT了，因为它有几乎我所有的记忆，我所有的聊天还有一些东西都在这上面。</p>
+
+<p>那这次，结合自己这段时间的使用体验，以及当时评论区里大家的一些反馈，在原版Prompt的基础上做了几个小改动后，我也想把这个学习方法，分享给大家。</p>
+
+<p>最后的Prompt，是这个样子的：</p>
+
+<p>请基于你对我的了解，结合维果茨基的「最近发展区」理论，每天为我写一篇拓展我认知边界的文章。主动探索那些我尚未掌握、但经过适当引导和独立思考就能理解的知识，动态调整学习难度，通过案例、反问和跨学科联想，引导我深入思考，真正理解和内化知识，不断拓展我的认知边界。请为文章中的关键知识和观点附上真实、可核实的参考来源及链接。并参考以往的学习记录，避免重复推荐已经分享过的内容。最后，提出三个具体、可回答且非开放性的问题，检验我是否真正理解了所学知识的核心原理。</p>
+
+<p>我就以自己平时用得比较多的ChatGPT网页端为例，给大家看看实际用起来的效果。</p>
+
+<p>直接把上面那段复制发过去就行了。</p>
+
+<figure>
+  <img src="./images/figure-07.jpg" alt="Figure 7" loading="lazy">
+</figure>
+
+<p>他会帮你设置一个定时任务，像我，他就是每天早上，给我推送一篇文章，写好的文章会发到当前这个对话里。</p>
+
+<p>另外，一定要记得在个性化设置里开启记忆功能，它才能更好地结合对你的了解，去寻找适合你当下认知水平的知识。</p>
+
+<figure>
+  <img src="./images/figure-08.jpg" alt="Figure 8" loading="lazy">
+</figure>
+
+<p>举个小例子，比如上周，在分享GPT-6.3 Astra多模态玩法的时候，我拆解了一些乐谱，跟GPT聊了不少音乐相关的东西，我觉得还挺好玩的。</p>
+
+<figure>
+  <img src="./images/figure-09.jpg" alt="Figure 9" loading="lazy">
+</figure>
+
+<p>估计也是因为这个，昨天它就给我讲了一个音乐与数学的交叉的好玩的东西，叫十二平均律。</p>
+
+<p>讲道理，我当时都看蒙了，十二平均律，我之前听都没听说过，但好像很好玩的样子。</p>
+
+<figure>
+  <img src="./images/figure-10.jpg" alt="Figure 10" loading="lazy">
+</figure>
+
+<p>他从明朝的朱载堉用算盘研究音乐的故事讲起，告诉我他是怎么用数学解决古代音乐的调律难题的，以及为什么四百多年后的今天，调音还在用这个原理。</p>
+
+<p>在此之前，在音乐方面，我更多关注的其实是创作本身，比如怎么扒谱、怎么编曲，想生成一段特定风格的BGM，Prompt应该怎么写。</p>
+
+<p>至于这些乐理背后的数学原理，以及它们当年是怎么被研究出来的，我倒真没怎么关注过。</p>
+
+<p>甚至，如果不是这篇文章，我绝对不会主动想到这两个交叉领域能有这么好玩，甚至知道这个叫朱载堉的人。</p>
+
+<p>而且呢，每篇文章也都会附上相关的参考文献。</p>
+
+<p>遇到特别感兴趣的知识，还可以顺着这些资料继续往下研究。</p>
+
+<p>一篇文章能讲清楚的东西其实有限，但它完全可以成为我们深入学习一个陌生领域的起点。</p>
+
+<figure>
+  <img src="./images/figure-11.jpg" alt="Figure 11" loading="lazy">
+</figure>
+
+<p>文章的最后，我还加了一个小小的检验机制。</p>
+
+<p>让AI根据刚刚讲过的知识出几道题，看看自己到底有没有理解刚刚这个知识的核心原理。</p>
+
+<figure>
+  <img src="./images/figure-12.jpg" alt="Figure 12" loading="lazy">
+</figure>
+
+<p>到了第二天，GPT同样会在这个对话里发来一篇新的文章。</p>
+
+<p>你也可以在网页左侧的定时任务里找到这个任务。</p>
+
+<figure>
+  <img src="./images/figure-13.jpg" alt="Figure 13" loading="lazy">
+</figure>
+
+<p>查看每天更新的内容，或者调整文章推送的时间。</p>
+
+<figure>
+  <img src="./images/figure-14.jpg" alt="Figure 14" loading="lazy">
+</figure>
+
+<p>到今天为止，这个定时任务已经给我推送了整整20篇文章了，给大家看看其中一部分，真的特别好玩，你就每天起来以后把这个东西读一遍，会得到很多神奇的知识。</p>
+
+<figure>
+  <img src="./images/figure-15.jpg" alt="Figure 15" loading="lazy">
+</figure>
+
+<p>涉及的领域还挺多的，考虑到每天都会收到一篇文章，我也在Prompt里加了一个防重复的要求，尽量让它每天都给我讲点新东西。</p>
+
+<p>以前我们都是对什么东西感兴趣，就去学什么。</p>
+
+<p>但其实很多时候，兴趣本身也是在学习的过程中产生的。</p>
+
+<p>所以我还挺推荐大家，自己试试，看看AI会给你讲些什么。</p>
+
+<p>当然，这个Prompt也不限于ChatGPT。像Claude、Gemini，以及国内的WorkBuddy、豆包工作等其他agent也都可以，只要它有记忆体系就行，所以完全可以你平时跟哪个AI聊得最多，就用哪个。</p>
+
+<figure>
+  <img src="./images/figure-16.jpg" alt="Figure 16" loading="lazy">
+</figure>
+
+<p>另外，在学习形式上，不止文章，我们也可以玩得更丰富一些。</p>
+
+<p>有些比较抽象的知识，通过画面、动画甚至交互的形式来讲，理解起来可能会更容易一些。</p>
+
+<p>就拿刚才的十二平均律来说，如果能直接听到不同调律方式下的声音，甚至自己动手调一调，肯定比单纯看文字和公式要直观得多。</p>
+
+<p>所以，我们完全可以让AI根据知识的特点，换一种形式来给我们讲。</p>
+
+<p>比如，做成一个可以交互的动态网页。</p>
+
+<p>方法也很简单，在原来的对话里再补上这么一句：</p>
+
+<figure>
+  <img src="./images/figure-17.jpg" alt="Figure 17" loading="lazy">
+</figure>
+
+<p>GPT直接给我做出了这么一个网页。</p>
+
+<p>可以自己弹琴键、听不同的音程，还可以通过调律实验，去感受不同调律方式之间的区别。</p>
+
+<figure>
+  <img src="./images/figure-18.jpg" alt="Figure 18" loading="lazy">
+</figure>
+
+<p>如果平时更习惯看视频来学习，也可以直接让AI给自己做一段科普视频。</p>
+
+<p>把Prompt换成下面这个就行：</p>
+
+<figure>
+  <img src="./images/figure-19.jpg" alt="Figure 19" loading="lazy">
+</figure>
+
+<p>做出来的视频是这样的。</p>
+
+<figure>
+  <img src="./images/figure-20.jpg" alt="Figure 20" loading="lazy">
+</figure>
+
+<p>甚至，你还可以把它打印出来。</p>
+
+<p>像我们运营的小伙伴，他们好像就很喜欢看纸质的，每天就会让AI把学到的知识做成连环画，然后自动打印出来，早上上班的时候直接去打印机那里取，像读报纸一样看一会。</p>
+
+<figure>
+  <img src="./images/figure-21.jpg" alt="Figure 21" loading="lazy">
+</figure>
+
+<p>坦诚地讲，每天学到的这些知识，可能有很多我以后都用不上。</p>
+
+<p>但在搞明白一件自己过去完全不懂的事情的那一刻，确实是有一种快乐和成就感的。</p>
+
+<p>而且，每天都能体验一次这种感觉，我相信，慢慢地，你自己也会开始期待，明天又能学到点什么。</p>
+
+<p>好奇心可以驱动学习，而学习本身，也能够不断产生新的好奇心。</p>
+
+<p>我也跟公司的小伙伴们聊了聊这个方法。</p>
+
+<p>有个小伙伴提到了一个我特别认同的点，就是用这种方式学习，能够帮助我们在一定程度上打破自己的信息茧房。</p>
+
+<p>现在各个平台的推荐算法做得实在是太好了。</p>
+
+<p>有时候你以为全网最近都在讨论喜人3的猛虎猛虎咔咔咔，转头去跟旁边的同事聊，人家一脸懵，甚至都没听说过这件事。。。</p>
+
+<p>而且我们自己很难意识到这个问题。</p>
+
+<p>就像文章开头提到的，一个我们连名字都没听说过的东西，我们根本不会想到去主动搜索它。</p>
+
+<p>那些真正处在我们认知盲区里的知识，真的是我们平时非常难接触到的东西。</p>
+
+<p>所以，我觉得今天分享的这个学习方法，也可以算是一种新的个性化推荐。</p>
+
+<p>过去的个性化推荐，在不断满足我们已有的兴趣，但我们也可以利用AI，去发现那些尚未形成的兴趣。</p>
+
+<p>我们今天所热爱的很多东西，其实都源于过去一些很微不足道的偶然。</p>
+
+<p>可能是小时候偶然翻开的一本书，可能是某个下午偶然听到的一首歌，也可能是跟某个人毫无目的地聊了一次天。</p>
+
+<p>这些在当时看起来稀松平常的事情，却在此后的很多年里，一点一点地塑造着我们，甚至改变了我们人生的轨迹。</p>
+
+<p>那这个世界上，究竟还有多少东西，是我们原本可能会热爱，却因为从未有机会接触，而就此错过的呢？</p>
+
+<p>我不知道。</p>
+
+<p>但我很愿意，每天多给自己一次遇见它们的机会。</p>
+
+<p>说不定，明天早上AI给你讲的那个闻所未闻的知识。</p>
+
+<p>就是你未来人生，另一个故事的扉页。</p>
+
+<p><strong>以上，既然看到这里了，如果觉得不错，随手点个赞、评论、转发三连吧，这对我们有特别大的帮助~</strong></p>
+
+<p><strong>谢谢你看我的文章，我们，下次再见。</strong></p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="元信息与采样说明">元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/Khazix0918/status/2135563695250092493</li>
+  <li><strong>作者</strong>：数字生命卡兹克 (<code>@Khazix0918</code>)</li>
+  <li><strong>采样视图</strong>：<code>relevance</code>（77 条）+ <code>recency</code>（77 条）</li>
+  <li><strong>去重条数</strong>：77 条（未触达 100 条上限）</li>
+  <li><strong>时间跨度（UTC）</strong>：<code>2026-12-23T02:30:55.000Z</code> -&gt; <code>2026-12-23T11:31:36.000Z</code>（北京时间 2026-12-23 10:30 ~ 19:31）</li>
+</ul>
+
+<h3 id="总体概览与情绪分布">总体概览与情绪分布</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  Total[&quot;总采样去重: 77 条&quot;] --&gt; Auth[&quot;原作者回复: 0 条&quot;]
+  Total --&gt; Human[&quot;实质人类讨论: 61 条&quot;]
+  Total --&gt; Short[&quot;简短互动: 15 条&quot;]
+  Total --&gt; Bot[&quot;AI Bot 召唤: 0 条&quot;]
+  Total --&gt; Spam[&quot;剔除引流广告: 1 条&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<ul>
+  <li><strong>精确分类统计</strong>（预分类 + 人工复核剔除 1 条夹带邀请码推广）：</li>
+  <li>原作者回复：0 条</li>
+  <li>实质人类讨论：61 条（脚本初筛 62 条，人工复核将含邀请码引流的 #75 <code>@brucesea79</code> 移至剔除项）</li>
+  <li>简短互动 / 表情：15 条</li>
+  <li>AI Bot / 工具召唤指令：0 条</li>
+  <li>疑似引流广告（已剔除）：1 条（<code>@brucesea79</code> 夹带 Muse 邀请码 <code>J3KZCM</code> 引流）</li>
+  <li><strong>一句话核心结论</strong>：社区高度认可“用 AI 主动找问题（Unknown Unknowns）+ 维果茨基最近发展区（ZPD）+ 非开放题检验”这一反转思路，但大量高频实测者同时敲响警钟——若推送不与<strong>当前项目/真实决策</strong>挂钩、缺乏去重或“错题/反馈闭环”，很容易在 5–21 天内滑向重复车轱辘话、表演式唱反调或吃灰库存。</li>
+</ul>
+
+<h3 id="原作者官方补充">原作者官方补充</h3>
+
+<p>本次采样窗口内（77 条）未见 <code>@Khazix0918</code> 在评论区的额外回复。</p>
+
+<h3 id="核心讨论主题归类">核心讨论主题归类</h3>
+
+<h4>1. 范式共鸣：从“搜索答案”转向“发现不知道自己不知道的问题”</h4>
+
+<ul>
+  <li><a href="https://x.com/siteliii/status/2135679960497148228" target="_blank" rel="noopener noreferrer"> P0 </a> 认为将 AI 从“有问必答搜索框”改为“主动带路的认知向导”很妙，比无目的刷信息流更有获得感。</li>
+  <li><a href="https://x.com/Yango667788/status/2135573482520101052" target="_blank" rel="noopener noreferrer"> P0 </a> 与 <a href="https://x.com/nullptr671/status/2135637836871442835" target="_blank" rel="noopener noreferrer"> P1 </a> 指出，过去用搜索引擎的根本局限就在于“必须先知道该搜什么”，面对认知盲区根本提不出问题。</li>
+  <li><a href="https://x.com/dalao10944075/status/2135591249507930188" target="_blank" rel="noopener noreferrer"> P0 </a> 分享了自己的长期指令：“当你发现我正在研究怎么把一条路走得更快时，先检查一下旁边有没有一扇我不知道存在的门。”</li>
+  <li><a href="https://x.com/shishangxiaoqin/status/2135628354061803716" target="_blank" rel="noopener noreferrer"> P0 </a> 强调用法的关键是把“正在做的事和卡住的地方”一起喂进去，先列出“应该知道却没问过”的概念。</li>
+  <li><a href="https://x.com/zhaoyuanh/status/2135568639298580678" target="_blank" rel="noopener noreferrer"> P0 </a>（9 赞）补充了关于盲区与 Unknown Unknowns 的延伸文章。</li>
+</ul>
+
+<h4>2. 高赞 Prompt 增强与落地变体（“判断标准 / 项目绑定 / 错题复习”）</h4>
+
+<ul>
+  <li><a href="https://x.com/venmax/status/2135579734671282632" target="_blank" rel="noopener noreferrer"> P0 </a>（<strong>23 赞，本帖最高赞建议</strong>）提出可直接写入 <code>.md</code> 规则的核心筛选标准：“判断一个知识点是否值得主动告诉我的核心标准是：如果我提前知道这件事，是否可能改变我的提问方式、决策、行动路径、评价标准，或者对可能性的认知？如果答案是肯定的，就应该主动告诉我。”</li>
+  <li><a href="https://x.com/RuoguLab/status/2135597156933554546" target="_blank" rel="noopener noreferrer"> P0 </a>（2 赞）将其改造为面向行动的版本：“主动发现我的认知盲区、现实困境及潜在问题，每天选择一个能够改善判断、决策或实际行动的新知识。”</li>
+  <li><a href="https://x.com/lohcy007/status/2135626359498326526" target="_blank" rel="noopener noreferrer"> P0 </a> 在定时任务中增加了<strong>错题复习机制</strong>：“答错的题过几天换个例子再考，先坚持 30 天。”</li>
+  <li><a href="https://x.com/dududashuaige/status/2135586390582890821" target="_blank" rel="noopener noreferrer"> P0 </a> 总结了 3 步实操：① 只说要什么结果；② 让它先挑思路里的刺；③ 反问漏了什么，对齐后再开工。</li>
+  <li><a href="https://x.com/JayAILab/status/2135695593565802516" target="_blank" rel="noopener noreferrer"> P0 </a> 强调变现落地：把每日补盲区逼到一个具体场景（帮客户省时间、做小服务），能交付能收费才算学会。</li>
+</ul>
+
+<h4>3. 持续性质疑与“三周吃灰”陷阱</h4>
+
+<ul>
+  <li><a href="https://x.com/cnshenyi/status/2135679079315612139" target="_blank" rel="noopener noreferrer"> P0 </a> 分享踩坑：头一周惊艳、第三周连看都不看，“关键不在 Prompt 多聪明，在于推的东西能不能和当天正在做的事挂钩”。</li>
+  <li><a href="https://x.com/hulipanpan1/status/2135661358524096842" target="_blank" rel="noopener noreferrer"> P0 </a> 与 <a href="https://x.com/haibyedream/status/2135566816282083342" target="_blank" rel="noopener noreferrer"> P1 </a> 均质疑去重效果——自己跑到第 5 天就开始车轱辘话、内容眼熟，追问作者是否把前几天的输出喂回上下文去重。</li>
+  <li><a href="https://x.com/Dean_2027/status/2135572711074320716" target="_blank" rel="noopener noreferrer"> P0 </a> 指出核心执行矛盾：从“人问 AI”变成“AI 问人”后，消息一旦太多很容易变成不想回答的形式主义。</li>
+  <li><a href="https://x.com/0xm0reyu/status/2135683277503811768" target="_blank" rel="noopener noreferrer"> P0 </a> 犀利吐槽：天天让 AI 挑刺，“它很快就学会表演唱反调了，盲区没打破，先把讨好换了个姿势”。</li>
+  <li><a href="https://x.com/Larry133345566/status/2135572382178062470" target="_blank" rel="noopener noreferrer"> P0 </a> 追问作者：这 20 天里真正让你改变决定的是哪一次提醒？</li>
+</ul>
+
+<h4>4. 一线实测反馈与翻车案例</h4>
+
+<ul>
+  <li><a href="https://x.com/zixi_notes/status/2135591958907433028" target="_blank" rel="noopener noreferrer"> P0 </a> 在 Gemini 上已跑了 4 期，“每期看完都有新收获”；<a href="https://x.com/xyzgroking/status/2135564239150690400" target="_blank" rel="noopener noreferrer"> P1 </a> 与 <a href="https://x.com/lhm31130/status/2135577563003322580" target="_blank" rel="noopener noreferrer"> P2 </a> 也表示已连用多天，后者反馈被教会了“可辨识性”概念。</li>
+  <li><a href="https://x.com/dragonbuildsai/status/2135613093376053272" target="_blank" rel="noopener noreferrer"> P0 </a>（附图）反馈难度控偏：“第一天就给了我一堆公式，根本看不懂。”</li>
+  <li><a href="https://x.com/wsswk_/status/2135566722136698950" target="_blank" rel="noopener noreferrer"> P0 </a>（附图）调侃：“在 AI 大人眼里我有这么弱智吗？”（侧面印证初始 ZPD 校准需要几轮反馈）。</li>
+  <li><a href="https://x.com/xxlizwy/status/2135637959298973781" target="_blank" rel="noopener noreferrer"> P0 </a> 对比模型称：GPT/Claude 的提问与总结能力优于豆包。</li>
+</ul>
+
+<h4>5. 多模态形态与放松心态</h4>
+
+<ul>
+  <li><a href="https://x.com/choiXBot/status/2135624535303233895" target="_blank" rel="noopener noreferrer"> P0 </a> 认为<strong>做成交互网页</strong>是最管用的一步，“纯文字推我三天就划走了”。</li>
+  <li><a href="https://x.com/GamerArthur8/status/2135583707520253996" target="_blank" rel="noopener noreferrer"> P0 </a>（3 赞）点赞“做成连环画打印当报纸看”，缓解了当下用 AI 学习“必须立刻提效变现”的焦虑。</li>
+  <li><a href="https://x.com/Acrush000/status/2135571079443947849" target="_blank" rel="noopener noreferrer"> P0 </a> 提出这套方式也很适合当小朋友的好奇心学习搭子。</li>
+</ul>
+
+<h4>6. 工具与使用疑问</h4>
+
+<ul>
+  <li><a href="https://x.com/AILifeArchitect/status/2135569526536470927" target="_blank" rel="noopener noreferrer"> P0 </a> 疑惑作者之前讲“Claude 主对话 + ChatGPT 写代码 + Gemini 审计”，为何这次说跟 GPT 聊得最多。</li>
+  <li><a href="https://x.com/CQMT6eqkAHya22S/status/2135679622591521075" target="_blank" rel="noopener noreferrer"> P0 </a> 反馈“为什么我的 GPT 永远都打不开 X 原帖”。</li>
+  <li><a href="https://x.com/Mason33108/status/2135646203107070050" target="_blank" rel="noopener noreferrer"> P0 </a> 肯定 ZPD 控难度与 3 道非开放题拉开差距，防止变成看完就忘的“信息流阅读”。</li>
+</ul>
+
+<h3 id="实操建议-共识提炼">实操建议 / 共识提炼</h3>
+
+<ol>
+  <li><strong>给 AI 一把“值不值得推”的标尺</strong>：参考高赞 <a href="https://x.com/venmax/status/2135579734671282632" target="_blank" rel="noopener noreferrer"> P0 </a> 的判据，要求知识点必须可能改变提问方式、决策、行动路径或评价标准，避免沦为纯猎奇百科。</li>
+  <li><strong>绑定当下项目并显式去重</strong>：把正在做的项目、昨天做错的决定或卡点喂进记忆，并维护历史标题清单避免第 5 天开始车轱辘话。</li>
+  <li><strong>动态校准 ZPD + 错题复习</strong>：第一天推太难（一堆公式）或太简单时，直接回复调整难度锚点；采用“3 道非开放题 + 隔天换例重考”真正完成内化。</li>
+  <li><strong>善用交互网页/连环画等高感官载体</strong>：抽象概念（如调律、算法、概率）优先让 AI 输出可交互 HTML、短视频或一页打印连环画，提高持续打开率。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: 20-day-prompt-break-cognitive-blind-spots-zh.md ｜ 数字生命卡兹克 (@Khazix0918)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>

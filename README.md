@@ -4,20 +4,23 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（130 篇）
+## 已收录文章（134 篇）
 
-### 2026 年 12 月（101 篇）
+### 2026 年 12 月（104 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
 | 2026-12-22 | 【译】如何打造睡后赚钱的AI员工：6个零粉丝岗位+完整提示词 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/ai-employees-passive-income-6-roles-prompts/ai-employees-passive-income-6-roles-prompts-zh.html) |
 | 2026-12-22 | 100 天，从 8 星到 3000 星：我的 Build in Public 复盘 | Yifan Xu (@yifanxu_ephai) | [打开 HTML](./2026/12/build-in-public-100-days-8-to-3000-stars/build-in-public-100-days-8-to-3000-stars-zh.html) |
 | 2026-12-22 | ChengYongRu，见字如面。 | chengyongru (@chengyongru) | [打开 HTML](./2026/12/chengyongru-letter-to-readers/chengyongru-letter-to-readers-zh.html) |
+| 2026-12-22 | 如何用 Opus 5.6 打造一座 AI UGC 内容工厂 | Avid (@Av1dlive) | [打开 HTML](./2026/12/how-to-create-an-ai-ugc-factory-using-opus-5-6/how-to-create-an-ai-ugc-factory-using-opus-5-6-zh.html) |
 | 2026-12-22 | 如何用第一性原理思维解决任何问题（扩展版） | BookNote（@BookNoteApp） | [打开 HTML](./2026/12/how-to-use-first-principles-thinking-to-solve-any-problem-extended-edition/how-to-use-first-principles-thinking-to-solve-any-problem-extended-edition-zh.html) |
 | 2026-12-22 | [译] 90%代码由AI写：给编程Agent建6层测试闭环 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/six-layer-test-loop-for-coding-agents/six-layer-test-loop-for-coding-agents-zh.html) |
+| 2026-12-22 | 面向软件工厂的共享组件系统 | Warp (@warpdotdev) | [打开 HTML](./2026/12/the-shared-component-system-for-software-factories/the-shared-component-system-for-software-factories-zh.html) |
 | 2026-12-22 | 你不需要又一个 AI 工具，你需要这套 500 年前的威尼斯笔记系统 | JA Westenberg (@jawestenberg) | [打开 HTML](./2026/12/you-don-t-need-another-ai-tool-you-need-this-500-year-old-venetian-note-taking-s/you-don-t-need-another-ai-tool-you-need-this-500-year-old-venetian-note-taking-s-zh.html) |
 | 2026-12-22 | 想成功，你得学会问“蠢问题”：第一性原理实战指南 | Tim Denning (@Tim_Denning) | [打开 HTML](./2026/12/you-need-to-ask-stupid-questions-if-you-want-to-succeed/you-need-to-ask-stupid-questions-if-you-want-to-succeed-zh.html) |
 | 2026-12-21 | 从零学习 Agent 上下文工程：DeepSeek Harness 源码解析 | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/agent-context-engineering-deepseek-harness/agent-context-engineering-deepseek-harness-zh.html) |
+| 2026-12-21 | Claude Opus 5.6：如何榨干 Anthropic 最强模型的 101% 潜力（完整提示词指南） | Movez (@0xMovez) | [打开 HTML](./2026/12/claude-opus-5-6-how-to-get-101-of-anthropic-best-model-full-prompting-guide/claude-opus-5-6-how-to-get-101-of-anthropic-best-model-full-prompting-guide-zh.html) |
 | 2026-12-21 | Claude Opus 5.6 全面拆解：动效设计、基准、Effort、成本与安全护栏 | seeco (@seeconvm) | [打开 HTML](./2026/12/claude-opus-5-6-the-full-breakdown-motion-design-benchmarks-effort-costs-safegua/claude-opus-5-6-the-full-breakdown-motion-design-benchmarks-effort-costs-safegua-zh.html) |
 | 2026-12-21 | 把 Opus 5.6 用到极致：Anthropic 官方实战提示词与对比指南 | Addy Osmani (@addyosmani) | [打开 HTML](./2026/12/getting-the-most-out-of-opus-5-6/getting-the-most-out-of-opus-5-6-zh.html) |
 | 2026-12-21 | MiniMax Code 的分层并发 PTC 设计与横向对比 | RonnyHe (@Ronny_MiniMax) | [打开 HTML](./2026/12/layered-concurrent-ptc-in-minimax-code-and-how-it-compares-with-other-designs/layered-concurrent-ptc-in-minimax-code-and-how-it-compares-with-other-designs-zh.html) |
@@ -161,11 +164,12 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | :--- | :--- | :--- | :--- |
 | 2026-06-22 | 如何在 AI 大规模替代浪潮中生存（并逃离“薪水奴役”） | DAN KOE（@thedankoe） | [打开 HTML](./2026/06/how-to-survive-ai-mass-replacement-escape-wage-slavery/how-to-survive-ai-mass-replacement-escape-wage-slavery-zh.html) |
 
-### 2026 年 4 月（1 篇）
+### 2026 年 4 月（2 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
 | 2026-04-28 | 将智能体连接到决策：Palantir Ontology 架构深度解析 | Palantir（@PalantirTech） | [打开 HTML](./2026/04/connecting-agents-to-decisions/connecting-agents-to-decisions-zh.html) |
+| 2026-04-13 | 分享一个我连用了20天的Prompt，让AI每天主动帮你打破认知盲区。 | 数字生命卡兹克 (@Khazix0918) | [打开 HTML](./2026/04/20-day-prompt-break-cognitive-blind-spots/20-day-prompt-break-cognitive-blind-spots-zh.html) |
 
 ### 2026 年 2 月（1 篇）
 
