@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>From One Sentence to a Printable Part: A Guide to Claude 3D Builds</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/page.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">跳到正文</a>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>X KOL 日报</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#section-1" class="lvl-2">原文</a>
+<a href="#section-2" class="lvl-2">中文翻译</a>
+<a href="#section-3" class="lvl-2">要点</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X KOL DAILY</span>
+        <h1 class="doc-title">From One Sentence to a Printable Part: A Guide to Claude 3D Builds</h1>
+        <p class="doc-subtitle">X KOL 长帖：原文与中文翻译</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            2135264166793322924.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-22
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            约 8 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <p><strong>作者</strong>：宝玉（@dotey） · <strong>发帖时间</strong>：2026-12-22 14:40（北京时间） · <a href="https://x.com/dotey/status/2135264166793322924">原帖</a></p>
+<h2 id="section-1">原文</h2>
+<p>From a solid CAD model on screen to a 3D-printed prototype and CNC aluminum part on the bench: 3D Builds packs parametric CAD and physical verification into the browser.</p>
+<p>What 3D Builds Is: A Machine Shop Inside a Chat Window</p>
+<p>Claude 3D Builds is Anthropic's interactive CAD artifact type, launched in beta on December 21, 2026 around a three-step workflow: “Design it, try it, build it.” It builds on visual reasoning and spatial awareness upgrades in Claude Opus 5.6 and Sonnet 5.6, bringing solid 3D modeling, mechanical assemblies, interactive physics, stress estimation, and manufacturing exports into a single browser page.</p>
+<p>How It Works: The AI Writes the Recipe, Local Math Builds the Solid</p>
+<ul><li>Partdown 2: Plain-text parametric modeling language (e.g., <code>param length: length = 90 in 55..110 "Length"</code>, <code>bore = hole(arm.top, at: [0, 0], d: post.pin_d + 0.2)</code>). Both UI sliders and AI read/write the same file.</li><li>ShapeKit Kernel: Rust-to-WebAssembly CAD kernel independent of OpenCascade or FreeCAD; stores exact mathematical B-Rep surfaces (STEP-ready) and tessellates triangles with face IDs for Three.js display.</li><li>Zero tokens after the first draft: Geometry rebuilds, physics playback, and stress solves run in background Web Workers locally.</li></ul>
+<p>Using It: Prompts, Surface Annotations, and Three Labs</p>
+<ul><li>Start from text, photos, or sketches; import STEP (up to 400 MB), STL, 3MF, OBJ, DXF, SVG; point-and-comment edits and multi-view inspection.</li><li>Try it: Multiphysics sandbox powered by MuJoCo 4.1.0 (WASM) — joints, friction, motors, liquids, buoyancy, magnets, snap clips, cloth/foam, lighting/lenses, acoustic pitches.</li><li>Stress Test: Anthropic's custom static linear-elastic FEA solver (tet10 adaptive mesh, written by Claude). 20 N cantilever beam test: 60 mm → 16.7 MPa / 0.0965 mm; 72 mm → 20.1 MPa / 0.167 mm (1.731× vs theoretical 1.2³ = 1.728).</li><li>Build it: Animated assembly instructions, hardware shopping list, cut lists, and 1:1 printable cardboard/paper templates.</li></ul>
+<p>Plan Availability, Setup, and Sample Prompts</p>
+<ul><li>Hosted beta: Claude Pro, Max, and Ultra plans (not Free, Team, Enterprise, or API); enable Cloud code execution and file creation; iOS/Safari 26.2+.</li><li>Local offline skill: Node.js 22+ with Claude Code or Codex.</li></ul>
+<p>Ready for 3D Printing: Overhangs, Fits, and Layer Strength</p>
+<ul><li>Overhangs and bed orientation (<code>--overhangs</code>), <code>split</code> with alignment dowel holes.</li><li>Three-tier tolerance fit simulation (<code>--fit</code>: tight, usual, loose; accounting for 0.05–0.1 mm FDM drift).</li><li>Anisotropic layer and creep strength (e.g., 3 walls, 40% infill; PLA retains ~1/5 short-term strength under weeks of sustained load).</li><li>Slicer-ready <code>.3mf</code> export for Bambu Studio, OrcaSlicer, PrusaSlicer; plus <code>.stl</code> and <code>.step</code> (note: STEP exports may retain residual data from deleted parts—use STL/3MF if confidential); kerf-compensated SVG/DXF and 1:1 PDF templates.</li></ul>
+<p>How It Compares: Three.js, Blender, Traditional CAD, and 3D Builds</p>
+<ul><li>Three.js: WebGL rendering only (display layer). Blender: sculpting and polygon meshes. Traditional CAD (SolidWorks / Fusion 360): massive assemblies, closed binary formats. 3D Builds: exact B-Rep solids + plain text + automated CLI assertions (<code>check no_collisions()</code>, <code>check min_wall &gt;= 3</code>).</li></ul>
+<p>Tech Stack &amp; Limits</p>
+<ul><li>React 19 + TypeScript + Base UI + Three.js; Partdown 2 (Rust → WASM); ShapeKit (Rust → WASM); MuJoCo 4.1.0 (WASM); Anthropic custom FEA solver (WASM); Web Workers + Node.js 22+ CLI.</li><li>Boundaries: static linear-elastic single-part FEA carries no engineering certification; not a substitute for heavy industrial multi-thousand-part CAD or Class-A surfacing; Anthropic prohibits weapons/weapon components and copyrighted characters.</li></ul>
+<p>（注：完整 19,154 字符英文原文见原帖链接 https://x.com/dotey/status/2135264166793322924；上述为全部核心章节与关键数据摘录。）</p>
+<h2 id="section-2">中文翻译</h2>
+<p>《从一句话到可打印零件：Claude 3D Builds 指南》（宝玉同日亦发布了对应的中文版科普指南，见 https://x.com/dotey/status/2135251139629101296）。</p>
+<p>Claude 3D Builds 是 Anthropic 于 2026 年 12 月 21 日推出的交互式 CAD 制品测试版，围绕“设计、试玩、制作（Design it, try it, build it）”三步工作流，基于 Claude Opus 5.6 与 Sonnet 5.6 的视觉推理与空间理解升级，将三维实体建模、机械装配、物理仿真、应力估算与制造导出整合到单个浏览器页面中。</p>
+<p>核心机制包括：</p>
+<ul><li>Partdown 2 纯文本参数化建模语言：AI 与界面滑块读写同一份文件（如 <code>param length: length = 90 in 55..110 "Length"</code>），改完后不消耗额外 Token。</li><li>ShapeKit 几何内核（Rust 编译为 WASM，独立于 OpenCascade/FreeCAD）：保留精确数学曲面（支持 STEP 导出）并为显示三角形绑定 CAD 面 ID。</li><li>三大内置实验室：Try it（基于 MuJoCo 4.1.0 WASM 的多物理场仿真）、Stress Test（Anthropic 自研、由 Claude 编写的十节点四面体线弹性有限元求解器，20 N 悬臂梁测试偏差接近理论值 1.2 的三次方 1.728）和 Build it（分步动画装配、采购单与 1:1 纸样模板）。</li><li>订阅与平台：测试版面向 Claude Pro、Max 与 Ultra 开放（暂不含 Free、Team、Enterprise 及 API），支持网页、桌面端与 iOS/Android（iOS/Safari 需 26.2+），亦可搭配 Node.js 22+ 在本地离线运行。</li><li>3D 打印与导出：提供 <code>--overhangs</code> 悬垂检查、<code>--fit</code> 三档公差模拟（应对 0.05–0.1 mm FDM 误差）、层间各向异性与 PLA 蠕变强度评估（长期承重数周仅余约五分之一短期强度），可直出 <code>.3mf</code>、<code>.stl</code>、<code>.step</code>（注意：STEP 可能残留已删除零件数据，涉及机密建议改用 STL/3MF）、激光切割 SVG/DXF 与 PDF 纸样。</li><li>边界与政策：内置 FEA 仅为单件静力估算，无工程安全认证；不替代数万零件重型 CAD 与 A 级曲面；Anthropic 禁止生成武器/武器零件及受版权保护角色。</li></ul>
+<h2 id="section-3">要点</h2>
+<ul><li>本篇为宝玉《一句话造出可打印零件：Claude 3D Builds 科普指南》的英文版 X Article，补充了 12 月 21 日测试版上线日期、套餐开放范围（Pro/Max/Ultra）及 STEP 导出残留数据隐私提示。</li><li>技术栈包含 React 19 + Three.js、Partdown 2 / ShapeKit（Rust → WASM）、MuJoCo 4.1.0（WASM）与 Anthropic 自研 FEA 求解器（WASM）。</li><li>通过纯文本配方加自动化 CLI 断言（<code>check no_collisions()</code>、<code>check min_wall</code>），把软件工程的“编写-测试-修复”闭环引入物理硬件设计。</li></ul>
+
+      <footer class="doc-footer">
+        <span>Generated by david-kol-x-news</span>
+        <span>来源: 2135264166793322924.md</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="../../assets/page.js" defer></script>
+</body>
+</html>

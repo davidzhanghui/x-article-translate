@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>一句话造出可打印零件：Claude 3D Builds 科普指南</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/page.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">跳到正文</a>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>X KOL 日报</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#section-1" class="lvl-2">原文</a>
+<a href="#section-2" class="lvl-2">中文翻译</a>
+<a href="#section-3" class="lvl-2">要点</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X KOL DAILY</span>
+        <h1 class="doc-title">一句话造出可打印零件：Claude 3D Builds 科普指南</h1>
+        <p class="doc-subtitle">X KOL 长帖：原文与中文翻译</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            2135251139629101296.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-22
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            约 4 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <p><strong>作者</strong>：宝玉（@dotey） · <strong>发帖时间</strong>：2026-12-22 13:48（北京时间） · <a href="https://x.com/dotey/status/2135251139629101296">原帖</a></p>
+<h2 id="section-1">原文</h2>
+<p>从屏幕上的三维实体模型，到桌面上尺寸严丝合缝的 3D 打印样件与铝合金加工件：Claude 3D Builds 把工业级参数化 CAD 与物理验证装进了浏览器。</p>
+<p>什么是 3D Builds：把机械工作台装进对话框</p>
+<p>Claude 3D Builds（claude.ai/new/3d-builds）是 Anthropic 今天推出的一套 AI 参数化机械设计系统。它把三维实体建模、机械装配、真实物理试玩、受力强度估算和制造文件导出整合在同一个网页里。</p>
+<p>平时用 AI 生成三维模型，常见的是做游戏摆件或动画角色。这类模型外表看着像样，内部却是空壳，尺寸差几毫米也没法局部微调。如果想给家里的书桌做个承重耳机夹，或者给坏掉的小家电配个严丝合缝的塑料齿轮，就需要工业领域用了几十年的 CAD（计算机辅助设计）软件。使用者用日常语言描述用途和尺寸限制，就能做出精确到 0.1 毫米、能承重、能转动、能直接送去 3D 打印或机床加工的实物零件。</p>
+<p>运作原理：AI 写步骤清单，数学内核在本地算几何</p>
+<p>大语言模型擅长理解人的意图和编写代码，直接在脑子里心算复杂的三维曲面交线则是它的短板。3D Builds 把“表达设计意图”和“计算几何物理”拆成上下游两层：AI 只负责读写纯文本 Partdown 图纸，几何建模、物理模拟与三维渲染全部在浏览器本地完成。</p>
+<ul><li>Partdown：Anthropic 专门设计的纯文本建模语言。例如 <code>param length: length = 90 in 55..110 "Length"</code> 会自动在网页右侧生成 55 到 110 毫米滑块，连接孔径 <code>post.pin_d + 0.2</code> 会随轴销自动重算。</li><li>ShapeKit 几何内核（Rust 编译为 WebAssembly，独立于 OpenCascade 等开源内核）：底层保存精确的数学曲面（圆孔是标准圆柱面，导出 STEP 后可供数控机床按圆弧走刀），显示三角形绑定 CAD 面 ID 供鼠标精确拾取。</li><li>本地零 Token 响应：几何重建、物理模拟和受力计算均在浏览器后台独立线程运行，拖动滑块不消耗模型额度。</li></ul>
+<p>上手体验：开口提需求、点模型批注与三大实验室</p>
+<p>围绕口述用途从零生成、三维表面点选圈画批注、拖入现成图纸（最大 400 MB STEP、STL、3MF、OBJ、SVG、DXF）三种交互，页面顶部还配有三间“数字实验室”：</p>
+<ul><li>Try it：基于 Google DeepMind 开源 MuJoCo（编译为 WebAssembly）的多物理场试玩间，支持刚体机构、水流浮力、磁铁吸合、塑料卡扣、布料海绵、光学折射及管乐/琴弦发声模拟。</li><li>Stress Test：Anthropic 自研、文档注明由 Claude 编写的有限元求解器。20 N 下压的 6061 铝合金悬臂梁实测：60 mm 时最大应力 16.7 MPa、挠度 0.0965 mm；72 mm（+20%）时应力 20.1 MPa、挠度 0.167 mm（1.731 倍，接近理论 1.2 的三次方即 1.728 倍）。</li><li>Build it：生成分步制作指南、外购螺丝清单与三维装配动画，也可通过 Node.js 22+ 配合 Claude Code/Codex 在本地离线运行。</li></ul>
+<p>直连 3D 打印机：悬垂摆盘、公差卡扣与层纹强度</p>
+<ul><li><code>--overhangs</code> 悬垂检查与贴床朝向优选，超尺寸大件可用 <code>split</code> 拆件并钻定位销孔。</li><li><code>--fit</code> 开打前预演偏紧/正常/偏松三档机器误差（应对 0.05–0.1 mm FDM 膨胀偏差），算出插拔力与卡扣拉伸率。</li><li>计入层间弱粘接与长期蠕变的强度测试（PLA 连续挂重数周后强度仅剩初期约五分之一）。</li><li>直出带壁厚、填充率、层高、支撑开关与多色料槽的 <code>.3mf</code> 切片文件（适配 Bambu Studio、OrcaSlicer、PrusaSlicer），并支持精确曲面 STEP、激光切割 SVG/DXF 与 1:1 打印 PDF 裁剪纸样。</li></ul>
+<p>工具横向对比与技术栈</p>
+<p>Three.js 仅负责渲染（显示层），Blender 擅长网格雕刻与视觉特效，传统工业 CAD（SolidWorks / Fusion 360）擅长数万零件总成但文件封闭。3D Builds 则用精确曲面加纯文本配方（<code>.part.txt</code> / <code>.asm.txt</code> / <code>.tab.txt</code> / <code>.test.txt</code>）与自动化检查语句（<code>check no_collisions()</code>、<code>check clearance(arm, ground) &gt;= 5</code>、<code>check min_wall &gt;= 3</code>），首次在硬件设计领域跑通类似软件工程的“编写-验证-修正”自检闭环。</p>
+<p>技术栈清单：React 19 + TypeScript + Base UI + Three.js (WebGL 2)；Partdown 2（Rust → WASM）；ShapeKit（Rust → WASM）；MuJoCo 4.1.0（WASM）；Anthropic 自研 FEA 求解器（WASM）；Web Workers + Node.js 22+ CLI。</p>
+<p>当前的技术与工程边界：内置有限元求解器仅用于单件线弹性静力估算，无工业安全认证或工程师核验（不覆盖螺丝剪切、焊缝疲劳、高温软化与冲击载荷）；面对数万零件的大型总成与 A 级自由曲面仍不可替代重型工业 CAD。</p>
+<h2 id="section-2">中文翻译</h2>
+<p>原文即中文（为宝玉撰写的 Claude 3D Builds 中文科普指南 X Article；英文版同步发布于 https://x.com/dotey/status/2135264166793322924）。</p>
+<h2 id="section-3">要点</h2>
+<ul><li>Claude 3D Builds 把参数化建模、MuJoCo 物理仿真、自研有限元受力估算与 3D 打印排版整合在单个浏览器标签页中。</li><li>核心分工为 AI 写纯文本 Partdown 2 配方、Rust/WASM 的 ShapeKit 内核与 Web Workers 在本地完成几何与物理计算，修改参数不消耗 Token。</li><li>面向 FDM/SLS/光固化提供悬垂、三档公差与蠕变强度检查，并可直出 <code>.3mf</code>、<code>.step</code>、<code>.dxf</code>/<code>.svg</code> 与 1:1 纸样。</li></ul>
+
+      <footer class="doc-footer">
+        <span>Generated by david-kol-x-news</span>
+        <span>来源: 2135251139629101296.md</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="../../assets/page.js" defer></script>
+</body>
+</html>
