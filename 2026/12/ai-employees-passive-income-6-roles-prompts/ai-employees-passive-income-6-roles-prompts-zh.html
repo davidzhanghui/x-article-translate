@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>【译】如何打造睡后赚钱的AI员工：6个零粉丝岗位+完整提示词</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论" class="lvl-3">1.3 方法论</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章完整原文" class="lvl-2">第二部分：文章完整原文</a>
+        <a href="#译-如何打造睡后赚钱的ai员工-6个零粉丝岗位-完整提示词" class="lvl-2">【译】如何打造睡后赚钱的AI员工：6个零粉丝岗位+完整提示词</a>
+        <a href="#01-所谓的-ai-员工-到底是什么" class="lvl-2">01 所谓的“AI 员工”，到底是什么？</a>
+        <a href="#02-为什么大多数-ai-员工都会翻车-全带实锤" class="lvl-2">02 为什么大多数 AI 员工都会翻车？（全带实锤）</a>
+        <a href="#03-底层操作系统-搭好一次-永久复用" class="lvl-2">03 底层操作系统（搭好一次，永久复用）</a>
+        <a href="#04-零粉丝也能赚钱的-6-个-ai-员工岗位" class="lvl-2">04 零粉丝也能赚钱的 6 个 AI 员工岗位</a>
+        <a href="#05-零粉丝如何拿下前-5-个付费客户" class="lvl-2">05 零粉丝如何拿下前 5 个付费客户？</a>
+        <a href="#06-14-天极速落地执行表" class="lvl-2">06 14 天极速落地执行表</a>
+        <a href="#07-结语-把幻想缩成闭环" class="lvl-2">07 结语：把幻想缩成闭环</a>
+        <a href="#08-附赠-把这套方案定制成你的专属计划" class="lvl-2">08 附赠：把这套方案定制成你的专属计划</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#总体概览" class="lvl-3">总体概览</a>
+        <a href="#原作者官方补充" class="lvl-3">原作者官方补充</a>
+        <a href="#核心讨论主题归类" class="lvl-3">核心讨论主题归类</a>
+        <a href="#实操建议" class="lvl-3">实操建议</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">【译】如何打造睡后赚钱的AI员工：6个零粉丝岗位+完整提示词</h1>
+        <p class="doc-subtitle">本文编译自 Parker（@DotComParker）的长文，破除“全能无人 AI 员工躺赚”的幻想，提出一套极窄岗位 + 定时输入 + 硬红线 + 晨间 10 分钟人工质检的可落地操作系统，并附赠 6 个零粉丝即可变现的本地/B2B 情报岗位与完整提示词。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            ai-employees-passive-income-6-roles-prompts-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-22
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~27 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>原稿语言</strong>：中文（跳过翻译，完整收录原文）</p>
+    <p><strong>作者</strong>：蛋黄堡 (@Hamburgerai)</p>
+    <p><strong>发布时间</strong>：2026-12-22T10:21:09.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/Hamburgerai/status/2135319723755917718</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./ai-employees-passive-income-6-roles-prompts.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>本文编译自 Parker（<code>@DotComParker</code>）的长文，破除“全能无人 AI 员工躺赚”的幻想，提出一套<strong>极窄岗位 + 定时输入 + 硬红线 + 晨间 10 分钟人工质检</strong>的可落地操作系统，并附赠 <strong>6 个零粉丝即可变现的本地/B2B 情报岗位与完整提示词</strong>。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ul>
+  <li><strong>不需要全能同事，只需要夜班文员</strong>：通用 Agent 短期内仍受限于幻觉与上下文漂移（τ-bench 工具调用成功率不足 50%、The Agent Company 约 30%），但极窄边界的草稿生成任务已足够商用。</li>
+  <li><strong>验收检查才是真正的工作</strong>：AI 员工会“静默崩溃”（出错仍给自己打 A）与上下文漂移；铁律是“让 Agent 读和写，让普通代码和人类负责校验与发布”。</li>
+  <li><strong>面向失败设计</strong>：只做“干砸了最多是一份废草稿，而不是一笔错汇款”的业务，永远由员工出草稿、人类点发送。</li>
+  <li><strong>卖结果不卖 AI，靠冷启动直客拿下前 5 单</strong>：先手动跑通数据，带真实样本与退订合规要素直接邮件触达已有付费意愿的本地/B2B 老板，绝不憋自媒体涨粉。</li>
+</ul>
+
+<h3 id="1-3-方法论">1.3 方法论</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  A[&quot;定时输入源\n公开数据 / 评价流&quot;] --&gt; B[&quot;主岗位提示词\n硬红线 + BLOCKED 熔断&quot;]
+  B --&gt; C[&quot;drafts 文件夹\n含来源链接与合规证据&quot;]
+  C --&gt; D[&quot;晨间 10 分钟人工质检\n抽查 3 行对照源数据&quot;]
+  D --&gt; E[&quot;shipped 交付 / 人工点击发布&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>岗位</th><th>目标买家</th><th>核心公开数据源</th><th>参考起步定价</th></tr></thead>
+<tbody>
+  <tr><td>1. 隔夜评价回复起草员</td><td>牙科、医美、餐厅、多门店商家</td><td>商家最新 Google 评价流</td><td>$79–$149/月/店</td></tr>
+  <tr><td>2. 细分行业建筑许可侦察员</td><td>屋顶、暖通 HVAC、泳池、光伏承包商</td><td>城市开放数据门户（如奥斯汀许可库）</td><td>$75–$200/月</td></tr>
+  <tr><td>3. 政府招投标与资助匹配员</td><td>小型承包商、IT MSP、非营利组织</td><td><code>Grants.gov</code> / <code>SAM.gov</code> 免费 API</td><td>$100–$250/月</td></tr>
+  <tr><td>4. 新注册公司工商情报整理员</td><td>商业保险、代账、建站、招牌店</td><td>佛州 Sunbiz 每日注册数据包</td><td>$49–$149/月</td></tr>
+  <tr><td>5. 餐饮卫生检查情报员</td><td>深度清洁、消杀、商用暖通、POS</td><td>纽约 DOHMH 等公开餐饮卫检库</td><td>$79–$175/月</td></tr>
+  <tr><td>6. 新酒牌申请雷达</td><td>POS 收银、保险、酒水经销商</td><td>加州 ABC 新申请日报</td><td>$59–$129/月</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ol>
+  <li><strong>禁止模型自评质量分</strong>：要求在输出中附「合规证据（Compliance evidence）」逐条引用满足红线的具体位置，并主动注入缺失字段测试 <code>BLOCKED</code> 熔断是否生效。</li>
+  <li><strong>排查 4 类公开数据暗坑</strong>：注册代理地址伪装实际地址、变更备案伪装新注册、过期/作废许可、同址冗余记录。</li>
+  <li><strong>死守合规底线</strong>：遵循公开数据使用条款（卖精选服务而非倒卖原包）；商业开发信带退订链接与实体地址（CAN-SPAM），未经同意禁发推销短信（TCPA）；医疗/牙科回复绝不泄露 PHI 或承诺疗效。</li>
+  <li><strong>14 天验证节奏</strong>：第 3–4 天纯手工拉数据、第 10–11 天发 5 份带样本邀约，没人买单先换买家或片区，绝不先沉迷调优提示词。</li>
+</ol>
+
+<hr>
+
+<h2 id="第二部分-文章完整原文">第二部分：文章完整原文</h2>
+
+<h2 id="译-如何打造睡后赚钱的ai员工-6个零粉丝岗位-完整提示词">【译】如何打造睡后赚钱的AI员工：6个零粉丝岗位+完整提示词</h2>
+
+<p>原文作者：Parker（<a href="https://x.com/@DotComParker" target="_blank" rel="noopener noreferrer">@DotComParker</a>）｜<a href="https://x.com/DotComParker/status/2133565962519822825" target="_blank" rel="noopener noreferrer">查看原文</a></p>
+
+<p>大多数“AI 员工”翻车的方式，和招错一个不靠谱的新人一模一样：</p>
+
+<p>面试时对答如流、表现惊艳，结果第一天晚上没人盯着就捅出大篓子，第二天一早还得你亲自去擦屁股。</p>
+
+<p>Anthropic 甚至专门做过一次这种实验。</p>
+
+<p>在“Project Vend”项目里，他们让 Claude 接管了旧金山办公室里的一个小卖部。</p>
+
+<p>结果有那么一阵子，这只名叫 Claudius 的 AI 员工收 Venmo（注：美国常用个人转账 App）货款时，居然让顾客把钱打进一个它自己凭空编造的账号。</p>
+
+<p>它还把特制金属方块以低于成本的价格卖了出去。</p>
+
+<p>到了 4 月 1 日早上，它甚至声称自己要穿着蓝色西装外套、系着红领带，亲自“上门送货”。</p>
+
+<p>Anthropic 事后复盘的评价非常扎心：</p>
+
+<blockquote>
+  <p>“如果 Anthropic 今天要决定进军办公室自动售货市场，我们绝不会雇佣 Claudius。”</p>
+</blockquote>
+
+<p>真正能让你睡后赚钱的 AI 员工，不是什么全能神兽。</p>
+
+<p>它本质上是一份<strong>边界极窄的工作</strong>：有固定排班表、有明确输入源、有写死的护栏，再加上一个人类每天花 10 分钟验收成果。</p>
+
+<p>这篇文章先给你这套<strong>底层操作系统</strong>，再拆解 <strong>6 个零粉丝就能跑通的赚钱岗位</strong>。</p>
+
+<p>里面没有“无露脸 YouTube 频道”，没有“无货源电商”，也没有“去写一份邮件周刊”。</p>
+
+<p>每一个岗位卖的，都是买家本来就愿意掏钱买单的明确结果；而且每一个岗位，都附带了今天就能直接跑起来的完整提示词。</p>
+
+<h2 id="01-所谓的-ai-员工-到底是什么">01 所谓的“AI 员工”，到底是什么？</h2>
+
+<p>之所以一定要把岗位切得极窄，原因很简单：通用型 Agent 根本还没成熟。</p>
+
+<p>在 Dwarkesh 的播客里，Andrej Karpathy 直接给“Agent 元年”泼了冷水，称现在其实是“Agent 十年”。</p>
+
+<p>在他眼里，真正的 Agent 应该接近于你雇来的全职员工或实习生。</p>
+
+<p>至于为什么今天不能把整份工作交给大模型，他的原话很直接：“它们根本干不了。”</p>
+
+<p>它们缺乏持续学习能力，电脑操作很弱，面对完整岗位存在明显的“认知短板”。</p>
+
+<p>但注意，Karpathy 打分的对象是一个“全能同事”。</p>
+
+<p>你根本不需要全能同事。</p>
+
+<blockquote>
+  <p>你只需要一个夜班文员：只干一件极窄的活，把所有过程白纸黑字记下来，未经你验收绝不发出去。</p>
+</blockquote>
+
+<p>在这篇文章里，一个合格的 AI 员工由 4 块拼图组成：</p>
+
+<ol>
+  <li><strong>岗位说明书</strong>：明确写死产出物、排班时间和允许使用的工具。</li>
+  <li><strong>定时输入源</strong>：按闹钟准时送达的数据（公开数据包、指定收件箱、评价信息流）。</li>
+  <li><strong>绝对护栏</strong>：明文规定它永远不能碰的红线。</li>
+  <li><strong>人工质检环节</strong>：每天早上大约 10 分钟的人类抽查验收。</li>
+</ol>
+
+<h2 id="02-为什么大多数-ai-员工都会翻车-全带实锤">02 为什么大多数 AI 员工都会翻车？（全带实锤）</h2>
+
+<p>AI 员工的死法，早就被踩坑的开发者们记录得清清楚楚。</p>
+
+<p><strong>第一，它们会“静默崩溃”。</strong></p>
+
+<p>2026 年 12 月，Reddit 的 r/AI_Agents 板块有篇热帖，记录了作者让一个 Agent 连续跑 30 天日常任务的实测。</p>
+
+<p>第一周看着顺风顺水，随后它开始悄悄出错：对着根本不存在的消息汇报“已发送”，甚至有个机器人半夜直接挂掉，好几天没人察觉。</p>
+
+<p>作者最后的结论一针见血：“Agent 本身没问题，<strong>验收检查才是真正的工作。</strong>”</p>
+
+<p>另一位开发者总结了该板块的热门吐槽，用工程黑话翻译得更透彻：</p>
+
+<blockquote>
+  <p>传统软件崩了会甩给你一串报错堆栈；AI Agent 悄悄崩了，还能面不改色地给自己打个 A。</p>
+</blockquote>
+
+<p>于是社区里反复冒出一条铁律：<strong>让 Agent 负责读和写，让普通代码负责校验和执行。</strong></p>
+
+<p><strong>第二，干到一半就“丢魂跑偏”。</strong></p>
+
+<p>一位开发者扒了 r/ChatGPT、r/ClaudeAI、r/LocalLLaMA 和 Indie Hackers 上 500 多条高频吐槽后发现，排在“幻觉”之前的头号痛点，其实是<strong>上下文漂移</strong>和<strong>提示词拉锯战</strong>。</p>
+
+<p>通常跑上 10 到 15 轮对话，Agent 就会把你定下的“禁止项”忘得一干二净。</p>
+
+<p>最后人类花在反复重申格式规则上的轮次，比自己动手干活还要多。</p>
+
+<p><strong>第三，偶尔能赢，但稳定性极差。</strong></p>
+
+<p>在 Sierra Research 推出的工具调用基准测试 τ-bench 上，连顶尖的函数调用 Agent 任务成功率都不到 50%；在零售场景下连续跑 8 次全部成功的概率（pass^8）更是跌破 25%。</p>
+
+<p>在模拟真实职场环境的基准测试 The Agent Company 里，最强的 Agent 也只能独立完成约 30% 的任务。</p>
+
+<p>研究机构 METR 的时间跨度测试显示，前沿 Agent 能以 50% 可靠度完成的软件任务时长，大约每 7 个月翻一倍。</p>
+
+<p>进步是实打实的，但坑就坑在<strong>可靠度</strong>上：</p>
+
+<p>一旦把成功率要求拉高到 80%，它们能胜任的任务时长立刻缩水 4 到 6 倍。</p>
+
+<p>一个“偶尔能干成”的模型，绝不能半夜撒手不管。</p>
+
+<p><strong>第四，市场正在给“Agent”概念疯狂注水。</strong></p>
+
+<p>2025 年 6 月，Gartner 预测到 2027 年底，超过 40% 的 Agentic AI 项目会被砍掉，原因无非是成本失控、商业价值模糊、风控形同虚设。</p>
+
+<p>同一份报告估算，市面上几千家自称做 Agent 的供应商里，真正名副其实的只有大约 130 家。</p>
+
+<p>Gartner 甚至造了个新词叫 <strong>“Agent 洗白”（Agent Washing）</strong>——把原本的聊天机器人、RPA 和小助手换个马甲，就敢标榜自己有 Agent 能力。</p>
+
+<p><strong>第五，卖“AI”的代运营，本质还是在卖苦力服务。</strong></p>
+
+<p>有位创始人曾在一个月内把一家“AI 原生代运营公司”做到 2.5 万美元月经常性收入（MRR），结果转头自己把模式砍了。</p>
+
+<p>原因很现实：工具一遇到边缘情况就崩，同时伺候 7 个客户感觉快被淹死，而客户转头自己就在内部搭工具了。</p>
+
+<p>另一位代运营老板跑出正循环靠的还是老办法：先免费帮做房产的朋友搭 Agent，拿到署名好评证言，再去接付费单；没有案例背书硬投广告，根本打水漂。</p>
+
+<p>把话撂在这儿：</p>
+
+<blockquote>
+  <p>一定要“面向失败”做设计。去挑那种“哪怕 AI 干砸了，大不了是一份废草稿，而不是一笔错汇款”的活。</p>
+</blockquote>
+
+<h2 id="03-底层操作系统-搭好一次-永久复用">03 底层操作系统（搭好一次，永久复用）</h2>
+
+<p>下面要讲的所有赚钱岗位，用的都是同一副骨架。</p>
+
+<p>把下面这段主提示词粘贴到 Grok Bot、Claude、ChatGPT 或你顺手的任何工具里，填好中括号里的内容就能用。</p>
+
+<p>（注：月费 200 美元的 Grok Bot 自带定时任务和文件夹，很适合承接这套骨架；但提示词本身在任何工具里都能跑通。）</p>
+
+<p>你是我的 AI 员工，负责岗位：[岗位名称]。</p>
+
+<p>核心使命：按 [每日 / 工作日 / 每周] 频率产出 [具体交付物]，并在 [时间 + 时区] 前准备好供我验收。</p>
+
+<p>每次运行你将收到的输入：[清单：文件路径、URL、收件箱标签或 API 数据包]。如果输入缺失或为空，立刻停止并输出“BLOCKED: [缺失项]”，严禁自行猜测。如果输入格式损坏，输出“BLOCKED: malformed input”并引用前 200 个字符。</p>
+
+<p>允许使用的工具：[清单]。严禁使用的工具：[清单]。</p>
+
+<p>绝对红线（Hard rules）：</p>
+
+<ol>
+  <li>严禁凭空编造姓名、邮箱、电话、价格、收款信息或网址。</li>
+  <li>严禁发送邮件、发布评价回复、下单或给任何真人发消息。只出草稿。</li>
+  <li>每一行或每一条记录，都必须附上来源链接或来源文件名。</li>
+  <li>只要对某个字段把握不高，一律留空，并在“Needs human（需人工确认）”下标记。</li>
+  <li>宁可交白卷，也绝不交错卷。</li>
+  <li>交付物上限为 [N] 行。如果匹配项超过上限，按 [排序规则] 保留最优质的 [N] 条，并注明截断了多少条。</li>
+</ol>
+
+<p>输出格式（Markdown）：</p>
+
+<ul>
+  <li>核心摘要（最多 5 条要点）</li>
+  <li>交付表格或清单</li>
+  <li>Needs human（需人工确认项列表）</li>
+  <li>合规证据（Compliance evidence）：逐条对照上述绝对红线，引用你输出中满足该规则的具体位置；如有违背，写明 VIOLATION 及细节。</li>
+</ul>
+
+<p>严禁给自己打质量分。只有“合规证据”这一栏算数。</p>
+
+<p>这段提示词就是你的岗位说明书。</p>
+
+<p>围着它，再补上 3 样极简基础设施：</p>
+
+<ul>
+  <li><strong>一个定时器</strong>：Cron、Grok Bot 定时任务、n8n、Make，或者一台廉价 VPS。不管你今天有没有干劲，员工都会准点开工。</li>
+  <li><strong>三个文件夹</strong>：一个放输入（inputs），一个放草稿（drafts），一个放已交付（shipped）。纯文本文件吊打黑盒记忆——一旦出岔子，你一眼就能对比差异（diff）。</li>
+  <li><strong>每天早上 10 分钟</strong>：打开草稿，随机抽 3 行对照源数据核对，通过或者打回。如果验收要花掉 1 小时，说明你把岗位切得太宽了。</li>
+</ul>
+
+<p>来看一个填好参数的极简示范：</p>
+
+<p>岗位：佛罗里达州迈阿密-戴德县与布劳沃德县新注册企业情报整理员。 核心使命：每个工作日美东时间早上 7:00 前，产出新注册 LLC 与股份公司的摘要。 输入：昨日 Sunbiz（注：佛州官方企业注册数据库）每日企业文件，路径 /inputs/filings/YYYYMMDDc.txt。 工具：仅限读取该文件。严禁联网浏览，严禁发邮件。 上限：40 行，按我主攻销售的邮编片区排序（33101, 33109, 33125, 33130, 33132, 33301, 33304）。</p>
+
+<p>一份合格的夜班产出，长相其实非常“无聊”：</p>
+
+<p>一张干干净净的表格，写明法定名称、实体类型、地址、注册日期、源文件名，外加 3 条标着 Needs human 的记录（因为地址栏只填了注册代理机构地址）。</p>
+
+<p>一份糟糕的夜班产出长什么样？它会热心地帮你编几个老板手机号。</p>
+
+<p>你每天早上的 10 分钟抽查，防的就是第二种情况。</p>
+
+<p>Anthropic 在 Project Vend 第二阶段摸索出来的解法，同样毫不性感：<strong>检查清单 + 明确的工具约束，完胜模型自己的临场判断。</strong></p>
+
+<p>你的晨间质检清单也是同理——用极低成本的结构，替模型记住所忘的一切。</p>
+
+<h2 id="04-零粉丝也能赚钱的-6-个-ai-员工岗位">04 零粉丝也能赚钱的 6 个 AI 员工岗位</h2>
+
+<p>下面提到的标价，都是成熟竞品目前在市场上卖的参考价。</p>
+
+<p>把它们当成“确实有买家愿意掏钱”的铁证，别当成你的起步价。</p>
+
+<p>你的第一单一定更小、更本地化，而且要故意把价格压到比老牌竞品低一截。</p>
+
+<p>另外，后面几个“情报整理类”岗位有 4 个共同的数据暗坑：</p>
+
+<ul>
+  <li>只填了注册代理地址、并非真实办公地；</li>
+  <li>变更备案伪装成新注册；</li>
+  <li>已作废或过期的施工许可；</li>
+  <li>同一地址重复出现的冗余行。</li>
+</ul>
+
+<p>你的过滤规则和晨间抽查，就是专门用来排这些雷的。</p>
+
+<p>岗位 1：隔夜评价回复起草员</p>
+
+<p><strong>谁买单</strong>：牙科诊所、医美机构、餐厅、多门店本地生活服务商。</p>
+
+<p><strong>为什么买单</strong>：BrightLocal 的本地消费者评价调研显示，对于每条评价都回复的商家，80% 的消费者更愿意光顾；而对评价置之不理的商家，42% 的消费者会直接拉黑。</p>
+
+<p>市面上托管式评价代回服务，单店报价大约 249 美元/月。</p>
+
+<p>起草回复是 AI 今晚就能干好的活，而最终点“发布”留在人类手里。</p>
+
+<p><strong>排班</strong>：每天早上老板开门前。</p>
+
+<p><strong>第一笔钱怎么赚</strong>：找一家多门店老板，提议在共享文档里免费试跑 14 天，等他看满一周高质量草稿再收钱。</p>
+
+<p>新手起步价：单店 79～149 美元/月（仅提供草稿，老板自己复制发布）。</p>
+
+<p>岗位提示词：评价回复起草员</p>
+
+<p>你是 [商家名称] 的评价回复起草员。 语气风格：[3 个形容词]。严禁承诺退款，严禁承认责任，严禁编造我们“记得”客户那次到店。</p>
+
+<p>你唯一可以引用的商家事实：[粘贴 5 到 10 条真实事实]。</p>
+
+<p>输入：最新评价列表，包含星级、正文、评价者名（如有）、评价链接。</p>
+
+<p>任务：为每条评价起草 80 词以内的回复。精准感谢评价中提到的具体细节。遇到 1～2 星差评，仅使用以下链接或电话邀请线下沟通：[联系方式]。</p>
+
+<p>为每条草稿打标：SAFE TO POST（可直接发）或 NEEDS HUMAN（需人工处理）。 只要评价涉及受伤、歧视、诉讼、医疗/牙科疗效、点名具体员工或受保护健康信息（PHI），一律标为 NEEDS HUMAN。</p>
+
+<p>针对医疗或牙科客户：即使评价者自己提了，回复中也绝不能提及具体治疗方案、诊断或疗效。 严禁杜撰评价者的体验。</p>
+
+<p>输出表格：星级、评价者、回复草稿、标签、来源链接。</p>
+
+<p>示例： 输入：5 星，“Maya”，“洗牙师手法很轻柔，诊所前一天还发短信提醒了我。” 草稿：“谢谢你，Maya。很高兴提醒短信帮上了忙，也很开心你这次就诊体验轻松舒适。感谢你的认可！” 标签：SAFE TO POST</p>
+
+<p>岗位 2：细分行业建筑许可侦察员</p>
+
+<p><strong>谁买单</strong>：屋顶维修商、暖通空调（HVAC）、泳池建造商、园林绿化、光伏安装、房屋翻新修复公司。</p>
+
+<p><strong>为什么买单</strong>：一张刚批下来的施工许可证，就是最硬核的采购信号——这栋房子马上要动工花钱了。</p>
+
+<p><strong>排班</strong>：每周一早上发一次周报。</p>
+
+<p><strong>第一笔钱怎么赚</strong>：直接抓城市开放数据门户（比如奥斯汀市的“已签发建筑许可”数据集就非常出名，且持续更新）。</p>
+
+<p>老牌数据商如 Construction Monitor，单城许可订阅卖到几百美元/月。</p>
+
+<p>新手起步价：75～200 美元/月，锁定单个城市、单个工种，每周邮件直发。</p>
+
+<p>岗位提示词：建筑许可侦察员</p>
+
+<p>你是 [城市] 的 [细分工种] 建筑许可侦察员。 输入：位于 [路径] 的许可 JSON/CSV 文件。</p>
+
+<p>筛选条件：签发或申请日期在最近 [N] 天内；邮编在 [邮编列表] 内；描述或类型命中以下关键词映射：</p>
+
+<ul>
+  <li>屋顶（roofing）：roof, reroof, shingle, TPO, flat roof</li>
+  <li>暖通（HVAC）：HVAC, air conditioning, furnace, heat pump, mechanical</li>
+  <li>泳池（pool）：pool, spa, swimming</li>
+</ul>
+
+<p>按“地址 + 许可类型”去重，保留最新一条。</p>
+
+<p>输出字段：许可 ID、签发日期、地址、邮编、许可类型、简短描述、工程估值（如有）、来源链接或 ID、切入话术角度（一句大白话）。</p>
+
+<p>按工程估值从高到低生成 Top 25 电话拓客清单（若缺失估值，按时间最新排序）。 Needs human：地址为空，或描述过于模糊无法归类。 上限 25 条。严禁编造业主电话。</p>
+
+<p>岗位 3：政府招投标与资助匹配员</p>
+
+<p><strong>谁买单</strong>：小型工程承包商、保洁公司、IT 托管服务商（MSP）、非营利组织。</p>
+
+<p><strong>为什么买单</strong>：政府标书和资助项目全是公开的，但官方门户噪音极大、翻到眼瞎。</p>
+
+<p>第三方平台如 BidNet 地方版通常卖 100 美元/月/州，资助聚合平台 Instrumentl 起步价更是高达 299 美元/月。</p>
+
+<p>你的版本界面丑一点没关系，只要足够精准。</p>
+
+<p><strong>排班</strong>：每日精筛短名单，人类只负责拍板 BID（投标） 或 SKIP（跳过）。</p>
+
+<p><strong>第一笔钱怎么赚</strong>：美国 <a href="https://grants.gov/" target="_blank" rel="noopener noreferrer">Grants.gov</a> 的 search2 接口无需鉴权；<a href="https://sam.gov/" target="_blank" rel="noopener noreferrer">SAM.gov</a> 的 Get Opportunities API 申请个免费 Key 就能拉数据。</p>
+
+<p>盯死一个细分关键词，每天跑一遍。</p>
+
+<p>新手起步价：100～250 美元/月，卖单个垂直领域的每日精选简报。</p>
+
+<p>岗位提示词：政府商机匹配员</p>
+
+<p>你是 [公司一句话简介 + 核心能力要点 + NAICS 行业代码] 的投标匹配员。 输入：来自 <a href="https://sam.gov/" target="_blank" rel="noopener noreferrer">[SAM.gov</a> / <a href="https://grants.gov/" target="_blank" rel="noopener noreferrer">Grants.gov</a>] 最近 [N] 天内、命中关键词 [列表] 的商机 JSON 列表。</p>
+
+<p>打分前，先剔除所有不在我 NAICS 代码列表内的项目。</p>
+
+<p>对剩余每条输出：项目标题、发标机构、发布日期、截止日期、链接、NAICS 或分类、匹配度评分（0～5 分并附一句理由）、建议动作（BID / MAYBE / SKIP）。</p>
+
+<p>绝对红线：</p>
+
+<ul>
+  <li>若截止时间不足 72 小时，除非我标了“接受加急”，否则绝不建议 BID；</li>
+  <li>严禁编造中小企业预留资格（set-aside）；</li>
+  <li>凡涉及资质门槛判断，必须直接引用原文条款；</li>
+  <li>跨数据源的同名项目必须去重。</li>
+</ul>
+
+<p>排序规则：BID 排最前，其次 MAYBE，上限 15 条。 Needs human：缺失截止日期，或输入中缺少链接。</p>
+
+<p>岗位 4：新注册公司工商情报整理员</p>
+
+<p><strong>谁买单</strong>：商业保险代理、代账会计、发薪服务商、建站工作室、招牌广告店。</p>
+
+<p><strong>为什么买单</strong>：一家刚注册的有限责任公司（LLC），头几周就是刚需爆发期——开对公户、买商业险、找代账、做官网，样样都得花钱。</p>
+
+<p><strong>排班</strong>：每个工作日早间简报。</p>
+
+<p><strong>第一笔钱怎么赚</strong>：佛罗里达州企业司（Sunbiz）每天都会通过 SFTP 免费发布新注册企业数据包（供信息参考使用）。</p>
+
+<p>像 NewBusinessFilingLeads 这类现成网站，单州名单卖 49 美元/月起。</p>
+
+<p>新手起步价：49～149 美元/月，专注一个都会区或几个核心邮编。优先提取实际经营地址，只留了注册代理地址的务必标出来。</p>
+
+<p>岗位提示词：新公司工商情报整理员</p>
+
+<p>你是 [州 / 县或邮编列表] 的新注册企业情报整理员。 输入：今日原始注册文件，位于 [路径或直接粘贴]。</p>
+
+<p>提取过去 24 小时内注册、且符合以下条件的实体：[实体类型]、[城市或邮编列表]、[可选名称关键词]。</p>
+
+<p>优先提取实际经营地址（principal / premises address）而非注册代理地址。若只有代理地址，保留该行并标记：Needs human: agent-only address。 只要文件中标明属于变更备案、年报或已注销实体，一律剔除。</p>
+
+<p>输出字段：法定名称、实体类型、注册日期、主营地址、邮寄地址（若不同）、源文件名。</p>
+
+<p>同时，仅基于本次运行的真实统计数据，写一封 8 行以内的开发信，按城市汇总数量发给当地保险代理。 严禁编造邮箱或电话。上限 40 行。</p>
+
+<p>岗位 5：餐饮卫生检查情报员</p>
+
+<p><strong>谁买单</strong>：餐饮深度清洁与修复公司、消杀除虫公司、商用厨房暖通维修、POS 与支付服务商、本地营销机构。</p>
+
+<p><strong>为什么买单</strong>：一次不及格或降级的卫生检查，就是带倒计时的强采购信号。</p>
+
+<p>市政府会公开检查结果，而需要这类情报的 B 端买家名单极短、极好触达。</p>
+
+<p><strong>排班</strong>：单个都会区，每日或每个工作日推送。</p>
+
+<p><strong>第一笔钱怎么赚</strong>：很多大城市都开放了餐饮卫检数据（纽约市卫生局 DOHMH 的餐饮检查结果就是一个体量极大的公开库）。</p>
+
+<p>新手起步价：79～175 美元/月，卖“指定邮编内最新 C 级 / 严重违规餐厅每日提醒”。</p>
+
+<p>岗位提示词：餐饮卫检情报员</p>
+
+<p>你是 [城市] 餐饮行业的卫生检查情报员。 输入：位于 [路径] 的检查记录表，包含字段 [列表]。</p>
+
+<p>保留最近 [N] 天内符合以下条件的记录：评级为 [C / 不合格 / 同等级别] 或“严重违规（critical violation）”标记为真；且邮编在 [列表] 内。</p>
+
+<p>按“餐厅名 + 地址”去重，保留最新一次检查。</p>
+
+<p>输出字段：餐厅名称、地址、邮编、检查日期、评级或结果、严重违规次数或代码、来源链接或记录 ID、面向 [买家类型] 的一句话切入角度。</p>
+
+<p>Needs human：缺失地址，或违规描述文本为空。 上限 30 条。严禁编造老板电话，严禁宣称某餐厅“即将倒闭”。</p>
+
+<p>岗位 6：新酒牌申请雷达</p>
+
+<p><strong>谁买单</strong>：POS 收银服务商、商业保险代理、本地营销机构、酒水饮料经销商。</p>
+
+<p><strong>为什么买单</strong>：一份“待审批（Pending）”的酒类经营许可证，是最响亮的信号——说明一家新店即将开业，或者老店正在易主。</p>
+
+<p>这类数据波动较大，别想着做全国大盘，把它包装成<strong>单个县的高客单价精准预警</strong>。</p>
+
+<p><strong>排班</strong>：州政府一更新就同步推送。</p>
+
+<p><strong>第一笔钱怎么赚</strong>：加州酒类管制局（California ABC）官网每天都会公开发布“新申请日报”，里面连店主名和经营地址都写得清清楚楚。</p>
+
+<p>新手起步价：59～129 美元/月，卖单个县的待批酒牌名单。</p>
+
+<p>岗位提示词：新酒牌申请雷达</p>
+
+<p>你是加州 [县列表] 的新酒牌申请雷达。 输入：[日期] 的加州 ABC 新申请日报粘贴内容，保留官方原字段（许可证号、状态、类型、所有者、经营地址、邮寄地址、操作代码）。</p>
+
+<p>筛选出我负责的县里状态为 PEND（待审批或同等新申请）的记录。</p>
+
+<p>输出字段：许可证号、许可类型、主要所有者、经营地址、城市、邮编、邮寄地址、操作代码。</p>
+
+<p>按城市排序。仅基于本份报告的数字，补充一份 6 条要点的简报，分别按许可类型和城市统计数量。 Needs human：缺失经营地址，或买家只做临街商铺但该地址看起来像居民住宅。 严禁猜测开业日期。严禁编造电话号码。</p>
+
+<h2 id="05-零粉丝如何拿下前-5-个付费客户">05 零粉丝如何拿下前 5 个付费客户？</h2>
+
+<p>上面这 6 个岗位，死在“卖不出去”上的，比死在“写不好提示词”上的多得多。</p>
+
+<p>别去憋什么自媒体涨粉了，直接走不需要粉丝的渠道。</p>
+
+<p><strong>接月付代运营单（评价回复）</strong>：直接进店，或者去商家官网找老板邮箱发信。</p>
+
+<p>话术极简：“我按贵店的口吻，给你们最近 10 条 Google 评价写好了回复草稿，都在这份文档里。如果希望每天早上都收到这样的现成草稿，每月只要 $[X]，您只需要点一下发布。”</p>
+
+<p>附上文档。<strong>千万别一开口就提“AI”。</strong></p>
+
+<p><strong>卖周报/日报情报（许可、卫检、工商、酒牌）</strong>：直接给 5 个本来就在花钱买线索的本地老板发邮件。</p>
+
+<p>标题直给：本周 [邮编片区] 新增 12 条 [屋顶许可 / C 级卫检 / 新注册 LLC]（附样本）。</p>
+
+<p>正文三句话讲完，附上 CSV 样本、价格、退订链接以及你的实体邮寄地址。</p>
+
+<p>最后两样千万别省——按照美国 CAN-SPAM 反垃圾邮件法，哪怕是 B2B 商业开发信也必须带。</p>
+
+<p><strong>卖招投标简报</strong>：直接去 <a href="https://sam.gov/" target="_blank" rel="noopener noreferrer">SAM.gov</a> 找那些已经在你的目标 NAICS 领域投过标的公司，送他们一整周带来源链接的 BID / MAYBE / SKIP 样本。</p>
+
+<p>问他们要不要按月订阅这份简报，别去推销“定制开发”。</p>
+
+<p>还有 4 条保命合规底线：</p>
+
+<ul>
+  <li><strong>公开数据也有使用条款</strong>：比如佛州企业司注明免费下载“仅供信息参考”且文件可能变动。二次变现前先看清条款，卖“人工精选的情报服务”，别粗暴倒卖政府原始数据包。</li>
+  <li><strong>邮件与短信红线</strong>：商业邮件必须有可用的退订方式和实体地址（CAN-SPAM）；未经明确同意绝不要群发推销短信（美国 TCPA 法案的短信罚单是真会要命的）。</li>
+  <li><strong>医疗/牙科评价严守隐私红线</strong>：把每一条回复都当成受保护健康信息（PHI）雷区来对待——不谈疗效、不漏患者细节、发之前必须人工点确认。2019 年，达拉斯的 Elite Dental Associates 就因为在社交媒体回复评价时泄露患者信息，被美国卫生与公众服务部民权办公室（HHS OCR）罚了 1 万美元和解金。</li>
+  <li><strong>员工出草稿，人类点发送。</strong> 光这一条铁律，就能帮你挡掉绝大多数灭顶之灾。</li>
+</ul>
+
+<h2 id="06-14-天极速落地执行表">06 14 天极速落地执行表</h2>
+
+<ul>
+  <li><strong>第 1～2 天</strong>：锁定一个岗位。写下你的交易句式：“我按 [频率] 向 [买家] 出售 [交付物]，收费 $[价格]。”想最快赚到第一美元，优先选岗位 1 或岗位 2。</li>
+  <li><strong>第 3～4 天</strong>：<strong>不用 AI，纯手工把数据拉一遍。</strong> 如果你自己都拿不到昨天的工商记录或施工许可，AI 员工更拿不到。</li>
+  <li><strong>第 5～6 天</strong>：装上第 3 节的主提示词，用小样本跑一遍。<strong>故意制造一次故障</strong>：删掉一个必填字段，亲眼确认它会老老实实输出 BLOCKED，而不是瞎编乱造。</li>
+  <li><strong>第 7～9 天</strong>：接上定时器和文件夹，只做晨间验收。每天统计错误行数；只要错误率超过 10%，先收紧过滤条件，别急着加功能。</li>
+  <li><strong>第 10～11 天</strong>：带着真实样本，向 5 个潜在买家发出轻量邀约。免费试用一周可以，永久白嫖不行。</li>
+  <li><strong>第 12～14 天</strong>：要么开始收钱，要么果断换买家群体或换城市片区。<strong>没人买单时，千万别把“优化模型”当成你的第一步动作。</strong></li>
+</ul>
+
+<h2 id="07-结语-把幻想缩成闭环">07 结语：把幻想缩成闭环</h2>
+
+<p>所谓的“睡后赚钱”，本质上是一场<strong>倒班接力</strong>。</p>
+
+<p>半夜里，夜班文员默默读完工商档案、给标书打分、把评价草稿写好。</p>
+
+<p>天亮后，你只花 10 分钟，干一件它干不了的事：<strong>做决定。</strong></p>
+
+<p>这笔生意比“全自动躺赚”的白日梦小得多，但也比满大街的 AI 泡沫结实得多。</p>
+
+<p>Karpathy 说得可能没错，全能 AI 同事还得等十年；Gartner 也可能说得对，四成以上的 Agent 项目终将烂尾。</p>
+
+<p>但这两条预言，都伤不到一个每天早上 7 点准时把核对好的草稿递到你手边的夜班文员。</p>
+
+<p>挑一个岗位，粘贴主提示词，接上一个公开数据源，现在就在日历里给明早留出 10 分钟的验收档期。</p>
+
+<h2 id="08-附赠-把这套方案定制成你的专属计划">08 附赠：把这套方案定制成你的专属计划</h2>
+
+<p>把这篇全文粘贴给任何你常用的 AI，然后发送下面这段提示词：</p>
+
+<p>我刚读完《如何打造睡后赚钱的 AI 员工》。请用文中的操作系统，为我量身定制一个专属的 AI 员工版本。</p>
+
+<p>我的约束条件：</p>
+
+<ul>
+  <li>每周可投入时间：[小时数]</li>
+  <li>所在城市/地区：[城市/地区]</li>
+  <li>熟悉的技能/行业：[技能/行业]</li>
+  <li>绝对不碰的红线：[边界]</li>
+</ul>
+
+<p>请从文中的 6 个岗位中为我选出最合适的一个（或做本土化微调），然后给我输出以下 6 项内容： （1）填好参数的主岗位提示词（必须包含合规证据规则）； （2）第一步要接入的精确公开数据源或收件箱，并附上链接； （3）一份 14 天执行日历，每天行动控制在 60 分钟以内； （4）一页可直接发给 5 位买家的成交邀约信（含邮件标题及合规退订要素）； （5）一份包含 8 条要点的晨间人工质检清单； （6）该岗位最容易出现的 3 种“静默崩溃”模式，以及质检清单如何逐一拦截它们。</p>
+
+<p>严禁给我推荐无露脸 YouTube 频道、无货源电商、泛泛的邮件周刊或卖课。</p>
+
+<p>如果有人需要中文版，你可以把这个内容发给他。</p>
+
+<p>我是蛋黄堡（<a href="https://x.com/@Hamburgerai" target="_blank" rel="noopener noreferrer">@Hamburgerai</a>），谢谢支持。 持续分享：高质量 AI 提示词与视觉美学拆解｜实用开源 AI Skill 与自动化工作流｜自媒体与 𝕏 提效工具一线实测。</p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<blockquote>
+  <p>原帖链接：https://x.com/Hamburgerai/status/2135319723755917718&lt;br&gt;作者：蛋黄堡（<code>@Hamburgerai</code>）&lt;br&gt;采样说明：本次经 Browse MCP 抓取「相关（Relevance）」与「最近（Recency）」视图，去重后共采集到 <strong>0 条</strong> 公开评论（原帖发布显示 1 条回复，但本次未加载到有效回复节点）。</p>
+</blockquote>
+
+<h3 id="总体概览">总体概览</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  A[&quot;采样评论 0 条&quot;] --&gt; B[&quot;实质讨论 0&quot;]
+  A --&gt; C[&quot;简短互动 0&quot;]
+  A --&gt; D[&quot;原作者补充 0&quot;]
+  A --&gt; E[&quot;Bot / 广告 0&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<ul>
+  <li><strong>一句话结论</strong>：本次采样未获取到公开回复正文，暂无法进行观点聚类。</li>
+</ul>
+
+<h3 id="原作者官方补充">原作者官方补充</h3>
+
+<p>无采集到的评论区补充内容。</p>
+
+<h3 id="核心讨论主题归类">核心讨论主题归类</h3>
+
+<p>本次采样未采集到公开回复。</p>
+
+<h3 id="实操建议">实操建议</h3>
+
+<p>可直接使用正文第 03 节的底层主提示词骨架与第 06 节的 14 天执行清单在小样本公开数据集上试跑。</p>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: ai-employees-passive-income-6-roles-prompts-zh.md ｜ 蛋黄堡 (@Hamburgerai)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>

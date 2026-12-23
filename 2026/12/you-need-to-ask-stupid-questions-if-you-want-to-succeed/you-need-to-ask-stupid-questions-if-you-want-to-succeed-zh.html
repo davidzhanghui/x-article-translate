@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>想成功，你得学会问“蠢问题”：第一性原理实战指南</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论" class="lvl-3">1.3 方法论</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#想成功-你得学会问-蠢问题" class="lvl-2">想成功，你得学会问“蠢问题”</a>
+        <a href="#拒绝卸货的卡车司机-改变了世界" class="lvl-3">拒绝卸货的卡车司机，改变了世界</a>
+        <a href="#用第一性原理解决你人生里最大的问题" class="lvl-3">用第一性原理解决你人生里最大的问题</a>
+        <a href="#一个简单却绝妙的解释" class="lvl-3">一个简单却绝妙的解释</a>
+        <a href="#你的潜意识正在替你按信念做决定" class="lvl-3">你的潜意识正在替你按信念做决定</a>
+        <a href="#一直问-为什么-问到脸色发蓝像蓝精灵爸爸" class="lvl-3">一直问“为什么”，问到脸色发蓝像蓝精灵爸爸</a>
+        <a href="#把大问题拆成微小碎片" class="lvl-3">把大问题拆成微小碎片</a>
+        <a href="#别被虚幻的假目标骗了" class="lvl-3">别被虚幻的假目标骗了</a>
+        <a href="#你多半是在试图-煮沸整片海洋" class="lvl-3">你多半是在试图“煮沸整片海洋”</a>
+        <a href="#别去造-更便宜的仿制品" class="lvl-3">别去造“更便宜的仿制品”</a>
+        <a href="#如果你不能把一件事说简单-说明你没真正懂" class="lvl-3">“如果你不能把一件事说简单，说明你没真正懂”</a>
+        <a href="#第一性原理也可能变成拖延症" class="lvl-3">第一性原理也可能变成拖延症</a>
+        <a href="#解决任何大问题的实战速查表" class="lvl-3">解决任何大问题的实战速查表</a>
+        <a href="#结语" class="lvl-3">结语</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#总体概览" class="lvl-3">总体概览</a>
+        <a href="#原作者官方补充" class="lvl-3">原作者官方补充</a>
+        <a href="#核心讨论主题归类" class="lvl-3">核心讨论主题归类</a>
+        <a href="#实操建议" class="lvl-3">实操建议</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">想成功，你得学会问“蠢问题”：第一性原理实战指南</h1>
+        <p class="doc-subtitle">作者 Tim Denning 摒弃老生常谈的“马斯克火箭鸡汤”，用集装箱之父、自己逃离投行与澳洲购房迷思、自由设计师按小时计费困局以及斯坦福学生 200 美元睡袋保温箱等案例，拆解第一性原理思考如何通过问出“别人不好意思问的蠢问题”，帮人在重大决策上打破默认假设、实现人生与商业跃迁。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            you-need-to-ask-stupid-questions-if-you-want-to-succeed-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-22
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~19 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：You need to ask stupid questions if you want to succeed</p>
+    <p><strong>作者</strong>：Tim Denning (@Tim_Denning)</p>
+    <p><strong>发布时间</strong>：2026-12-22T10:32:27.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/Tim_Denning/status/2135322570815918153</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./you-need-to-ask-stupid-questions-if-you-want-to-succeed.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>作者 Tim Denning 摒弃老生常谈的“马斯克火箭鸡汤”，用集装箱之父、自己逃离投行与澳洲购房迷思、自由设计师按小时计费困局以及斯坦福学生 200 美元睡袋保温箱等案例，拆解<strong>第一性原理思考</strong>如何通过问出“别人不好意思问的蠢问题”，帮人在重大决策上打破默认假设、实现人生与商业跃迁。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ul>
+  <li><strong>人生分水岭不是点子，而是决策框架</strong>：多数人并非在做决定，而是在“借用别人的决定”及其过期假设；第一性原理只需两问：“我真正确定为真的事实是什么？”与“如果从未见过别人怎么做，我会怎么做？”</li>
+  <li><strong>症状背后往往是模式问题</strong>：时间不够用的自由设计师本质不是效率问题，而是按小时计费的商业模式问题；金钱窘迫很多时候不是省钱不够，而是赚钱能力不足。</li>
+  <li><strong>别造“更便宜的仿制品”，回到真实需求重构答案</strong>：正如尼泊尔死在偏远村庄的早产儿不需要“便宜玻璃保温箱”，而是“无电可用、维持 37℃ 的蜡囊睡袋”。</li>
+  <li><strong>第一性原理也可能是拖延借口</strong>：它耗费心智，日常小事直接抄作业即可；只用在卡死、传统办法失效、不可逆或全社会盲从却没人说清原因的重大问题上。</li>
+</ul>
+
+<h3 id="1-3-方法论">1.3 方法论</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  A[&quot;1. 极简写下问题\n用小学五年级能懂的话&quot;] --&gt; B[&quot;2. 列出所有信念\n写下关于问题的一切假设&quot;]
+  B --&gt; C[&quot;3. 划掉未经核验项\n用五问拷问来源与利益&quot;]
+  C --&gt; D[&quot;4. 圈出真实事实\n只保留底层硬约束&quot;]
+  D --&gt; E[&quot;5. 重构 3 个新解法\nMVP 极简验证 20%→80%&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>拷问假设的“蠢问题”</th><th>穿透盲区的核心目的</th></tr></thead>
+<tbody>
+  <tr><td><strong>我怎么知道这是真的？</strong></td><td>剔除“父母/政府/主流都这么说”的二手灌输</td></tr>
+  <tr><td><strong>这个信念是从哪儿来的？</strong></td><td>追溯信息源头（宗教、同事、雇主、文化）</td></tr>
+  <tr><td><strong>如果我信了，谁获益？</strong></td><td>识别博弈论动机，防止被他人植入的利益观点带偏</td></tr>
+  <tr><td><strong>什么能证明它是错的？</strong></td><td>检验可证伪性，避免活在无法推翻的幻想里</td></tr>
+  <tr><td><strong>如果它不成立，我会怎么做？</strong></td><td>揭开认知盲区，直接创造新选项与突破口</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ol>
+  <li><strong>连续追问五个“为什么”</strong>：直击问题根因，而不是不断买效率工具或 AI 助手掩盖错误的商业模式。</li>
+  <li><strong>用费曼测试当“胡说八道探测器”</strong>：凡是讲不清、靠堆砌术语掩饰的问题（如高管宣称支付 API 会“蚕食银行收入”），多半是对方压根没懂。</li>
+  <li><strong>只抓撬动 80% 结果的最小核心指标</strong>：正如作者把 AI CFO 的长篇报表砍到只剩 3 个核心数字，瞬间找回每天 45 分钟。</li>
+  <li><strong>承受“五分钟看起来很蠢”的社交不适</strong>：不问蠢问题，代价可能是浪费十年。</li>
+</ol>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="想成功-你得学会问-蠢问题">想成功，你得学会问“蠢问题”</h2>
+
+<p>你做的每一个决定，都会改变你的人生轨迹。</p>
+
+<p>如果你不断做糟糕的决定，最后可能染上毒品、嫖娼、锒铛入狱；如果你做出正确的决定，最后会拥有财富、美满的家庭和大把自由时间。</p>
+
+<p>绝大多数人停留在中间地带：没进监狱，但也绝谈不上拥有多少自由时间或像样的财富。</p>
+
+<p>差别不在于某个神奇的商业点子，也不在于被动收入。不，差别在于<strong>你的决定</strong>。如果你能做出更好的决定，就能得到人生中想要的一切，甚至更多。</p>
+
+<p>所以，“如何做决定”是一项该死的生存技能。</p>
+
+<p>然而绝大多数人根本不把自己的决策框架当回事。要想做出更好的决定、在人生中取得成功，你需要在每一次关键抉择时，都开始从<strong>第一性原理</strong>出发去思考。</p>
+
+<p>这听起来挺唬人，其实一点也不。它说白了就是：<strong>问出那些蠢到别人都不好意思开口的问题。</strong></p>
+
+<p>接下来几分钟，让我不用埃隆·马斯克造火箭的故事和标题党噱头，讲清楚第一性原理思考的力量以及怎么用它。</p>
+
+<h3 id="拒绝卸货的卡车司机-改变了世界">拒绝卸货的卡车司机，改变了世界</h3>
+
+<p>他叫马尔科姆·麦克莱恩（Malcom McLean）。</p>
+
+<p>你大概从未听说过他，但你拥有的几乎所有东西，之所以能送到你手里，都源自他做过的一个决定。</p>
+
+<p>早在 1950 年代初，装船简直是一场噩梦：咖啡、棉花、木桶、货箱，一帮汉子纯靠双手一件件搬进去；到了另一头港口，又有一帮汉子一件件掏出来。</p>
+
+<p>又慢、又烧钱。但大多数人都习以为常，因为船历来就是这么装的。</p>
+
+<p>麦克莱恩不是干航运的。他白手起家建了一家货运公司，所以他无视“历来如此”，问了一个蠢得极其简单的问题：</p>
+
+<p><strong>客户真正付钱买的到底是什么？</strong></p>
+
+<p>一艘船？不是。一帮扛麻袋的工人？不是。他们付钱，只是为了把货物从 A 点运到 B 点。仅此而已。</p>
+
+<p>一旦想透这一点，整个码头的运作都显得荒唐透顶：东西本来就已经整整齐齐装在卡车里了，干嘛他妈的非要卸下来呢？</p>
+
+<p>于是他就不卸了。</p>
+
+<p>他买下一艘旧油轮，把卡车车厢从轮子上拆下来直接码到甲板上。1956 年 4 月，58 个这样的“箱子”从纽瓦克启程运到休斯敦，到了那儿卡车直接接上车厢就开走了。</p>
+
+<p>现在看看数字对比：</p>
+
+<p>旧的装船方式：每吨 <strong>5.83 美元</strong>。</p>
+
+<p>麦克莱恩的方式：每吨 <strong>16 美分</strong>。</p>
+
+<p>成本直降 <strong>97%</strong>——来自一个卡车司机。</p>
+
+<p>而且他甚至连“箱子”都不是他发明的，金属货箱已经存在几十年了，航运圈里任何一个人本都可以做出同样的决定。</p>
+
+<p>差别不在于神奇的灵感，而在于他<strong>做决策的方式</strong>。他问了一个所有航运专家都觉得太蠢而不屑于问的问题：把问题剥到只剩客观真相，再从那里重新搭起来。</p>
+
+<p>这就是第一性原理思考。大多数人永远不会这么做——他们只顾着模仿周围所有人，然后纳闷为什么自己最后和大家一样平庸。</p>
+
+<h3 id="用第一性原理解决你人生里最大的问题">用第一性原理解决你人生里最大的问题</h3>
+
+<p>每个人都有目标、希望和梦想。</p>
+
+<p>而残酷的真相是，大多数人一辈子都没能让它们成真。不是因为他们蠢，而是因为他们在不知不觉中一直在做烂决定。</p>
+
+<p>我在银行业干了十年，自以为聪明绝顶。后来我突然意识到，自己根本没过上想要的生活：薪水少得可怜，没有自由时间，随时面临没完没了的裁员，而且整个人很不快乐。</p>
+
+<p>真正把我拉出这个泥潭的，是我开始运用第一性原理思考。</p>
+
+<p>我过去的世界观，完全建立在父母、澳洲文化和主流社会硬塞给我的一堆假设之上（简直像有人对着你脸放屁）：比如“必须买房才能变富”、“银行业是高薪职业”。学习第一性原理后，我明白应该基于底层事实做决定。</p>
+
+<p>事实是地基，你顺着事实往上推理。于是我开始约聊那些坐上我拼命想争取的银行高管职位的前辈。</p>
+
+<p>一个规律跳了出来：<strong>他们没有一个快乐。</strong></p>
+
+<p>另一个我没料到的规律也浮出水面：<strong>他们大多数人都离婚了。</strong></p>
+
+<p>没离婚的，也几乎见不着家人。这像一记闷棍砸在脸上，我对银行业的所有美好幻想瞬间变了质。紧接着我到了开始考虑买首套房的年纪。</p>
+
+<p>我算了一下偿还澳洲普通住宅房贷所需的薪水，突然醒悟：哪怕将来大幅涨薪，我也绝无可能买得起一套不用离市中心好几个小时的正常房子。</p>
+
+<p>我仅有的两个选项，要么买个连孩子卧室都塞不下的小公寓，要么搬到鸟不拉屎的荒郊野外，每天花 3 小时通勤去办公室，对着老板笑几个小时再回家。</p>
+
+<p>事实一旦改变，念头也就跟着变了。</p>
+
+<p>我没料到的是，自己很快就得出结论：想要实现理想生活、组建家庭，我必须辞掉银行工作。这把我的三观震得粉碎。</p>
+
+<p>因为缺乏第一性原理思考，我把整个职业生涯都建在了一个谎言之上。</p>
+
+<h3 id="一个简单却绝妙的解释">一个简单却绝妙的解释</h3>
+
+<p>曾经有人这样向我解释第一性原理：</p>
+
+<p><strong>把一个问题剥除到只剩你确知为真的部分，然后从那里向上构建你的决定。</strong> 就这么简单，不需要博士学位。</p>
+
+<p>绝大多数人不这么做决定。</p>
+
+<p>他们只会照抄。</p>
+
+<p>朋友去读大学，他们也去；父母买了房，他们也买；TikTok 上某个老哥干某门生意赚了钱，他们也照样开一家。</p>
+
+<p>那不叫“做决定”，那叫<strong>借用别人的决定</strong>。</p>
+
+<p>当你借用别人的决定时，你也一并借走了他们的假设——其中一半已经过时，另一半压根从没对过。</p>
+
+<p>第一性原理思考正是帮你戒掉这个毛病的方法。只需要问两个问题：</p>
+
+<ol>
+  <li><strong>在这里，我究竟确知什么是真的？</strong></li>
+  <li><strong>如果我从未见过别人是怎么干的，我会怎么做？</strong></li>
+</ol>
+
+<p>第一个问题能消灭一切胡扯；第二个问题直接给你答案。</p>
+
+<p>麦克莱恩确知唯一为真的事：客户花钱是为了把货从 A 运到 B。码头上其他的一切，不过是积习。</p>
+
+<p>你的工作、你的生意、你每周时间怎么花——其中大部分之所以存在，只是因为你从未停下来问一句“为什么”。</p>
+
+<p>那就去问吧，然后彻底改写你的人生轨迹。</p>
+
+<h3 id="你的潜意识正在替你按信念做决定">你的潜意识正在替你按信念做决定</h3>
+
+<p>越研究神经科学，你越会意识到：潜意识大脑几乎把你每天的想法和行动全都自动化了。</p>
+
+<p>人类是靠自动驾驶活着的。</p>
+
+<p>这就是为什么灵修导师们老让你活在当下、去冥想——他们想让人重新恢复觉知，从而打断惯性模式、做出新决定。可你的潜意识倔得要死，想要重塑它极其困难。</p>
+
+<p>第一性原理恰好也能治这个毛病：当你从事实出发向上推理，你就会在这些新发现的事实之上，搭建出全新的信念。</p>
+
+<h3 id="一直问-为什么-问到脸色发蓝像蓝精灵爸爸">一直问“为什么”，问到脸色发蓝像蓝精灵爸爸</h3>
+
+<p>拆解问题最好的办法，就是不断追问它为什么会发生。</p>
+
+<p>问得越多越好，通常是五次。拿我日常工作里天天碰到的真实案例来演示一下：</p>
+
+<p><strong>没有自由时间</strong> ↓ 为什么？ <strong>每个周末都在加班</strong> ↓ 为什么？ <strong>只有干活时才有收入</strong> ↓ 为什么？ <strong>因为按小时计费</strong></p>
+
+<p>想象一位永远没有自由时间的自由职业设计师。</p>
+
+<p>为什么？因为他每个该死的周末都在工作。 为什么？因为只要他一停工，钱也就断了。 为什么？因为他按小时收费。</p>
+
+<p>真相就在这儿。</p>
+
+<p>大多数人永远挖不到这一层。他们把“我很忙”挂在嘴边当成光荣勋章，然后继续淹没在账单里抱怨政府；要么再去下载一个新 App 或某个据说能替自己省出大把时间、让自己躺海滩上潇洒的 AI Claude 机器人。</p>
+
+<p>这位设计师的困境看起来是个时间问题，一旦套用第一性原理，立刻就能看清：这是个<strong>商业模式问题</strong>。</p>
+
+<p>他在按小时出卖时间，所以永远实现不了目标。按小时收费时，你手艺越快、干活越利索，赚得反而越少——这他妈有多离谱？</p>
+
+<p>何况他的客户从来不想要他的“小时数”，他们想要的是更多曝光或更多销售线索。如果他改为按结果收费，现在就能花一半的时间赚更多的钱，而客户也会开心得飞起，因为更快拿到了结果。</p>
+
+<p>这种人就算把地球上所有时间管理书读遍、未来 10 年拼命优化日程，也依然解决不了问题。</p>
+
+<p>第一性原理能以最快速度把他带到真正的问题面前。</p>
+
+<h3 id="把大问题拆成微小碎片">把大问题拆成微小碎片</h3>
+
+<p>大问题吓死人。</p>
+
+<p>我以前经常被大问题吓到原地僵住、尿裤子、想得太多、像陷进流沙一样动弹不得。托尼·罗宾斯（Tony Robbins）教我，克服焦虑和过载的方法就是把大问题拆成小块。</p>
+
+<p>几年前，我的业务营收遭遇瓶颈，怎么折腾都涨不动，哪怕我小蒂米天天祈祷老天爷显灵也没用。</p>
+
+<p>于是我抓出最大的问题狠狠砸下去：<strong>产品报价（offer）</strong>。</p>
+
+<p>我重做了一份真正契合大家诉求的产品方案，市场反响很不错。接着再攻克营销问题，重做社媒渠道；再搭新漏斗；再优化交付。</p>
+
+<p>这些小问题合起来，才构成了“营收上不去”的大问题。</p>
+
+<p>如果我按原计划试图一天全解决，大脑早就烧冒烟了。但把每个小问题单独拎出来逐个击破，就完全可控；而且每解决一个小问题，我都能感受到那种美妙的推进势能。</p>
+
+<p>你必须把大问题拆小。</p>
+
+<h3 id="别被虚幻的假目标骗了">别被虚幻的假目标骗了</h3>
+
+<p>目标驱使你做决定。</p>
+
+<p>但绝大多数目标都是幻觉。营销学里有个经典故事：有个人以为自己想买一把电钻，其实他只是想在墙上打个洞。一种人会花好几个月在亚马逊上对比哪款电钻最好，买回来自己打洞。</p>
+
+<p>如果换成我这种手笨的人，老婆压根不准我碰电动工具（怕谁丢了眼珠子），我直接买个无痕免钉挂钩往墙上一贴完事。</p>
+
+<p>还有更聪明的人，直接去问邻居借把电钻。事情搞定，谢谢惠顾。</p>
+
+<p>这就是为什么你必须反问自己：“我真正的目标到底是什么？成功长什么样？”太多人没搞清这个就开始做决定，结果到了 65 岁才纳闷怎么一辈子庸庸碌碌。</p>
+
+<h3 id="你多半是在试图-煮沸整片海洋">你多半是在试图“煮沸整片海洋”</h3>
+
+<p>七月我认识了一个叫 Mike 的老哥。</p>
+
+<p>他做 AI 生意，此前花了整整 6 个月开发一款自动化工具。当时他告诉我还没准备好去卖，因为还需要继续开发。今天我又跟他聊了——他的工具上线了……然而根本没人用。</p>
+
+<p>他这才意识到，自己造出了一个没人想要、也没人需要的东西。</p>
+
+<p>因为他造的是“他以为别人会需要”的东西，更糟的是，造的是“他自己想用”的东西。AI 浪潮把这个问题放大得更严重了。</p>
+
+<p>如今动手造东西的人比历史上任何时候都多，我们的生产力也前所未有地高。可大多数人都在造没人需要的东西，解决着根本不存在的问题。</p>
+
+<p>这就是我喜欢与硅谷科技公司合作的原因：他们用 MVP（最小可行产品）方法，先做最小的一件东西拿去给真金白银的付费客户测，有了信号再叠功能。</p>
+
+<p>MVP 正是第一性原理思考的产物，所以它才奏效。</p>
+
+<p>但这里更深一层的教训甚至不是“拿去给客户测”，而是<strong>把解决方案剥削到最精简的骨架</strong>。</p>
+
+<p>以前我让自己的 Claude Bot 首席财务官每天给我发好几页业务报表，后来发现我真正关心的只有三个数字。现在报表只留这三个数字，我每天直接省回 45 分钟。</p>
+
+<p>无论是什么问题占满你的一天，找出能用 20% 精力换来 80% 结果的最简方案版本。</p>
+
+<h3 id="别去造-更便宜的仿制品">别去造“更便宜的仿制品”</h3>
+
+<p>拆解问题其实是容易的那一半，哪个小机灵鬼都能干。</p>
+
+<p>真正值钱的是你接下来造什么。如果你造的和别人已经有的东西一模一样，你就是在白费力气。</p>
+
+<p>2007 年，四个毛头小子在斯坦福接到一项课堂作业：设计一款价格只有普通产品 1% 的婴儿保温箱。常规保温箱售价高达 2 万美元。</p>
+
+<p>最直觉的做法，是把现有保温箱的每个零件都换便宜：便宜玻璃、便宜电机、便宜插头。</p>
+
+<p>后来团队里的 Linus Liang 飞了一趟尼泊尔，发现大城市医院里早就堆着别人捐赠、完好能用的保温箱——可里面大多空无一婴。</p>
+
+<p>真正需要保温箱的早产儿，正死在数英里外常常断电的偏远村庄里。一台“更便宜的保温箱”照样屁用没有。</p>
+
+<p>于是他们直接扔掉了“保温箱”的概念，只保留了三个客观事实：</p>
+
+<ul>
+  <li>婴儿必须保持在 37 度。</li>
+  <li>当地可能没有电。</li>
+  <li>母亲必须能够自己独立操作。</li>
+</ul>
+
+<p>现在从这三个事实重新构建：你得到的不是一个带插头的玻璃盒子，而是一个<strong>微型睡袋</strong>。</p>
+
+<p>里面夹着一袋能恒温维持在 37 度的类石蜡材质，用热水加热即可，还能反复使用。</p>
+
+<p>造价大约 <strong>200 美元</strong>。</p>
+
+<p>到 2016 年，该团队表示它已经帮助了超过 20 万名婴儿。如果他们从保温箱出发，只会造出一台更便宜的保温箱；他们从婴儿出发，才改变了世界。</p>
+
+<p>把你已知的事实重新排列组合，拼出一个全新的答案。</p>
+
+<h3 id="如果你不能把一件事说简单-说明你没真正懂">“如果你不能把一件事说简单，说明你没真正懂”</h3>
+
+<p>（理查德·费曼）</p>
+
+<p>我在银行工作时发现，大多数银行家压根不懂金融。最管用的“胡说八道探测器”，就是看一个银行家能不能把某个金融概念用大白话讲清楚。</p>
+
+<p>他们往往用行话、PPT 和所谓专家头衔，来掩盖自己根本他妈不懂的事实。</p>
+
+<p>我记得有家知名支付处理商（你们每天都在用）的案子。一位银行大人物叫我踢掉这个客户，理由是对方会“蚕食本行收入”。</p>
+
+<p>纸面上听起来挺聪明，CEO 也信了。可他根本不知道自己在胡扯什么，我知道。</p>
+
+<blockquote>
+  <p><em>我：“这家支付商提供的 API 具备令牌化（tokenization）等我们银行目前没有的功能。因此他们服务的客户没法直接从我们这里买，因为我们根本没有技术方案，而且几年内也做不出来。如果我们有，那是另一回事；但我们没有。而且我们靠银行账户赚的钱远多于信用卡交易。所以，我们根本不可能‘蚕食’一笔自己从未赚到过的收入。”</em></p>
+</blockquote>
+
+<p>这一句大白话当场戳穿了他的皇帝新装，甚至不需要听众懂编程。</p>
+
+<p>当你真正理解一个概念时，就能讲得极其简单；更狠的检验标准是：能不能教会别人，并让对方成功落地执行。</p>
+
+<p>当你没懂时，就会开始胡说八道，用大词装作自己无所不知，其实满嘴跑火车。</p>
+
+<p>最快的捷径就是问自己：“我能把这件事讲到小学五年级学生都能听懂吗？”我平时给 ChatGPT 和 Claude 写提示词时，总是让它们像教五年级小孩一样教我。抱持这种心态，解决问题会快得多。</p>
+
+<h3 id="第一性原理也可能变成拖延症">第一性原理也可能变成拖延症</h3>
+
+<p>等等，什么？</p>
+
+<p>没错，我超爱第一性原理，它是人生赢家的利器；但用错了地方，它也是糟糕透顶的策略。</p>
+
+<p>用第一性原理思考很耗时间和精力。如果你连“今天要不要去健身房”都要用第一性原理推演一遍，你这辈子什么事都别想干成。</p>
+
+<p>小问题直接照抄别人就行。第一性原理更适合用在重大问题上，尤其是当：</p>
+
+<ul>
+  <li>你彻底卡住了</li>
+  <li>传统解法全都失效</li>
+  <li>决策不可逆（其实绝大多数决定并非如此）</li>
+  <li>社会一直沿用一种蠢做法，而你一追问，没人能解释出原因</li>
+</ul>
+
+<p>最后一点尤为关键。很多人不敢用第一性原理，是因为它在社交上不安全：质疑一切的人看起来像怪胎、刺头，极端情况下甚至会被当成阴谋论者。</p>
+
+<p><strong>问蠢问题，只让你显得蠢五分钟；不问蠢问题，可能搭进去你整整十年。</strong> 别问我怎么知道的 :)</p>
+
+<p>克服这种心理的方法，是记住大多数人只是羊群，从不质疑任何事——这就是为什么他们发胖、生病、不快乐、缺钱、得不到想要的人生。走出这场噩梦的路，就是质疑一切。</p>
+
+<p>如果你觉得不自在，多半说明你问对了问题。</p>
+
+<p>把第一性原理用在真正值得的问题上，否则只会把自己淹死在自己织出的繁文缛节里。</p>
+
+<h3 id="解决任何大问题的实战速查表">解决任何大问题的实战速查表</h3>
+
+<p>让这篇短文干货满满、立刻可执行。下次想解决一个大问题时，在手机空白备忘录里做完下面这五步练习：</p>
+
+<ul>
+  <li>在备忘录最顶部，用最简单的大白话写下这个问题。</li>
+  <li>在下面写下你关于这个问题相信的一切念头。</li>
+  <li>划掉每一条你<strong>没有亲自核验过事实</strong>的信念。</li>
+  <li>圈出剩下的部分——这些才是真正的事实。</li>
+  <li><strong>只用圈出来的事实</strong>，写出该问题的三个解决方案。</li>
+</ul>
+
+<p>做到这里时，你会发现有些事很难分辨到底是事实还是假设。</p>
+
+<p>那就问自己下面这五个蠢问题，去挑战每一个可疑的假设：</p>
+
+<ul>
+  <li><strong>我怎么知道这是真的？</strong> 如果答案是“政府说的”或“爸妈教的”，赶紧跑！你麻烦大了，甚至可能已经被洗脑了。</li>
+  <li><strong>我从哪儿得到这个信念的？</strong> 追溯源头：是某个人？某种宗教？同事？还是雇主？</li>
+  <li><strong>如果我相信它，谁是赢家？</strong> 这就是博弈论发挥作用的地方。每个人都有动机往你脑子里植入想法。解决问题时不把利益激励算进去，别人就会误导你，而且后果全由你自己背。</li>
+  <li><strong>什么能证明它是错的？</strong> 如果答案是“没有什么”，你大概正活在妄想里。每个真实信念至少该有一个可证伪的答案。</li>
+  <li><strong>如果它不是真的，我会怎么做？</strong> 新选项就藏在这儿，你的无知也暴露在这儿，突破口更诞生在这儿。</li>
+</ul>
+
+<p>这就是确保你不再自欺欺人的公式（绝大多数人都在骗自己）。</p>
+
+<h3 id="结语">结语</h3>
+
+<p>面对人生的难题，你多半并不需要一个“更好的答案”。</p>
+
+<p>你需要的是<strong>换一种方式看待问题</strong>。这正是第一性原理能替你制造突破的地方。</p>
+
+<p>毫不夸张地说，第一性原理改变了我的人生。每次用它，我常常发现自己以前一直在解决错误的问题，或者只顾着治标不治本。</p>
+
+<p>过去我陷入严重财务困境时，总对自己说：“我得压缩开支、多存点钱。”第一性原理让我看清，问题根本不在那儿。</p>
+
+<p>不是。</p>
+
+<p>我需要的是学会<strong>怎么赚更多钱</strong>。真让人吃惊，有多少人至今还像以前的我那样处理财务。</p>
+
+<p>如果你去听任何一个达成宏大目标之人的播客，几乎总能在他们的叙述里听出某种形式的第一性原理思考。他们常常不会把这五个字挂在嘴边，但只要留心就能发现。</p>
+
+<p>所以，去问那个蠢问题吧。那些听起来很聪明的问题，只会把你继续留在人群中间。</p>
+
+<p>做出更好的决定，会带来那种一年后让你整个人生面目全非的突破。像性命攸关一样去用第一性原理思考吧……因为它暗地里真的攸关你的人生。</p>
+
+<p>如果这篇内容对你有帮助：</p>
+
+<ol>
+  <li>关注我 <a href="https://x.com/Tim_Denning" target="_blank" rel="noopener noreferrer">@timdenning</a>，获取更多关于金钱、自由与数字商业的分享。</li>
+  <li>也欢迎滚回顶部转发这篇 X 长文，帮更多人看到。</li>
+</ol>
+
+<p>—— Tim</p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<blockquote>
+  <p>原帖链接：https://x.com/Tim_Denning/status/2135322570815918153&lt;br&gt;作者：Tim Denning（<code>@Tim_Denning</code>）&lt;br&gt;采样说明：本次经 Browse MCP 抓取「相关（Relevance）」与「最近（Recency）」视图，去重后共采集到 <strong>0 条</strong> 公开评论（该页面评论区在本次采样中未返回推文节点）。</p>
+</blockquote>
+
+<h3 id="总体概览">总体概览</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  A[&quot;采样评论 0 条&quot;] --&gt; B[&quot;实质讨论 0&quot;]
+  A --&gt; C[&quot;简短互动 0&quot;]
+  A --&gt; D[&quot;原作者补充 0&quot;]
+  A --&gt; E[&quot;Bot / 广告 0&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<ul>
+  <li><strong>一句话结论</strong>：本次采样未获取到公开回复数据，暂无法提炼评论区讨论观点。</li>
+</ul>
+
+<h3 id="原作者官方补充">原作者官方补充</h3>
+
+<p>无采集到的评论区补充内容。</p>
+
+<h3 id="核心讨论主题归类">核心讨论主题归类</h3>
+
+<p>本次采样未采集到公开回复。</p>
+
+<h3 id="实操建议">实操建议</h3>
+
+<p>可直接用文末「第一性原理速查表」五问练习拆解一个当前卡住的重大决策。</p>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: you-need-to-ask-stupid-questions-if-you-want-to-succeed-zh.md ｜ Tim Denning (@Tim_Denning)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
