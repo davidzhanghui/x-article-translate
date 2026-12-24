@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>AI 编程是否需要引入 SDD 与 Plan Mode 的讨论</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/page.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">跳到正文</a>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>X KOL 日报</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#section-1" class="lvl-2">原文</a>
+<a href="#section-2" class="lvl-2">中文翻译</a>
+<a href="#section-3" class="lvl-2">要点</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X KOL DAILY</span>
+        <h1 class="doc-title">AI 编程是否需要引入 SDD 与 Plan Mode 的讨论</h1>
+        <p class="doc-subtitle">X KOL 长帖：原文与中文翻译</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            2135673800440127872.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-23
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            约 3 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <p><strong>作者</strong>：宝玉（@dotey） · <strong>发帖时间</strong>：2026-12-23 17:48（北京时间） · <a href="https://x.com/dotey/status/2135673800440127872">原帖</a></p>
+<h2 id="section-1">原文</h2>
+<p>问：宝哥，领导说做ai coding 不能只用plan模式，想在团队内引入sdd。你在用sdd辅助开发吗，你推荐吗？</p>
+<p>答： 这种问题我不太好直接回答，毕竟每个团队情况不一样，领导风格也不一样。职场里通常没必要正面去否定领导做的决定，这事有风险。</p>
+<p>当然，咱们自己心里还是要有数。另外，你真要借我的名头去反对领导，我也不介意。</p>
+<p>你要问我自己用不用、推不推荐 SDD（Spec-Driven Development，规范驱动开发，也就是先写详细的需求与技术规范文档，再让 AI 照着写代码），基本上我是不用的，但这事得看具体场景，也要看做到什么程度。</p>
+<p>有一条原则得先明确：不要为了做 SDD 而去搞 SDD。</p>
+<p>先想清楚引入 SDD 的目的到底是什么。很多管理者想推这套流程，初衷是怕大家不动脑子，让 AI 一下子生成几千行自己都看不懂的代码，后续没法维护。</p>
+<p>如果是借助写文档的过程，帮写代码的人自己把业务逻辑和边界条件梳理清楚，那它是有意义的，尤其适合复杂的新功能或者多人协作对齐。</p>
+<p>但如果写规范文档只是为了让 Agent 理解你的想法，现在这步已经是可选项了。</p>
+<p>给 Agent 写提示词，关键是把三件事交代清楚：</p>
+<ol><li>问题定义清楚</li><li>验收标准写明白</li><li>告诉它怎么验证结果，并且给你看验收结果。</li></ol>
+<p>只要有了明确的验证方式（比如跑什么测试或检查脚本），Agent 改完就能自己验证、自己调整，比提前替它规定好每一步怎么写管用得多。</p>
+<p>还要注意一个现实问题：在软件开发里，代码才是唯一的真相。</p>
+<p>需求一改、代码一动，文档很快就会过期。你要么持续花精力让文档和代码保持同步，要么干脆把文档当成一次性的草稿，用完就扔，别让它变成新的维护负担。</p>
+<p>至于日常的小问题、局部改动或者修 Bug，真没必要去走一套 SDD 流程，把问题现象和预期结果讲清楚，直接让 Agent 动手就行。</p>
+<p>至于 Plan 模式（让 AI 先列修改计划、人确认后再改代码），现在一线 AI 编程的趋势反而是往轻里走，连专门的 Plan 模式都不怎么推荐了。</p>
+<p>随着模型越来越聪明，Agent 自己就能基于代码库查到上下文。你不需要再去操心它的实现细节，定义清楚问题、说清楚验收标准，至于具体怎么实施，Agent 已经够聪明，可以自己决定了。</p>
+<p>但有一点我一直是推荐的，就是快速迭代持续集成：每次只做一个小版本（一个小功能、解决一个 bug），关键是每次做完能继续独立稳定运行。</p>
+<p>这个思路也适合和 Agent 配合，每次让它做一个小任务，做的时候也好跟 Agent 沟通，做完让 Agent 先自己验收，验收完了给你可视化的报告（图片、视频），然后人再验收（可以只看图片，也可以自己点几下测试一下），由于每次版本都能运行，所以验收起来很方便。</p>
+<p>--- 补充点关于 plan mode 的题外话 ---</p>
+<p>前阵子（就在 9 月底），做过 AI 编程工具 Nuanced 的开发者 Ayman Nadeem 专门写过一篇复盘文章《Plan mode is dead》。Boris Cherny（Claude Code 创建者）直接在评论区表示完全认同：“Plan Mode 过去很有用，现在已经没用了”。</p>
+<p>文章你可以自己看看： https://aymannadeem.com/artificial/intelligence,/developer/tools/2026/09/24/plan-mode-is-dead.html</p>
+<p>Ayman 当初就是坚信“规划先行”，围绕“先对话梳理、生成持久化的规范文档、审批后再写代码”做了一款桌面编程应用，结果实战下来发现这条路走不通。</p>
+<p>他总结的几个教训，刚好也是很多团队搞重度 SDD 容易踩的坑：</p>
+<ol><li>“做规划”不等于“写规划文档”：动手前把需求想清楚确实重要，但没必要固化成一份大而全的文档。尤其现在很多规范文档本身也是让 AI 生成的，又长又工整，人看几眼就容易走神，信息堆得越多反而越抓不住重点。</li></ol>
+<ol><li>硬拆成“先定文档、再写代码”容易变成僵化的线性流程：要求先把规范全定死、审批通过再动手，就像走单向流水线一样没法回头，并不符合真实的思考习惯。平时写代码常常是先让 AI 跑出一版看看，看到结果才发现哪里没想周全，再接着改。</li></ol>
+<ol><li>规划正在融入连续的执行循环：早期模型能力弱、走错方向返工成本高，才需要“先列计划 -&gt; 人工审批 -&gt; 再去执行”。现在像 Codex 这类工具，Agent 能自己探索代码库、跑测试改错，工作流已经变成了“理解问题 -&gt; 动手试做 -&gt; 检查结果 -&gt; 澄清调整 -&gt; 继续执行”的循环，不再需要单独留一份计划或规范文档了。</li></ol>
+<h2 id="section-2">中文翻译</h2>
+<p>原帖正文即为简体中文（内容如上）。</p>
+<h2 id="section-3">要点</h2>
+<ul><li>宝玉表示自己基本不用重度 SDD，给 Agent 写提示词核心是三件事：定义清楚问题、写明白验收标准、给出验证方式并让它展示验收结果。</li><li>软件开发中代码是唯一真相，持久化规范文档容易过期成为维护负担；更推荐小步快速迭代、持续集成与可视化验收报告。</li><li>引用 Ayman Nadeem 的《Plan mode is dead》（Boris Cherny 评论认同“Plan Mode 过去很有用，现在已经没用了”），指出规划正融入“理解 -&gt; 试做 -&gt; 检查 -&gt; 调整 -&gt; 执行”的连续循环。</li></ul>
+
+      <footer class="doc-footer">
+        <span>Generated by david-kol-x-news</span>
+        <span>来源: 2135673800440127872.md</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="../../assets/page.js" defer></script>
+</body>
+</html>

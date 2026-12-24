@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>ChatGPT 和 Codex 上线原生声音生成功能</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/page.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">跳到正文</a>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>X KOL 日报</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#section-1" class="lvl-2">原文</a>
+<a href="#section-2" class="lvl-2">中文翻译</a>
+<a href="#section-3" class="lvl-2">要点</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X KOL DAILY</span>
+        <h1 class="doc-title">ChatGPT 和 Codex 上线原生声音生成功能</h1>
+        <p class="doc-subtitle">X KOL 长帖：原文与中文翻译</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            2135904463194112486.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-24
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            约 3 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <p><strong>作者</strong>：宝玉（@dotey） · <strong>发帖时间</strong>：2026-12-24 09:04（北京时间） · <a href="https://x.com/dotey/status/2135904463194112486">原帖</a></p>
+<h2 id="section-1">原文</h2>
+<p>ChatGPT 和 Codex 能直接生成声音了：音效、环境声、纯音乐、说话声都行，付费用户可用，每月 8 美元的 Go 起步</p>
+<p>ChatGPT 和 OpenAI 的编程助手 Codex，现在能根据文字描述生成声音。你写一句"雨夜的街道，远处打雷，有人踩着水跑过来"，它就能做出这段声音。能做的有四类：音效、环境声、纯音乐和人说话的声音，几种声音可以叠在一起，输出是立体声，戴耳机能听出左右方位。所有付费用户都能在电脑客户端和网页上用，OpenAI 没提手机 App，也没提免费用户。</p>
+<p>【和现有的工具有什么不同】</p>
+<p>AI 做声音不新鲜。常用的 ElevenLabs 也能用一句话生成音效，单次最长 30 秒，还能做音乐和配音。谷歌上周发布的 Lyria 4 专门做歌，一首最长 5 分钟，能带人声演唱，也能单独改其中一段。</p>
+<p>OpenAI 的不同在于，声音和做东西的地方在一起。以前用 Codex 做个小游戏，画面和代码有了，脚步声、爆炸声、背景音乐还得去别的网站生成或者找素材，下载后再放进项目里。现在可以让它给已有的项目补上声音，或者从一开始就做一个带声音的。</p>
+<p>OpenAI 说，搭配 12 月 11 日发布的 GPT-6.3 Astra 效果最突出。这个模型能直接看画面、听声音，可以让声音对上动作（比如门关上的那一刻响起关门声），再逐个调整音效，或者调整整段声音的层次。</p>
+<p>【谁用得上】</p>
+<ol><li>做独立游戏、小程序的人：脚步、碰撞、背景音乐可以和代码一起做出来，不用另找素材。</li></ol>
+<ol><li>做短视频的人：给没有声音的画面配环境声、背景音乐和旁白。</li></ol>
+<ol><li>只想随手做一段声音的人：直接在 ChatGPT 里描述就行，不用会编程。</li></ol>
+<p>【用之前要知道的】</p>
+<ol><li>Go 用户能生成声音，但用不了 GPT-6.3 Astra。按 OpenAI 的价格页，这个模型要每月 20 美元的 Plus 或更高的套餐才有。</li></ol>
+<ol><li>它只能生成新声音，不能修改已有的录音。想给自己录的音频降噪、剪辑，还得用别的软件。</li></ol>
+<ol><li>音乐部分，OpenAI 只提到纯音乐，没提唱歌。训练用的音乐数据来自合作的第三方。</li></ol>
+<ol><li>每段声音都带一个人耳听不出来的水印，用的是谷歌的 SynthID 技术，OpenAI 有公开的工具可以查一段声音是不是它生成的。声音太短，或者和别的声音混在一起时，水印会更难查出来。</li></ol>
+<ol><li>生成前后各有一道内容审查，违规的描述和声音会被拦下。OpenAI 自己的测试里，拦截率最低的是自残内容，为 96.3%，其次是色情内容，为 96.6%。</li></ol>
+<p>单段声音最长多久、会消耗多少套餐额度、能不能通过 API 调用，OpenAI 的推文和系统卡都没写。</p>
+<p>参考文档： OpenAI 声音生成系统卡 https://deploymentsafety.openai.com/sound</p>
+<hr/>
+<p>引用 OpenAI Developers（@OpenAIDevs）： We've improved sound generation in ChatGPT and Codex.</p>
+<p>Generate and layer realistic audio effects, ambience, instrumental music, and speech in high-fidelity stereo for your games, videos, and worlds.</p>
+<p>Headphones on</p>
+<h2 id="section-2">中文翻译</h2>
+<p>原帖正文即为简体中文（内容如上，不重复抄录）。</p>
+<p>文末引用 @OpenAIDevs 推文译文：我们改进了 ChatGPT 和 Codex 中的声音生成功能。为你的游戏、视频与虚拟世界生成并叠加高保真立体声的逼真音效、环境声、器乐纯音乐与语音。请戴上耳机体验。</p>
+<h2 id="section-3">要点</h2>
+<ul><li>ChatGPT 与 Codex 支持在桌面端与网页端生成四类可叠加的立体声：音效、环境声、纯音乐与说话声，覆盖所有付费方案（每月 8 美元的 Go 起步），搭配 GPT-6.3 Astra（Plus 20 美元/月起）可实现声画对齐。</li><li>与 ElevenLabs、Lyria 4 相比，其核心差异是与开发工作流原生整合，可直接在 Codex 项目内生成并写入音频资产，但不支持编辑已有录音，且音乐仅提及纯音乐未提及人声演唱。</li><li>生成音频嵌入谷歌 SynthID 不可感知水印并提供公开检测工具；生成前后各设内容审查，OpenAI 自测最低拦截率为自残内容 96.3%、色情内容 96.6%；最大时长、额度消耗及 API 开放情况未披露。</li></ul>
+
+      <footer class="doc-footer">
+        <span>Generated by david-kol-x-news</span>
+        <span>来源: 2135904463194112486.md</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="../../assets/page.js" defer></script>
+</body>
+</html>
