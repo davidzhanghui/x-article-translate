@@ -4,13 +4,17 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（136 篇）
+## 已收录文章（141 篇）
 
-### 2026 年 12 月（106 篇）
+### 2026 年 12 月（111 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
 | 2026-12-23 | [译] 一晚烧掉$1000后，1300万播放大神救了我 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/burn-1000-overnight-13m-views-creator-saved-me/burn-1000-overnight-13m-views-creator-saved-me-zh.html) |
+| 2026-12-23 | Mirage AgentVFS 解读（二）：VFS 数据面引擎、FUSE 回环与跨生态挂载 | ssldy (@xiangnong111) | [打开 HTML](./2026/12/mirage-agentvfs-part2-vfs-data-plane-fuse/mirage-agentvfs-part2-vfs-data-plane-fuse-zh.html) |
+| 2026-12-23 | Mirage AgentVFS 解读（三）：纯用户态虚拟 Shell、三级计算沙箱与动态路由 | ssldy (@xiangnong111) | [打开 HTML](./2026/12/mirage-agentvfs-part3-virtual-shell-sandbox/mirage-agentvfs-part3-virtual-shell-sandbox-zh.html) |
+| 2026-12-23 | [译] 零代码靠Claude狂赚51万刀：8条实测变现路 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/no-code-claude-510k-8-monetization-paths/no-code-claude-510k-8-monetization-paths-zh.html) |
+| 2026-12-23 | [译] 2027 彻底重启人生的 10 步指南：戒掉每晚 9 点的清零陷阱 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/reset-life-2027-10-steps-9pm-trap/reset-life-2027-10-steps-9pm-trap-zh.html) |
 | 2026-12-22 | 【译】如何打造睡后赚钱的AI员工：6个零粉丝岗位+完整提示词 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/ai-employees-passive-income-6-roles-prompts/ai-employees-passive-income-6-roles-prompts-zh.html) |
 | 2026-12-22 | 100 天，从 8 星到 3000 星：我的 Build in Public 复盘 | Yifan Xu (@yifanxu_ephai) | [打开 HTML](./2026/12/build-in-public-100-days-8-to-3000-stars/build-in-public-100-days-8-to-3000-stars-zh.html) |
 | 2026-12-22 | ChengYongRu，见字如面。 | chengyongru (@chengyongru) | [打开 HTML](./2026/12/chengyongru-letter-to-readers/chengyongru-letter-to-readers-zh.html) |
@@ -37,6 +41,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-20 | 在 1 月 1 日之前做这件事：如何让 2027 年真正算数 | JA Westenberg (@jawestenberg) | [打开 HTML](./2026/12/do-this-before-january-1-how-to-make-2027-actually-count/do-this-before-january-1-how-to-make-2027-actually-count-zh.html) |
 | 2026-12-20 | [译] 如何逃离老鼠赛跑：90 天破除收入天花板的完整地图 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/escape-rat-race-90-day-income-ceiling-map-zh/escape-rat-race-90-day-income-ceiling-map-zh-zh.html) |
 | 2026-12-20 | 2027 年，普通人怎么靠 AI 赚到第一桶 10,000 美元？【译】 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/how-to-make-first-10000-with-ai-in-2027/how-to-make-first-10000-with-ai-in-2027-zh.html) |
+| 2026-12-20 | Mirage AgentVFS 解读（一）：从 MCP 上下文瓶颈到「一切皆文件」交互范式 | ssldy (@xiangnong111) | [打开 HTML](./2026/12/mirage-agentvfs-part1-everything-is-a-file/mirage-agentvfs-part1-everything-is-a-file-zh.html) |
 | 2026-12-20 | 火的不对称性与网络安全的新物理学 | Satya Nadella（@satyanadella） | [打开 HTML](./2026/12/the-asymmetry-of-fire-and-new-physics-of-cyber/the-asymmetry-of-fire-and-new-physics-of-cyber-zh.html) |
 | 2026-12-20 | 每个团队都将需要的编程智能体脚手架 | Zach Lloyd (@zachlloydtweets) | [打开 HTML](./2026/12/the-coding-agent-scaffold-every-team-will-need/the-coding-agent-scaffold-every-team-will-need-zh.html) |
 | 2026-12-19 | 2027年AI十倍加速：Elad Gil 24条预言【译】 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/elad-gil-24-predictions-ai-2027-zh/elad-gil-24-predictions-ai-2027-zh-zh.html) |
