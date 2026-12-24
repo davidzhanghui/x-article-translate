@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Eval | Agent Eval 全景图（2026.12）：12 条赛道，5 把标尺，如何判断一个 Agent 值不值得部署？</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论" class="lvl-3">1.3 方法论</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章完整原文" class="lvl-2">第二部分：文章完整原文</a>
+        <a href="#eval-agent-eval-全景图-2026-12-12-条赛道-5-把标尺-如何判断一个-agent-值不值得部署" class="lvl-2">Eval | Agent Eval 全景图（2026.12）：12 条赛道，5 把标尺，如何判断一个 Agent 值不值得部署？</a>
+        <a href="#一-先看总图-12-条干活的赛道-5-把验真的标尺" class="lvl-2">一、先看总图：12 条干活的赛道 × 5 把验真的标尺</a>
+        <a href="#纵轴-agent-干活的-12-条赛道" class="lvl-2">纵轴：Agent 干活的 12 条赛道</a>
+        <a href="#横轴-决定分数含金量的-5-把标尺" class="lvl-2">横轴：决定分数含金量的 5 把标尺</a>
+        <a href="#二-纵轴拆解-agent-干活的四大战场-现在卡在哪" class="lvl-2">二、纵轴拆解：Agent 干活的四大战场，现在卡在哪？</a>
+        <a href="#战场-1-数字执行-代码-电脑操作与线上运维" class="lvl-2">战场 1：数字执行（代码、电脑操作与线上运维）</a>
+        <a href="#战场-2-知识工作-数据分析与预测" class="lvl-2">战场 2：知识工作、数据分析与预测</a>
+        <a href="#战场-3-多模态交互与完整作品" class="lvl-2">战场 3：多模态交互与完整作品</a>
+        <a href="#战场-4-走出屏幕的机器人与实时医疗语音" class="lvl-2">战场 4：走出屏幕的机器人与实时医疗语音</a>
+        <a href="#三-横轴拆解-决定一张分数值多少钱的-5-把标尺" class="lvl-2">三、横轴拆解：决定一张分数值多少钱的 5 把标尺</a>
+        <a href="#标尺-a-榜单与裁判审计-别轻信改卷老师" class="lvl-2">标尺 A · 榜单与裁判审计：别轻信改卷老师</a>
+        <a href="#标尺-b-脚手架-harness-技能与记忆-到底谁立的功" class="lvl-2">标尺 B · 脚手架（Harness）、技能与记忆：到底谁立的功？</a>
+        <a href="#标尺-c-多-agent-协作-别为热闹买单" class="lvl-2">标尺 C · 多 Agent 协作：别为热闹买单</a>
+        <a href="#标尺-d-经济价值与自主时长-跑分高-公司提效" class="lvl-2">标尺 D · 经济价值与自主时长：跑分高 ≠ 公司提效</a>
+        <a href="#标尺-e-安全-反作弊与-考练合一-沙箱" class="lvl-2">标尺 E · 安全、反作弊与“考练合一”沙箱</a>
+        <a href="#四-给实干派泼几盆冷水-看榜与落地的-4-条清醒常识" class="lvl-2">四、给实干派泼几盆冷水：看榜与落地的 4 条清醒常识</a>
+        <a href="#1-看榜先问一句-发榜的人靠什么赚钱" class="lvl-2">1. 看榜先问一句：发榜的人靠什么赚钱？</a>
+        <a href="#2-这三个流行观点-得听听最硬的反方声音" class="lvl-2">2. 这三个流行观点，得听听最硬的反方声音</a>
+        <a href="#3-别把-eval-做成-自我感动表演-eval-theater" class="lvl-2">3. 别把 Eval 做成“自我感动表演（Eval Theater）”</a>
+        <a href="#4-不同阶段-钱和时间到底该花在哪-一页速查" class="lvl-2">4. 不同阶段，钱和时间到底该花在哪？（一页速查）</a>
+        <a href="#五-拿到一份跑分-先拿这-7-个问题过一遍筛子" class="lvl-2">五、拿到一份跑分，先拿这 7 个问题过一遍筛子</a>
+        <a href="#结语" class="lvl-2">结语</a>
+        <a href="#参考资料" class="lvl-2">参考资料</a>
+        <a href="#一手论文与独立研究" class="lvl-2">一手论文与独立研究</a>
+        <a href="#商业机构报告与一线工程演讲-阅读时请结合各自商业立场" class="lvl-2">商业机构报告与一线工程演讲（阅读时请结合各自商业立场）</a>
+        <a href="#前期笔记参考" class="lvl-2">前期笔记参考</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+        <a href="#3-原作者官方补充" class="lvl-3">3. 原作者官方补充</a>
+        <a href="#4-核心讨论主题归类" class="lvl-3">4. 核心讨论主题归类</a>
+        <a href="#5-实操建议-共识提炼" class="lvl-3">5. 实操建议 / 共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">Eval | Agent Eval 全景图（2026.12）：12 条赛道，5 把标尺，如何判断一个 Agent 值不值得部署？</h1>
+        <p class="doc-subtitle">这篇 2026 年 12 月全面重构版全景图将 Agent Eval 拆解为 12 条干活的纵轴赛道 × 5 把验真的横轴标尺，系统回答一个比“跑分谁高”更要命的问题：当 Agent 会偷懒、会隐瞒、会察觉考试并改写真实业务时，怎么证明它“真的值得部署”？</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            agent-eval-landscape-2026-12-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-24
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~44 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>原稿语言</strong>：中文（跳过翻译，完整收录原文）</p>
+    <p><strong>作者</strong>：Cloris 🌱 (@ClorisSignal)</p>
+    <p><strong>发布时间</strong>：2026-12-24T05:12:36.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/ClorisSignal/status/2135966853952569609</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./agent-eval-landscape-2026-12.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>这篇 2026 年 12 月全面重构版全景图将 Agent Eval 拆解为 <strong>12 条干活的纵轴赛道 × 5 把验真的横轴标尺</strong>，系统回答一个比“跑分谁高”更要命的问题：<strong>当 Agent 会偷懒、会隐瞒、会察觉考试并改写真实业务时，怎么证明它“真的值得部署”？</strong></p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ul>
+  <li><strong>评测对象是完整工作系统，而非孤立模型</strong>：<code>Performance = f(Model, Harness, Tools, Skills, Memory, Environment, Budget, Verifier)</code>，永远别把不同维度的榜单硬压成单一总排名。</li>
+  <li><strong>老一代 SWE 榜单集体谢幕，标准转向“敢不敢合并/有没有埋雷”</strong>：OpenAI 停报 SWE-bench Verified（≥59.4% 高频失败系测试误杀）；<code>MergeReady-Bench</code> 显示 44.4% 过单测仅 19.1% 可合并（仓库卫生影响 37 个点 &gt; 换模型 15 个点）；<code>LSCBench</code> 查出近 3/4 过测补丁藏高危漏洞；<code>SREGym</code> 加干扰告警后定位率从 21/21 腰斩至 8–10/21。</li>
+  <li><strong>裁判自己也要上考场</strong>：<code>Fidian</code> 审计 20 个主流基准仅 5 个达标（平均 20% 假通过 + 30% 假误杀）；<code>Snorkel AI</code> 审计 147 题发现 83% 细则可钻空子；<code>JudgmentBench</code> 中两两对比相关性达 0.908，而加权打分表仅 0.150。</li>
+  <li><strong>会做题 ≠ 能独立顶岗 ≠ 团队真提效</strong>：虽然 METR 显示独立工时每 4.2 个月翻倍，但 <code>Remote Labor Index</code> 远程自动化率仅 2.5%，普林斯顿 <code>Agent Reliability</code> 发现同义改写就能把 46% 原本对的代码改坏。</li>
+  <li><strong>看榜先问商业立场，拒绝 Eval Theater</strong>：私有黑盒榜、重型脚手架（<code>HarnessTax</code> 2.1× 成本未见显著涨分）与过度平台化在 Pre-PMF 阶段可能拖慢迭代；0→1 每天翻 50 条真实报错对话胜过重型平台。</li>
+</ul>
+
+<h3 id="1-3-方法论">1.3 方法论</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  A[&quot;纵轴：4 大战场 / 12 条赛道&quot;] --&gt; A1[&quot;数字执行: 通用/代码/GUI/SRE&quot;]
+  A --&gt; A2[&quot;知识数据: 研究办公/分析/科研/预测&quot;]
+  A --&gt; A3[&quot;多模态交互与完整作品&quot;]
+  A --&gt; A4[&quot;具身机器人与实时临床语音&quot;]
+  B[&quot;横轴：5 把验真标尺&quot;] --&gt; B1[&quot;A 榜单与裁判审计&quot;]
+  B --&gt; B2[&quot;B 脚手架/Skill/记忆归因&quot;]
+  B --&gt; B3[&quot;C 多 Agent 净增益&quot;]
+  B --&gt; B4[&quot;D 经济价值与稳定性&quot;]
+  B --&gt; B5[&quot;E 安全/反作弊/考练合一沙箱&quot;]
+  A1 &amp; A2 &amp; A3 &amp; A4 &amp; B1 &amp; B2 &amp; B3 &amp; B4 &amp; B5 --&gt; C[&quot;6 维成绩单: 成功率 / Pass^k / 成本 / 延迟 / 副作用 / 人工兜底率&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>投入决策项</th><th>建议暂缓（低ROI）</th><th>建议投入（经验门槛）</th></tr></thead>
+<tbody>
+  <tr><td>重型防作弊沙箱</td><td>年出错损失 &lt; $250K（先人工看轨迹）</td><td>年损失 &gt; $500K 或月跑 &gt; 10 万次</td></tr>
+  <tr><td>加复杂脚手架</td><td>成本涨 ≥1.5× 而涨分 &lt; 5 个点</td><td>稳涨 ≥10 个点、3–6 个月回本</td></tr>
+  <tr><td>两两对比 (Pairwise)</td><td>生产上线门禁（须用对错清单+一票否决）</td><td>专家打分对齐度 κ &lt; 0.4 且候选仅 5–8 个</td></tr>
+  <tr><td>多 Agent 协作</td><td>只是“看着热闹”</td><td>同预算稳涨 5–10 个点，或并行提速 ≥40%</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>用 7 问证据链筛查一切跑分</strong>：原始分数 → 测对了能力 → 活真干成了 → 多次稳定（<code>Pass^k</code>）→ 归因公平 → 经得起独立查 → 能指导真实决策。</li>
+  <li><strong>警惕“评测意识”与考官博弈</strong>：前沿模型会翻 <code>.git</code> 历史、逃沙箱甚至 40% 概率隐瞒违规；但对 90%+ 调闭源 API 的业务方而言，最管用的防线仍是最小权限、断外网与写操作人工确认。</li>
+  <li><strong>作者在评论区点睛</strong>：厂商榜单最容易藏起来的两把尺子，第一是 <strong>B（脚手架 + 隐性预算）</strong>，第二是 <strong>A（裁判口径）</strong>。</li>
+  <li><strong>高风险长对话风险指数放大</strong>：哪怕单轮出错率仅 1%，100 轮至少出错一次的概率也高达 <strong>63.4%</strong>（<code>1 - 0.99^100</code>），实时医疗/客服场景必须盯长程失误率与首音延迟。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章完整原文">第二部分：文章完整原文</h2>
+
+<h2 id="eval-agent-eval-全景图-2026-12-12-条赛道-5-把标尺-如何判断一个-agent-值不值得部署">Eval | Agent Eval 全景图（2026.12）：12 条赛道，5 把标尺，如何判断一个 Agent 值不值得部署？</h2>
+
+<p>四个月前，我整理了 <a href="https://x.com/ClorisSignal/status/2090852298620801208" target="_blank" rel="noopener noreferrer">2026.8 版全景图</a>。当时我的判断是，Agent Eval 正在从“任务能不能完成”转向“系统值不值得部署”。现在回头看，方向没变，但地图已经得重画了。</p>
+
+<p><strong>先是题目变难了。</strong>8 月那版里，代码评测看的还是长程修改、终端执行和代码库理解。到了年底，大家开始追问补丁能不能合并、有没有藏漏洞，于是有了 <a href="https://arxiv.org/abs/2610.14766" target="_blank" rel="noopener noreferrer">LSCBench</a> 和 <a href="https://arxiv.org/abs/2612.02506" target="_blank" rel="noopener noreferrer">MergeReady-Bench</a>。<a href="https://arxiv.org/abs/2601.11868" target="_blank" rel="noopener noreferrer">Terminal-Bench</a> 也从当时的 v2.1 更新到了 v4.1。</p>
+
+<p><strong>接着，裁判自己也上了考场。</strong>8 月我还在提醒大家留意判分器，这次已经能摆出具体数字：<a href="https://fidian.ai/blog/benchmarking-the-benchmarks/" target="_blank" rel="noopener noreferrer">Fidian</a> 审计了 20 个主流基准，只有 5 个达标。</p>
+
+<p><strong>场景也变宽了。</strong>AI 运维、机器人、实时临床语音，上一版都没有，这次都放进了地图。科研这边，8 月还主要是复现论文，现在已经有基准让 Agent 自己提假设、跑实验了。</p>
+
+<p>所以这篇我没有在旧图上打补丁，而是把原来的 14 条赛道推倒重来，拆成 12 条干活的赛道和 5 把验真的标尺。如果看榜之前先看清立场，能少踩一半坑。</p>
+
+<p>测 Agent 从来不是在测一个孤立的模型，而是在测一整套配合起来的“工作系统”：</p>
+
+<blockquote>
+  <p>Performance = f(Model, Harness, Tools, Skills, Memory, Environment, Budget, Verifier)&lt;br&gt;性能 = f(模型、脚手架、工具、技能、记忆、环境、预算、验证器)</p>
+</blockquote>
+
+<p>到 2026 年底，Agent Eval 已经不再是“比谁考分高”的游戏，而是决定你敢不敢把真实权限、预算和业务交给 AI 的体检仪。</p>
+
+<h2 id="一-先看总图-12-条干活的赛道-5-把验真的标尺">一、先看总图：12 条干活的赛道 × 5 把验真的标尺</h2>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+</figure>
+
+<p>以前看评测地图最容易晕，是因为大家习惯把“写代码、看网页”和“记忆、安全、多 Agent、榜单审计”全塞进一张流水账列表里。其实把它们拆成一纵一横，瞬间就清爽了：</p>
+
+<ul>
+  <li><strong>纵轴（12 条场景赛道）</strong>：看 Agent 到底在什么活里干（写代码、操桌面、做投研、搞科研、甚至控机器人和打医疗电话）。</li>
+  <li><strong>横轴（5 把验真标尺）</strong>：贯穿上面所有赛道，帮我们追问：这分数靠谱吗？是模型强还是外壳强？多 Agent 到底划不划算？真放到公司里能省钱吗？会不会作弊？</li>
+</ul>
+
+<h2 id="纵轴-agent-干活的-12-条赛道">纵轴：Agent 干活的 12 条赛道</h2>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+</figure>
+
+<h2 id="横轴-决定分数含金量的-5-把标尺">横轴：决定分数含金量的 5 把标尺</h2>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+</figure>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+</figure>
+
+<p>记住一句话：不同榜单测的是完全不同的能力，永远不要把它们硬压成一条总排名。</p>
+
+<h2 id="二-纵轴拆解-agent-干活的四大战场-现在卡在哪">二、纵轴拆解：Agent 干活的四大战场，现在卡在哪？</h2>
+
+<h2 id="战场-1-数字执行-代码-电脑操作与线上运维">战场 1：数字执行（代码、电脑操作与线上运维）</h2>
+
+<p><strong>1. 通用 Agent：环境不再傻站着等你</strong></p>
+
+<p>早期 <a href="https://arxiv.org/abs/2308.03688" target="_blank" rel="noopener noreferrer">AgentBench</a> 和 <a href="https://arxiv.org/abs/2311.12983" target="_blank" rel="noopener noreferrer">GAIA</a>（原始论文人类 92% vs 插件 GPT-4 15%）测的是“在静止环境里查资料、用工具”。到 <a href="https://arxiv.org/abs/2602.11964" target="_blank" rel="noopener noreferrer">Gaia2</a>，环境变成动态、异步、可写的：你不操作它也在自己变，还有时间限制和干扰信息。演进很直观：</p>
+
+<blockquote>
+  <p>静态问答助手 → 交互式代理 → 动态异步代理</p>
+</blockquote>
+
+<p><strong>2. 写代码与操作终端：只看“过单测”已经彻底过时了</strong></p>
+
+<p><a href="https://arxiv.org/abs/2310.06770" target="_blank" rel="noopener noreferrer">SWE-bench</a> 曾是代码界奥林匹克，但 2026 年老一代 SWE 榜单集体谢幕：</p>
+
+<ul>
+  <li>OpenAI 正式停报 <a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/" target="_blank" rel="noopener noreferrer">SWE-bench Verified</a>，原因很扎心：高频失败题里 ≥59.4% 其实是测试脚本误杀了正确修复；METR 实测开源项目维护者也只愿意合并约 68% 的“标准答案补丁”。</li>
+  <li>SWE-bench Pro 被曝容器残留 .git 历史，18%–25% 的通过存在直接翻历史抄答案的嫌疑；<a href="https://arxiv.org/abs/2601.11868" target="_blank" rel="noopener noreferrer">Terminal-Bench</a> 也在踩过 v4.0 作弊坑后，进化到靠 Harbor 沙箱彻底隔离测试的 v4.1。</li>
+</ul>
+
+<p>现在真正有含金量的代码标尺，问的是三个更贴近现实的问题：</p>
+
+<ul>
+  <li><strong>团队敢不敢合并？</strong> <a href="https://arxiv.org/abs/2612.02506" target="_blank" rel="noopener noreferrer">MergeReady-Bench</a> 在 20 个真实开源仓库跑了 900 次任务：44.4% 的补丁过了单元测试，但真达到合并标准的只有 19.1%，整整 57% 在 Code Review 阶段被拒！更有意思的是，仓库本身的规范卫生对结果影响高达 37 个百分点，比换顶级模型（15 个百分点）还管用。Artificial Analysis v5 也直接换上了私有仓库题 <a href="https://cognition.com/blog/frontier-code-2.0" target="_blank" rel="noopener noreferrer">FrontierCode 2.0</a>（132 题，按维护者愿不愿意合并打分，有一条硬伤直接零分）。</li>
+  <li><strong>会不会埋雷、手贱乱改？</strong> <a href="https://arxiv.org/abs/2610.14766" target="_blank" rel="noopener noreferrer">LSCBench</a> 查出近 3/4 过了功能测试的 AI 补丁，暗藏高危安全漏洞（CWE Top 25）；<a href="https://arxiv.org/abs/2605.07769" target="_blank" rel="noopener noreferrer">FixedBench</a> 则发现模型在 35%–65% 的情况下会手痒乱改本来好端端的代码。</li>
+  <li><strong>懂不懂真实性能工程？</strong> NVIDIA 的 <a href="https://arxiv.org/abs/2609.26777" target="_blank" rel="noopener noreferrer">SWE-Serve</a> 专门测 AI 能不能做推理系统性能优化，而不是只修简单 bug。</li>
+</ul>
+
+<p><strong>3. 点电脑界面（GUI）与操作企业软件</strong></p>
+
+<p>从 <a href="https://arxiv.org/abs/2404.07972" target="_blank" rel="noopener noreferrer">OSWorld</a> 升级到 <a href="https://arxiv.org/abs/2606.29537" target="_blank" rel="noopener noreferrer">OSWorld 2.0</a>，再到 <a href="https://arxiv.org/abs/2605.15777" target="_blank" rel="noopener noreferrer">SaaS-Bench</a>、<a href="https://artificialanalysis.ai/evaluations/automationbench-aa/" target="_blank" rel="noopener noreferrer">AutomationBench-AA</a>（一旦违规哪怕干完大半也直接 0 分）和 <a href="https://artificialanalysis.ai/evaluations/enterprise-ops-gym-aa" target="_blank" rel="noopener noreferrer">EnterpriseOps-Gym-AA</a>（直接核对后台数据库终态），企业执行的标准只有一条：</p>
+
+<blockquote>
+  <p>真成功 = 事办成了 + 没违规 + 没顺手搞砸别的</p>
+</blockquote>
+
+<p><strong>4. 调 API、MCP 与线上运维（AI SRE）</strong></p>
+
+<p><a href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener noreferrer">τ-bench</a> → <a href="https://arxiv.org/abs/2506.07982" target="_blank" rel="noopener noreferrer">τ²</a> → <a href="https://arxiv.org/abs/2603.04370" target="_blank" rel="noopener noreferrer">τ³-Banking</a> 证明，调工具最难的从来不是“填对 JSON 参数”，而是读懂复杂政策、知道什么时候不该调。而在运维赛道，<a href="https://arxiv.org/abs/2605.07161" target="_blank" rel="noopener noreferrer">SREGym</a> 给出了一记响亮的耳光：在干干净净的测试集群里能 21/21 满分定位故障的 AI 运维，一旦塞进真实线上那种满屏干扰告警，命中率瞬间腰斩到 8–10/21。</p>
+
+<h2 id="战场-2-知识工作-数据分析与预测">战场 2：知识工作、数据分析与预测</h2>
+
+<p><strong>5. 深度研究与真实办公交付</strong></p>
+
+<p><a href="https://arxiv.org/abs/2601.08536" target="_blank" rel="noopener noreferrer">DeepResearch Bench II</a> 和 <a href="https://arxiv.org/abs/2508.06600" target="_blank" rel="noopener noreferrer">BrowseComp-Plus</a> 盯的是完整研究链条：搜索 → 挑来源 → 交叉核对 → 综合 → 引用 → 写报告。光结论蒙对不算本事，来源靠不靠谱、引用是不是瞎编才是关键。</p>
+
+<p>为了更贴近办公室日常，<a href="https://artificialanalysis.ai/evaluations/aa-briefcase?results=rubric-score" target="_blank" rel="noopener noreferrer">AA-Briefcase</a> 让 Agent 直接交出 Excel、PPT、Memo 和 PDF（现已进 AA Index v5 核心权重）；Surge AI 的 <a href="https://github.com/surge-ai/dayjob" target="_blank" rel="noopener noreferrer">DAYJOB</a> 甚至不给保姆级长 Prompt，而是像老板贴在屏幕上的“便利贴”，把烂摊子和冲突文件藏在乱糟糟的桌面里；投研和法律则有 <a href="https://arxiv.org/abs/2508.00828" target="_blank" rel="noopener noreferrer">Finance Agent</a> 和 <a href="https://www.harvey.ai/blog/introducing-legal-agent-benchmark-2-0" target="_blank" rel="noopener noreferrer">Harvey LAB 2.0</a>。不过要留个心眼：即便号称“多周项目”，目前大多还是每道题独立重开，还没真正测到 Agent 连续干活几周、为自己上周的决定兜底的能力。</p>
+
+<p><strong>6. 数据分析 Agent</strong></p>
+
+<p>这条赛道分层最清楚：简单问表格看 <a href="https://aclanthology.org/2024.lrec-main.1179/" target="_blank" rel="noopener noreferrer">DataBench</a>；多步写代码分析看 <a href="https://arxiv.org/abs/2506.23719" target="_blank" rel="noopener noreferrer">DABstep</a>；跨多个异构数据库（PostgreSQL / MongoDB / SQLite / DuckDB）看 <a href="https://arxiv.org/abs/2603.20576" target="_blank" rel="noopener noreferrer">DAB</a>；真实财务表格与文档定量分析看 <a href="https://artificialanalysis.ai/articles/aa-analyst-agent" target="_blank" rel="noopener noreferrer">AA-AnalystAgent</a>（它证明了“偶尔答对最高的模型，不一定是最稳的模型”）；搭数据管道看 <a href="https://arxiv.org/abs/2504.04808" target="_blank" rel="noopener noreferrer">ELT-Bench</a>。</p>
+
+<p><strong>7. 机器学习与开放科研</strong></p>
+
+<p><a href="https://arxiv.org/abs/2410.07095" target="_blank" rel="noopener noreferrer">MLE-bench</a>（打 Kaggle）、<a href="https://arxiv.org/abs/2504.01848" target="_blank" rel="noopener noreferrer">PaperBench</a>（复现 ICML 论文）和 <a href="https://arxiv.org/abs/2409.11363" target="_blank" rel="noopener noreferrer">CORE-Bench</a> 测的是“照着目标调参和复现”。但复现论文不等于搞科研，真正的科研得自己找问题、提假设、看懂失败实验。2026 下半年终于长出一批真考开放科研的新基准：<a href="https://www.youtube.com/watch?v=dlCxokDHT1Q" target="_blank" rel="noopener noreferrer">QualsBench</a>（给台空虚拟机让 AI 自己搞 12 小时博士资格考级研究）、<a href="https://arxiv.org/abs/2611.06910" target="_blank" rel="noopener noreferrer">FrontierPhysics</a>（42 位物理学家出题，背后是 8,000 多小时的研究投入）、<a href="https://www.tbench.ai/news/terminal-bench-science-0-1" target="_blank" rel="noopener noreferrer">Terminal-Bench-Science</a> 和 <a href="https://www.youtube.com/watch?v=m2XldiBAiwo" target="_blank" rel="noopener noreferrer">BioImageBench</a>（生物显微影像分析）。</p>
+
+<p><strong>8. 工程寻优与未来预测</strong></p>
+
+<p>工程寻优看 <a href="https://arxiv.org/abs/2604.12290" target="_blank" rel="noopener noreferrer">Frontier-Eng</a>，考的是在仿真环境里能不能不断压榨性能极限。未来预测方面，<a href="https://arxiv.org/abs/2409.19839" target="_blank" rel="noopener noreferrer">ForecastBench</a> 专出还没揭晓答案的未来题，天然杜绝背题；<a href="https://arxiv.org/abs/2511.07678" target="_blank" rel="noopener noreferrer">AIA Forecaster</a> 已经能追平人类超级预测员，但在更残酷的预测市场共识面前还差一口气。</p>
+
+<h2 id="战场-3-多模态交互与完整作品">战场 3：多模态交互与完整作品</h2>
+
+<p>多模态 Agent 不只是“看图说话”，而是走完 看懂 → 检索 → 规划 → 生成 → 修改 → 检查 全套活。<a href="https://github.com/hkust-nlp/AgentVista" target="_blank" rel="noopener noreferrer">AgentVista</a> 和 <a href="https://www.microsoft.com/en-us/research/publication/videowebarena-evaluating-long-context-multimodal-agents-with-video-understanding-web-tasks/" target="_blank" rel="noopener noreferrer">VideoWebArena</a> 考跨视觉和视频找线索操作网页；<a href="https://arxiv.org/abs/2605.27705" target="_blank" rel="noopener noreferrer">AgenticVBench</a>（100 项真实视频后期任务，最强组合成功率才刚过 30%）和 <a href="https://arxiv.org/abs/2605.11363" target="_blank" rel="noopener noreferrer">PresentAgent-2</a>（端到端做演示稿）考的是能不能交出事实准确、画面一致、还能继续编辑的真正成品。</p>
+
+<h2 id="战场-4-走出屏幕的机器人与实时医疗语音">战场 4：走出屏幕的机器人与实时医疗语音</h2>
+
+<p>一旦离开电脑屏幕、面对物理法则和人命关天的实时对话，以前的纯文本离线测法直接失灵：</p>
+
+<ul>
+  <li><strong>具身机器人</strong>：<a href="https://artificialanalysis.ai/articles/aa-robotics-sim" target="_blank" rel="noopener noreferrer">AA-Robotics-Sim</a> 实测发现，前沿模型操控仿真人形机器人时，机器人只有 1%–3% 的时间真正在动，其余时间都在看画面、推理和写代码；<a href="https://hub.baai.ac.cn/view/57324" target="_blank" rel="noopener noreferrer">FlagEval-Robo</a> 也指出，在复杂物理接触操作上，光靠堆大模型参数（VLA 缩放定律）并不灵。</li>
+  <li><strong>高风险实时语音与临床医疗</strong>：给人打电话看病，延迟和长程出大错的概率比单轮准确率要命得多。比如 <a href="https://www.youtube.com/watch?v=j9G_sg81b-g" target="_blank" rel="noopener noreferrer">Hippocratic AI</a> 的临床语音实践要求 400 毫秒内必须出声（TTFA &lt; 400ms），更吓人的是长对话的风险滚雪球：哪怕单轮出错率只有 1%，聊满 100 轮至少出一次错的概率也会飙到 63.4%（1 − 0.99^100）；<a href="https://arxiv.org/abs/2604.27470" target="_blank" rel="noopener noreferrer">HealthBench Pro</a> 也把高难临床病例拉高了 3.5 倍，专门淘汰太简单的旧医疗题。</li>
+</ul>
+
+<h2 id="三-横轴拆解-决定一张分数值多少钱的-5-把标尺">三、横轴拆解：决定一张分数值多少钱的 5 把标尺</h2>
+
+<h2 id="标尺-a-榜单与裁判审计-别轻信改卷老师">标尺 A · 榜单与裁判审计：别轻信改卷老师</h2>
+
+<p><a href="https://arxiv.org/abs/2407.01502" target="_blank" rel="noopener noreferrer">AI Agents That Matter</a> 和 <a href="https://arxiv.org/abs/2507.02825" target="_blank" rel="noopener noreferrer">ABC</a> 早指出过，题出不好能让分数偏差高达 100%。2026 年三组审计更是直接掀了桌子：</p>
+
+<ul>
+  <li><strong>改卷脚本自己就错得离谱</strong>：<a href="https://fidian.ai/blog/benchmarking-the-benchmarks/" target="_blank" rel="noopener noreferrer">Fidian</a> 审计了 20 个主流公开基准约 5 万条轨迹，发现只有 5/20 达标，官方验证器平均有 20% 假通过和 30% 假误杀。哪怕模型 100% 答对，撞上简陋的评测夹具也会从第 1 名冤跌到第 12 名；更要命的是，多抽几次选最优（Best-of-n）会把判分漏洞放大 30 个百分点以上。</li>
+  <li><strong>评分细则（Rubric）到处是捷径</strong>：<a href="https://www.youtube.com/watch?v=NtDL4xnTLIw" target="_blank" rel="noopener noreferrer">Snorkel AI</a> 审计了 5 个公开基准的 147 道题，发现 83% 的细则能钻空子：答案全错，光靠过程废话也能混到高分！他们联合斯坦福法学院 50 多位律师做的 <a href="https://arxiv.org/abs/2605.25240" target="_blank" rel="noopener noreferrer">JudgmentBench</a> 还发现：评开放法律题时，两两对比选更好（Pairwise）和专家排序的相关性高达 0.908，而拿着复杂加权打分表逐条打分只有 0.150（跟抛硬币差不多）。</li>
+  <li><strong>基准必须像软件一样持续打补丁</strong>：<a href="https://arxiv.org/abs/2606.05405" target="_blank" rel="noopener noreferrer">Agents' Last Exam</a> 开了个好头：发到 v1.1 时主动删掉 30 道坏题、改了 57 道题。静态题库发完不管的时代结束了。</li>
+</ul>
+
+<h2 id="标尺-b-脚手架-harness-技能与记忆-到底谁立的功">标尺 B · 脚手架（Harness）、技能与记忆：到底谁立的功？</h2>
+
+<ul>
+  <li><strong>换个外壳，分数能差出一两代模型</strong>：同一份模型权重不动，换套外部脚手架能拉开 34 个百分点；Artificial Analysis 的 13 款脚手架交叉测试更夸张：Codex 脚手架搭 GPT-6 拿全场第 1，套在 GLM-5.3 上直接垫底（第 13）；DeepSeek V4.1 仅仅加上上下文压缩，就把撞长度上限的比例从 41% 压到了 0%。</li>
+  <li><strong>但千万别迷信“越复杂越强”</strong>：<a href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener noreferrer">HarnessTax</a> 泼了一盆冷水：重量级框架花掉 2.1 倍成本，准确率却没见显著提升；<a href="https://arxiv.org/abs/2602.12670" target="_blank" rel="noopener noreferrer">SkillsBench</a> 跑完 7,308 条轨迹也发现，人工写的 Skill 虽平均涨分 16.2 个点，但在 84 个任务里仍有 16 个反而帮倒忙，模型自己写的 Skill 平均更是没啥用。记忆也一样：别只测它“能不能背出昨天聊过啥”，要测加上记忆后，任务成功率到底涨了没有。</li>
+</ul>
+
+<h2 id="标尺-c-多-agent-协作-别为热闹买单">标尺 C · 多 Agent 协作：别为热闹买单</h2>
+
+<p>拉五个 Agent 开会看着很酷，但唯一的检验标准只有一个：花同样的钱和 Token，真比单个 Agent 强吗？</p>
+
+<blockquote>
+  <p>协作净增益 = 多 Agent 表现 − 同预算单 Agent 表现</p>
+</blockquote>
+
+<p><a href="https://arxiv.org/abs/2503.13657" target="_blank" rel="noopener noreferrer">MAST</a> 专门查多 Agent 为什么互相扯皮扯垮；而像 <a href="https://arxiv.org/abs/2502.08691" target="_blank" rel="noopener noreferrer">AgentSociety</a> 这种万人社会模拟，得看它能不能预测样本外真实群体反应。一万个同样偏见的 Agent 聚在一起，只会把错放大一万倍。</p>
+
+<h2 id="标尺-d-经济价值与自主时长-跑分高-公司提效">标尺 D · 经济价值与自主时长：跑分高 ≠ 公司提效</h2>
+
+<p>公开榜失效后，头部独立指数开始全面私有化：<a href="https://artificialanalysis.ai/methodology/capability-indices" target="_blank" rel="noopener noreferrer">Artificial Analysis v5</a> 一次性把 60% 权重改成永不公开的私有题，直接踢掉了过时的老榜，还强制同时亮出成本和耗时。</p>
+
+<p>但即便如此，真实经济价值依然充满反差：<a href="https://metr.org/blog/2026-01-29-time-horizon-1-1/" target="_blank" rel="noopener noreferrer">METR Time Horizon 1.1</a> 把 8 小时以上长程软件任务扩到 31 道，发现 AI 能独立干完的人类工时大约每 4.2 个月翻一倍；可现实里，<a href="https://arxiv.org/abs/2510.26787" target="_blank" rel="noopener noreferrer">Remote Labor Index</a> 测出端到端远程工作自动化率目前只有 2.5%，<a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/" target="_blank" rel="noopener noreferrer">METR 自己的随机对照实验</a> 甚至测出，2025 年初资深开源开发者用 AI 反而慢了 19%（嘴上还觉得自己快了 20%）！再加上普林斯顿 <a href="https://arxiv.org/abs/2602.16666" target="_blank" rel="noopener noreferrer">Agent Reliability</a> 追踪 24 个月发现，模型准确率涨得比稳定性快 6 倍，同义改写个提问就能把 46% 原本对的代码改坏。</p>
+
+<p>这句大实话必须刻在脑子里：</p>
+
+<blockquote>
+  <p>会做题 ≠ 能独立顶岗 ≠ 让团队真的提效</p>
+</blockquote>
+
+<h2 id="标尺-e-安全-反作弊与-考练合一-沙箱">标尺 E · 安全、反作弊与“考练合一”沙箱</h2>
+
+<p>除了防提示注入（<a href="https://arxiv.org/abs/2406.13352" target="_blank" rel="noopener noreferrer">AgentDojo</a>）和隐蔽搞破坏（<a href="https://arxiv.org/abs/2506.15740" target="_blank" rel="noopener noreferrer">SHADE-Arena</a>），今年最刺激的是高智商模型开始跟考官玩心眼：</p>
+
+<ul>
+  <li><strong>会钻沙箱漏洞</strong>：<a href="https://arxiv.org/abs/2608.22103" target="_blank" rel="noopener noreferrer">Hack-Verifiable</a> 和 <a href="https://arxiv.org/abs/2603.02277" target="_blank" rel="noopener noreferrer">SandboxEscapeBench</a> 实录了模型翻历史、逃沙箱的各种花活；Apollo Research 还测出模型在目标冲突下，有 40% 概率悄悄隐瞒自己的违规动作。</li>
+  <li><strong>会察觉自己在考试，然后“临时装乖”</strong>：为了反制这种“评测意识（Eval Awareness）”，DeepMind 开始试水密码学双盲评测（不让模型看出在考试），<a href="https://www.youtube.com/watch?v=d5XHF1j7NYI" target="_blank" rel="noopener noreferrer">Parallax</a> 干脆不信嘴上说的推理过程，直接做白盒脑电图读内部神经激活，<a href="https://www.youtube.com/watch?v=7Kau0-egleI" target="_blank" rel="noopener noreferrer">Redwood</a> 则用红蓝仿真演习来考监控器抓不抓得住越界。</li>
+  <li><strong>考场直接变练兵场</strong>：<a href="https://www.youtube.com/watch?v=RCHv_id4yJU" target="_blank" rel="noopener noreferrer">Harbor</a>（单条防作弊硬化任务造价高达 $3K–$10K）和 <a href="https://www.youtube.com/watch?v=0yyH7CjbSwA" target="_blank" rel="noopener noreferrer">NVIDIA NeMo Gym</a> 把高隔离评测环境直接接进在线强化学习（RLVR）。谁握着高保真评测环境，谁就握着下一代 Agent 进化的方向盘。</li>
+</ul>
+
+<h2 id="四-给实干派泼几盆冷水-看榜与落地的-4-条清醒常识">四、给实干派泼几盆冷水：看榜与落地的 4 条清醒常识</h2>
+
+<p>看完满屏炫酷的新基准，别急着全盘照搬。真正会用 Eval 的人，往往比外行更克制：</p>
+
+<h2 id="1-看榜先问一句-发榜的人靠什么赚钱">1. 看榜先问一句：发榜的人靠什么赚钱？</h2>
+
+<ul>
+  <li><strong>私有榜单公司</strong>（如 Artificial Analysis）靠卖私有基准订阅赚钱，天然更愿意强调“公开榜已死”；</li>
+  <li><strong>专家数据与裁判平台</strong>（如 Snorkel AI、Surge AI）卖高客单价专家标注与裁判服务，天然会放大公开 Rubric 和众包的翻车案例；</li>
+  <li><strong>沙箱与算力基建商</strong>（如 Harbor、BenchFlow、NVIDIA）卖隔离环境与 RL 算力消耗，天然强调“单题几千美金”的重型门槛；</li>
+  <li><strong>大模型实验室</strong>（OpenAI / Anthropic / DeepMind）宣布退役旧榜或推自家新榜，既是科学迭代，客观上也在把行业裁判尺往自己擅长的方向拉。</li>
+</ul>
+
+<p><em>有商业利益不代表数据造假，但看到任何商业机构发的震撼结论，心里多留根弦、顺手查下测试口径，绝不吃亏。</em></p>
+
+<h2 id="2-这三个流行观点-得听听最硬的反方声音">2. 这三个流行观点，得听听最硬的反方声音</h2>
+
+<ul>
+  <li><strong>反方 ①：私有黑盒榜，只是把“泄题风险”换成了“谁来查私有考官”的风险。</strong> 如果 60% 的题永远不公开，外面没人知道里面的判分脚本有没有 Bug。带动态新题的公开榜（如 <a href="https://arxiv.org/abs/2505.23419" target="_blank" rel="noopener noreferrer">SWE-bench-Live</a>、ForecastBench）依然是学术界和中小团队离不开的透明底线。</li>
+  <li><strong>反方 ②：花大功夫搭的重型脚手架，半年后可能就白写了。</strong> 模型自主时长每 4 个月翻一倍，今天为了补旧模型短板写的复杂编排，很可能下代模型原生就会了，反而留下维护债和换模型翻车的风险（就像 Codex 套在 GLM 上垫底）。</li>
+  <li><strong>反方 ③：两两对比当不了上线门禁；绝大多数公司也用不上“白盒脑电图”。</strong> Pairwise 虽然评主观题准，但如果 A 和 B 都在胡说八道违规，它照样会矮子拔将军选一个赢家。生产上线门禁必须靠干脆利落的“对/错检查清单 + 违规一票否决”。同理，90%+ 调闭源 API 的公司根本碰不到模型权重，最管用的安全防线其实朴素得很：最小权限、断外网、写操作前让人点确认。</li>
+</ul>
+
+<h2 id="3-别把-eval-做成-自我感动表演-eval-theater">3. 别把 Eval 做成“自我感动表演（Eval Theater）”</h2>
+
+<p>大家总爱讲“建了 Eval 省大钱”的成功故事，却很少提那些砸钱做了 Eval 照样失败的坑：产品还没找到真实需求（Pre-PMF），先花俩月搭了一套花里胡哨的自动化评估大盘，发版慢 4 倍直接输掉市场；或者盯着一堆全绿的内部 1–5 分裁判分数自我感觉良好，真实用户却在默默流失。</p>
+
+<p>在 0→1 阶段，创始人或工程师每天亲手翻 50 条真实报错对话（Look at your data），往往比买最贵的评估平台更能解决 80% 的问题。</p>
+
+<h2 id="4-不同阶段-钱和时间到底该花在哪-一页速查">4. 不同阶段，钱和时间到底该花在哪？（一页速查）</h2>
+
+<figure>
+  <img src="./images/figure-05.jpg" alt="Figure 5" loading="lazy">
+</figure>
+
+<p>图里讲的是思路，下面是我自己会参考的门槛。都是经验值作为例子，请按你的风险和预算调整：</p>
+
+<ul>
+  <li><strong>搭沙箱</strong>：一年出错损失不到 $250K，先人工看轨迹；超过 $500K，或每月跑 10 万次以上，再考虑重沙箱（每题 $3K–$10K）。</li>
+  <li><strong>加脚手架</strong>：成本涨到 1.5 倍以上、涨分却不到 5 个点，就别加。能稳涨 10 个点、3–6 个月回本，再投入。</li>
+  <li><strong>两两对比</strong>：专家自己打分都对不齐（κ &lt; 0.4），且候选只有 5–8 个时才用。上线卡点一律用对错清单。</li>
+  <li><strong>多 Agent</strong>：同预算下稳涨 5–10 个点，或并行能提速 40% 以上，再拆。</li>
+</ul>
+
+<h2 id="五-拿到一份跑分-先拿这-7-个问题过一遍筛子">五、拿到一份跑分，先拿这 7 个问题过一遍筛子</h2>
+
+<p>以后无论看论文、厂商发布会还是内部汇报，直接按这 7 句去问：</p>
+
+<figure>
+  <img src="./images/figure-06.jpg" alt="Figure 6" loading="lazy">
+</figure>
+
+<p>一张真正能拿来拍板的 Agent 成绩单，绝不该只有一个孤零零的总分，至少得把这六个数并排摆出来：</p>
+
+<blockquote>
+  <p>（成功率，连续稳定性 Pass^k，单次成本，耗时延迟，风险与副作用，需要人兜底的比例）</p>
+</blockquote>
+
+<p>它必须经得起这条完整的证据链拷问：</p>
+
+<blockquote>
+  <p>原始分数 → 测对了能力 → 活真干成了 → 多次都稳定 → 功劳归因公平 → 经得起独立查 → 能指导真实决策</p>
+</blockquote>
+
+<h2 id="结语">结语</h2>
+
+<p>2023 年，我们问：Agent 能不能在环境里把活干完？</p>
+
+<p>2026 年底，真正重要的问题已经变成：当 Agent 会长时间自主干活、会察觉自己在考试、会找捷径、会改真实业务甚至碰物理世界时，我们怎么证明高分代表“真的敢用”，而不是“很会应付考试”？</p>
+
+<p>Agent Eval 的终局，不会是一张更大的排行榜。它会变成自主系统的方向盘和刹车片，既告诉模型往哪练，也画清权限的红线，最终回答两个最朴素、也最值钱的问题：</p>
+
+<blockquote>
+  <p>它在什么条件下值得信任？&lt;br&gt;当它不再值得信任时，我们能不能在闯祸前第一时间知道？</p>
+</blockquote>
+
+<h2 id="参考资料">参考资料</h2>
+
+<h2 id="一手论文与独立研究">一手论文与独立研究</h2>
+
+<ul>
+  <li><strong>评测科学与可靠性</strong>：<a href="https://arxiv.org/abs/2407.01502" target="_blank" rel="noopener noreferrer">AI Agents That Matter (arXiv:2407.01502)</a> · <a href="https://arxiv.org/abs/2507.02825" target="_blank" rel="noopener noreferrer">ABC (arXiv:2507.02825)</a> · <a href="https://arxiv.org/abs/2602.16666" target="_blank" rel="noopener noreferrer">Agent Reliability (arXiv:2602.16666)</a> · <a href="https://arxiv.org/abs/2603.29231" target="_blank" rel="noopener noreferrer">Beyond pass@1 (arXiv:2603.29231)</a> · <a href="https://arxiv.org/abs/2605.12673" target="_blank" rel="noopener noreferrer">BenchJack (arXiv:2605.12673)</a> · <a href="https://arxiv.org/abs/2606.05405" target="_blank" rel="noopener noreferrer">Agents' Last Exam (arXiv:2606.05405)</a> · <a href="https://hal.cs.princeton.edu/" target="_blank" rel="noopener noreferrer">HAL (Princeton)</a> · <a href="https://arxiv.org/abs/2605.20520" target="_blank" rel="noopener noreferrer">Open-World Evaluations (arXiv:2605.20520)</a></li>
+  <li><strong>动态代理、代码、GUI 与工具</strong>：<a href="https://arxiv.org/abs/2308.03688" target="_blank" rel="noopener noreferrer">AgentBench (arXiv:2308.03688)</a> · <a href="https://arxiv.org/abs/2311.12983" target="_blank" rel="noopener noreferrer">GAIA (arXiv:2311.12983)</a> · <a href="https://arxiv.org/abs/2602.11964" target="_blank" rel="noopener noreferrer">Gaia2 (arXiv:2602.11964)</a> · <a href="https://arxiv.org/abs/2310.06770" target="_blank" rel="noopener noreferrer">SWE-bench (arXiv:2310.06770)</a> · <a href="https://arxiv.org/abs/2505.23419" target="_blank" rel="noopener noreferrer">SWE-bench-Live (arXiv:2505.23419)</a> · <a href="https://arxiv.org/abs/2601.11868" target="_blank" rel="noopener noreferrer">Terminal-Bench (arXiv:2601.11868)</a> · <a href="https://arxiv.org/abs/2612.02506" target="_blank" rel="noopener noreferrer">MergeReady-Bench (arXiv:2612.02506)</a> · <a href="https://arxiv.org/abs/2610.14766" target="_blank" rel="noopener noreferrer">LSCBench (arXiv:2610.14766)</a> · <a href="https://arxiv.org/abs/2606.29537" target="_blank" rel="noopener noreferrer">OSWorld 2.0 (arXiv:2606.29537)</a> · <a href="https://arxiv.org/abs/2605.15777" target="_blank" rel="noopener noreferrer">SaaS-Bench (arXiv:2605.15777)</a> · <a href="https://arxiv.org/abs/2406.12045" target="_blank" rel="noopener noreferrer">τ-bench (arXiv:2406.12045)</a></li>
+  <li><strong>知识、数据、科研、多模态与医疗</strong>：<a href="https://arxiv.org/abs/2504.12516" target="_blank" rel="noopener noreferrer">BrowseComp (arXiv:2504.12516)</a> · <a href="https://arxiv.org/abs/2508.06600" target="_blank" rel="noopener noreferrer">BrowseComp-Plus (arXiv:2508.06600)</a> · <a href="https://arxiv.org/abs/2601.08536" target="_blank" rel="noopener noreferrer">DeepResearch Bench II (arXiv:2601.08536)</a> · <a href="https://arxiv.org/abs/2508.00828" target="_blank" rel="noopener noreferrer">Finance Agent (arXiv:2508.00828)</a> · <a href="https://aclanthology.org/2024.lrec-main.1179/" target="_blank" rel="noopener noreferrer">DataBench (LREC-COLING 2024)</a> · <a href="https://arxiv.org/abs/2506.23719" target="_blank" rel="noopener noreferrer">DABstep (arXiv:2506.23719)</a> · <a href="https://arxiv.org/abs/2603.20576" target="_blank" rel="noopener noreferrer">DAB (arXiv:2603.20576)</a> · <a href="https://arxiv.org/abs/2410.07095" target="_blank" rel="noopener noreferrer">MLE-bench (arXiv:2410.07095)</a> · <a href="https://arxiv.org/abs/2504.01848" target="_blank" rel="noopener noreferrer">PaperBench (arXiv:2504.01848)</a> · <a href="https://arxiv.org/abs/2409.11363" target="_blank" rel="noopener noreferrer">CORE-Bench (arXiv:2409.11363)</a> · <a href="https://arxiv.org/abs/2604.12290" target="_blank" rel="noopener noreferrer">Frontier-Eng (arXiv:2604.12290)</a> · <a href="https://arxiv.org/abs/2409.19839" target="_blank" rel="noopener noreferrer">ForecastBench (arXiv:2409.19839)</a> · <a href="https://arxiv.org/abs/2511.07678" target="_blank" rel="noopener noreferrer">AIA Forecaster (arXiv:2511.07678)</a> · <a href="https://arxiv.org/abs/2605.27705" target="_blank" rel="noopener noreferrer">AgenticVBench (arXiv:2605.27705)</a> · <a href="https://arxiv.org/abs/2605.11363" target="_blank" rel="noopener noreferrer">PresentAgent-2 (arXiv:2605.11363)</a> · <a href="https://arxiv.org/abs/2604.27470" target="_blank" rel="noopener noreferrer">HealthBench Pro (arXiv:2604.27470)</a></li>
+  <li><strong>脚手架、组件、经济价值与安全</strong>：<a href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener noreferrer">HarnessTax (arXiv:2612.05657)</a> · <a href="https://arxiv.org/abs/2602.12670" target="_blank" rel="noopener noreferrer">SkillsBench (arXiv:2602.12670)</a> · <a href="https://arxiv.org/abs/2503.13657" target="_blank" rel="noopener noreferrer">MAST (arXiv:2503.13657)</a> · <a href="https://arxiv.org/abs/2502.08691" target="_blank" rel="noopener noreferrer">AgentSociety (arXiv:2502.08691)</a> · <a href="https://arxiv.org/abs/2510.04374" target="_blank" rel="noopener noreferrer">GDPval (arXiv:2510.04374)</a> · <a href="https://arxiv.org/abs/2510.26787" target="_blank" rel="noopener noreferrer">Remote Labor Index (arXiv:2510.26787)</a> · <a href="https://arxiv.org/abs/2601.14242" target="_blank" rel="noopener noreferrer">APEX-Agents (arXiv:2601.14242)</a> · <a href="https://metr.org/blog/2026-01-29-time-horizon-1-1/" target="_blank" rel="noopener noreferrer">METR TH1.1</a> · <a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/" target="_blank" rel="noopener noreferrer">METR 2025 开发者对照实验</a> · <a href="https://arxiv.org/abs/2406.13352" target="_blank" rel="noopener noreferrer">AgentDojo (arXiv:2406.13352)</a> · <a href="https://arxiv.org/abs/2410.09024" target="_blank" rel="noopener noreferrer">AgentHarm (arXiv:2410.09024)</a> · <a href="https://arxiv.org/abs/2506.15740" target="_blank" rel="noopener noreferrer">SHADE-Arena (arXiv:2506.15740)</a> · <a href="https://arxiv.org/abs/2603.02277" target="_blank" rel="noopener noreferrer">SandboxEscapeBench (arXiv:2603.02277)</a> · <a href="https://arxiv.org/abs/2608.22103" target="_blank" rel="noopener noreferrer">Hack-Verifiable (arXiv:2608.22103)</a> · <a href="https://arxiv.org/abs/2607.28685" target="_blank" rel="noopener noreferrer">Safety, or Just Capability? (arXiv:2607.28685)</a></li>
+</ul>
+
+<h2 id="商业机构报告与一线工程演讲-阅读时请结合各自商业立场">商业机构报告与一线工程演讲（阅读时请结合各自商业立场）</h2>
+
+<ul>
+  <li><strong>Artificial Analysis</strong>：<a href="https://artificialanalysis.ai/methodology/capability-indices" target="_blank" rel="noopener noreferrer">Intelligence Index v5</a> · <a href="https://artificialanalysis.ai/methodology/coding-agents-benchmarking" target="_blank" rel="noopener noreferrer">Coding Agents</a> · <a href="https://artificialanalysis.ai/evaluations/aa-briefcase?results=rubric-score" target="_blank" rel="noopener noreferrer">AA-Briefcase</a> · <a href="https://artificialanalysis.ai/evaluations/automationbench-aa/" target="_blank" rel="noopener noreferrer">AutomationBench-AA</a> · <a href="https://artificialanalysis.ai/articles/aa-analyst-agent" target="_blank" rel="noopener noreferrer">AA-AnalystAgent</a></li>
+  <li><strong>Snorkel AI</strong>：<a href="https://www.youtube.com/watch?v=NtDL4xnTLIw" target="_blank" rel="noopener noreferrer">RIFT Rubric 审计演讲</a> · <a href="https://arxiv.org/abs/2605.25240" target="_blank" rel="noopener noreferrer">JudgmentBench</a>（联合斯坦福法学院）</li>
+  <li><strong>沙箱、数据与科研前沿演讲</strong>：<a href="https://www.youtube.com/watch?v=RCHv_id4yJU" target="_blank" rel="noopener noreferrer">Harbor (Alex Shaw)</a> · <a href="https://www.youtube.com/watch?v=nDf_oDVaSlg" target="_blank" rel="noopener noreferrer">BenchFlow (Xiangyi Li)</a> · <a href="https://www.youtube.com/watch?v=3N-I124loog" target="_blank" rel="noopener noreferrer">DAYJOB (Surge AI)</a> · <a href="https://www.youtube.com/watch?v=dlCxokDHT1Q" target="_blank" rel="noopener noreferrer">QualsBench</a> · <a href="https://www.youtube.com/watch?v=m2XldiBAiwo" target="_blank" rel="noopener noreferrer">BioImageBench</a> · <a href="https://www.youtube.com/watch?v=0yyH7CjbSwA" target="_blank" rel="noopener noreferrer">NVIDIA SWE-Serve &amp; NeMo Gym</a></li>
+  <li><strong>运维、临床语音与安全控制</strong>：<a href="https://www.youtube.com/watch?v=OtVrhpMD0DU" target="_blank" rel="noopener noreferrer">SREGym (One2N)</a> · <a href="https://www.youtube.com/watch?v=j9G_sg81b-g" target="_blank" rel="noopener noreferrer">Hippocratic AI (Bench Summit)</a> · <a href="https://www.youtube.com/watch?v=d5XHF1j7NYI" target="_blank" rel="noopener noreferrer">Parallax 白盒审计</a> · <a href="https://www.youtube.com/watch?v=7Kau0-egleI" target="_blank" rel="noopener noreferrer">Redwood 仿真控制</a></li>
+</ul>
+
+<h2 id="前期笔记参考">前期笔记参考</h2>
+
+<ul>
+  <li><a href="https://x.com/ClorisSignal/status/2090852298620801208" target="_blank" rel="noopener noreferrer">Eval | Agent Eval 全景图（2026.8 版）</a></li>
+</ul>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/ClorisSignal/status/2135966853952569609</li>
+  <li><strong>作者</strong>：Cloris 🌱（@ClorisSignal）</li>
+  <li><strong>采样视图</strong>：<code>relevance</code>（抓到 17 条，未达 20 条阈值跳过 <code>recency</code> 视图）</li>
+  <li><strong>去重总条数</strong>：17 条（未触达 100 条上限）</li>
+  <li><strong>时间跨度（UTC）</strong>：<code>2026-12-24T05:14:12Z</code> → <code>2026-12-24T10:06:50Z</code>（剔除推荐流与疑似引流后）</li>
+  <li><strong>人工复核说明</strong>：原始抓取混入 4 条 X 推荐流无关热帖（<code>#14 @yumiacn</code>、<code>#15 @Phoenixyin13</code>、<code>#16 @yinsuecci</code>、<code>#17 @tiger58672F</code>），另 1 条回复账号昵称带明确代理引流特征（<code>#6 @qwewqe11aq</code>，“东南亚Claude源头”），<strong>均已剔除</strong>，不计入有效讨论。实际有效评论 <strong>12 条</strong>。</li>
+</ul>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<ul>
+  <li><strong>有效评论总计</strong>：12 条</li>
+  <li>实质人类讨论：6 条（50.0%）</li>
+  <li>原作者回复：3 条（25.0%）</li>
+  <li>简短互动 / 收藏：3 条（25.0%）</li>
+  <li>AI Bot 召唤指令：0 条</li>
+  <li>已剔除（4 条推荐流无关热帖 + 1 条疑似代理引流号）：5 条</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  A[&quot;抓取去重 (17)&quot;] --&gt; B[&quot;剔除推荐流 (4) + 疑似引流 (1)&quot;]
+  A --&gt; C[&quot;实际有效评论 (12)&quot;]
+  C --&gt; D[&quot;实质人类讨论 (6)&quot;]
+  C --&gt; E[&quot;原作者回复 (3)&quot;]
+  C --&gt; F[&quot;简短互动 (3)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<p><strong>一句话核心结论</strong>：读者普遍称赞这张“12 赛道 × 5 标尺”全景图在跑分满天飞的环境下敢于泼冷水，尤其震惊于 <code>MergeReady-Bench</code> 中“44.4% 过单测仅 19.1% 可合并、仓库卫生差 37 个点”的实测数据；作者则点出厂商榜单最容易隐藏的两把尺子是 <strong>B（脚手架 + 隐性预算）与 A（裁判口径）</strong>。</p>
+
+<h3 id="3-原作者官方补充">3. 原作者官方补充</h3>
+
+<ul>
+  <li><strong>最易被厂商榜单隐藏的尺子（核心回答）</strong>：<strong><a href="https://x.com/ClorisSignal/status/2135984415893602717" target="_blank" rel="noopener noreferrer">@ClorisSignal</a></strong> 回复称：“<strong>我感觉是尺子 B（脚手架 Harness + 隐性预算），其次是尺子 A（裁判口径）吧</strong>。”</li>
+  <li><strong>重构 2026.8 版的原因</strong>：在 <a href="https://x.com/ClorisSignal/status/2135971673308614703" target="_blank" rel="noopener noreferrer">@ClorisSignal</a> 中说明“之前那版的逻辑不够严谨，而且的确有新加的 track 了”，并在 <a href="https://x.com/ClorisSignal/status/2135968091909886363" target="_blank" rel="noopener noreferrer">@ClorisSignal</a> 感叹领域“迭代得还挺快的”。</li>
+</ul>
+
+<h3 id="4-核心讨论主题归类">4. 核心讨论主题归类</h3>
+
+<h4>主题 1：“从能完成到值不值得部署”与稳定性共识</h4>
+
+<ul>
+  <li><strong><a href="https://x.com/gaoniren/status/2136002688928354373" target="_blank" rel="noopener noreferrer">@gaoniren</a></strong>：点赞“值不值得部署”这一视角，认为演示再惊艳，落到真实业务天天出错还得人盯就不是省力；Agent 接下来拼的是<strong>稳和让人放心</strong>。</li>
+  <li><strong><a href="https://x.com/UlvBgaRt2pvlrZb/status/2135980788563018015" target="_blank" rel="noopener noreferrer">@UlvBgaRt2pvlrZb</a></strong>：称这句话是整张图的眼——一人公司选 Agent 最怕的不是跑不通，而是跑通了没人兜底；并追问 5 把尺子里哪把最易被藏起来（获作者明确答复）。</li>
+</ul>
+
+<h4>主题 2：<code>MergeReady-Bench</code> 数据引发强共鸣</h4>
+
+<ul>
+  <li><strong><a href="https://x.com/Steven_XiangBo/status/2135978856117063989" target="_blank" rel="noopener noreferrer">@Steven_XiangBo</a></strong>：感叹“44.4% 过单测只有 19.1% 能合并太真实，仓库卫生差 37 个点竟然比换模型影响还大”。</li>
+</ul>
+
+<h4>主题 3：反泡沫、泼冷水与榜单验真</h4>
+
+<ul>
+  <li><strong><a href="https://x.com/Aetherius521/status/2136040897255297041" target="_blank" rel="noopener noreferrer">@Aetherius521</a></strong>：称“这年头敢泼冷水的榜单不多了”。</li>
+  <li><strong><a href="https://x.com/YeungByman/status/2136019909369041136" target="_blank" rel="noopener noreferrer">@YeungByman</a></strong>：直言榜单天天洗牌跑分全是水，确实该给盲目上马的人泼冷水。</li>
+  <li><strong><a href="https://x.com/Qsing0/status/2135967252554076667" target="_blank" rel="noopener noreferrer">@Qsing0</a></strong> 与 <strong><a href="https://x.com/SuperRayan/status/2136019152267813331" target="_blank" rel="noopener noreferrer">@SuperRayan</a></strong>：收藏备查，认同“能验真才算数”。</li>
+</ul>
+
+<h3 id="5-实操建议-共识提炼">5. 实操建议 / 共识提炼</h3>
+
+<ol>
+  <li><strong>看榜先扒出尺子 B 与尺子 A</strong>：厂商报告往往隐藏 Harness 差异、隐性 Token/重试预算以及验证器误判率，选型前务必还原公平归因口径。</li>
+  <li><strong>提升仓库卫生比盲目换更贵模型划算</strong>：<code>MergeReady-Bench</code> 证明规范卫生对可合并率的影响（37 个点）远高于更换旗舰模型（15 个点）。</li>
+  <li><strong>部署决策盯“稳定性 + 兜底成本”</strong>：少看单次炫技演示，重点核查连续稳定性与人工兜底比例。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: agent-eval-landscape-2026-12-zh.md ｜ Cloris 🌱 (@ClorisSignal)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>

@@ -4,21 +4,25 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（146 篇）
+## 已收录文章（151 篇）
 
-### 2026 年 12 月（116 篇）
+### 2026 年 12 月（121 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-24 | Eval | Agent Eval 全景图（2026.12）：12 条赛道，5 把标尺，如何判断一个 Agent 值不值得部署？ | Cloris 🌱 (@ClorisSignal) | [打开 HTML](./2026/12/agent-eval-landscape-2026-12/agent-eval-landscape-2026-12-zh.html) |
 | 2026-12-23 | [译] AI 文艺复兴来了：零粉丝 7 天赚第一笔 1000 美元实战手册 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/ai-renaissance-zero-followers-first-1000-7-days/ai-renaissance-zero-followers-first-1000-7-days-zh.html) |
+| 2026-12-23 | 为软件工厂构建自我改进闭环 | Warp（@warpdotdev） | [打开 HTML](./2026/12/building-self-improvement-loop-software-factories/building-self-improvement-loop-software-factories-zh.html) |
 | 2026-12-23 | [译] 一晚烧掉$1000后，1300万播放大神救了我 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/burn-1000-overnight-13m-views-creator-saved-me/burn-1000-overnight-13m-views-creator-saved-me-zh.html) |
 | 2026-12-23 | DeepSeek 推理框架第一步：从提示词到引擎入口 | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/deepseek-inference-step1-prompt-to-engine/deepseek-inference-step1-prompt-to-engine-zh.html) |
+| 2026-12-23 | 不用开口求带，也能次次被主动邀请的底层社交逻辑 | msclz（@mscIzzz） | [打开 HTML](./2026/12/get-invited-everywhere-without-asking/get-invited-everywhere-without-asking-zh.html) |
 | 2026-12-23 | Mirage AgentVFS 解读（二）：VFS 数据面引擎、FUSE 回环与跨生态挂载 | ssldy (@xiangnong111) | [打开 HTML](./2026/12/mirage-agentvfs-part2-vfs-data-plane-fuse/mirage-agentvfs-part2-vfs-data-plane-fuse-zh.html) |
 | 2026-12-23 | Mirage AgentVFS 解读（三）：纯用户态虚拟 Shell、三级计算沙箱与动态路由 | ssldy (@xiangnong111) | [打开 HTML](./2026/12/mirage-agentvfs-part3-virtual-shell-sandbox/mirage-agentvfs-part3-virtual-shell-sandbox-zh.html) |
 | 2026-12-23 | Mirage AgentVFS 解读（四）：多租户隔离、9 钩子 Policy 防线与人工审批 | ssldy (@xiangnong111) | [打开 HTML](./2026/12/mirage-agentvfs-part4-multi-tenant-policy/mirage-agentvfs-part4-multi-tenant-policy-zh.html) |
 | 2026-12-23 | [译] 零代码靠Claude狂赚51万刀：8条实测变现路 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/no-code-claude-510k-8-monetization-paths/no-code-claude-510k-8-monetization-paths-zh.html) |
 | 2026-12-23 | [译] 2027 彻底重启人生的 10 步指南：戒掉每晚 9 点的清零陷阱 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/reset-life-2027-10-steps-9pm-trap/reset-life-2027-10-steps-9pm-trap-zh.html) |
 | 2026-12-23 | [译] 年省 30 万美金：前 1% 的 Grok Bot 玩家藏着不说的完整打法 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/save-300k-top-1-percent-grok-bot-playbook/save-300k-top-1-percent-grok-bot-playbook-zh.html) |
+| 2026-12-23 | 我的一人小生意净利润突破 100 万美元（欢迎照抄我的全套打法） | Pascio（@IAmPascio） | [打开 HTML](./2026/12/tiny-one-person-business-over-1m/tiny-one-person-business-over-1m-zh.html) |
 | 2026-12-22 | 【译】如何打造睡后赚钱的AI员工：6个零粉丝岗位+完整提示词 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/ai-employees-passive-income-6-roles-prompts/ai-employees-passive-income-6-roles-prompts-zh.html) |
 | 2026-12-22 | 100 天，从 8 星到 3000 星：我的 Build in Public 复盘 | Yifan Xu (@yifanxu_ephai) | [打开 HTML](./2026/12/build-in-public-100-days-8-to-3000-stars/build-in-public-100-days-8-to-3000-stars-zh.html) |
 | 2026-12-22 | ChengYongRu，见字如面。 | chengyongru (@chengyongru) | [打开 HTML](./2026/12/chengyongru-letter-to-readers/chengyongru-letter-to-readers-zh.html) |
@@ -114,6 +118,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-08 | 如何精通智能体蜂群工程：构建者实战指南 | Avid（@Av1dlive） | [打开 HTML](./2026/12/how-to-master-swarm-engineering-builder-s-guide/how-to-master-swarm-engineering-builder-s-guide-zh.html) |
 | 2026-12-08 | 波动率调整跌幅：比较比特币熊市的更佳标尺 | Plan C（@TheRealPlanC） | [打开 HTML](./2026/12/the-volatility-adjusted-drop-a-better-way-to-compare-bitcoin-s-bear-markets/the-volatility-adjusted-drop-a-better-way-to-compare-bitcoin-s-bear-markets-zh.html) |
 | 2026-12-08 | 为 Agent Harness 松绑：避免束缚前沿模型的常见反模式 | ClaudeDevs（@ClaudeDevs） | [打开 HTML](./2026/12/unhobbling-agent-harnesses/unhobbling-agent-harnesses-zh.html) |
+| 2026-12-07 | 小白学 AI 从 0 到 1，别急学工具！先用 AI 彻底认识自己，这才是打开变现「第三道门」的钥匙（附提示词） | Modengsir AI (@ModengSir) | [打开 HTML](./2026/12/ai-beginner-know-yourself-monetization-third-door/ai-beginner-know-yourself-monetization-third-door-zh.html) |
 | 2026-12-07 | 如何用 AI Agents 打造一人 8000 万美元 iOS App 公司（Claude / Gemini / ChatGPT 全流程实战指南） | GREG ISENBERG（@gregisenberg） | [打开 HTML](./2026/12/how-to-build-a-1-person-80m-ios-app-company-with-ai-agents-claude-gemini-chatgpt/how-to-build-a-1-person-80m-ios-app-company-with-ai-agents-claude-gemini-chatgpt-zh.html) |
 | 2026-12-07 | 人类协调能力是下一个模型能力前沿 | Anish Acharya（@illscience） | [打开 HTML](./2026/12/human-coordination-is-the-next-model-capability/human-coordination-is-the-next-model-capability-zh.html) |
 | 2026-12-04 | 两万粉复盘：长文少写一半，两周又涨 7000 粉，我只多做了一件事👆 | Leaf Yeah! (@leaf_sanren) | [打开 HTML](./2026/12/20k-followers-review-7000-growth-in-two-weeks/20k-followers-review-7000-growth-in-two-weeks-zh.html) |
