@@ -4,9 +4,9 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（135 篇）
+## 已收录文章（136 篇）
 
-### 2026 年 12 月（105 篇）
+### 2026 年 12 月（106 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
@@ -100,6 +100,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-09 | 礼品卡缺货？不！在苹果官网买从来不缺货！ | 鹏哥的AI (@Peng7799) | [打开 HTML](./2026/12/apple-official-gift-card-guide/apple-official-gift-card-guide-zh.html) |
 | 2026-12-09 | 如何用极小团队打造一家 AI 智能体优先的公司 | The Startup Ideas Podcast (SIP) 🧃 (@startupideaspod) | [打开 HTML](./2026/12/build-an-agent-first-company-with-a-tiny-team/build-an-agent-first-company-with-a-tiny-team-zh.html) |
 | 2026-12-09 | 如何构建一座能够自我进化的“软件工厂” | Ben Holmes（@BHolmesDev，Warp 团队） | [打开 HTML](./2026/12/how-to-build-a-software-factory-that-self-improves/how-to-build-a-software-factory-that-self-improves-zh.html) |
+| 2026-12-08 | 超详细 | Antigravity 原生工作流：11 个被低估的命令（附速查图） | edisonZ (@ai_edisonZ) | [打开 HTML](./2026/12/antigravity-native-workflow-11-underrated-commands/antigravity-native-workflow-11-underrated-commands-zh.html) |
 | 2026-12-08 | 设计师的色彩指南 | Isaac（@isaacdsign） | [打开 HTML](./2026/12/color-for-designers/color-for-designers-zh.html) |
 | 2026-12-08 | 如何精通智能体蜂群工程：构建者实战指南 | Avid（@Av1dlive） | [打开 HTML](./2026/12/how-to-master-swarm-engineering-builder-s-guide/how-to-master-swarm-engineering-builder-s-guide-zh.html) |
 | 2026-12-08 | 波动率调整跌幅：比较比特币熊市的更佳标尺 | Plan C（@TheRealPlanC） | [打开 HTML](./2026/12/the-volatility-adjusted-drop-a-better-way-to-compare-bitcoin-s-bear-markets/the-volatility-adjusted-drop-a-better-way-to-compare-bitcoin-s-bear-markets-zh.html) |

@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>超详细 | Antigravity 原生工作流：11 个被低估的命令（附速查图）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-四阶段-11-个原生命令工作流" class="lvl-3">1.3 方法论：四阶段 11 个原生命令工作流</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章完整原文" class="lvl-2">第二部分：文章完整原文</a>
+        <a href="#超详细-antigravity-原生工作流-11-个被低估的命令-附速查图" class="lvl-2">超详细 | Antigravity 原生工作流：11 个被低估的命令（附速查图）</a>
+        <a href="#01-开工前-别让-ai-猜着干活" class="lvl-2">01 开工前：别让 AI 猜着干活</a>
+        <a href="#02-干活时-管住上下文-省额度也防降智" class="lvl-2">02 干活时：管住上下文，省额度也防降智</a>
+        <a href="#03-复杂任务-把重活彻底交出去" class="lvl-2">03 复杂任务：把重活彻底交出去</a>
+        <a href="#04-自动化与长期复利-越用越懂你" class="lvl-2">04 自动化与长期复利：越用越懂你</a>
+        <a href="#11-个内置命令速查" class="lvl-2">11 个内置命令速查</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+        <a href="#3-原作者官方补充" class="lvl-3">3. 原作者官方补充</a>
+        <a href="#4-核心讨论主题归类" class="lvl-3">4. 核心讨论主题归类</a>
+        <a href="#5-实操建议-共识提炼" class="lvl-3">5. 实操建议 / 共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">超详细 | Antigravity 原生工作流：11 个被低估的命令（附速查图）</h1>
+        <p class="doc-subtitle">本文是一份实战向的 Antigravity 原生工作流速查指南：与其堆砌插件、MCP 和常驻 Skill 不断缴纳“上下文税”，不如把工具做薄，用官方零安装的 11 个内置 / 命令 串联起“开工对齐 → 过程控噪 → 重活委派 → 长期复利”的完整研发与创作闭环。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            antigravity-native-workflow-11-underrated-commands-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-08
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~18 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>原稿语言</strong>：中文（跳过翻译，完整收录原文）</p>
+    <p><strong>作者</strong>：edisonZ (@ai_edisonZ)</p>
+    <p><strong>发布时间</strong>：2026-12-08T00:41:25.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/ai_edisonZ/status/2130100401378939162</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./antigravity-native-workflow-11-underrated-commands.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>本文是一份实战向的 <strong>Antigravity 原生工作流速查指南</strong>：与其堆砌插件、MCP 和常驻 Skill 不断缴纳“上下文税”，不如把工具做薄，用官方零安装的 <strong>11 个内置 <code>/</code> 命令</strong> 串联起“开工对齐 → 过程控噪 → 重活委派 → 长期复利”的完整研发与创作闭环。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ul>
+  <li><strong>外挂越多越费额度</strong>：用不上的 MCP 和常驻 Skill 每次开聊都会把工具定义注入上下文，既拖慢响应又白烧额度；删到只留 2–3 个刚需后，额度反而显著耐用。</li>
+  <li><strong>官方内置命令零安装、不吃额外上下文</strong>：输入 <code>/</code> 即可调出 11 个覆盖全流程的内置 Skill 工作流，无需依赖第三方仓库模板。</li>
+  <li><strong>先从“原生三板斧”建立肌肉记忆</strong>：不必一次硬背 11 个命令，先用熟 <strong><code>/grill-me</code></strong>（开工对齐）、<strong><code>/btw</code></strong>（支线提问）、<strong><code>/learn</code></strong>（沉淀纠偏），其余按真实痛点按需调用。</li>
+  <li><strong>长期复利最高的是“养出来的 Skill”</strong>：别人仓库里的几千个 Skill 反映的是别人的习惯；用 <code>/learn</code> 把日常纠正沉淀为只属于自己的 Rule/Skill，才是越用越顺手的关键。</li>
+</ul>
+
+<h3 id="1-3-方法论-四阶段-11-个原生命令工作流">1.3 方法论：四阶段 11 个原生命令工作流</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    S1[&quot;01 开工前&lt;br/&gt;/grill-me · /plan&quot;] --&gt; S2[&quot;02 干活时&lt;br/&gt;/btw · /compact&quot;]
+    S2 --&gt; S3[&quot;03 复杂任务&lt;br/&gt;/swarm · /boost&lt;br/&gt;/goal · /browser&quot;]
+    S3 --&gt; S4[&quot;04 自动化与复利&lt;br/&gt;/schedule · /automation&lt;br/&gt;/learn&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>阶段</th><th>命令</th><th>频率/权限</th><th>核心定位与用法要点</th></tr></thead>
+<tbody>
+  <tr><td>01 开工前</td><td><code>/grill-me</code></td><td>高频 · 全套餐</td><td>先扫项目文件，查不到的才逐题弹窗追问，推荐项置顶</td></tr>
+  <tr><td>01 开工前</td><td><code>/plan</code></td><td>按需 · 全套餐</td><td>生成可批注计划书，支持 <code>/plan /grill-me</code> 官方组合技</td></tr>
+  <tr><td>02 干活时</td><td><code>/btw</code></td><td>高频 · 全套餐</td><td>从当前上下文 fork 支线提问，不污染主历史；App 端支持多轮追问并可一键转正</td></tr>
+  <tr><td>02 干活时</td><td><code>/compact</code></td><td>按需 · 全套餐</td><td>长对话瘦身；建议携带保留重点指令（而非裸敲），生成断点摘要续跑</td></tr>
+  <tr><td>03 复杂任务</td><td><code>/swarm</code></td><td>高频 · 全套餐 Preview</td><td>多 worker 并行 + `<code> </code>@verifier<code> </code>` 验收；空闲不烧额度，可指定质检模型</td></tr>
+  <tr><td>03 复杂任务</td><td><code>/boost</code></td><td>按需 · 仅付费版</td><td>多轮隔离“实现—攻破—修复—抽查”流水线，专治疑难 Bug / 硬核架构</td></tr>
+  <tr><td>03 复杂任务</td><td><code>/goal</code></td><td>按需 · 全套餐</td><td>拿真实测试/输出逐项核验清单才停；过夜前务必配好沙盒或 Auto 权限</td></tr>
+  <tr><td>03 复杂任务</td><td><code>/browser</code></td><td>按需 · 全套餐</td><td>个人版 App 内置零配置侧边栏浏览器；CLI/IDE/企业版拉起 Chrome DevTools MCP</td></tr>
+  <tr><td>04 自动化与复利</td><td><code>/schedule</code></td><td>按需 · 全套餐</td><td>当前会话内的定时闹钟/轮询，关闭对话即结束</td></tr>
+  <tr><td>04 自动化与复利</td><td><code>/automation</code></td><td>按需 · App 后台</td><td>脱离会话的后台定时任务（默认 Flash），v2.38.0 支持「续写同一段对话」</td></tr>
+  <tr><td>04 自动化与复利</td><td><code>/learn</code></td><td>高频 · 全套餐</td><td>把日常纠偏、规矩与踩坑经验通过审批卡片沉淀/更新为专属 Rule 或 Skill</td></tr>
+</tbody>
+</table>
+</div>
+
+<blockquote>
+  <p>注：文内亦顺带区分了两个相邻命令——批量脚本式扫文件用全套餐免费的 <code>/run-workflow</code>，跨天大型迁移才使用付费版 <code>/teamwork</code>。</p>
+</blockquote>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ol>
+  <li><strong>别裸敲 <code>/compact</code></strong>：附带明确的保留重点指令，才能避免压缩掉关键排查结论。</li>
+  <li><strong><code>/goal</code> 不会绕过权限审批</strong>：过夜挂机跑长任务前，先配好沙盒或 Auto 权限，防止半夜卡在确认弹窗。</li>
+  <li><strong>分清 <code>/schedule</code> 与 <code>/automation</code></strong>：对话内短期轮询用 <code>/schedule</code>；跨会话每日巡检与定时汇总用 <code>/automation</code> 并勾选“续写同一段对话”。</li>
+  <li><strong>控制全局外挂数量</strong>：仅把高频通用能力放进全局，把项目特定规矩通过 <code>/learn</code> 优先更新进已有 Rule 或 Skill，避免目录膨胀。</li>
+</ol>
+
+<hr>
+
+<h2 id="第二部分-文章完整原文">第二部分：文章完整原文</h2>
+
+<h2 id="超详细-antigravity-原生工作流-11-个被低估的命令-附速查图">超详细 | Antigravity 原生工作流：11 个被低估的命令（附速查图）</h2>
+
+<p>把 Antigravity 里一半的插件、MCP 和 Skill 删掉之后，我的额度反而耐用了一大截。</p>
+
+<p>打开配置看一眼，你装的那一堆插件、MCP 和 Skill，真正用上的到底有几个？</p>
+
+<p>很多人装这么多外挂本来是为了提效，结果适得其反。用不上的 MCP 和常驻 Skill 每次开聊都要把工具定义塞进上下文，响应变慢不说，还没干正事就先交了一笔 <strong>「上下文税」</strong>。</p>
+
+<p>删完之后，我只留了两三个高频刚需，把注意力拉回软件本身。</p>
+
+<p>其实很多人压根没注意，在 Antigravity 里敲个 /，就能调出一整套官方内置的 Skill 工作流，零安装，不额外吃上下文，从开工对齐到收尾沉淀全覆盖了。</p>
+
+<p>下面按我平时干活的顺序，把这 11 个内置命令分成四个阶段，一个个说说怎么串起来用。</p>
+
+<h2 id="01-开工前-别让-ai-猜着干活">01 开工前：别让 AI 猜着干活</h2>
+
+<p>需求没想透就让 AI 直接开干，不管是改代码、做方案还是写长文，十有八九会跑偏返工，时间和额度一起打水漂。</p>
+
+<p>开工前我现在习惯先敲 <strong>/grill-me</strong>。</p>
+
+<p>它会先扫一遍你手头的项目文件和上下文，能自己查到的绝不废话问你，查不到的才弹出提问卡片，一次只问一题，还会把推荐答案排在第一位。花两三分钟把目标和边界聊透，后面返工能少一大半。</p>
+
+<p>碰到步骤多、牵扯面广的复杂任务，直接把 <strong>/plan</strong> 接上去，用官方组合技 /plan /grill-me 你的需求。聊完它会生成一份可审阅的计划书，支持像文档一样选中某一步直接批注修改，满意了再点 Proceed 真正动工。</p>
+
+<h2 id="02-干活时-管住上下文-省额度也防降智">02 干活时：管住上下文，省额度也防降智</h2>
+
+<p>活干到一半，AI 突然忘了前面定好的规矩、开始胡言乱语，多半不是模型抽风，而是主窗口里塞了太多跟当前任务无关的杂音。</p>
+
+<p>这时候敲 <strong>/btw</strong> 特别顺手。</p>
+
+<p>主任务还在跑，你突然想查个文件细节、问个报错或者确认一个小概念，别直接往主对话框里插嘴。<strong>/btw</strong> 会从当前上下文 fork 出一条支线，能读文件、能搜项目，但绝不打断主线，问完也不会把杂记录写回主历史。</p>
+
+<p>而且在桌面端 App 里，它开在右侧标签页，<strong>支持继续多轮追问</strong>，聊出重要发现还能一键转正成独立新对话。</p>
+
+<p>等一个大任务来回拉扯二三十轮、响应明显发沉时，直接敲 <strong>/compact</strong> 给对话瘦身。别光裸敲，试试带一句指令，比如 <strong>/compact</strong> 保留刚才排查出的结论，接下来继续推进下一步。它会按你圈的重点压成断点摘要，把上下文窗口腾出来，再无缝接着往下干。</p>
+
+<h2 id="03-复杂任务-把重活彻底交出去">03 复杂任务：把重活彻底交出去</h2>
+
+<p>前面聊的都是日常轻装干活，但真遇到卡脖子的大活，该花算力还是得花。</p>
+
+<p>手头的事能干净拆成几块独立任务时，比如多模块开发或多方向并行调研，直接敲 <strong>/swarm</strong>。</p>
+
+<p>这是全套餐都开放的 Preview 能力，会把活派给一群并行干活的 worker，再配个专门挑刺的 <code>@verifier</code> 验收，空闲成员不烧额度。</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+</figure>
+
+<p>两个小细节提前说清，默认大家共享当前目录且沿用主模型，想让质检员换个不同模型，在 prompt 里直接提一嘴就行。关于 <strong>/swarm</strong> 更细的协作机制和实战玩法，我之前专门写过一篇，感兴趣可以直接看：<a href="https://x.com/ai_edisonZ/status/2127305248041754920" target="_blank" rel="noopener noreferrer">Gemini 4 Neon + Antigravity，拆解最核心的 Orchestrator 与 Swarm 玩法（实战全解）</a></p>
+
+<p>普通模式改了三轮还搞不定的疑难 Bug 或硬核架构问题，再敲 /boost（仅付费套餐可用）。它不是简单拉长思考时间，而是跑一套多轮隔离的“实现、攻破、修复、抽查”流水线，啃硬骨头比单打独斗稳得多。</p>
+
+<p>顺带分一下另外两个容易混的命令：批量脚本式扫文件用全套餐免费的 /run-workflow，跨天的大型迁移才轮到付费版的 /teamwork。</p>
+
+<p>遇到耗时很长、但验收标准特别明确的任务，离开工位前可以敲 /goal。只要没拿真实测试或输出把清单逐项核对完，它想提前交差都会被系统拦住继续干。<strong>但有个前提，/goal 不会绕过你的权限审批</strong>，过夜跑之前记得把沙盒或 Auto 权限配好，不然半夜卡在确认弹窗上照样停在那儿等你。</p>
+
+<p>需要做网页操作、前端验收或者排查页面渲染问题，敲 <strong>/browser</strong> 就能直接在工具里闭环，不用人工切出去刷新再截屏贴回来。</p>
+
+<p>个人版 App 自带零配置的内置侧边栏浏览器，支持随时接管。CLI、IDE 或企业版则会拉起 Chrome DevTools MCP 接管你本机的 Chrome。</p>
+
+<h2 id="04-自动化与长期复利-越用越懂你">04 自动化与长期复利：越用越懂你</h2>
+
+<p>前面 8 个命令解决的是今天这单活怎么干得顺，最后这 3 个命令，决定的是明天的活能不能越来越少。</p>
+
+<p>很多人容易把 <strong>/schedule</strong> 和 <strong>/automation</strong> 搞混，我一开始也没分清。</p>
+
+<p><strong>/schedule</strong> 是当前对话里的闹钟，用来定个“10 分钟后帮我看看进度”或者“每 2 分钟查一次状态”，到点在当前窗口叫醒 Agent，关了对话就结束了。</p>
+
+<p><strong>/automation</strong> 才是 App 端真正脱离会话的后台定时任务，默认用 Flash 模型跑。更实用的是 v2.38.0 新增的选项：创建定时任务时可以选「续写同一段对话（Same conversation each run）」。每次定时醒来不用像失忆一样从头摸索，拿来做每日巡检、定时汇总顺手多了。</p>
+
+<p>而这 11 个命令里，我一直觉得长期复利最高的，是 <strong>/learn</strong></p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+</figure>
+
+<p>说白了，别人仓库里那几千个 Skill，装得再多也是别人的工作习惯。真正能拉开差距的，是把你每天纠正 AI 的经验，沉淀成只属于你的那两三个 <strong>「养出来的 Skill」</strong>。</p>
+
+<p>平时能沉淀的场景其实非常多。比如写文章时，你反复叮嘱它别写套话、别用分号和横线，调顺一次直接敲 <strong>/learn</strong>，下次开局就对味。</p>
+
+<p>写代码时，把项目的命名规矩、跑测试的特定参数或者踩过的环境坑顺手存进 Rule，以后不用每次开新对话都当复读机。甚至你固定要出的周报、调研模板，或者好不容易跑通的一套打包发布流程，都能顺手用 /learn 固化下来反复复用。</p>
+
+<p>而且它绝不会偷偷改你的配置，而是先出一份提案卡片让你审批，优先更新已有的 Rule 或 Skill，避免目录越堆越乱。</p>
+
+<h2 id="11-个内置命令速查">11 个内置命令速查</h2>
+
+<ul>
+  <li><strong>/grill-me</strong>（高频）：动工前逐题反问，把需求边界聊透</li>
+  <li><strong>/plan</strong>：出可批注的计划书，支持 /plan /grill-me 组合</li>
+  <li><strong>/btw</strong>（高频）：开支线提问不打断主线，App 端支持多轮追问</li>
+  <li><strong>/compact</strong>：长对话一键瘦身，可带指令指定保留重点</li>
+  <li><strong>/swarm</strong>（高频）：多 worker 并行干活加 <code>@verifier</code> 验收，全套餐可用</li>
+  <li><strong>/boost</strong>：多轮隔离攻防流水线，专治疑难杂症，仅付费版</li>
+  <li><strong>/goal</strong>：拿真实结果逐项核验才停，过夜记得先配好权限</li>
+  <li><strong>/browser</strong>：工具内直接做网页操作、前端验收与排查</li>
+  <li><strong>/schedule</strong>：当前对话内的定时闹钟与轮询</li>
+  <li><strong>/automation</strong>：脱离会话的后台定时任务，v2.38.0 支持续写同一段对话</li>
+  <li><strong>/learn</strong>（高频）：把日常纠偏沉淀成自己的 Rule 或 Skill</li>
+</ul>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+</figure>
+
+<p>说到底，<strong>把 Antigravity 用顺的关键，从来不是塞满插件、MCP 和 Skill，而是先把工具做薄，把工作流做厚。</strong></p>
+
+<p>怕 11 个命令一次记不住太正常了。真不用硬背，今晚先从 <strong>「原生三板斧」</strong> 开始就够了：开工前敲 /grill-me，中途插问敲 /btw，调教满意了顺手敲 /learn。</p>
+
+<p>先把这三个用成肌肉记忆，剩下的等你真撞上对应场景再翻出来。省下来的不只是那 5 小时额度，还有每天跟工具互相折磨的那点心力。毕竟我们用 AI，图的是把精力留给真正值得动脑子的事。</p>
+
+<p><a href="https://x.com/search?q=%23Antigravity&amp;src=hashtag_click" target="_blank" rel="noopener noreferrer">#Antigravity</a> <a href="https://x.com/search?q=%23AI%E7%BC%96%E7%A8%8B&amp;src=hashtag_click" target="_blank" rel="noopener noreferrer">#AI编程</a></p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/ai_edisonZ/status/2130100401378939162</li>
+  <li><strong>作者</strong>：edisonZ (<code>@ai_edisonZ</code>)</li>
+  <li><strong>发布时间</strong>：<code>2026-12-08T00:41:25.000Z</code></li>
+  <li><strong>采样视图</strong>：<code>relevance</code>（抓取 20 条） + <code>recency</code>（抓取 16 条）</li>
+  <li><strong>去重与清洗</strong>：双视图去重共 20 条（未触达 100 条上限）。人工复核发现末尾滚动抓入 <strong>4 条 2026-12-23 的 X「发现更多 / 推荐流」无关帖子</strong>（高赞复盘、Grok 创业赞助、Muse、抖音小站话题，与本文评论区无关），已从有效统计中剔除；<strong>实际有效评论 16 条</strong>。</li>
+  <li><strong>有效评论时间跨度（UTC）</strong>：<code>2026-12-08T01:11:57.000Z</code> → <code>2026-12-11T00:23:02.000Z</code></li>
+</ul>
+
+<hr>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<blockquote>
+  <p><strong>精确分类统计（原始采集 20 条，剔除 4 条无关推荐后有效 16 条）</strong>：&lt;br&gt;- 原作者回复：<strong>5 条</strong>&lt;br&gt;- 真实实质人类讨论：<strong>9 条</strong>（预分类 13 条，人工剔除 4 条 X 推荐流无关贴）&lt;br&gt;- 简短互动 / 收藏打卡：<strong>2 条</strong>&lt;br&gt;- AI Bot 召唤指令：<strong>0 条</strong>&lt;br&gt;- 疑似广告 / 已剔除无关推荐：<strong>4 条</strong>（仅作计数说明，不混入讨论内容）</p>
+</blockquote>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    Total[&quot;采集去重 20 条&quot;] --&gt; Valid[&quot;有效评论 16 条&quot;]
+    Total --&gt; Drop[&quot;已剔除无关推荐 4 条&quot;]
+    Valid --&gt; Discuss[&quot;实质人类讨论 9 条 (56.3%)&quot;]
+    Valid --&gt; Author[&quot;原作者回复 5 条 (31.3%)&quot;]
+    Valid --&gt; Short[&quot;简短收藏互动 2 条 (12.5%)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<ul>
+  <li><strong>一句话核心结论</strong>：评论区整体呈高度正向与实用共鸣，多数读者表示“此前没注意到 Antigravity 内置了这么多 <code>/</code> 原生命令”，部分进阶用户进一步给出了 Skill 按需路径加载、App 与 CLI 取舍以及 <code>/swarm</code> 实测反馈。</li>
+</ul>
+
+<hr>
+
+<h3 id="3-原作者官方补充">3. 原作者官方补充</h3>
+
+<p>作者 <code>@ai_edisonZ</code> 积极回复了 5 条读者互动，补充说明自己的使用态度与迁移感受：</p>
+
+<ul>
+  <li>确认<strong>已将 Antigravity 作为主力 Agent</strong>（<a href="https://x.com/ai_edisonZ/status/2130138530316013652" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li>评价桌面端 <strong>App 体验不错</strong>（<a href="https://x.com/ai_edisonZ/status/2130138611471573307" target="_blank" rel="noopener noreferrer">原评</a>），回应了用户对 CLI 与 App 体验差异的询问。</li>
+  <li>强调官方内置工作流命令“<strong>真的很实用</strong>”“<strong>自己也是偶然发现</strong>”（<a href="https://x.com/ai_edisonZ/status/2130175298788642992" target="_blank" rel="noopener noreferrer">原评 1</a> · <a href="https://x.com/ai_edisonZ/status/2130138428411113851" target="_blank" rel="noopener noreferrer">原评 2</a> · <a href="https://x.com/ai_edisonZ/status/2130138378670895127" target="_blank" rel="noopener noreferrer">原评 3</a>）。</li>
+</ul>
+
+<hr>
+
+<h3 id="4-核心讨论主题归类">4. 核心讨论主题归类</h3>
+
+<h4>4.1 信息差惊喜：“不知道官方内置命令这么丰富”</h4>
+
+<p>多位读者此前并未完整挖掘过 Antigravity 的 <code>/</code> 内置工作流命令：</p>
+
+<ul>
+  <li><code>@noahduck283</code> 感叹：“我才知道，原来 agy 里内置了 grillme！”（<a href="https://x.com/noahduck283/status/2130132839857614937" target="_blank" rel="noopener noreferrer">原评</a>）</li>
+  <li><code>@LiEvancool</code> 表示：“woc 你不说我真不知道官方内置命令这么多门道。”（<a href="https://x.com/LiEvancool/status/2130132579731083368" target="_blank" rel="noopener noreferrer">原评</a>）</li>
+  <li><code>@cgnot996</code> 反馈：“学到了，我也只用到其中的几个。”（<a href="https://x.com/cgnot996/status/2130157126563831996" target="_blank" rel="noopener noreferrer">原评</a>）</li>
+  <li><code>@jojeangsaing</code> 肯定了流程化串联的价值：“11 个命令串成工作流这点确实实用。”（<a href="https://x.com/jojeangsaing/status/2130108084962160669" target="_blank" rel="noopener noreferrer">原评</a>）</li>
+</ul>
+
+<h4>4.2 进阶上下文控制：拒绝全局堆砌 Skill</h4>
+
+<ul>
+  <li><code>@koffuxu</code> 分享了比文中“删掉一半外挂”更彻底的做法：除非是极其通用的技能，否则<strong>从不把 Skill 安装到全局 Agent</strong>，因为全局 Skill 每次执行项目时都会把索引注入上下文；也不必重复安装到各个项目中，需要时直接提示 Agent 去对应项目文件夹调用指定技能即可（<a href="https://x.com/koffuxu/status/2130290342058721406" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>4.3 高频命令实测反馈与主力迁移</h4>
+
+<ul>
+  <li><strong><code>/swarm</code> 实测好评</strong>：<code>@double_burger_2</code> 直接点赞“/swarm 真蛮好用的 hhh”（<a href="https://x.com/double_burger_2/status/2130227294111432771" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>版本迭代认可</strong>：<code>@KobinFlow</code> 评价“Antigravity 最近更新真的很猛，再也不是路人甲了”（<a href="https://x.com/KobinFlow/status/2130133008649011401" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>从 Claude 移交总控</strong>：<code>@TanKwingChiu</code> 分享自己已尝试“跟 Claude 说：编制移交 MD，把总控移交 Antigrativy”（原文拼写如此），折射出部分用户在多 Agent 之间做工作流迁移（<a href="https://x.com/TanKwingChiu/status/2131182938792636723" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>4.4 CLI 与桌面端 App 的使用形态犹豫</h4>
+
+<ul>
+  <li><code>@leaf_sanren</code> 提问自己一直停留在命令行端，尚“不敢用他的 APP”，想了解 App 端的实际稳定性与体验（<a href="https://x.com/leaf_sanren/status/2130137415511879846" target="_blank" rel="noopener noreferrer">原评</a>），作者随后回应确认 App 已足够好用。</li>
+</ul>
+
+<h4>4.5 简短收藏反馈</h4>
+
+<ul>
+  <li><code>@AlexAlexhlge</code>（<a href="https://x.com/AlexAlexhlge/status/2130156955989860835" target="_blank" rel="noopener noreferrer">原评</a>）与 <code>@FiniYang</code>（<a href="https://x.com/FiniYang/status/2130141833821081777" target="_blank" rel="noopener noreferrer">原评</a>）均留言“已收藏”。</li>
+</ul>
+
+<hr>
+
+<h3 id="5-实操建议-共识提炼">5. 实操建议 / 共识提炼</h3>
+
+<ol>
+  <li><strong>先瘦身再提效</strong>：把非刚需 MCP 与常驻 Skill 移出全局目录，仅保留 2–3 个通用能力；专项技能改为按路径显式引用（结合 <code>@koffuxu</code> 的经验），最大限度降低常驻上下文开销。</li>
+  <li><strong>用“原生三板斧”快速上手</strong>：优先将 <code>/grill-me</code>（开工对齐）、<code>/btw</code>（不污染主线的支线追问）、<code>/learn</code>（沉淀纠偏为 Rule/Skill）用成肌肉记忆，再按需引入 <code>/swarm</code>、<code>/compact</code>、<code>/automation</code>。</li>
+  <li><strong>结合终端与桌面端优势</strong>：在 App 端享受 <code>/btw</code> 右侧多轮追问、零配置 <code>/browser</code> 与 <code>/automation</code>（同会话续写）；偏好 CLI 的用户也可逐步试水 App 端原生交互。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: antigravity-native-workflow-11-underrated-commands-zh.md ｜ edisonZ (@ai_edisonZ)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
