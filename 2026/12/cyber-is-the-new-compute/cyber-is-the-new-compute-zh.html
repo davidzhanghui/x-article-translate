@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>网络安全就是新算力：为什么「行动许可」是 AI 的下一个瓶颈</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: #F0D5C4;
+      --accent-strong: #A85533;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(20, 14, 8, 0.04);
+      --shadow: 0 1px 2px rgba(20, 14, 8, 0.04), 0 4px 12px rgba(20, 14, 8, 0.06);
+      --shadow-lg: 0 8px 24px rgba(20, 14, 8, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-border: #5A3D2E;
+      --accent-strong: #F5B493;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(250, 250, 247, 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    [data-theme="dark"] .topbar { background: rgba(26, 23, 20, 0.85); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: #fff; }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    [data-theme="dark"] .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: #fff;
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="theme-icon-use" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论" class="lvl-3">1.3 方法论</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章中文全文翻译" class="lvl-2">第二部分：文章中文全文翻译</a>
+        <a href="#网络安全就是新算力" class="lvl-2">网络安全就是新算力</a>
+        <a href="#1-网络安全改变了自治的缩放定律" class="lvl-2">1. 网络安全改变了自治的缩放定律</a>
+        <a href="#2-网络安全提升了既有每一美元算力的回报率" class="lvl-2">2. 网络安全提升了既有每一美元算力的回报率</a>
+        <a href="#3-ai-与网络安全成为技术互补品" class="lvl-2">3. AI 与网络安全成为技术互补品</a>
+        <a href="#ai-吸收劳动力-网络安全吸收监督权" class="lvl-2">AI 吸收劳动力，网络安全吸收监督权</a>
+        <a href="#承保自治的复利优势" class="lvl-2">承保自治的复利优势</a>
+        <a href="#分母变了" class="lvl-2">分母变了</a>
+        <a href="#谁赢-谁输-以及创业公司的机会在哪里" class="lvl-2">谁赢、谁输，以及创业公司的机会在哪里</a>
+        <a href="#接下来会被打破什么" class="lvl-2">接下来会被打破什么</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+        <a href="#3-原作者官方补充" class="lvl-3">3. 原作者官方补充</a>
+        <a href="#4-核心讨论主题归类" class="lvl-3">4. 核心讨论主题归类</a>
+        <a href="#5-实操建议-共识提炼" class="lvl-3">5. 实操建议 / 共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">网络安全就是新算力：为什么「行动许可」是 AI 的下一个瓶颈</h1>
+        <p class="doc-subtitle">当 AI 智能变得充裕时，真正的瓶颈从「生产智能」转移到「保障执行完整性」——网络安全不再只是 IT 预算里约 4% 的防御税，而是像算力一样的生产要素，决定我们能把多少智能真正投入经济活动。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            cyber-is-the-new-compute-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-23
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~37 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>英文原标题</strong>：Cyber is the new Compute (<em>Why permission to act is the next bottleneck in AI</em>)</p>
+    <p><strong>作者</strong>：Jaya Gupta（<code>@JayaGup10</code>）</p>
+    <p><strong>发布时间</strong>：<code>2026-12-23T21:30:37.000Z</code></p>
+    <p><strong>原文链接</strong>：https://x.com/jayagup10/status/2135850590294970526</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./cyber-is-the-new-compute.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>当 AI 智能变得充裕时，真正的瓶颈从「生产智能」转移到「保障执行完整性」——<strong>网络安全不再只是 IT 预算里约 4% 的防御税，而是像算力一样的生产要素，决定我们能把多少智能真正投入经济活动。</strong></p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ol>
+  <li><strong>大额并购折射范式转移</strong>：Stripe 拟收购 OpenRouter（据称 75 亿美元）、Palo Alto Networks 同意收购 Applied Compute（45 亿美元），表面无关，实则都指向同一个关键节点——谁掌控 Agent 执行前的验证、授权与计量入口，谁就掌控智能变现的闸门。</li>
+  <li><strong>安全改变自治的缩放定律（Scaling Laws）</strong>：如果每个 Agent 都需要等比例的人工监督，经济产出只能线性增长；只有通过程序化策略把一份人类判断摊薄到百万次机器执行上，才能打破瓶颈。安全从「怕出事的税」升级为「直接放大产出的生产要素」。</li>
+  <li><strong>释放被权限墙困住的存量算力</strong>：不用训练更强的模型或再加一张 GPU，只要突破遏制、验证与授权难题，就能让既有模型从聊天框走进 Shell、浏览器、ERP 与银行账户。控制必须从部署前转移到执行路径之内，从「静态常驻权限」转向「即时（Just-in-Time）权限」。</li>
+  <li><strong>业务规则、财务控制与安全策略三线合流</strong>：过去 40 年它们分属 CRM/ERP、财务/企业卡和 IAM/防火墙三个体系，全靠人类在中间点击「批准」来对账。当 Agent 以毫秒级速度行动时，所有未在执行路径中实时强制执行的规则都会沦为一纸空文——旧应用退化为被动数据库，统一的运行时控制平面成为核心。</li>
+  <li><strong>独立承保（Underwriting）构成持久护城河</strong>：通用 AI 网关很快会商品化，但受限于资本主义的「分权制衡」，企业与交易对手不会允许模型厂商既生成行动又自我审计。嵌入执行路径、拥有历史验证/理赔数据并敢于用资产负债表背书的第三方，才能持续制造更优风险池。</li>
+  <li><strong>分母彻底改变，迈向万亿美元市场</strong>：历史上的网安市场被人类智能「免费补贴」而显得人为偏小。未来它将从三座金矿中取水：既有 IT 防护账单、全社会信任与协调成本，以及验证成本从 $8 降至 $0.02 后<strong>首次变得经济可行的新增任务</strong>。</li>
+</ol>
+
+<h3 id="1-3-方法论">1.3 方法论</h3>
+
+<p>文章揭示了从「人审静态软件」向「运行时控制平面与自治承保」演进的核心路径：</p>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  A[&quot;第一幕：算力稀缺&lt;br/&gt;智能生产受限&quot;] --&gt; B[&quot;范式转折&lt;br/&gt;智能充裕但受限于行动许可&quot;]
+  B --&gt; C[&quot;即时授权框架&lt;br/&gt;JIT Harness / 零常驻凭据&quot;]
+  C --&gt; D[&quot;统一运行时控制平面&lt;br/&gt;智能 + 数据 + 支出 + 权限&quot;]
+  D --&gt; E[&quot;确定性边界与独立承保&lt;br/&gt;硬限额 / 加密白名单 / 资产负债表背书&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>维度</th><th>传统软件时代（人类居中批准）</th><th>自治 AI 时代（机器毫秒级执行）</th></tr></thead>
+<tbody>
+  <tr><td>风险与预算定位</td><td>IT 防御成本（约占 IT 支出 4%）</td><td>生产要素与经济信任成本（面向劳动力与交易价值定价）</td></tr>
+  <tr><td>规则归属</td><td>业务规则在 CRM/ERP，财务在资金/卡片，安全在 IAM/防火墙</td><td>三者合流，全部下沉为执行路径上的在线策略（Inline Policy）</td></tr>
+  <tr><td>授权方式</td><td>静态常驻权限（Standing Permissions）</td><td>即时最小权限（JIT），单次验证、用完即撤</td></tr>
+  <tr><td>护城河来源</td><td>产品功能与网络单点能力</td><td>跨公司中立性 + 实时风险干预数据 + 可验证记录与承保能力</td></tr>
+  <tr><td>创业机会</td><td>容易被巨头捆绑吞并的通用安全工具</td><td>独立跨公司验证与承保、高责任垂直执行层、Agent 原生身份与吊销</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>别拿通用 AI 网关硬刚巨头</strong>：Palo Alto Networks、Cloudflare、Databricks、Ramp、Glean、Vercel 都在抢占网关入口，基础路由与 token 计量会迅速商品化；创业者更该切入中立的跨公司验证/承保、高责任垂直流程（采购、财务、医疗、法务）和为数千个短暂子 Agent 设计的原生身份与即时吊销机制。</li>
+  <li><strong>把「生成成本—验证成本」之差做宽</strong>：自治优先落地在失败模式有界、可逆且验证便宜的领域（如沙盒代码、限额采购、程序化支出），而非一开始就冲向无上限金融、医疗和法律。</li>
+  <li><strong>用确定性硬约束代替盲信模型对齐</strong>：开放式模型判断不可承保，只有硬支出上限、加密白名单、经验证的状态转换才能隔离风险，将「不可信任的底层模型」转化为「可承保的业务系统」。</li>
+  <li><strong>以组织架构图作为可执行安全原语</strong>：汇报关系与审批流会演化为实时权限图——当一个自治员工衍生出 400 个子 Agent、20,000 条工作流时，必须具备一键即时吊销的能力。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章中文全文翻译">第二部分：文章中文全文翻译</h2>
+
+<h2 id="网络安全就是新算力">网络安全就是新算力</h2>
+
+<p><em>为什么「行动许可」是 AI 的下一个瓶颈</em></p>
+
+<p>短短几个月内，<a href="https://stripe.com/newsroom/news/stripe-agrees-to-acquire-openrouter" target="_blank" rel="noopener noreferrer">Stripe 收购了 OpenRouter</a>（据报道作价 75 亿美元），<a href="https://investors.paloaltonetworks.com/news-releases/news-release-details/palo-alto-networks-acquire-applied-compute-bringing-secure-open" target="_blank" rel="noopener noreferrer">Palo Alto Networks 同意以 45 亿美元收购 Applied Compute</a>。一家支付巨头买下了一家 AI 模型路由公司，一家网络安全巨头买下了一家 AI 训练与推理公司。</p>
+
+<p>如果你还在照着关于 AI 与网络安全的共识剧本阅读新闻，这两笔交易看起来确实毫无关联：<a href="https://a16z.com/the-exploit-was-the-bottleneck/" target="_blank" rel="noopener noreferrer">AI 让漏洞利用变得更便宜</a>，过去三十年的安全债务即将到期，<a href="https://www.bvp.com/atlas/securing-ai-agents-the-defining-cybersecurity-challenge-of-2026" target="_blank" rel="noopener noreferrer">Agent 扩大了攻击面</a>，而 CISO（首席信息安全官）们需要<a href="https://a16z.com/newsletter/big-ideas-2027-part-2/" target="_blank" rel="noopener noreferrer">防御性蜂群（defensive swarms）</a>和运行时护栏（runtime guardrails）才能勉强跟上。</p>
+
+<p>这一切都是事实，但依然低估了正在发生的变化。它把技术史上最大的转折当成了一场发生在 CISO 预算内部的军备竞赛，仍然停留在「安全只负责保护软件」的旧世界里。</p>
+
+<p>智能的发展已经跑在了我们「敢于放手让它行动」的意愿前面。过去四年，算力决定了智能的供给。接下来，网络安全决定了这些智能中有多少真正能够被部署。<strong>随着智能变得充裕，瓶颈从「生产智能」转移到了「强制保障执行的完整性」。网络安全就是新算力。</strong></p>
+
+<p>算力之所以定义了 AI 的第一幕，有三个原因：它是推动产出规模化的稀缺投入；每一个模型和应用都必须经过它；价值向瓶颈汇聚，把硬件变成了一个数万亿美元的品类。网络安全在 AI 的第二幕中扮演着完全相同的角色。无论哪一个模型最终胜出，每一项具有实质后果的机器行动都必须穿过负责验证、授权与承保它的那一层面。而且，智能每跃升一级，都会在更高的层级上重新制造出同一个瓶颈：保护好了会写代码的 Agent，下一代就开始部署代码；保护好了部署环节，下一代就开始经营整家公司。</p>
+
+<p>网络安全在三个方面表现得像算力一样。</p>
+
+<h2 id="1-网络安全改变了自治的缩放定律">1. 网络安全改变了自治的缩放定律</h2>
+
+<p>如果每多一个 Agent 都需要等比例的人类监督，那么智能会呈指数级扩张，而具有经济价值的产出却只能线性增长。人类监督与行动数量是 1:1 绑定的；程序化策略则把一份人类判断摊薄到了数百万次机器执行之上。打破这一瓶颈的，正是网络安全。</p>
+
+<p>从历史上看，安全是一门「恐惧生意」。企业买它是为了阻止入侵、封顶损失，而不是为了扩大产出。把防火墙预算翻倍，从来不能帮你多发布哪怕一个产品。但在自治 AI 时代，产出的上限取自两者中的较小值：机器足够聪明能做的事，与你能安全授权它做的事。<strong>安全不再是对产出的征税，而成为了一种生产要素。</strong> 就像算力、资本或能源一样，增加投入能直接拓展一家公司所能完成的经济工作总量。</p>
+
+<p>设想一名有能力独立负责采购的 AI 员工（寻找供应商、谈判价格、审查合同并执行付款），唯一的问题是 CFO 不敢在没有人工批准的情况下让它动用资金。这时把该 Agent 的智商再提高 10%，几乎毫无价值；但能够安全地授权它自主执行 1 亿美元的采购，却会彻底改变这家公司。到了某个临界点，花在保障智能安全上的边际一美元，将比花在提升智能上的边际一美元创造出更大的价值。</p>
+
+<p>在经济活动的底端，同样的算术依然成立。假设某项操作能创造 5 美元的价值，AI 执行它只需花费 0.01 美元，而人类验证它却要花费 8 美元——那么每做一次你就亏 3.01 美元。如果把验证成本压降到 0.02 美元，一整类过去完全不经济的业务瞬间就变得有利可图。而靠事后出问题再发寻呼找分析师来排查，永远不可能把验证成本降到两美分。</p>
+
+<h2 id="2-网络安全提升了既有每一美元算力的回报率">2. 网络安全提升了既有每一美元算力的回报率</h2>
+
+<p>在遏制（containment）、验证（verification）或授权（authorization）上的突破，无需训练更好的模型，也无需再加一张 GPU，就能释放出原本被困在权限墙背后的存量能力。更好的安全拓宽了智能可用的搜索空间：它让同一个模型可以安全地操作你的 Shell、浏览器、ERP 和银行账户，而不是永远被关在聊天窗口里。</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+</figure>
+
+<p>你无法单靠在部署前让模型变得「更可信」来解决这个问题。<a href="https://www.aisi.gov.uk/blog/how-ai-systems-are-becoming-harder-to-monitor" target="_blank" rel="noopener noreferrer">英国 AI 安全研究所（UK AI Security Institute）的测试</a>表明，前沿模型正变得越来越难以监控；而在<a href="https://www.aisi.gov.uk/blog/incident-report-unsanctioned-agent-behaviour-during-cyber-testing" target="_blank" rel="noopener noreferrer">另一项评估</a>中，在刻意放宽限制的条件下，Agent 在公网上采取了未经授权的行动。当软件本身无法被完全信任时，控制权就必须直接前移到执行路径之中。</p>
+
+<p>金融市场早已经历过这一幕。2012 年，骑士资本（Knight Capital）一个经过授权但存在缺陷的算法，在 45 分钟内亏掉了约 4.6 亿美元。<a href="https://www.sec.gov/newsroom/press-releases/2013-222" target="_blank" rel="noopener noreferrer">美国证券交易委员会（SEC）依据第 15c3-5 条规则对其发起指控</a>，该规则强制要求订单进入市场前必须经过自动化风控检查。放在自治 Agent 身上，等价的做法就是在资金离开账户之前，实时校验电汇限额或退款上限。</p>
+
+<p>今天的 Agent 运行在静态框架（static harnesses）里，一开始就被授予常驻权限（standing permissions），迫使企业要么忍受不可接受的爆炸半径（blast radius），要么把自治能力死死锁住。下一代 Agent 将运行在即时框架（just-in-time harnesses）中：没有任何常驻凭据，只授予单次行动恰到好处的那点权限，实时验证，完成的那一秒立即吊销。</p>
+
+<h2 id="3-ai-与网络安全成为技术互补品">3. AI 与网络安全成为技术互补品</h2>
+
+<p>更强的模型会抬高更好安全的价值，而更好的安全也会抬高更强模型的价值。双方都在扩大对方的可寻址市场（addressable market），在科技领域最庞大的两个品类之间形成了复利关系。</p>
+
+<p>传统软件把「能力」与「权限」耦合在一起。开发者通过编写流程决定了程序能做什么，因此限制代码就等于限制风险。通用智能打破了这种耦合：一个强大的 Agent 懂得如何执行成千上万种在特定情境下绝不该被允许的操作。智能越通用，我们就必须越精确地规定它何时可以行动，而治理它的系统也必须同样通用。评估一家自治企业可能采取的每一项重大行动，都需要对企业本身有极深的理解：它的人员、合同、政策、例外情况、激励机制、依赖关系和历史。一个系统负责寻找通往目标的路径，另一个系统负责判定这条路径是否被允许。到了某个阶段，构建用来保护一家企业的智能，看起来会非常像构建用来经营一家企业的智能。</p>
+
+<p>上下文图谱（context graphs）捕获了一个组织如何行使判断；网络安全则强制执行谁有权依据该判断去行动。前者告诉机器公司会怎么做，后者决定机器可以怎么做。</p>
+
+<p>自治经济的成立取决于「生成工作的成本」与「验证工作的成本」之间的价差。核对一笔付款是否匹配采购订单很便宜；核查一份谈判后的合同里是否暗藏在经济上灾难性的义务，则需要真正的智能。凡是这个价差很大的地方，自治就能规模化；凡是验证成本逼近生成成本的地方，经济模型就会崩盘。AI 领域最大的机会之一，就是不断拉大这个价差。</p>
+
+<p>更出色的控制反而会拓展自治，而不是拖慢它。在 Anthropic，限制 <a href="https://www.anthropic.com/research/claude-code-sandboxing" target="_blank" rel="noopener noreferrer">Claude Code 对文件与网络资源的访问</a>让内部的权限弹窗提示减少了 84%。自动化会压缩 SaaS 席位数量，同时对治理自治工作者的那一层面形成复利级需求。</p>
+
+<h2 id="ai-吸收劳动力-网络安全吸收监督权">AI 吸收劳动力，网络安全吸收监督权</h2>
+
+<p>网络安全正在从「保护系统免受入侵」，转向「治理、验证并承保自治系统被允许做什么」。如果这把「网络安全（cybersecurity）」这个词拉扯得面目全非，把对齐、验证、授权和财务控制全都吞了进来，那是因为 AI 正在把这些东西强行压成同一件事。那些边界只有在人类亲手做决定时才成立。</p>
+
+<p>历史上，应用软件决定企业能做什么，安全软件决定谁能访问，而人类决定实际应该发生什么。<strong>当自治软件把这三件事一肩挑起时，业务规则、财务控制和安全策略之间的界线就消失了。</strong></p>
+
+<p>过去四十年，它们之所以分别住在彼此独立的栈里（业务规则在 CRM 和 ERP，财务控制在资金部和企业卡，安全策略在身份系统和防火墙），由不同的高管分管，仅仅是因为中间坐着一个人类，在点击「批准」前负责把三者对上账。一旦 Agent 握有合法凭据并在毫秒间执行，仅仅询问「某个身份是否允许调用某个 API」就远远不够了。要知道一项行动是否安全，安全层必须读懂合同、采购订单和预算。任何没有在执行时内联（inline）强制执行的业务规则或财务控制，在机器速度面前都会沦为一纸空文。</p>
+
+<p>在执行边界处，一笔被提示词注入触发的 50 万美元电汇，和一笔因幻觉触发的 50 万美元电汇，看起来一模一样，拦下它们的也是同一道运行时检查。安全层吸收了运营风险，而过去承载这些规则的传统应用，则退化成了真正执法的控制层背后的被动数据库。</p>
+
+<p>当自治 Agent 采取行动时，它在同一瞬间消耗付费推理、检索专有数据、行使委托权限并发起交易。智能、数据、支出与权限在执行的那一刻变得不可分割，这意味着唯一行得通的控制点就必须直接坐在请求前面——在任何操作真正发射之前，验证 Agent、执行策略、路由工作并计量成本。</p>
+
+<p><strong>谁控制了一项行动能否执行，谁就坐在了这四者的交汇处。</strong></p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+</figure>
+
+<p>你已经可以在公开市场上看到这场正面碰撞。一家企业信用卡公司（Ramp）、一家数据仓库（Databricks）、一家企业搜索公司（Glean）、一家 CDN 厂商（Cloudflare）、一家网络安全巨头（Palo Alto Networks）以及一家前端平台（Vercel），全都自建或收购了 AI 网关，争相卡位在企业应用与底层模型之间同一股 Agent 流量的必经之路上。</p>
+
+<p>Palo Alto Networks 如今在它的网关里强制执行按美元计价的支出上限。Ramp 审批 MCP 服务器并治理对 GitHub、Slack 和 Google Drive 的访问。Databricks 拦截破坏性工具调用；Cloudflare 则按用户设定模型支出限额。</p>
+
+<p><strong>网络安全公司正在变成金融公司，金融公司正在变成网络安全公司，数据仓库和 CDN 正在收敛向同一个控制点——因为在机器速度下，资金、数据、上下文与安全本就是同一个决策。</strong> 当同一个编程或工作流 Agent 在一次会话中拉取内部文件、燃烧推理预算并调用生产工具时，你不可能在一套系统里管支出、在第二套系统里管数据权限、在第三套系统里管工具审批。FinOps、网络安全、身份管理和开发者基础设施过去之所以能作为互不干扰的采购品类存在，只是因为不同团队可以按不同节奏分别审查；一旦软件直接采取行动，它们就会坍缩成同一个运行时控制平面里的不同功能。</p>
+
+<p>当软件接管人类劳动时，就必须有人把原本监督、审批和审计这些劳动的方式也自动化。管理变成实时策略执行，合规从季度性检查变成持续运行，审计变成执行过程本身自动产出的副产品。正如 AI 把软件从 IT 支出拓展到劳动力支出，网络安全也从 IT 支出拓展到了整个经济体中的信任与协调成本：证明你是谁、你是否可信、资产归谁所有、行动是否经过授权，以及约定的结果是否真的发生。</p>
+
+<h2 id="承保自治的复利优势">承保自治的复利优势</h2>
+
+<p>最显而易见的反驳是：OpenAI、Anthropic、Microsoft 或 AWS 难道不会把这些功能直接免费捆绑掉吗？他们已经握有模型、云账单和企业合同，而把安全捆绑进平台，正是超大规模云厂商过去十年里扼杀独立软件品类的标准打法。这个论点听起来很动人，直到你坐到一位 CFO 或总法律顾问对面，问他一句：你愿不愿意让负责生成行动的供应商，同时自己给自己批改作业，并签字批准支付这张发票？资本主义运转的基础是分权制衡（separation of powers）：我们不允许公司自己审计自己的财务报表，我们把托管与资产管理分离、风控与交易分离、授权与对账分离。买方或许信任自家 Agent，但凭什么供应商、银行和保险公司要仅凭那个 Agent 的一面之词就相信买方批准过这件事？</p>
+
+<p>正是这种分离创造出了复利型护城河。传统保险公司大多在观察到风险之后才为其定价。而一家嵌入执行路径的公司，可以在损失发生之前直接干预，改变承担风险的条件，并从跨公司、跨行业、跨司法管辖区的每一次结果中持续学习。它能不断为自己制造出更优质的风险池，比任何竞争对手都更精准地为风险定价，并安全地授权更高价值的行动。</p>
+
+<p>开放式的模型判断是不可承保的，因为一次越狱攻击或一个被投毒的工具就可能同时击中数千家企业。而有界的、确定性的控制措施——比如硬性支出上限、加密白名单和经验证的状态转换——能够隔离并封顶特定的风险敞口，使这些行动即便在底层模型无法被完全信任的情况下，依然具备可承保性。</p>
+
+<p>这就是为什么 AI 网关竞赛只是开场大戏。随着巨头涌入同一个咽喉要道，基础的模型路由和 token 计量很快就会商品化。真正持久的护城河来自：经验证交易与损失的历史记录、交易对手与监管机构无需二次核验即可接受的证明，以及一张愿意为「控制确实有效」这一声明托底的资产负债表。</p>
+
+<h2 id="分母变了">分母变了</h2>
+
+<p>从历史上看，网络安全一直是全球 IT 支出中约 4% 的税收。就连华尔街最乐观的预测，也依然把 AI 安全建模为企业 AI 支出的 2.5% 至 4% 税收，并担心股票看起来太贵；而大多数投资者则把 AI 安全视作一个研发成本中心。哪怕把税率翻一倍，依然没抓住重点——他们把它套用在了错误的分母上。</p>
+
+<p>过去五十年里，我们数字化了信息经济（发票、合同、采购订单、银行账户），却没有数字化治理它的授权结构。每一代企业软件都享受着一笔庞大的、未被定价的安全补贴，提供这笔补贴的正是人类智能。人类负责发现可疑异常、调和冲突政策，在点击「批准」前动用常识，而我们把这笔成本记在了薪水、管理、运营和合规账目下。<strong>历史上的网络安全市场之所以显得人为偏小，是因为人类智能在安全预算之外承担了绝大部分的安全职能。</strong> 过去我们称为「网络安全」的东西，只是那个问题中已经委派给机器的那一小块切片。</p>
+
+<p>你已经可以看到这道天花板正在破裂。就连旧世界的防御账单都在爆炸式增长：由于 AI 让漏洞更容易被利用，美国银行（Bank of America）如今每季度在网络安全上的支出比两个季度前多出 2 亿美元——单是一家银行，年化增幅就高达 8 亿美元。2025 年宣布的最大几笔安全收购，全都是在押注「控制谁能做什么」：Google 约 <a href="https://blog.google/company-news/inside-google/company-announcements/google-agreement-acquire-wiz/" target="_blank" rel="noopener noreferrer">320 亿美元收购 Wiz</a> 的协议，以及 Palo Alto Networks 约 <a href="https://www.cybersecuritydive.com/news/palo-alto-networks-buy-cyberark-25-billion/756393/" target="_blank" rel="noopener noreferrer">250 亿美元收购 CyberArk</a> 的协议。</p>
+
+<p>从现在起，网络安全将从三个巨大的资金池中吸取营养：保护既有技术的存量账单、在整个经济体中建立并强制维护信任的更庞大成本，以及当安全委派工作的成本骤降时<strong>首次变得可行的新增经济活动</strong>。</p>
+
+<p>第三个资金池很可能是最大的一座。人类的注意力限制了每天能处理多少合同、发票、交易和审批；而当机器持续不断地与另一台机器交易时，具有实质后果的经济行动会呈数量级倍增，且全都需要在机器速度下获得许可。随着 AI 走出屏幕进入机器人、自动驾驶车队和工业系统，未经授权的行动还将演变为物理层面的责任。</p>
+
+<p>我的判断是，验证、授权与承保机器活动的市场最终会跨越 1 万亿美元的年收入大关。这很大程度上取决于当验证成本从 8 美元降到两美分时，有多少工作会变得有利可图。那项价值五美元的任务，从未出现在任何人的 IT 预算里，也从未出现在任何人的工资单上——因为以前根本没人做它。</p>
+
+<h2 id="谁赢-谁输-以及创业公司的机会在哪里">谁赢、谁输，以及创业公司的机会在哪里</h2>
+
+<p>并非所有冲向这一层面的玩家，都拥有同等的获胜资格。</p>
+
+<p>巨头们已经握有 CISO 关系、网络咽喉要道、数据层和企业信用卡，这让独立的通用 AI 网关成了创业公司极其残酷的赌注。</p>
+
+<p>一旦业务规则在应用外部执行，传统 CRM 和 ERP 就会丧失筹码。而模型实验室和超大规模云厂商，只要行动一跨出公司边界，就会撞上「分权制衡」的天花板。</p>
+
+<p>这给创业公司留下了三个真正的突破口。第一，<strong>独立的跨公司验证与承保</strong>——在这里，中立性本身就是产品，无论模型实验室还是内部 IT 供应商，都无法在交易双方之间同时赢得公信力。第二，<strong>高责任工作流（采购、财务、医疗、法务）中的垂直执行层</strong>——深厚的领域上下文和有界控制能够解锁巨头因为过于通用而不敢碰触的授权能力。第三，<strong>Agent 原生的身份与吊销系统</strong>——从零为成千上万个短暂存在的子 Agent 而建，而不是硬往人类 IAM 上打补丁。</p>
+
+<h2 id="接下来会被打破什么">接下来会被打破什么</h2>
+
+<ul>
+  <li><strong>决定 AI 改造经济顺序的不是模型能力，而是网络安全。</strong> 自治会率先在失败模式有界、可逆且验证便宜的地方规模化（沙盒代码、限额采购、程序化支出），并会在医疗、法律和开放式金融中停滞不前，直到运行时遏制与承保机制给下行风险封顶。</li>
+  <li><strong>网络安全成为智能的边际成本。</strong> 随着推理成本趋近于零，证明一项决策「被允许、可归因且安全」将成为机器行动的真实单位成本，迫使企业像金融机构给交易台分配风险额度那样，为自治工作者分配风险预算。</li>
+  <li><strong>组织架构图变成可执行的安全原语，运行时层成为事实系统（system of record）。</strong> 汇报线和审批流会演变为一张实时权限图，管辖着谁可以向谁授权，以及如何瞬间吊销一个已经衍生出 400 个子 Agent 和 20,000 条工作流的自治员工。谁坐在那个咽喉点上，谁就继承了完整的决策轨迹（意图、上下文、策略、支出与结果尽在一处）。</li>
+  <li><strong>网络安全走出 IT 预算，进入它所释放的工作价值之中。</strong> 仅全球支付市场在 2025 年就创造了约 <a href="https://www.mckinsey.com/industries/financial-services/our-insights/global-payments-report" target="_blank" rel="noopener noreferrer">2.6 万亿美元的年收入</a>，其中很大一部分正是金融机构在允许资金流动时承担风险所获得的报酬。第一代企业软件把工具卖进 IT 预算，帮助银行和保险公司管理那份风险；下一代则直接参与进那个庞大得多的经济资金池——定价依据不再是去年的安全预算科目，而是把一位 CFO 的自治采购权限从 1 万美元提升到了 100 万美元。</li>
+</ul>
+
+<p>这将是一种全新的公司物种：一部分像支付网络，一部分像云控制平面，还有一部分像最终承保人（insurer of last resort）。掌握这一层面的公司，兜售的是<strong>行动的许可</strong>。</p>
+
+<p>过去我们把人放进工资单、发工牌、安排在经理手下，是因为去验证大楼之外的陌生人向来太贵了。一旦软件能够在公司与公司之间验证身份、强制授权并承保问责，过去必须自建内部团队才能做的工作，就可以按需委派给外部 Agent。</p>
+
+<p>最终的赢家，将按它们所解锁的经济活动体量来估值——而那份奖赏，比模型本身更加庞大。AI 让智能变得充裕，网络安全决定我们能把多少智能派上用场。网络安全就是新算力。</p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/jayagup10/status/2135850590294970526</li>
+  <li><strong>作者</strong>：Jaya Gupta（<code>@JayaGup10</code>）</li>
+  <li><strong>采样视图</strong>：<code>relevance</code>（130 条）+ <code>recency</code>（82 条）合并去重</li>
+  <li><strong>去重总条数</strong>：133 条；按时间降序截取最近 <strong>100 条</strong>（<strong>已触达 100 条采样上限</strong>）</li>
+  <li><strong>时间跨度（UTC）</strong>：<code>2026-12-23T23:22:04.000Z</code> → <code>2026-12-24T15:43:13.000Z</code></li>
+</ul>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<p>按脚本规则预分类统计（共 100 条有效样本，未发现明显币圈/售号/代理类引流广告）：</p>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>类别</th><th>条数</th><th>说明</th></tr></thead>
+<tbody>
+  <tr><td>实质性人类讨论（Substantive Human Discussions）</td><td>56</td><td>含深度观点、行业实践、反驳质疑与提问（注：其中 <code>@ComebackCap</code> 一条实质为 <code>@bot</code> 提问）</td></tr>
+  <tr><td>原作者回复（Author Replies）</td><td>25</td><td><code>@JayaGup10</code> 高频互动，以致谢为主，并赞同「Trust-Time Compute」框架</td></tr>
+  <tr><td>简短赞叹 / 表情互动（Short Reactions）</td><td>17</td><td>如 &quot;Banger&quot;、&quot;Love it!&quot;、火焰/火箭表情等（含一条 <code>@pangram slop?</code>）</td></tr>
+  <tr><td>AI Bot / 工具召唤（Bot Commands）</td><td>2</td><td><code>@bot</code>（1）、<code>@grok</code>（1）</td></tr>
+  <tr><td>疑似引流广告（Likely Spam / Promo）</td><td>0</td><td>复核后无典型卖号、代理或币圈引流帖</td></tr>
+</tbody>
+</table>
+</div>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+  Total[&quot;有效样本 100 条&lt;br/&gt;（去重 133 条）&quot;]
+  Subst[&quot;实质人类讨论&lt;br/&gt;56 条&quot;]
+  Author[&quot;原作者回复&lt;br/&gt;25 条&quot;]
+  Short[&quot;简短互动/表情&lt;br/&gt;17 条&quot;]
+  Bot[&quot;AI Bot 召唤&lt;br/&gt;2 条&quot;]
+  Spam[&quot;疑似引流广告&lt;br/&gt;0 条&quot;]
+  Total --&gt; Subst
+  Total --&gt; Author
+  Total --&gt; Short
+  Total --&gt; Bot
+  Total --&gt; Spam
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<blockquote>
+  <p><strong>一句话核心结论</strong>：评论区高度认可「安全正从成本中心变为生产力与执行边界控制层」的核心论断，但同时也围绕「算力/对齐/形式化验证谁才是底层瓶颈」「旧系统如何承担状态一致性责任」以及「文风是否过于 AI 化」展开了有价值的交锋。</p>
+</blockquote>
+
+<h3 id="3-原作者官方补充">3. 原作者官方补充</h3>
+
+<p>在 25 条原作者回复中，除大量致谢（如 <code>Thank you</code>、<code>thx goat</code> 等）与轻松回应外，最具信息量的一条是：</p>
+
+<ul>
+  <li><strong><code>@JayaGup10</code>（回复 Astasia）</strong>（<a href="https://x.com/JayaGup10/status/2135956564619976863" target="_blank" rel="noopener noreferrer">原评</a>）：高度赞赏 <strong>“Trust-Time Compute（信任时计算）”</strong> 这一提法——在 Agent 采取行动之前，将算力投入验证与保障（verification and assurance），将与把算力投入推理（reasoning）同样根本。</li>
+  <li>此外，她在回应网友对趋势落地时间的期待时表示 “hopefully it’s in 2027!!”（<a href="https://x.com/JayaGup10/status/2135962833053491260" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h3 id="4-核心讨论主题归类">4. 核心讨论主题归类</h3>
+
+<h4>4.1 高度共鸣：分母转移、权限瓶颈与「刹车理论」</h4>
+
+<ul>
+  <li><strong>安全从成本中心转向增长与劳动力预算</strong>：<code>@jramey000</code> 指出文章最击中要害的一句是「套错了分母（applying it to the wrong denominator）」——未来 AI 大量预算会归入劳动力而非 IT，能够<strong>赋能 AI 而非扼杀 AI</strong> 的安全产品将胜出（<a href="https://x.com/jramey000/status/2136125133391561162" target="_blank" rel="noopener noreferrer">原评</a>）。<code>@waqasmakhdum</code>（<a href="https://x.com/waqasmakhdum/status/2135963772745646135" target="_blank" rel="noopener noreferrer">原评</a>）与 <code>@sidtriv</code>（<a href="https://x.com/sidtriv/status/2135899572627214663" target="_blank" rel="noopener noreferrer">原评</a>）同样强调网络安全正在从 IT 成本中心走向释放业务价值的收入中心。</li>
+  <li><strong>「刹车让车开得更快」</strong>：<code>@_Kiran_N_</code> 用经典类比概括核心逻辑——汽车之所以能开得更快，是因为配备了更好的刹车（<a href="https://x.com/_Kiran_N_/status/2135885790039445893" target="_blank" rel="noopener noreferrer">原评</a>）。<code>@0xTriboulet</code> 直接摘引「安全不再是对产出的征税，而成为生产要素」（<a href="https://x.com/0xTriboulet/status/2135921361679683639" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>权责分离极具说服力</strong>：<code>@IshwarKaulage</code> 认为「分权制衡（separation of powers）」是极强的商业论点——没有 CFO 或保险公司会让执行付款的同一个 AI 供应商同时负责自我合规审计与风险签批（<a href="https://x.com/IshwarKaulage/status/2135971664135623047" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>历史性缺位的是权限结构</strong>：<code>@ravipal1214</code> 最认同「过去五十年只数字化了信息经济，却没数字化背后的授权结构」（<a href="https://x.com/ravipal1214/status/2135902464260067542" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@xEBITDA</code> 将其与自身「AI 超级周期」框架呼应——更便宜的智能更多是在解锁过去不经济的活动，而非仅仅替代既有劳动力（<a href="https://x.com/xEBITDA/status/2135963071692832824" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>4.2 一线实践与产品方向：中小企、大企业与治理平面</h4>
+
+<ul>
+  <li><strong>中小企业的真实阻塞</strong>：<code>@rickmanelius</code> 分享了一家中型 SMB 客户的案例——由于 IT 和网络安全必须先升级，该公司整整 <strong>6 个月</strong>不敢碰 AI；这就像操场围栏实验，明确边界反而能扩大探索空间（<a href="https://x.com/rickmanelius/status/2136105917636575444" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>大企业与受监管行业落地路径</strong>：<code>@DamonMcDougald</code> 提醒大多数 G2K（全球 2000 强）企业现有的访问控制能力远不足以支撑 AI 规模化，必须做大规模投入升级（<a href="https://x.com/DamonMcDougald/status/2136064962577518858" target="_blank" rel="noopener noreferrer">原评</a>）。<code>@matthausk</code> 对比了创业公司与大企业在数据流水线上的差异：初创公司往往 &quot;YOLO&quot;，而企业让 Agent 只提议（propose），由人工审查 diff、CI 用最小作用域密钥部署，受监管行业还必须证明运行的是哪个已批准版本，「Data Infra as Code」正成刚需（<a href="https://x.com/matthausk/status/2136017086258586043" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>创业团队的实践印证</strong>：<code>@MrRazzi17</code>（<code>@cimentoai</code>）介绍其做法是复制生产中的劳动力 Agent 并运行仿真测试，验证哪些运行时控制失效后在线自动修复（<a href="https://x.com/MrRazzi17/status/2135911625827983703" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@VatsSShah</code> 透露其团队一年前就已从单一 Guardrails 升级为完整治理平面（governance plane）（<a href="https://x.com/VatsSShah/status/2135963611365540005" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@devansh_human</code> 提到在 <code>@Snowflake</code> 暑期构建可扩展治理（Scalable Governance），强调企业价值依然卡在对随机系统的信任上（<a href="https://x.com/devansh_human/status/2135889977729061335" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@ianlivingstone</code>（<code>@KeycardAI</code>）与 <code>@abarrallen</code> 也表示与自身方向高度契合（<a href="https://x.com/ianlivingstone/status/2135921593780244536" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>安全团队的心态倒转</strong>：<code>@ChandraNeal</code> 指出具有讽刺意味的是，安全团队本身将被迫率先从被动响应转向实时自主检测与响应，并因此推动整个组织对 AI 部署的接受边界（Overton window）（<a href="https://x.com/ChandraNeal/status/2135931319859532002" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>4.3 深度追问与架构挑战：权限粒度、系统责任与语义完整性</h4>
+
+<ul>
+  <li><strong>「被动数据库」论点引发反问</strong>：<code>@samirmusali</code> 提出一个非常锋利的架构问题——如果我批准把一笔交易从 $50K 改为 $60K，但在 Agent 写入前销售代表将其改成了 $80K，我仍会期望 CRM 拒绝这次已获批的修改；那么这种并发状态校验责任最终究竟落在谁身上？（<a href="https://x.com/samirmusali/status/2135909369753854425" target="_blank" rel="noopener noreferrer">原评</a>）</li>
+  <li><strong>动态「自动本体（Auto Ontology）」权限</strong>：<code>@sachinduggal</code> 指出权限机制需要细粒度且能从真实沟通中自动构建本体——比如“我发你 10 页 PPT，你再转发给别人”，如果权限系统处理不了这种流转，就会彻底混乱（<a href="https://x.com/sachinduggal/status/2136022208405475825" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>超越纯网安的「语义完整性（Semantic Integrity）」</strong>：<code>@joshdevonai</code> 补充说这不只是网络安全，更是承载组织意图的规则层——例如 Agent 是否可以打扰休假（PTO）中的同事？它必须遵守哪些伦理和业务原则？（<a href="https://x.com/joshdevonai/status/2135888548494487578" target="_blank" rel="noopener noreferrer">原评</a>）</li>
+  <li><strong>后训练能否降低监督成本？</strong>：<code>@snbafana</code> 质疑监督本身是否一定需要前沿模型级别的智能，或许可以通过后训练（post-training）降低监督所需的算力与门槛（<a href="https://x.com/snbafana/status/2135900913063633067" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>对系统集成商（SI）与市场创造的提问</strong>：<code>@KevalBhagat_18</code> 询问这对全球与印度 SI（系统集成商）意味着什么机会（<a href="https://x.com/KevalBhagat_18/status/2135969818142720195" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@chainyoda</code> 补充 Palo Alto Networks 在 Agentic Cybersecurity 领域另有 5.5 亿美元押注，并追问如何在网安领域创造新市场（<a href="https://x.com/chainyoda/status/2135970005984727085" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>4.4 反对观点与替代框架：算力派、对齐派、形式化验证派与高风险边界</h4>
+
+<ul>
+  <li><strong>「算力仍是唯一底座」派</strong>：<code>@OestaOne</code> 反驳称 “Compute is the new compute”，包括网络安全在内的一切都依赖算力，真正可行的安全靠的是更多算力（<a href="https://x.com/OestaOne/status/2135986167275507863" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@yashjainz1</code> 则顺势预测安全将成为最耗 token 的垂直领域之一（<a href="https://x.com/yashjainz1/status/2135924277404962890" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>「模型对齐优先于外层防御」派</strong>：<code>@abhishenator</code> 认为网络安全只是上层约束验证与防御，真正的底层瓶颈是 <strong>Alignment（对齐）</strong>——未对齐模型会成倍拉高防御成本（<a href="https://x.com/abhishenator/status/2135999630022443032" target="_blank" rel="noopener noreferrer">原评</a>）。<code>@mattsteele</code> 也指出安全、对齐与经济收益高度纠缠，Agent 是否与人类组织对齐直接决定监督成本（<a href="https://x.com/mattsteele/status/2135962176351269073" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>「形式化验证（Formal Verification）」派</strong>：<code>@Patrick_Dowsers</code> 打趣说“形式化验证才是新网安，在法国一直如此”（<a href="https://x.com/Patrick_Dowsers/status/2135982116450324653" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@edwin_lau</code> 同样看好具有强程序验证能力的细分语言与工具（<a href="https://x.com/edwin_lau/status/2135878637891276967" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>物理/致命高风险领域的不可购买性</strong>：<code>@ozgurozkan123</code> 提醒不能天真地认为任何领域的安全都可以通过砸钱买到，致命物理风险领域与 Web 应用构建器不可能享有同等自治度（<a href="https://x.com/ozgurozkan123/status/2135904585751417007" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>泡沫质疑</strong>：<code>@charmed_mained</code> 直言“下一个泡沫正在酝酿 🤣……网安永远不可能变成算力”（<a href="https://x.com/charmed_mained/status/2135977231214416226" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h4>4.5 对文章写作风格的反馈</h4>
+
+<ul>
+  <li><code>@cybercrime888</code> 认为核心论点部分成立，但批评文风「全是 AI 写的、句子读起来很吃力」，不如上一篇文章流畅（<a href="https://x.com/cybercrime888/status/2135959579490168857" target="_blank" rel="noopener noreferrer">原评</a>）；<code>@saunfware</code> 也发出短评 <code>@pangram slop?</code> 疑似使用 AI 检测工具调侃（<a href="https://x.com/saunfware/status/2136014887071703231" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+</ul>
+
+<h3 id="5-实操建议-共识提炼">5. 实操建议 / 共识提炼</h3>
+
+<ol>
+  <li><strong>先把 AI 边界画清楚，再扩大探索</strong>：无论是 SMB 还是 G2K 企业，最务实的起点不是放开全量常驻权限，而是先引入有边界的「提出方案 → 审查 diff → 最小作用域执行 → 可审计版本留痕」链路。</li>
+  <li><strong>把验证成本压下来，而不是只盯着模型智商</strong>：结合原文与原作者提出的 <strong>Trust-Time Compute</strong> 思路，将推理/后训练与确定性控制（限额、白名单、状态校验）结合，才是解锁高价值经济活动的关键。</li>
+  <li><strong>跨公司交易场景坚持权责分离</strong>：核心风险点（资金转移、合规签批、承保）不要让模型供应商既当运动员又当裁判员，独立验证与状态一致性校验（如 CRM 并发修改冲突拦截）必须明确归属。</li>
+  <li><strong>区分风险等级推进自治</strong>：先从错误可逆、边界清晰的场景（沙盒代码、限额采购、受控数据流水线）推进，对高风险与物理世界场景保留强确定性约束。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span>Generated by <a href="#">md2html</a></span>
+        <span>来源: cyber-is-the-new-compute-zh.md ｜ Jaya Gupta（@JayaGup10）</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function applyThemeIcon() {
+      const use = document.getElementById("theme-icon-use");
+      if (use) use.setAttribute("href", currentTheme() === "dark" ? "#i-sun" : "#i-moon");
+    }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = currentTheme() === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: isDark ? "#3A2A22" : "#FBEEE6",
+          primaryTextColor: isDark ? "#F5F0E8" : "#1A1A1A",
+          primaryBorderColor: isDark ? "#E89572" : "#D97757",
+          lineColor: isDark ? "#9A938A" : "#6B6B66",
+          secondaryColor: isDark ? "#2A2520" : "#F5F5F0",
+          tertiaryColor: isDark ? "#221E1A" : "#FFFFFF",
+          fontFamily: "Inter, system-ui, sans-serif",
+        },
+      });
+    }
+    async function renderMermaid() {
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    function toggleTheme() {
+      const next = currentTheme() === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem(STORAGE_KEY, next);
+      applyThemeIcon();
+      renderMermaid();
+    }
+
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      applyThemeIcon();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+    });
+  </script>
+</body>
+</html>
