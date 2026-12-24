@@ -4,7 +4,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（152 篇）
+## 已收录文章（153 篇）
 
 ### 2026 年 12 月（122 篇）
 
@@ -175,6 +175,12 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-08-30 | 学得更快的七大原则 | Hades（@0xHvdes） | [打开 HTML](./2026/08/the-principles-of-learning-faster/the-principles-of-learning-faster-zh.html) |
 | 2026-08-25 | 潜意识重编程：为什么你的大脑更相信“重复”，而不是你 | alexei (@alexeixbt) | [打开 HTML](./2026/08/subconscious-reprogramming-why-your-brain-trusts-repetition-more-than-you/subconscious-reprogramming-why-your-brain-trusts-repetition-more-than-you-zh.html) |
 | 2026-08-08 | 神经可塑性：重复如何悄悄决定你成为谁 | alexei（@alexeixbt） | [打开 HTML](./2026/08/neuroplasticity-how-repetition-quietly-decides-who-you-become/neuroplasticity-how-repetition-quietly-decides-who-you-become-zh.html) |
+
+### 2026 年 7 月（1 篇）
+
+| 发布日期 | 中文标题 | 作者 | 网页阅读 |
+| :--- | :--- | :--- | :--- |
+| 2026-07-02 | AI 时代的职业建议：当代码不再稀缺，什么能力真正值钱 | Phil Chen（@philhchen） | [打开 HTML](./2026/07/career-advice-in-the-age-of-ai/career-advice-in-the-age-of-ai-zh.html) |
 
 ### 2026 年 6 月（1 篇）
 
