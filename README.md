@@ -4,13 +4,17 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（159 篇）
+## 已收录文章（163 篇）
 
-### 2026 年 12 月（128 篇）
+### 2026 年 12 月（132 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-26 | [译] 上班带娃1年干出50万美元：一人公司的3条血泪教训 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/solo-business-500k-with-job-and-kids-zh/solo-business-500k-with-job-and-kids-zh-zh.html) |
+| 2026-12-26 | [译] 别再卖软件了：新App涨4.45倍，均收跌28% | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/stop-selling-software-app-revenue-drop-zh/stop-selling-software-app-revenue-drop-zh-zh.html) |
+| 2026-12-25 | 从零看懂 Claude 记忆：为什么需要“做梦”？ | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/claude-memory-from-scratch-why-dreaming/claude-memory-from-scratch-why-dreaming-zh.html) |
 | 2026-12-25 | 万字长文，讲透培养孩子逆商的第一性原理 | 龙海 (@longhaiqwe123) | [打开 HTML](./2026/12/first-principles-cultivating-child-adversity-quotient/first-principles-cultivating-child-adversity-quotient-zh.html) |
+| 2026-12-25 | 我把《山海经》里 15 则最常记混的神话做成交互舆图：女娲补天其实 85% 出自《淮南子》 | 龙海 (@longhaiqwe123) | [打开 HTML](./2026/12/shanhaijing-15-myths-interactive-map/shanhaijing-15-myths-interactive-map-zh.html) |
 | 2026-12-25 | [译] 我的一人小生意净赚超 100 万美元，这 7 步你可以直接抄 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/solo-business-1m-profit-7-steps-zh/solo-business-1m-profit-7-steps-zh-zh.html) |
 | 2026-12-25 | [译] 像顶尖0.01%一样表达：5步把废话压成90秒 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/speak-like-top-001-percent-90-seconds-zh/speak-like-top-001-percent-90-seconds-zh-zh.html) |
 | 2026-12-24 | Eval | Agent Eval 全景图（2026.12）：12 条赛道，5 把标尺，如何判断一个 Agent 值不值得部署？ | Cloris 🌱 (@ClorisSignal) | [打开 HTML](./2026/12/agent-eval-landscape-2026-12/agent-eval-landscape-2026-12-zh.html) |
