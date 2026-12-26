@@ -4,13 +4,17 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（154 篇）
+## 已收录文章（159 篇）
 
-### 2026 年 12 月（123 篇）
+### 2026 年 12 月（128 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-25 | 万字长文，讲透培养孩子逆商的第一性原理 | 龙海 (@longhaiqwe123) | [打开 HTML](./2026/12/first-principles-cultivating-child-adversity-quotient/first-principles-cultivating-child-adversity-quotient-zh.html) |
+| 2026-12-25 | [译] 我的一人小生意净赚超 100 万美元，这 7 步你可以直接抄 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/solo-business-1m-profit-7-steps-zh/solo-business-1m-profit-7-steps-zh-zh.html) |
+| 2026-12-25 | [译] 像顶尖0.01%一样表达：5步把废话压成90秒 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/speak-like-top-001-percent-90-seconds-zh/speak-like-top-001-percent-90-seconds-zh-zh.html) |
 | 2026-12-24 | Eval | Agent Eval 全景图（2026.12）：12 条赛道，5 把标尺，如何判断一个 Agent 值不值得部署？ | Cloris 🌱 (@ClorisSignal) | [打开 HTML](./2026/12/agent-eval-landscape-2026-12/agent-eval-landscape-2026-12-zh.html) |
+| 2026-12-24 | 保姆级教程：用 Antigravity + Google Flow 制作爆款 AI 猫咪短剧（Skill 已开源） | Smartpig (@Smartpigai) | [打开 HTML](./2026/12/antigravity-google-flow-ai-cat-drama-guide/antigravity-google-flow-ai-cat-drama-guide-zh.html) |
 | 2026-12-24 | 如何给你的 UI 去「AI 味」（第一篇）：10 个典型特征与修复方法 | gokhan（@gkurttech） | [打开 HTML](./2026/12/how-to-unslop-your-ui-part-1/how-to-unslop-your-ui-part-1-zh.html) |
 | 2026-12-23 | [译] AI 文艺复兴来了：零粉丝 7 天赚第一笔 1000 美元实战手册 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/ai-renaissance-zero-followers-first-1000-7-days/ai-renaissance-zero-followers-first-1000-7-days-zh.html) |
 | 2026-12-23 | 为软件工厂构建自我改进闭环 | Warp（@warpdotdev） | [打开 HTML](./2026/12/building-self-improvement-loop-software-factories/building-self-improvement-loop-software-factories-zh.html) |
@@ -54,6 +58,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-20 | Mirage AgentVFS 解读（一）：从 MCP 上下文瓶颈到「一切皆文件」交互范式 | ssldy (@xiangnong111) | [打开 HTML](./2026/12/mirage-agentvfs-part1-everything-is-a-file/mirage-agentvfs-part1-everything-is-a-file-zh.html) |
 | 2026-12-20 | 火的不对称性与网络安全的新物理学 | Satya Nadella（@satyanadella） | [打开 HTML](./2026/12/the-asymmetry-of-fire-and-new-physics-of-cyber/the-asymmetry-of-fire-and-new-physics-of-cyber-zh.html) |
 | 2026-12-20 | 每个团队都将需要的编程智能体脚手架 | Zach Lloyd (@zachlloydtweets) | [打开 HTML](./2026/12/the-coding-agent-scaffold-every-team-will-need/the-coding-agent-scaffold-every-team-will-need-zh.html) |
+| 2026-12-19 | 我用 AI 给 4 岁娃造了一座会说英语的小镇 | 用AI带娃的老爸 (@FuErnest85572) | [打开 HTML](./2026/12/ai-english-town-for-4yo-kid/ai-english-town-for-4yo-kid-zh.html) |
 | 2026-12-19 | 2027年AI十倍加速：Elad Gil 24条预言【译】 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/elad-gil-24-predictions-ai-2027-zh/elad-gil-24-predictions-ai-2027-zh-zh.html) |
 | 2026-12-19 | [译] 企业级 RAG 生产架构全景图：3 张神图吃透 26 个核心模块 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/enterprise-rag-production-architecture-26-modules/enterprise-rag-production-architecture-26-modules-zh.html) |
 | 2026-12-19 | 人人都能做软件，但很少有人能掌握数据 | Sh（@wva__） | [打开 HTML](./2026/12/everyone-will-be-able-to-build-software-few-will-own-the-data/everyone-will-be-able-to-build-software-few-will-own-the-data-zh.html) |
