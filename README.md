@@ -4,13 +4,14 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（153 篇）
+## 已收录文章（154 篇）
 
-### 2026 年 12 月（122 篇）
+### 2026 年 12 月（123 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
 | 2026-12-24 | Eval | Agent Eval 全景图（2026.12）：12 条赛道，5 把标尺，如何判断一个 Agent 值不值得部署？ | Cloris 🌱 (@ClorisSignal) | [打开 HTML](./2026/12/agent-eval-landscape-2026-12/agent-eval-landscape-2026-12-zh.html) |
+| 2026-12-24 | 如何给你的 UI 去「AI 味」（第一篇）：10 个典型特征与修复方法 | gokhan（@gkurttech） | [打开 HTML](./2026/12/how-to-unslop-your-ui-part-1/how-to-unslop-your-ui-part-1-zh.html) |
 | 2026-12-23 | [译] AI 文艺复兴来了：零粉丝 7 天赚第一笔 1000 美元实战手册 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/ai-renaissance-zero-followers-first-1000-7-days/ai-renaissance-zero-followers-first-1000-7-days-zh.html) |
 | 2026-12-23 | 为软件工厂构建自我改进闭环 | Warp（@warpdotdev） | [打开 HTML](./2026/12/building-self-improvement-loop-software-factories/building-self-improvement-loop-software-factories-zh.html) |
 | 2026-12-23 | [译] 一晚烧掉$1000后，1300万播放大神救了我 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/burn-1000-overnight-13m-views-creator-saved-me/burn-1000-overnight-13m-views-creator-saved-me-zh.html) |
