@@ -4,12 +4,15 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（169 篇）
+## 已收录文章（172 篇）
 
-### 2026 年 12 月（138 篇）
+### 2026 年 12 月（141 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-27 | [译] 2027用AI赚钱的10条野路子：不到50美元起步 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/10-ai-side-hustles-2027-under-50-dollars/10-ai-side-hustles-2027-under-50-dollars-zh.html) |
+| 2026-12-27 | 从亿万富翁到“破产”边缘 | Andrew Wilkinson（@awilkinson） | [打开 HTML](./2026/12/from-billionaire-to-broke/from-billionaire-to-broke-zh.html) |
+| 2026-12-27 | [译] 解除 Opus 5.6 阉割感：10 套提示词 + Top 1% 满血配置 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/unlock-opus-5-6-10-prompts-top-1-percent-setup/unlock-opus-5-6-10-prompts-top-1-percent-setup-zh.html) |
 | 2026-12-26 | 让 AI 真正做出你想要界面的 50 个设计术语 | Isaac（@isaacdsign） | [打开 HTML](./2026/12/50-design-words-that-make-ai-build-what-you-actually-want/50-design-words-that-make-ai-build-what-you-actually-want-zh.html) |
 | 2026-12-26 | 为什么说 AI 时代最好的教育产品，是家长亲手给娃做的？结合 3 大教育学理论，拆解普通家长的 5 步通用法 | 用AI带娃的老爸 (@FuErnest85572) | [打开 HTML](./2026/12/ai-era-parent-made-education-product/ai-era-parent-made-education-product-zh.html) |
 | 2026-12-26 | 如何打造个人品牌（每天只需 2 小时） | Hussain Ibarra（@HussainIbarra） | [打开 HTML](./2026/12/how-to-build-a-personal-brand-with-2-hours-a-day-only/how-to-build-a-personal-brand-with-2-hours-a-day-only-zh.html) |
