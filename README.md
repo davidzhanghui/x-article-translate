@@ -4,13 +4,17 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（164 篇）
+## 已收录文章（169 篇）
 
-### 2026 年 12 月（133 篇）
+### 2026 年 12 月（138 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-26 | 让 AI 真正做出你想要界面的 50 个设计术语 | Isaac（@isaacdsign） | [打开 HTML](./2026/12/50-design-words-that-make-ai-build-what-you-actually-want/50-design-words-that-make-ai-build-what-you-actually-want-zh.html) |
+| 2026-12-26 | 为什么说 AI 时代最好的教育产品，是家长亲手给娃做的？结合 3 大教育学理论，拆解普通家长的 5 步通用法 | 用AI带娃的老爸 (@FuErnest85572) | [打开 HTML](./2026/12/ai-era-parent-made-education-product/ai-era-parent-made-education-product-zh.html) |
+| 2026-12-26 | 如何打造个人品牌（每天只需 2 小时） | Hussain Ibarra（@HussainIbarra） | [打开 HTML](./2026/12/how-to-build-a-personal-brand-with-2-hours-a-day-only/how-to-build-a-personal-brand-with-2-hours-a-day-only-zh.html) |
 | 2026-12-26 | 如何打造属于你自己的大学：20 门如同开启现实生活作弊码的冷门学科 | Pascio（@IAmPascio） | [打开 HTML](./2026/12/how-to-build-your-own-university/how-to-build-your-own-university-zh.html) |
+| 2026-12-26 | 如何把更大的工作交给 Claude Code | Addy Osmani（@addyosmani） | [打开 HTML](./2026/12/how-to-hand-claude-code-bigger-work/how-to-hand-claude-code-bigger-work-zh.html) |
 | 2026-12-26 | [译] 上班带娃1年干出50万美元：一人公司的3条血泪教训 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/solo-business-500k-with-job-and-kids-zh/solo-business-500k-with-job-and-kids-zh-zh.html) |
 | 2026-12-26 | [译] 别再卖软件了：新App涨4.45倍，均收跌28% | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/stop-selling-software-app-revenue-drop-zh/stop-selling-software-app-revenue-drop-zh-zh.html) |
 | 2026-12-25 | 从零看懂 Claude 记忆：为什么需要“做梦”？ | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/claude-memory-from-scratch-why-dreaming/claude-memory-from-scratch-why-dreaming-zh.html) |
@@ -34,6 +38,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-23 | [译] 2027 彻底重启人生的 10 步指南：戒掉每晚 9 点的清零陷阱 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/reset-life-2027-10-steps-9pm-trap/reset-life-2027-10-steps-9pm-trap-zh.html) |
 | 2026-12-23 | [译] 年省 30 万美金：前 1% 的 Grok Bot 玩家藏着不说的完整打法 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/save-300k-top-1-percent-grok-bot-playbook/save-300k-top-1-percent-grok-bot-playbook-zh.html) |
 | 2026-12-23 | 我的一人小生意净利润突破 100 万美元（欢迎照抄我的全套打法） | Pascio（@IAmPascio） | [打开 HTML](./2026/12/tiny-one-person-business-over-1m/tiny-one-person-business-over-1m-zh.html) |
+| 2026-12-23 | 流量低迷自救指南｜5 个打法，4 天单日流量翻到 3 倍（附实操案例） | Leaf Yeah! (@leaf_sanren) | [打开 HTML](./2026/12/traffic-slump-recovery-5-playbooks/traffic-slump-recovery-5-playbooks-zh.html) |
 | 2026-12-22 | 【译】如何打造睡后赚钱的AI员工：6个零粉丝岗位+完整提示词 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/ai-employees-passive-income-6-roles-prompts/ai-employees-passive-income-6-roles-prompts-zh.html) |
 | 2026-12-22 | 100 天，从 8 星到 3000 星：我的 Build in Public 复盘 | Yifan Xu (@yifanxu_ephai) | [打开 HTML](./2026/12/build-in-public-100-days-8-to-3000-stars/build-in-public-100-days-8-to-3000-stars-zh.html) |
 | 2026-12-22 | ChengYongRu，见字如面。 | chengyongru (@chengyongru) | [打开 HTML](./2026/12/chengyongru-letter-to-readers/chengyongru-letter-to-readers-zh.html) |
