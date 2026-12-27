@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light" style="--rec-label: '★ 推荐'">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function(){try{var t=localStorage.getItem('md2html-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}})();
+  </script>
+  <title>我视野里的下一代存算分离 Agent Sandbox Infra</title>
+  <style>
+    /* ============================================================
+       TOKENS
+       ============================================================ */
+    :root {
+      --bg: #FAFAF7;
+      --surface: #FFFFFF;
+      --surface-2: #F5F5F0;
+      --surface-3: #EFEEE8;
+      --text: #1A1A1A;
+      --text-muted: #4A4A45;
+      --text-subtle: #6B6B66;
+      --accent: #D97757;
+      --accent-hover: #C56843;
+      --accent-soft: #FBEEE6;
+      --accent-border: rgba(var(--accent-rgb), .25);
+      --accent-strong: #A85533;
+      --on-accent: #FFFFFF;
+      --accent-rgb: 217,119,87;
+      --bg-rgb: 250,250,247;
+      --shadow-rgb: 20,14,8;
+      --border: #E5E4DC;
+      --border-strong: #CDCDC4;
+      --code-bg: #F5F2EC;
+      --code-text: #2A2A2A;
+      --info: #2563EB;
+      --info-soft: #EFF6FF;
+      --info-border: #BFDBFE;
+      --warn: #B45309;
+      --warn-soft: #FFFBEB;
+      --warn-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+      --decision: #6D28D9;
+      --decision-soft: #F5F3FF;
+      --decision-border: #DDD6FE;
+      --shadow-sm: 0 1px 2px rgba(var(--shadow-rgb), 0.04);
+      --shadow: 0 1px 2px rgba(var(--shadow-rgb), 0.04), 0 4px 12px rgba(var(--shadow-rgb), 0.06);
+      --shadow-lg: 0 8px 24px rgba(var(--shadow-rgb), 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI', Roboto, 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'Noto Sans CJK KR', sans-serif;
+      --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+      --z-progress: 200;
+      --z-topbar: 100;
+      --z-drawer: 300;
+      --z-backdrop: 250;
+    }
+
+    [data-theme="dark"] {
+      --bg: #1A1714;
+      --bg-rgb: 26,23,20;
+      --surface: #221E1A;
+      --surface-2: #2A2520;
+      --surface-3: #322C26;
+      --text: #F5F0E8;
+      --text-muted: #C8C0B6;
+      --text-subtle: #9A938A;
+      --accent: #E89572;
+      --accent-hover: #F2A87F;
+      --accent-soft: #3A2A22;
+      --accent-strong: #F5B493;
+      --on-accent: #FFFFFF;
+      --accent-rgb: 232,149,114;
+      --border: #2E2924;
+      --border-strong: #463F38;
+      --code-bg: #1E1B17;
+      --code-text: #E8E2D8;
+      --shadow-rgb: 0,0,0;
+    }
+
+    /* ---- 浅色主题（移植自 mail-archive 纸本配色） ---- */
+    [data-theme="moss"] {
+      --bg: #f3f1e9; --bg-rgb: 243,241,233;
+      --surface: #faf9f4; --surface-2: #f6f4ec; --surface-3: #ebe8db;
+      --text: #2b2a23; --text-muted: #565448; --text-subtle: #98947f;
+      --accent: #3d5c47; --accent-hover: #2f4a38; --accent-strong: #2f4a38;
+      --accent-soft: #e8ece5; --accent-rgb: 61,92,71; --on-accent: #f5f3ea;
+      --border: #e3dfd0; --border-strong: #d3cebb;
+      --code-bg: #f6f4ec; --code-text: #36342b;
+      --shadow-rgb: 60,55,35;
+    }
+    [data-theme="claret"] {
+      --bg: #f4efe7; --bg-rgb: 244,239,231;
+      --surface: #fbf8f3; --surface-2: #f7f2ea; --surface-3: #ece4db;
+      --text: #2d2622; --text-muted: #5b4f45; --text-subtle: #9a8d80;
+      --accent: #8b3229; --accent-hover: #63211c; --accent-strong: #63211c;
+      --accent-soft: #f5e7e3; --accent-rgb: 139,50,41; --on-accent: #f7f0e9;
+      --border: #e5dcd2; --border-strong: #d8cabb;
+      --code-bg: #f7f2ea; --code-text: #3a3029;
+      --shadow-rgb: 62,50,42;
+    }
+    [data-theme="indigo"] {
+      --bg: #f0f2f1; --bg-rgb: 240,242,241;
+      --surface: #f9faf9; --surface-2: #f4f6f5; --surface-3: #e6eae9;
+      --text: #22262b; --text-muted: #4d545c; --text-subtle: #8b939c;
+      --accent: #33506e; --accent-hover: #24384f; --accent-strong: #24384f;
+      --accent-soft: #e6eaf0; --accent-rgb: 51,80,110; --on-accent: #eef2f7;
+      --border: #dde2e4; --border-strong: #ccd3d6;
+      --code-bg: #f4f6f5; --code-text: #2c333a;
+      --shadow-rgb: 40,50,60;
+    }
+    [data-theme="umber"] {
+      --bg: #f6f0e3; --bg-rgb: 246,240,227;
+      --surface: #fbf7ee; --surface-2: #f8f3e8; --surface-3: #ece3d2;
+      --text: #2f2a20; --text-muted: #5a5040; --text-subtle: #9c8e75;
+      --accent: #8a5a2b; --accent-hover: #6b441c; --accent-strong: #6b441c;
+      --accent-soft: #f2e9dd; --accent-rgb: 138,90,43; --on-accent: #f8f1e4;
+      --border: #e6dcc8; --border-strong: #d8c9b0;
+      --code-bg: #f8f3e8; --code-text: #3b3427;
+      --shadow-rgb: 62,52,34;
+    }
+    [data-theme="mulberry"] {
+      --bg: #f3eff1; --bg-rgb: 243,239,241;
+      --surface: #fbf9fa; --surface-2: #f6f2f4; --surface-3: #eae4eb;
+      --text: #2a2529; --text-muted: #544c56; --text-subtle: #948a97;
+      --accent: #6b4a72; --accent-hover: #513555; --accent-strong: #513555;
+      --accent-soft: #efe8f1; --accent-rgb: 107,74,114; --on-accent: #f4eff4;
+      --border: #e2dae3; --border-strong: #d3c8d6;
+      --code-bg: #f6f2f4; --code-text: #352e37;
+      --shadow-rgb: 54,44,56;
+    }
+    [data-theme="graphite"] {
+      --bg: #f2f2ef; --bg-rgb: 242,242,239;
+      --surface: #fafaf8; --surface-2: #f5f5f3; --surface-3: #e9e9e4;
+      --text: #26262a; --text-muted: #4f4f4a; --text-subtle: #8c8c86;
+      --accent: #4a4a46; --accent-hover: #33332f; --accent-strong: #33332f;
+      --accent-soft: #eaeae5; --accent-rgb: 74,74,70; --on-accent: #f4f4f1;
+      --border: #e0e0da; --border-strong: #c9c9c2;
+      --code-bg: #f5f5f3; --code-text: #33332f;
+      --shadow-rgb: 45,45,42;
+    }
+    [data-theme="teal"] {
+      --bg: #edf2f1; --bg-rgb: 237,242,241;
+      --surface: #f8fbfa; --surface-2: #f3f7f6; --surface-3: #e4ecea;
+      --text: #20282a; --text-muted: #47585a; --text-subtle: #849798;
+      --accent: #2f6367; --accent-hover: #1f4749; --accent-strong: #1f4749;
+      --accent-soft: #e3eeed; --accent-rgb: 47,99,103; --on-accent: #eaf2f1;
+      --border: #dae5e3; --border-strong: #c8d6d4;
+      --code-bg: #f3f7f6; --code-text: #2a3538;
+      --shadow-rgb: 35,50,52;
+    }
+
+    /* ---- 深色主题 ---- */
+    [data-theme="midnight"] {
+      --bg: #23211c; --bg-rgb: 35,33,28;
+      --surface: #2b2924; --surface-2: #302e28; --surface-3: #34322c;
+      --text: #ded7c6; --text-muted: #b7ae9a; --text-subtle: #8a8271;
+      --accent: #a98a54; --accent-hover: #8b7043; --accent-strong: #d9bd86;
+      --accent-soft: #3a3226; --accent-rgb: 169,138,84; --on-accent: #211f1a;
+      --border: #3a372f; --border-strong: #45413a;
+      --code-bg: #302e28; --code-text: #cfc7b4;
+      --shadow-rgb: 0,0,0;
+    }
+    [data-theme="dusk"] {
+      --bg: #1b1f2a; --bg-rgb: 27,31,42;
+      --surface: #222735; --surface-2: #262b3a; --surface-3: #2b3140;
+      --text: #d5dbe8; --text-muted: #a9b2c6; --text-subtle: #7f8899;
+      --accent: #6f8fc4; --accent-hover: #5876ab; --accent-strong: #a3bcdf;
+      --accent-soft: #2a3346; --accent-rgb: 111,143,196; --on-accent: #171b24;
+      --border: #303747; --border-strong: #383f50;
+      --code-bg: #262b3a; --code-text: #c6cdde;
+      --shadow-rgb: 0,0,0;
+    }
+    [data-theme="forest"] {
+      --bg: #1c211d; --bg-rgb: 28,33,29;
+      --surface: #232925; --surface-2: #272e29; --surface-3: #2c342e;
+      --text: #d3dbd2; --text-muted: #a8b3a8; --text-subtle: #7c877c;
+      --accent: #7fa87f; --accent-hover: #648c64; --accent-strong: #a7cba7;
+      --accent-soft: #2a362b; --accent-rgb: 127,168,127; --on-accent: #161a16;
+      --border: #313a33; --border-strong: #39433b;
+      --code-bg: #272e29; --code-text: #c4cdc3;
+      --shadow-rgb: 0,0,0;
+    }
+
+    /* 深色组共用：功能色与阴影强度（--shadow-rgb 由各主题决定色相） */
+    [data-theme="dark"], [data-theme="midnight"], [data-theme="dusk"], [data-theme="forest"] {
+      --info: #93C5FD;
+      --info-soft: #1E2A3D;
+      --info-border: #2A4365;
+      --warn: #FBBF24;
+      --warn-soft: #332817;
+      --warn-border: #5C4520;
+      --danger: #FCA5A5;
+      --danger-soft: #3A1F1F;
+      --danger-border: #5C2A2A;
+      --success: #6EE7B7;
+      --success-soft: #1A3329;
+      --success-border: #1F5C45;
+      --decision: #C4B5FD;
+      --decision-soft: #2A1F40;
+      --decision-border: #4A3870;
+      --shadow-sm: 0 1px 2px rgba(var(--shadow-rgb), 0.25);
+      --shadow: 0 1px 2px rgba(var(--shadow-rgb), 0.25), 0 4px 12px rgba(var(--shadow-rgb), 0.35);
+      --shadow-lg: 0 8px 24px rgba(var(--shadow-rgb), 0.45);
+    }
+
+    /* ============================================================
+       BASE
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+    /* Skip link */
+    .skip-link {
+      position: absolute;
+      top: -100px; left: 8px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: var(--on-accent);
+      text-decoration: none;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      z-index: 1000;
+      transition: top 0.15s;
+    }
+    .skip-link:focus { top: 8px; }
+
+    /* SVG sprite container (hidden) */
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+
+    /* Scroll progress bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      z-index: var(--z-progress);
+      transition: width 0.05s linear;
+    }
+
+    /* ============================================================
+       TOPBAR
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-topbar);
+      background: rgba(var(--bg-rgb), 0.85);
+      backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .theme-wrap { position: relative; }
+    .theme-pop {
+      display: none; position: absolute; right: 0; top: calc(100% + 8px);
+      min-width: 168px; padding: 6px; z-index: var(--z-drawer);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); box-shadow: var(--shadow-lg);
+    }
+    .theme-pop.open { display: block; }
+    .theme-group { margin: 6px 10px 2px; font-size: 11px; color: var(--text-subtle); }
+    .theme-item {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 7px 10px; border: 0; background: none; cursor: pointer;
+      font-family: inherit; font-size: 13.5px; color: var(--text);
+      border-radius: 6px; text-align: left;
+    }
+    .theme-item:hover { background: var(--surface-2); }
+    .theme-item.on { color: var(--accent-strong); font-weight: 600; }
+    .theme-item i { width: 12px; height: 12px; border-radius: 50%; flex: none;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      animation: brand-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes brand-pulse {
+      0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+      50%      { box-shadow: 0 0 0 7px transparent; }
+    }
+    .topbar-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+      padding: 0;
+    }
+    .icon-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+    .icon-btn[hidden] { display: none; }
+
+    /* ============================================================
+       LAYOUT
+       ============================================================ */
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 48px;
+      padding: 32px 24px 96px;
+    }
+    .content { min-width: 0; }
+
+    /* ============================================================
+       TOC (desktop + mobile drawer)
+       ============================================================ */
+    .toc {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    .toc::-webkit-scrollbar { width: 6px; }
+    .toc::-webkit-scrollbar-track { background: transparent; }
+    .toc::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+    .toc-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px 12px;
+    }
+    .toc-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-subtle);
+      margin: 0;
+    }
+    .toc-close { display: none; }
+    .toc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .toc-nav a {
+      display: flex; align-items: center;
+      min-height: 36px;
+      padding: 8px 14px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      border-left: 2px solid transparent;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+      line-height: 1.4;
+    }
+    .toc-nav a.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 500;
+    }
+    .toc-nav a.lvl-3 { padding-left: 26px; font-size: 12.5px; }
+    .toc-backdrop {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: var(--z-backdrop);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    /* ============================================================
+       DOC HEADER
+       ============================================================ */
+    .doc-header {
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-eyebrow {
+      display: inline-flex; align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .doc-title {
+      font-size: clamp(28px, 3vw + 16px, 40px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .doc-subtitle {
+      font-size: clamp(15px, 0.6vw + 13px, 18px);
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 0 0 20px;
+      max-width: 75ch;
+      text-wrap: pretty;
+    }
+    .doc-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-subtle);
+    }
+    .doc-meta-item { display: inline-flex; align-items: center; gap: 6px; }
+    .doc-meta .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* ============================================================
+       CONTENT (typography)
+       ============================================================ */
+    .content h1, .content h2, .content h3, .content h4 {
+      color: var(--text);
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      scroll-margin-top: 80px;
+      text-wrap: balance;
+    }
+    .content h2 {
+      font-size: 26px;
+      font-weight: 600;
+      margin: 56px 0 16px;
+      padding-top: 8px;
+      position: relative;
+    }
+    .content h3 {
+      font-size: 19px;
+      font-weight: 600;
+      margin: 36px 0 12px;
+      position: relative;
+    }
+    .content h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 24px 0 8px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .content > p,
+    .content > ul,
+    .content > ol,
+    .content > blockquote { max-width: 75ch; }
+    .content p { margin: 0 0 16px; text-wrap: pretty; overflow-wrap: anywhere; }
+    .content a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--accent-border); }
+    .content ul, .content ol { padding-left: 24px; margin: 0 0 16px; }
+    .content li { margin: 4px 0; }
+    .content strong { color: var(--text); font-weight: 600; }
+    .content em { color: var(--text-muted); }
+    .content hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* Anchor links injected by JS on h2/h3 with id */
+    .anchor {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      margin-left: 6px;
+      color: var(--text-subtle);
+      opacity: 0;
+      transform: translateY(-1px);
+      transition: opacity 0.15s, color 0.15s;
+      border-bottom: none !important;
+      border-radius: var(--radius-sm);
+    }
+    .anchor .icon { width: 14px; height: 14px; stroke-width: 2; }
+
+    /* Images */
+    .content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin: 20px 0;
+      display: block;
+    }
+    .content figure { margin: 20px 0; }
+    .content figure img { margin: 0; }
+    .content figcaption {
+      font-size: 13px;
+      color: var(--text-subtle);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Task lists (- [ ] / - [x]) */
+    .content .task-list-item { list-style: none; margin-left: -22px; }
+    .content .task-list-item-checkbox {
+      margin-right: 8px;
+      vertical-align: -2px;
+      accent-color: var(--accent);
+    }
+
+    /* Footnotes */
+    .content .footnote-ref a,
+    .content sup a {
+      font-size: 0.75em;
+      vertical-align: super;
+      border-bottom: none;
+      padding: 0 2px;
+    }
+    .content .footnotes {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* ============================================================
+       CODE
+       ============================================================ */
+    .content code {
+      font-family: var(--font-mono);
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+      color: var(--code-text);
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .content pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      line-height: 1.6;
+      margin: 16px 0;
+      position: relative;
+    }
+    .content pre code {
+      background: none; padding: 0; border: none;
+      color: var(--code-text);
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px; right: 8px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-subtle);
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+      padding: 0;
+    }
+    .copy-btn .icon { width: 14px; height: 14px; stroke-width: 2; }
+    .copy-btn.copied { color: var(--success); border-color: var(--success-border); opacity: 1; }
+
+    /* ============================================================
+       TIMELINE / STEPS
+       ============================================================ */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 19px;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--accent-border), var(--border));
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 4px;
+      position: relative;
+      border-radius: var(--radius);
+      transition: background-color 0.15s;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 50%;
+      font-weight: 600;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 1;
+      transition: background-color 0.15s, color 0.15s, transform 0.15s;
+    }
+    .step.done .step-num { background: var(--accent); color: var(--on-accent); }
+    .step-body { padding-top: 6px; min-width: 0; }
+    .step-body h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step-body p { margin: 0 0 8px; color: var(--text-muted); font-size: 14.5px; max-width: 75ch; }
+    .step-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* ============================================================
+       CALLOUTS
+       ============================================================ */
+    .callout {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      margin: 20px 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 75ch;
+    }
+    .callout-icon { width: 20px; height: 20px; margin-top: 2px; stroke-width: 2; }
+    .callout-body { min-width: 0; }
+    .callout-title { font-weight: 600; margin: 0 0 4px; font-size: 14px; }
+    .callout-body p:last-child { margin-bottom: 0; }
+    .callout-body code { background: rgba(0,0,0,0.04); }
+    :is([data-theme="dark"], [data-theme="midnight"], [data-theme="dusk"], [data-theme="forest"]) .callout-body code { background: rgba(255,255,255,0.06); }
+
+    .callout-info     { background: var(--info-soft);     border-color: var(--info-border);     color: var(--text); }
+    .callout-info     .callout-title, .callout-info     .callout-icon { color: var(--info); }
+    .callout-warn     { background: var(--warn-soft);     border-color: var(--warn-border);     color: var(--text); }
+    .callout-warn     .callout-title, .callout-warn     .callout-icon { color: var(--warn); }
+    .callout-danger   { background: var(--danger-soft);   border-color: var(--danger-border);   color: var(--text); }
+    .callout-danger   .callout-title, .callout-danger   .callout-icon { color: var(--danger); }
+    .callout-success  { background: var(--success-soft);  border-color: var(--success-border);  color: var(--text); }
+    .callout-success  .callout-title, .callout-success  .callout-icon { color: var(--success); }
+    .callout-decision { background: var(--decision-soft); border-color: var(--decision-border); color: var(--text); }
+    .callout-decision .callout-title, .callout-decision .callout-icon { color: var(--decision); }
+    .callout-tip      { background: var(--accent-soft);   border-color: var(--accent-border);   color: var(--text); }
+    .callout-tip      .callout-title, .callout-tip      .callout-icon { color: var(--accent-strong); }
+
+    /* ============================================================
+       KEY-POINT HIGHLIGHT
+       ============================================================ */
+    .highlight {
+      background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+      border-left: 4px solid var(--accent);
+      padding: 18px 22px;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      margin: 24px 0;
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 75ch;
+    }
+    .highlight-label {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 6px;
+    }
+
+    /* ============================================================
+       MERMAID
+       ============================================================ */
+    .diagram {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+    .diagram-caption {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      text-align: center;
+    }
+    .mermaid { text-align: center; min-height: 80px; }
+    .mermaid svg { max-width: 100%; height: auto; }
+    .mermaid:not([data-processed]) {
+      opacity: 0.4;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-subtle);
+      white-space: pre-wrap;
+      text-align: left;
+    }
+    .diagram-caption.diagram-offline {
+      color: var(--accent-strong);
+      border-top-color: var(--accent-border);
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .diagram-caption.diagram-offline .icon { width: 15px; height: 15px; flex: none; }
+
+    /* ============================================================
+       PROS / CONS
+       ============================================================ */
+    .proscons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .proscons-col {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid;
+    }
+    .proscons-col h4 {
+      margin: 0 0 12px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .proscons-col ul { margin: 0; padding-left: 18px; }
+    .proscons-col li { margin: 6px 0; }
+    .pros { background: var(--success-soft); border-color: var(--success-border); }
+    .pros h4 { color: var(--success); }
+    .cons { background: var(--danger-soft); border-color: var(--danger-border); }
+    .cons h4 { color: var(--danger); }
+
+    /* ============================================================
+       COMPARISON CARDS
+       ============================================================ */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 24px 0;
+    }
+    .compare-card {
+      padding: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.18s, box-shadow 0.18s;
+      position: relative;
+    }
+    .compare-card.recommended { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .compare-card.recommended::before {
+      content: var(--rec-label, "★ Recommended");
+      position: absolute; top: -10px; right: 14px;
+      background: var(--accent); color: var(--on-accent);
+      padding: 2px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600;
+    }
+    .compare-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--text); text-transform: none; letter-spacing: normal; }
+    .compare-card p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+    /* ============================================================
+       COLLAPSIBLE
+       ============================================================ */
+    details.collapsible {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin: 16px 0;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    details.collapsible[open] { box-shadow: var(--shadow-sm); }
+    details.collapsible > summary {
+      cursor: pointer;
+      padding: 14px 18px;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex; align-items: center; gap: 10px;
+      user-select: none;
+      transition: background 0.15s;
+      min-height: 44px;
+    }
+    details.collapsible > summary::-webkit-details-marker { display: none; }
+    details.collapsible > summary::before {
+      content: "›";
+      display: inline-block;
+      transition: transform 0.18s;
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 700;
+    }
+    details.collapsible[open] > summary::before { transform: rotate(90deg); }
+    .collapsible-body { padding: 4px 18px 18px; border-top: 1px solid var(--border); }
+    .collapsible-body > *:first-child { margin-top: 12px; }
+
+    /* ============================================================
+       TABLES (wrapped via .table-wrap or naturally responsive)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: var(--surface);
+      margin: 0;
+    }
+    /* Standalone tables (not inside .table-wrap) keep visual border */
+    .content > table {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0;
+      display: block;
+      overflow-x: auto;
+    }
+    .content th {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .content td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    .content tr:last-child td { border-bottom: none; }
+
+    /* ============================================================
+       BLOCKQUOTE
+       ============================================================ */
+    .content blockquote {
+      margin: 20px 0;
+      padding: 4px 20px;
+      border-left: 3px solid var(--accent-border);
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .doc-footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .doc-footer a { color: var(--accent); text-decoration: none; }
+
+    /* ============================================================
+       FOCUS-VISIBLE (a11y)
+       ============================================================ */
+    *:focus { outline: none; }
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: var(--radius-sm);
+    }
+    .toc-nav a:focus-visible { outline-offset: -2px; }
+    .icon-btn:focus-visible { outline-offset: 2px; }
+    .anchor:focus-visible { opacity: 1; outline-offset: 2px; }
+    details.collapsible > summary:focus-visible { outline-offset: -2px; }
+
+    /* ============================================================
+       HOVER (only on hover-capable devices to avoid sticky-tap on mobile)
+       ============================================================ */
+    @media (hover: hover) {
+      .icon-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+      .toc-nav a:hover { color: var(--accent); background: var(--accent-soft); }
+      .content a:hover { color: var(--accent-hover); border-bottom-color: var(--accent); }
+      .compare-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow); }
+      .compare-card.recommended:hover { border-color: var(--accent); }
+      .content tr:hover td { background: var(--surface-2); }
+      details.collapsible > summary:hover { background: var(--surface-2); }
+      .step:hover { background: var(--surface-2); }
+      .step:hover .step-num { transform: scale(1.05); }
+      .anchor:hover { color: var(--accent); }
+      .content h2:hover .anchor,
+      .content h3:hover .anchor { opacity: 1; }
+      .copy-btn:hover { color: var(--accent); border-color: var(--accent-border); }
+      .content pre:hover .copy-btn { opacity: 1; }
+    }
+    /* On touch devices, copy-btn is always visible at low opacity */
+    @media (hover: none) {
+      .copy-btn { opacity: 0.6; }
+      .anchor { opacity: 0.4; }
+    }
+
+    /* ============================================================
+       MOBILE (≤900px) — TOC becomes off-canvas drawer
+       ============================================================ */
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px 16px 80px;
+      }
+      .topbar-inner { padding: 8px 12px; }
+      .doc-header { margin-bottom: 28px; padding-bottom: 20px; }
+
+      .toc-mobile-trigger { display: inline-flex !important; }
+
+      .toc {
+        position: fixed;
+        top: 0; left: 0;
+        width: min(300px, 82vw);
+        height: 100dvh;
+        max-height: 100dvh;
+        background: var(--surface);
+        z-index: var(--z-drawer);
+        padding: 16px 8px 24px 16px;
+        box-shadow: var(--shadow-lg);
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+      }
+      .toc-head { padding: 4px 4px 12px 8px; }
+      .toc-close {
+        display: inline-flex !important;
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        cursor: pointer;
+        padding: 0;
+      }
+      .toc-close .icon { width: 18px; height: 18px; stroke-width: 2; }
+      body.toc-open .toc { transform: translateX(0); }
+      body.toc-open .toc-backdrop {
+        display: block;
+        opacity: 1;
+      }
+      .toc-backdrop {
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+      }
+      body.toc-open .toc-backdrop { pointer-events: auto; }
+      body.toc-open { overflow: hidden; }
+    }
+    @media (min-width: 901px) {
+      .toc-mobile-trigger { display: none !important; }
+    }
+
+    /* ============================================================
+       REDUCED MOTION (a11y)
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      html { scroll-behavior: auto; }
+      .brand-dot { animation: none; box-shadow: 0 0 0 4px var(--accent-soft); }
+    }
+
+    /* ============================================================
+       IN-DOC SEARCH
+       ============================================================ */
+    .doc-find-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin: 0 0 12px;
+      padding: 4px 6px 4px 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .doc-find-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .doc-find-wrap input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      padding: 3px 0;
+    }
+    .doc-find-wrap input::placeholder { color: var(--text-subtle); }
+    .doc-find-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-subtle);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .doc-find-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-subtle);
+      font-size: 12px;
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .doc-find-btn:hover { background: var(--surface-2); color: var(--accent-strong); }
+    mark.doc-find {
+      background: rgba(var(--accent-rgb), 0.22);
+      color: inherit;
+      border-radius: 3px;
+      padding: 0 1px;
+    }
+    mark.doc-find.current {
+      background: var(--accent);
+      color: var(--on-accent);
+      border-radius: 3px;
+    }
+
+    /* ============================================================
+       PRINT
+       ============================================================ */
+    @media print {
+      .topbar, .toc, .toc-backdrop, .doc-find-wrap, .icon-btn, .copy-btn, .anchor, .scroll-progress { display: none !important; }
+      .layout { grid-template-columns: 1fr; padding: 0; max-width: 100%; }
+      body { background: #fff; color: #000; }
+      a { color: #000; }
+      .content pre, .callout, .compare-card, .step, .diagram { break-inside: avoid; }
+      .doc-footer { break-before: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Skip link for keyboard users -->
+  <a href="#main" class="skip-link">跳到正文</a>
+
+  <!-- Scroll progress -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- SVG icon sprite (Lucide-style) -->
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></symbol>
+    <symbol id="i-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+    <symbol id="i-decision" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14a5 5 0 1 0-6.18 0 4 4 0 0 1 1.59 2h2.99a4 4 0 0 1 1.6-2Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.68-.44-1.12a1.68 1.68 0 0 1 1.68-1.68h2.09A5.46 5.46 0 0 0 22 10.92C21.97 5.81 17.5 2 12 2z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  </svg>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button class="icon-btn toc-mobile-trigger" id="toc-toggle" onclick="openToc()" aria-label="目录" title="目录">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a href="../../../index.html" style="color:inherit;text-decoration:none;">X 长文研读</a>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" onclick="window.print()" title="打印 / 保存 PDF" aria-label="打印 / 保存 PDF">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-printer"/></svg>
+        </button>
+        <div class="theme-wrap">
+          <button class="icon-btn" id="theme-btn" onclick="toggleThemePop(event)" title="切换主题" aria-label="切换主题" aria-haspopup="true">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-palette"/></svg>
+          </button>
+          <div class="theme-pop" id="theme-pop" role="menu" aria-label="切换主题">
+            <p class="theme-group">浅色</p>
+            <button class="theme-item" data-t="light" onclick="setTheme('light')"><i style="background:#D97757"></i>暖阳 · 默认</button>
+            <button class="theme-item" data-t="moss" onclick="setTheme('moss')"><i style="background:#3d5c47"></i>墨绿</button>
+            <button class="theme-item" data-t="claret" onclick="setTheme('claret')"><i style="background:#8b3229"></i>酒红</button>
+            <button class="theme-item" data-t="indigo" onclick="setTheme('indigo')"><i style="background:#33506e"></i>藏蓝</button>
+            <button class="theme-item" data-t="umber" onclick="setTheme('umber')"><i style="background:#8a5a2b"></i>赭石</button>
+            <button class="theme-item" data-t="mulberry" onclick="setTheme('mulberry')"><i style="background:#6b4a72"></i>紫檀</button>
+            <button class="theme-item" data-t="graphite" onclick="setTheme('graphite')"><i style="background:#4a4a46"></i>松烟</button>
+            <button class="theme-item" data-t="teal" onclick="setTheme('teal')"><i style="background:#2f6367"></i>孔雀</button>
+            <p class="theme-group">深色</p>
+            <button class="theme-item" data-t="dark" onclick="setTheme('dark')"><i style="background:#E89572"></i>暗夜 · 默认</button>
+            <button class="theme-item" data-t="midnight" onclick="setTheme('midnight')"><i style="background:#a98a54"></i>夜读</button>
+            <button class="theme-item" data-t="dusk" onclick="setTheme('dusk')"><i style="background:#6f8fc4"></i>暮蓝</button>
+            <button class="theme-item" data-t="forest" onclick="setTheme('forest')"><i style="background:#7fa87f"></i>深林</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOC drawer backdrop (mobile) -->
+  <div class="toc-backdrop" onclick="closeToc()" aria-hidden="true"></div>
+
+  <div class="layout">
+    <aside class="toc" id="toc" aria-label="目录">
+      <div class="toc-head">
+        <p class="toc-title">目录</p>
+        <button class="toc-close" onclick="closeToc()" aria-label="关闭">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="doc-find-wrap" role="search">
+        <input id="doc-find-input" type="search" placeholder="文内搜索… (/)" autocomplete="off" aria-label="文内搜索… (/)">
+        <span class="doc-find-count" id="doc-find-count"></span>
+        <button type="button" class="doc-find-btn" id="doc-find-prev" title="↑">↑</button>
+        <button type="button" class="doc-find-btn" id="doc-find-next" title="↓">↓</button>
+      </div>
+      <nav class="toc-nav" id="toc-nav">
+        <a href="#第一部分-整篇文章概要总结" class="lvl-2">第一部分：整篇文章概要总结</a>
+        <a href="#1-1-一句话定位" class="lvl-3">1.1 一句话定位</a>
+        <a href="#1-2-核心观点" class="lvl-3">1.2 核心观点</a>
+        <a href="#1-3-方法论-路线对比与双原语架构" class="lvl-3">1.3 方法论（路线对比与双原语架构）</a>
+        <a href="#1-4-关键启示与实操避坑" class="lvl-3">1.4 关键启示与实操避坑</a>
+        <a href="#第二部分-文章完整原文" class="lvl-2">第二部分：文章完整原文</a>
+        <a href="#我视野里的下一代存算分离-agent-sandbox-infra" class="lvl-2">我视野里的下一代存算分离 Agent Sandbox Infra</a>
+        <a href="#fs-是-state-os-是-compute" class="lvl-2">FS 是 State，OS 是 Compute</a>
+        <a href="#为什么我对-just-bash-和-mirage-有些保留" class="lvl-2">为什么我对 just-bash 和 Mirage 有些保留</a>
+        <a href="#两个原语-always-on-workspace-与按需附着-compute" class="lvl-2">两个原语：Always-On Workspace 与按需附着 Compute</a>
+        <a href="#拆开之后的新问题-暂停期间文件变了-怎么-继续" class="lvl-2">拆开之后的新问题：暂停期间文件变了，怎么“继续”？</a>
+        <a href="#落回底座-还要用块设备吗" class="lvl-2">落回底座：还要用块设备吗？</a>
+        <a href="#写在最后" class="lvl-2">写在最后</a>
+        <a href="#第三部分-评论区总结内容" class="lvl-2">第三部分：评论区总结内容</a>
+        <a href="#1-元信息与采样说明" class="lvl-3">1. 元信息与采样说明</a>
+        <a href="#2-总体概览与情绪分布" class="lvl-3">2. 总体概览与情绪分布</a>
+        <a href="#3-原作者官方补充-maxxu33-重点回复精选" class="lvl-3">3. 原作者官方补充（@maxxu33 重点回复精选）</a>
+        <a href="#4-核心讨论主题归类" class="lvl-3">4. 核心讨论主题归类</a>
+        <a href="#5-实操建议-共识提炼" class="lvl-3">5. 实操建议 / 共识提炼</a>
+      </nav>
+    </aside>
+
+    <main class="content" id="main">
+      <header class="doc-header">
+        <span class="doc-eyebrow">X ARTICLE DIGEST</span>
+        <h1 class="doc-title">我视野里的下一代存算分离 Agent Sandbox Infra</h1>
+        <p class="doc-subtitle">作者结合 Agent 应用开发与 Sandbox Infra 实践，提出下一代存算分离 Agent 基础设施的核心范式：将文件系统（FS）提升为常驻、可分支的 Agent State（Always-On Workspace），将完整内核操作系统（OS）还原为按需附着、可动态换规格的纯计算层（On-Demand Compute），并系统拆解了该路线的选型取舍、并发续跑语义与底座存储工程难题。</p>
+        <div class="doc-meta">
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-file"/></svg>
+            next-gen-compute-storage-separated-agent-sandbox-infra-zh.md
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg>
+            2026-12-20
+          </span>
+          <span class="doc-meta-item">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg>
+            ~43 分钟阅读
+          </span>
+        </div>
+      </header>
+
+      <!-- CONTENT_START -->
+
+<aside class="callout callout-info">
+  <svg class="callout-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-info"/></svg>
+  <div class="callout-body">
+    <p class="callout-title">文章档案与来源</p>
+    <p><strong>原稿语言</strong>：中文（跳过翻译，完整收录原文）</p>
+    <p><strong>作者</strong>：Max Xu (@maxxu33)</p>
+    <p><strong>发布时间</strong>：2026-12-20T17:43:07.000Z</p>
+    <p><strong>原文链接</strong>：https://x.com/maxxu33/status/2136766146883752244</p>
+    <p><strong>本地档案：</strong><a href="../../../index.html">← 返回文章目录首页</a> ｜ <a href="./next-gen-compute-storage-separated-agent-sandbox-infra.md">英文原稿 (.md)</a> ｜ <a href="./comments-summary.md">独立评论总结 (.md)</a></p>
+  </div>
+</aside>
+
+<figure>
+  <img src="./images/cover.jpg" alt="Cover">
+</figure>
+
+<h2 id="第一部分-整篇文章概要总结">第一部分：整篇文章概要总结</h2>
+
+<h3 id="1-1-一句话定位">1.1 一句话定位</h3>
+
+<p>作者结合 Agent 应用开发与 Sandbox Infra 实践，提出下一代存算分离 Agent 基础设施的核心范式：<strong>将文件系统（FS）提升为常驻、可分支的 Agent State（Always-On Workspace），将完整内核操作系统（OS）还原为按需附着、可动态换规格的纯计算层（On-Demand Compute）</strong>，并系统拆解了该路线的选型取舍、并发续跑语义与底座存储工程难题。</p>
+
+<h3 id="1-2-核心观点">1.2 核心观点</h3>
+
+<ul>
+  <li><strong>传统“一任务一 VM”的空转浪费已难以为继</strong>：Modal 数据显示典型 Agent Sandbox 超过一半生命周期 CPU 低于峰值 6%；E2B 的 auto-resume 哪怕只读一个文件也会唤醒整机并保活至少 5 分钟；在 GPT-6.3 Astra 等多模态任务引入 GPU 需求后，这种浪费成倍放大。</li>
+  <li><strong>FS 应与对话记录平级，成为一等公民 Agent State</strong>：以 Pi Durable 为例，结构化 JSON Document 能随对话事务提交与 fork，而工作目录里的 <code>plan.md</code> 却被锁在外部容器里造成状态割裂；将 FS 独立出来才能做到 Always-On、低成本直连读写与版本化分支。</li>
+  <li><strong>对 <code>just-bash</code> 和 <code>Mirage</code> 两条中间层路线持保留意见</strong>：</li>
+  <li><code>just-bash</code>（用户态模拟壳 + VM 兜底）：长尾命令永远追不完，且容易出现静默语义分裂（如默认 <code>rg</code> 大小写策略不同）；</li>
+  <li><code>Mirage</code>（虚拟终端中间件）：把路由与多机编排揉进代理层导致抽象泄漏（依赖扫描命令行猜算力规格），底层实例启停问题仍需底座自己解。</li>
+  <li><strong>显式拆分暂停续跑的两套语义</strong>：外部修改在 Compute 暂停期间将主干推进到 <code>W@v2</code> 时，不应试图把老进程内存与新文件自动合并，而是拆分为 <code>resume(A)</code>（绑定旧视图 <code>W@v1</code> 在隔离分支续跑）与 <code>attach(W@v2)</code>（起新进程挂载最新主干）。</li>
+  <li><strong>挂载进 VM 时块设备仍是性能最稳的视图</strong>：FUSE/virtio-fs 在小文件元数据密集操作下性能大幅劣化（Cloudflare Computer <code>npm install</code> 慢近 2 倍且回传耗时极长；Modal 改用 <code>virtio-blk</code> 后 <code>bun install</code> 从 12.5s 降至 1.07s），但块设备路线需攻克“高频 CoW 长链/死块”与“用户态离线写入”两大挑战。</li>
+  <li><strong>衡量存算分离好坏的两大核心指标</strong>：<strong>附着延迟</strong>（决定敢不敢按需拉起 VM）与<strong>交接延迟</strong>（决定活干完敢不敢立刻释放机器）。</li>
+</ul>
+
+<h3 id="1-3-方法论-路线对比与双原语架构">1.3 方法论（路线对比与双原语架构）</h3>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    H[&quot;Agent Harness&lt;br/&gt;(对话 / 计划 / 事务)&quot;] --&gt;|&quot;直连 API: read/write/edit/fork&lt;br/&gt;(零算力占用)&quot;| W[&quot;Always-On Workspace&lt;br/&gt;(FS 即 State，支持版本分支)&quot;]
+    H --&gt;|&quot;显式声明算力规格 exec&lt;br/&gt;(2 vCPU / GPU)&quot;| C[&quot;On-Demand Compute&lt;br/&gt;(完整 Linux 内核 microVM)&quot;]
+    C &lt;--&gt;|&quot;高速挂载 /workspace&lt;br/&gt;(块设备视图)&quot;| W
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>路线</th><th>弹性与解耦方式</th><th>适用场景</th><th>主要顾虑</th></tr></thead>
+<tbody>
+  <tr><td>传统常驻 Sandbox</td><td>一任务一 VM/容器，靠 timeout 休眠</td><td>早期快速落地、高强度连续编码</td><td>空转率高；读文件也会唤醒整机续期</td></tr>
+  <tr><td><code>just-bash</code>（模拟壳 + VM）</td><td>TS 重写 Bash 与常见命令拦轻操作</td><td>检索类、轻量文本与数据分析</td><td>难覆盖原生二进制；双栈存在静默语义分裂</td></tr>
+  <tr><td><code>Mirage</code>（虚拟终端中间件）</td><td>统一 VFS + 虚拟 CLI + 命令级路由</td><td>多 SaaS 聚合接入、统一审计鉴权</td><td>中间件过重、抽象泄漏；未解底座生命周期</td></tr>
+  <tr><td><strong>双态 Workspace + 按需 microVM</strong></td><td><strong>State 独立常驻，完整 Linux 按需附着</strong></td><td><strong>通用多模态、长周期 General Agent</strong></td><td><strong>底座存储工程难度高（CoW 长链与离线写）</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="1-4-关键启示与实操避坑">1.4 关键启示与实操避坑</h3>
+
+<ul>
+  <li><strong>把算力规格决策留给上层显式声明</strong>：不要在 Infra 层扫描命令行猜测是否需要 GPU，由 Harness 在发起 <code>exec</code> 时明确传入资源规格，Infra 专注压低附着与交接延迟。</li>
+  <li><strong>关注两条可落地的底座存储思路</strong>：</li>
+  <li>用 <strong>Flat 索引 + 按 chunk compaction</strong> 化解高频 CoW 快照长链与死块（如 <a href="https://github.com/beyondoss/glidefs" target="_blank" rel="noopener noreferrer">GlideFS</a> 的 <code>VolumeManifest</code> 方案）；</li>
+  <li>探索将块设备作为底层版本化存储的一种挂载“视图”，同时支持用户态直读直写与分支提交（如早期项目 <a href="https://bowl.dev/" target="_blank" rel="noopener noreferrer">Bowl</a>）。</li>
+  <li><strong>警惕静默语义差异与内存/磁盘不一致</strong>：维护模拟 shell 兜底方案容易踩坑（无报错但结果不同）；带高初始化成本内存快照的 VM 必须避免默认静默覆盖暂停期间的外部文件改动。</li>
+  <li><strong>落地前先对齐真实收益边界</strong>：当 GPU 正在后台渲染等计算本就活跃时，外置文件读写不会减少算力占用；真正的节流点在于消除“纯状态操作唤醒整机”和“长任务按峰值规格全程预留”。</li>
+</ul>
+
+<hr>
+
+<h2 id="第二部分-文章完整原文">第二部分：文章完整原文</h2>
+
+<h2 id="我视野里的下一代存算分离-agent-sandbox-infra">我视野里的下一代存算分离 Agent Sandbox Infra</h2>
+
+<p>先直接说我现阶段最核心的一个想法：对 Agent 来说，<strong>File System（FS）应该是 State 的一部分</strong>，Agent 应该不需要启动 Sandbox 就能直接读写它的 State；而 <strong>Operating System（OS）是开放的 General Compute</strong>，理想状态下可以像 Serverless 一样按 tool call 按需附着、用完就还。</p>
+
+<p>我曾经做过一段时间的 Agent 应用开发，现在在做 Agent Sandbox。这篇文章算是把最近产生的思考整理出来。</p>
+
+<figure>
+  <img src="./images/figure-01.jpg" alt="Figure 1" loading="lazy">
+  <figcaption>传统模式把 FS 锁在虚拟机里，读写与执行都得唤醒整机；解耦后 FS 作为常驻 State 直连读写，OS 仅在执行程序时按需附着并挂载同一份 Workspace。</figcaption>
+</figure>
+
+<p>之所以想把这两层拆开，背后其实还是云服务永恒的追求：把弹性做细，尽量减少 idle resource。过去一年，给每个任务或会话单独配一个容器或一台虚拟机，早期最省心。但规模上来以后，资源空转的问题就藏不住了。</p>
+
+<p>Modal 在 2026 年 11 月披露过一组<a href="https://modal.com/blog/sandbox-bursting" target="_blank" rel="noopener noreferrer">数据</a>：一个典型的 Agent Sandbox 在其生命周期内，有超过一半的时间 CPU 使用率低于峰值的 6%。大量时间花在模型思考、用户看结果和简单文件读取上。单纯靠 idle timeout 自动 pause 也不太够——比如在 <a href="https://docs.e2b.dev/sandbox/auto-resume" target="_blank" rel="noopener noreferrer">E2B 的 auto-resume 机制</a>里，Sandbox 暂停后只要调一次 <code>sandbox.files.read()</code>，就会唤醒整台虚拟机并重启最短 5 分钟的保活周期。</p>
+
+<p>更何况 Agent 对执行环境规格的需求还在往更重的地方走：像最近 <a href="https://learn.chatgpt.com/docs/whats-new/gpt-63-astra" target="_blank" rel="noopener noreferrer">GPT-6.3 Astra</a> 火起来之后，大家开始觉得 Agent 也应该能搞 3D 艺术和场景渲染，这又对执行环境提出了 GPU 的需求。如果为了读一个文件，就得把整台机器甚至带 GPU 的实例拉起来再空转几分钟，这种资源浪费显然会越来越难以接受。</p>
+
+<h2 id="fs-是-state-os-是-compute">FS 是 State，OS 是 Compute</h2>
+
+<p>过去做 Sandbox，大家大多习惯把文件系统当成虚拟机的附属品——机器在，文件就在；机器休眠，文件也被锁在虚拟机快照里。最近看 <a href="https://pi.dev/durable" target="_blank" rel="noopener noreferrer">Pi Durable</a> 的设计时，这种绑定带来的别扭之处挺明显的。</p>
+
+<p>Pi Durable 把一个长周期 Agent 的核心状态都做成了持久化存储：对话记录、进行中的工具任务 checkpoint，以及应用自定义的 <a href="https://github.com/earendil-works/pi/tree/main/packages/durable#your-own-state" target="_blank" rel="noopener noreferrer">Document</a>（例如一份结构化的任务计划），全部在同一个存储事务里原子提交。跑 Harness 的进程挂了，新进程打开同一份 SQLite 或 Durable Object 存储就能接着往下跑，不用关心旧进程内存里留了什么。</p>
+
+<p>更有意思的是它的 <a href="https://github.com/earendil-works/pi/tree/main/packages/durable#more-conversations-and-forks" target="_blank" rel="noopener noreferrer">conversation fork</a> 机制：应用可以从历史对话的任意一条记录分叉出新会话，挂在会话上的 Document 甚至可以声明 asOf 策略，自动回退到分叉那一刻的状态。</p>
+
+<p>可是在真实任务里，Agent 维护的计划、写到一半的代码、修改中的文稿，绝大多数都不会写成应用层的 JSON Document，而是直接落在工作目录里的 plan.md 和各类文件中。在 Pi Durable 里，文件并不归这套事务存储管，而是交给外部接入的 <a href="https://github.com/earendil-works/pi/tree/main/packages/durable#environment" target="_blank" rel="noopener noreferrer">ExecutionEnv</a>（本地目录或某个容器）。</p>
+
+<p>这就造成了一种有点割裂的局面：同一份计划，存成 JSON Document 就是一等公民的 Agent State，能跟着对话一起 checkpoint 和 fork；写成 plan.md 就变成了某台机器里的外部状态。对话回退到了分叉点，工作目录里的文件却已经改掉了。</p>
+
+<p>我越来越觉得，把工作区文件划在 Agent State 之外不太顺手。对 Agent 来说，FS 本来就像 State 的一部分，而且是很好用的一套接口——模型既可以用它读写几 KB 的计划和配置，也可以让两个程序通过一个文件路径交换几 GB 的视频或模型权重，完全不用塞进 context。如果按 State 来理解它，它或许更适合和对话记录处在平级的地位：<strong>Always-On、不依赖某台机器存活、支持低成本直接读写以及版本化分支。</strong></p>
+
+<p>那 OS 对 Agent 又意味着什么？如果一个 Agent 的任务边界比较固定，把所有动作封装成专用 Tool 就够了，确实用不上 OS。General Agent 离不开 OS，是因为写应用的时候不太可能提前穷举用户会抛出来的每一种需求。</p>
+
+<p>用户今天让 Agent 改两行脚本，明天可能要剪一段视频（FFmpeg）、做一次 3D 渲染（Blender）、拉一个没听过的开源仓库现场编译，或者起一个无头浏览器把两版方案排成 PDF。至少在目前，一套完整的 Linux 内核加上几十年的原生软件生态，还是我能想到最 general 的执行环境。这么看下来，OS 对 Agent 最值钱的地方，大概是按需提供开放的计算能力，而不一定是替它保管文件。</p>
+
+<p>把这两层拆开这件事，前段时间读到 Cloudflare 的 <a href="https://blog.cloudflare.com/cloudflare-computer/" target="_blank" rel="noopener noreferrer">Your agent needs a computer, not a container</a> 时我很有共鸣。之前在生产环境做 Agent 应用时，我也独立产生过很相似的想法——把文件系统放进 Durable Object 里作为常驻状态层，只有需要原生程序时才挂进 Linux 容器。</p>
+
+<p>上周末我还顺手做了个小 demo UnDoc 来验证这种「Durable FS, On-Demand OS」的思路：读写文件直接走 SQLite 和 Durable Objects，只有真正执行 Bash 时才按 tool call 拉起运行在 Cloudflare Workers 里的 unkernel，跑完就立刻关掉 sandbox。</p>
+
+<figure>
+  <img src="./images/figure-02.jpg" alt="Figure 2" loading="lazy">
+</figure>
+
+<p>*Max Xu @maxxu33 · 12月21日 发现 Cloudflare Workers 能跑 unkernel 后，我周末做了个小玩具 UnDoc，居然产生了很奇妙的化学反应。</p>
+
+<p>核心理念是 Durable FS, On-Demand OS，UnDoc 算是一个小验证：</p>
+
+<p>• 读写文件 → 直接走 SQLite 和 Durable Objects • 执行 Bash → 才在 Worker 里启动 unkernel，tool call 结束后激进地关闭 显示更多 0:15 0:14 12 16 173*</p>
+
+<h2 id="为什么我对-just-bash-和-mirage-有些保留">为什么我对 just-bash 和 Mirage 有些保留</h2>
+
+<p>在“提升弹性”和“存算解耦”这个大方向上，行业里很快分出了两条路。我很认同 Cloudflare 把 Workspace 独立出来的思路，但对于在 Harness 和真实 Linux 之间再造一层“轻量模拟壳”或“重型虚拟终端”的路线，我个人稍微有些保留。</p>
+
+<p>这条路线的两个典型代表是 Vercel 的 <a href="https://github.com/vercel-labs/just-bash/tree/main/packages/just-bash" target="_blank" rel="noopener noreferrer">just-bash</a>（也是 Cloudflare Computer Isolate 执行层的底座）和 Strukto 的 <a href="https://docs.mirage.strukto.ai/home/introduction" target="_blank" rel="noopener noreferrer">Mirage</a>。高策在《<a href="https://gaocegege.com/Blog/genai/server-side-agent" target="_blank" rel="noopener noreferrer">小议 agent Harness 设计上的 tradeoff</a>》里也提到过先用轻量 JS runtime 拦掉大多数请求、必要时再 fallback 到 microVM 的思路。这种方案放在垂直场景里很合理，但放到 General Agent Sandbox Infra 底座上，我觉得还是有几个比较让人纠结的地方。</p>
+
+<p>这里先叠个甲：我对这两条路有保留，并不是忌惮去干 dirty work。做 Infra 本来就是要去做那些难而正确的事情。我只是想聊聊，同样要投入大量工程精力，在我看来哪一套抽象方向会更“正确”一些。</p>
+
+<p><strong>just-bash：用户态模拟 Linux 的长尾和双栈分裂</strong></p>
+
+<p>just-bash 用 TypeScript 在进程内模拟 Bash 和几十个常用命令，再通过 WASM 接进 CPython、sqlite3，做轻量检索 Agent 确实很轻巧。但拿它给 General Agent 当轻量前置层，有两个绕不开的问题：</p>
+
+<ul>
+  <li>一是用户态重造 Linux 总有追不完的长尾，它自己也坦言没有 VM 隔离、Node worker 兜不住 WASM 的线性内存，剪视频、3D 渲染、原生编译这些重活最后还是得切回完整 VM；</li>
+  <li>二是“模拟壳 + 真 VM”的双栈结构容易出现静默语义分裂——比如 just-bash 的 <a href="https://github.com/vercel-labs/just-bash/tree/main/packages/just-bash#ripgrep-compatibility" target="_blank" rel="noopener noreferrer">rg</a> 默认开启 smart-case，而原生 ripgrep 默认区分大小写，两边都不报错、结果却悄悄不同。</li>
+</ul>
+
+<p>与其多维护一层模拟 shell，不如直接把读、写、列目录做成 Workspace 的一等文件 API 来绕开 VM；真要调 bash 时，给模型一个行为一致的真实 Linux 反而更省心。</p>
+
+<p><strong>Mirage：很聪明的抽象，但做底层 Infra 可能太重了</strong></p>
+
+<p>Mirage 更进一步，把 S3、Google Drive、Slack 等 SaaS 和后端机器统一挂成一棵虚拟文件树，由进程内虚拟终端拦截命令并下推到各平台搜索 API，减少 MCP tool 的 token 占用，这个产品思路很聪明。</p>
+
+<p>但做通用底座，它在中间件层揉进了太多编排职责，抽象泄漏也比较明显：按它的<a href="https://docs.mirage.strukto.ai/home/policy/route-machine" target="_blank" rel="noopener noreferrer">路由策略</a>和<a href="https://docs.mirage.strukto.ai/home/examples/multi-machine-terminal" target="_blank" rel="noopener noreferrer">多机示例</a>，系统靠扫描命令行和脚本依赖来决定派给哪台机器（比如看到 torch 去 GPU），代码稍微拆模块或动态导入就容易误判，算力规格其实由上层 Harness 显式声明更稳妥；同时远端机器要靠 sshfs 或 <a href="https://docs.mirage.strukto.ai/home/setup/machine/overview.md" target="_blank" rel="noopener noreferrer">mirage-fuse</a> 反挂工作区、用 <code>/tmp: &quot;@gpu&quot;</code> 区分各自环境，底层容器和 GPU 主机也仍需用户自行启停。</p>
+
+<p>它更像架在现有沙箱之上的一层重代理栈，底座按需弹性和存算交接的问题还是得回到底层解。</p>
+
+<p>如果把这几种思路放在一起对比，大概能看出各自的取舍：</p>
+
+<p><strong>① 传统常驻 Sandbox</strong></p>
+
+<ul>
+  <li>弹性与解耦：一任务一 VM/容器，靠 timeout 自动休眠。</li>
+  <li>适合场景：早期快速落地、全程高强度编码。</li>
+  <li>主要顾虑：空转偏高；简单文件读写也会唤醒整机并续期。</li>
+</ul>
+
+<p><strong>② just-bash（模拟壳 + VM 兜底）</strong></p>
+
+<ul>
+  <li>弹性与解耦：TS 重写 Bash 与常见命令，拦截轻操作。</li>
+  <li>适合场景：检索类、轻量文本与数据分析。</li>
+  <li>主要顾虑：难覆盖原生二进制生态；双栈容易出现静默语义差异。</li>
+</ul>
+
+<p><strong>③ Mirage（虚拟终端中间件）</strong></p>
+
+<ul>
+  <li>弹性与解耦：统一 VFS + 虚拟 CLI + 命令级多机路由。</li>
+  <li>适合场景：多 SaaS 聚合接入、统一审计鉴权。</li>
+  <li>主要顾虑：中间件偏重，跨机 FUSE 与路由抽象有泄漏；未解决底座生命周期。</li>
+</ul>
+
+<p><strong>④ 双态 Workspace + 按需 microVM</strong></p>
+
+<ul>
+  <li>弹性与解耦：State 独立常驻，完整 Linux 按 tool call 附着。</li>
+  <li>适合场景：通用多模态、长周期 General Agent。</li>
+  <li>主要顾虑：底座存储工程难度高。</li>
+</ul>
+
+<h2 id="两个原语-always-on-workspace-与按需附着-compute">两个原语：Always-On Workspace 与按需附着 Compute</h2>
+
+<p>我自己心目中的下一代 Agent Sandbox Infra 其实定义挺简单的，大概就两个边界比较清楚的原语：</p>
+
+<ul>
+  <li><strong>Workspace（Always-On 的双态工作区）</strong>：Agent State 的文件承载层，和 Pi Durable 里的对话记录、任务进度处于平级地位。没有虚拟机运行时，Harness 可以像操作 Durable Object 一样直接通过低成本 API 做 read、write、edit、list，并支持轻量级的版本快照与 fork。需要跑程序时，同一份 Workspace 又能作为标准目录挂载到 Linux 的 /workspace 下，让原生二进制程序不用改造就能直接打开文件。</li>
+  <li><strong>Compute（按需附着、可换规格的完整内核 microVM）</strong>：纯计算层，提供完整的 Linux 内核和硬件级隔离，但长期状态的生命周期不受这台 microVM 启停的影响。我理想中的 Compute 如果能把 pause 和 resume 做得足够快，快到系统有能力按 tool call 粒度按需唤醒、用完即还，那就很有意思了；同时每次 attach 到同一个 Workspace 时，可以按当前步骤的需要动态选配规格——预处理挂 2 vCPU，渲染再挂 GPU。</li>
+</ul>
+
+<p>顺着这套模型看，弹性带来的资源利用率提升具体落在哪儿也会更清楚。当然，并不是把所有文件操作挪出 VM 都能减少资源占用。如果 Blender 正在后台渲染，GPU 机器本来就处于活跃状态，此时 Agent 读一百次进度文件，挪到外面并不会减少一秒钟的 GPU 占用。真正值得消掉的 idle resource，主要来自两类场景：</p>
+
+<ol>
+  <li><strong>为纯状态操作唤醒整机</strong>：第二天用户回来，问昨天最后渲到了哪一帧，或者想先改两行配置参数。走 Workspace API 直接读写，底层无需启动任何虚拟机，GPU 实例压根不用起床。</li>
+  <li><strong>为整个长任务按峰值规格预留</strong>：在一个完整的任务生命周期里，读配置、跑预处理脚本、改参数、等用户确认、正式渲染，每一步需要的硬件完全不同。把 Compute 和 Workspace 拆开后，系统不再需要在任务创建那一刻就赌一个峰值配置。</li>
+</ol>
+
+<figure>
+  <img src="./images/figure-03.jpg" alt="Figure 3" loading="lazy">
+  <figcaption>同一个长任务横跨五步调用：Workspace 全程常驻可读写，Compute 仅在两次 exec 时按需附着并切换规格（2 vCPU 与 GPU），读写与等待期间零算力占用。</figcaption>
+</figure>
+
+<p>在这条执行流里，Workspace 始终在线，Compute 只在真正需要 Linux 的两次 exec 中出现。以一个 3D 渲染任务为例，Agent 先附着一台 2 vCPU 的小实例，解压素材、检查模型依赖、生成场景文件，做完这些就把实例释放掉。接下来，Agent 可以直接通过 Workspace API 读写文件、调整渲染参数，在模型思考和等待用户确认的这段时间里，底层不需要保留任何计算实例。直到用户确认要正式渲染时，才给同一份 Workspace 附着一台带 GPU 的 microVM。</p>
+
+<p>如果用户中途改变了主意，不打算渲染了，整个任务跑下来，连一张 GPU 都不用申请<strong>。</strong> 至于哪一步需要什么规格的算力，由 Harness 或 Agent 在发起 exec 时显式声明，Infra 这边专心把附着和唤醒做快就好，不用去猜命令里藏着什么意图。</p>
+
+<h2 id="拆开之后的新问题-暂停期间文件变了-怎么-继续">拆开之后的新问题：暂停期间文件变了，怎么“继续”？</h2>
+
+<p>如果每一次 exec 都只是跑完即退的无状态短进程，上面两个原语就已经够用了。但落到真实生产场景，很快就会遇到另一个比较绕的问题：有些进程本身的冷初始化代价很高，例如 Blender 加载一个复杂 3D 场景要花十几分钟，或者一个 Python 进程已经在内存里载入了数 GB 的中间数据结构。这时候即便 FS 已经独立成了 Workspace，OS 进程内存里依然有值得保留的执行现场，我们还是希望能把这台 Compute pause 下来、下次直接 resume。</p>
+
+<p>矛盾跟着就来了。既然 Workspace 是 Always-On 的，在 Compute A 暂停期间，Harness 或用户完全可能通过外部文件 API 修改了 scene.json（比如删掉了一个模型物体），让工作区从 W@v1 演进到了 W@v2。</p>
+
+<p>如果此时把 Compute A 直接恢复回来，就算底层文件系统保证它下一次 open() 读到的是最新版，Python 或 Blender 内存里早已反序列化出来的旧对象也不会自动同步。更麻烦的是，如果进程退出时顺手把内存里的场景自动保存回磁盘，还会把外部刚刚做的修改悄悄覆盖掉。</p>
+
+<figure>
+  <img src="./images/figure-04.jpg" alt="Figure 4" loading="lazy">
+  <figcaption>暂停期间外部修改把主干从 W@v1 推到 W@v2 后，显式拆开两种续跑语义：resume(A) 让原进程绑定 W@v1 在隔离分支续跑，attach(W@v2) 起新进程挂载最新主干。</figcaption>
+</figure>
+
+<p>上交 IPADS 团队的 <a href="https://arxiv.org/html/2605.22781v3" target="_blank" rel="noopener noreferrer">DeltaBox</a> 研究了如何在同一台 microVM 内将进程状态与受管文件系统配对做高速的 checkpoint 和回滚，把内存现场和文件视图锁在同一个时间点。顺着这个思路，我觉得 Infra 层比较稳妥的做法，或许不是试图把“老进程内存”和“外部新文件”自动合并，而是干脆把两种语义显式分开：</p>
+
+<ul>
+  <li><strong>resume(A)</strong> 明确意味着恢复当时的进程以及与它匹配的 W@v1 文件视图，在隔离分支上续跑，不悄悄覆盖主干。上层应用可以先恢复带内存快照的 VM，再用一段程序把这期间的 diff 写进去；</li>
+  <li>如果要基于外部刚改好的 <strong>W@v2</strong> 继续工作，就对 W@v2 发起一次新的 <strong>attach</strong> 起新进程。</li>
+</ul>
+
+<p>至于某些原生支持热加载的应用要不要直连最新文件，留给上层按需选择就好，没必要设成默认行为。</p>
+
+<h2 id="落回底座-还要用块设备吗">落回底座：还要用块设备吗？</h2>
+
+<p>聊完原语落回存储底座，第一反应往往是用对象存储或 SQLite 做 Workspace，进 Linux 时挂一层 FUSE 就行了。但站在真实计算负载的视角看，我依然觉得<strong>块设备是很稳妥的方案</strong>——或者说，至少挂载在 VM 上读写的时候，它应该是一个块设备。</p>
+
+<p>把块设备直接交给 Guest Linux，让内核用成熟的 ext4/xfs 驱动独占管理文件系统，无论是装依赖、编译大型代码库，还是顺序读写 GB 级视频素材，都能拿到接近本地盘的性能和完整的 POSIX 兼容性。</p>
+
+<p>反过来，跨边界透传文件语义的 FUSE 或 virtio-fs，一旦碰到密集的小文件元数据操作，性能墙会来得很快。Cloudflare Computer 的<a href="https://github.com/cloudflare/computer/blob/main/docs/19_performance.md" target="_blank" rel="noopener noreferrer">性能文档</a>给过一组很诚实的实测：在 standard-2 容器里对 cloudflare/sandbox-sdk（854 个包、36,675 个文件）跑一次完整 npm install，走 FUSE 挂载花了 124.7 秒，耗时接近容器本地 ext4（63.9 秒）的两倍。而且这个计时在命令返回时就停了，后面把三万多个文件同步回 Durable Object 的大头还没算进去——文档引用的 issue #179 里，单是一次 120 秒超时后的部分文件回传就又拖了约 3 分钟。</p>
+
+<p>Modal 在做 <a href="https://modal.com/blog/vm-sandbox-filesystem" target="_blank" rel="noopener noreferrer">VM Sandboxes 文件系统</a>时也撞上了同一堵墙：最初用 virtio-fs 透传宿主机文件系统，每次 chown 都要跨 VM 边界往返 3 次，一次递归 chown 的耗时从 4 秒增加到 1 分钟以上；后来换成基于 virtio-blk 的块方案 ImageFS-blk，让 Guest Linux 原生 ext4 在本地消化目录和权限元数据，bun install 的耗时直接从 12.5 秒降到了 1.07 秒，约为原来的 1/12。</p>
+
+<p>但就像 Modal 在那篇文章里提到的，块设备也有它天然的缺陷：一旦宿主机只说“块”的语言，就失去了直接理解和操作虚拟机内文件系统的能力。因此底层到底选哪条路线，我还是保持 open mind，最终看实际性能做技术决策。但如果沿着块设备往“双态 Workspace”走，眼下至少绕不开两个比较硬的工程问题：</p>
+
+<p><strong>挑战一：高频 CoW 快照的长链与死块</strong></p>
+
+<p>如果系统按 tool call 粒度频繁 pause/resume，还要支持 Workspace 的历史版本与 fork，传统的“块设备 + CoW”方案会很快叠出几十甚至上百代增量快照。快照链一长，读取很久没改动过的文件就要跨多层溯源，读写性能会被读放大拖慢；同时，Agent 经常生成又删除大体积临时产物，只要老版本快照还在引用这些块，就会留下大量难以回收的死块，占掉存储空间并拉高 GC 复杂度。</p>
+
+<p>这块其实已经有挺值得参考的项目，比如 <a href="https://github.com/beyondoss/glidefs" target="_blank" rel="noopener noreferrer">GlideFS</a> 的 flat 索引方案。它不维护传统的父子快照依赖链，而是让每个卷和快照都直接持有一份扁平的 VolumeManifest，把 128 MiB 的 chunk 映射到对应的 S3 pack 上，fork 和快照只需拷贝这份轻量的 manifest；当单个 chunk 累积的 pack 数超过阈值（默认 16 个）或死块率超过 50% 时，再按 chunk 做 compaction 合并成单个 pack，旧 pack 交给独立的 GC 按引用扫描回收。这套 flat 索引加按 chunk 合并的思路，或许就是高频 CoW 长链和死块问题的一个可行解法，代价是存储 GC 变得复杂。</p>
+
+<p><strong>挑战二：用户态离线操作块设备的写入难题</strong></p>
+
+<p>当没有虚拟机运行时，宿主机或状态服务要在用户态直接响应 <code>workspace.read()</code> 和 workspace.write()，手里拿到的其实是一组底层块。只读解析相对可控，顺着文件系统的超级块和 inode 索引就能把数据拼出来；但要在用户态<strong>离线写入</strong>一个文件就难得多——一个文件可能分散在多个不连续的数据块上，任何内容或长度变化都会牵动 inode、目录项、extent 树、块分配位图和日志等一整套元数据，不仅容易写坏文件系统，还要处理与待恢复内存快照里内核 Page Cache 的一致性问题。</p>
+
+<p>不过这个方向也已经冒出了一些很有意思的尝试，我觉得块设备也可以是底层存储的一种“视图”。比如 <a href="https://bowl.dev/" target="_blank" rel="noopener noreferrer">Bowl</a> 虽然是一个非常早期的 Agent Sandbox 项目，但是让人耳目一新。它把版本化卷设计成既能通过 vhost-user-blk 以 CoW ext4 块设备挂进 Firecracker microVM，又能在没有沙箱运行时直接通过 bowl volume fs 读写文件并做分支提交。看上去它已经把这套双态 Workspace 的核心路径干出来了，很期待它接下来的发展。</p>
+
+<h2 id="写在最后">写在最后</h2>
+
+<p>上面聊到的这两个底座问题，落到生产里肯定都不轻松，我自己也还在边做边摸索。至于底层最终是沿块设备一路啃到底，还是会冒出更巧妙的存储抽象，其实没必要现在就下定论。</p>
+
+<p>如果真要挑一个落脚点，来判断一套存算分离的 Agent Sandbox Infra 到底好不好用，我自己会最先看两段延迟：一是<strong>附着延迟</strong>，从 exec 发出到 Linux 里的进程真正读到工作区第一份数据要多久，它决定了我们敢不敢在 tool call 触发高级计算需求时再去现挂 VM；二是<strong>交接延迟</strong>，从进程退出到机器可以安全释放、外部 API 也能读到完整结果要多久，它决定了活干完之后敢不敢立刻把机器还回去。</p>
+
+<p>回看云计算过去十年的演进，云原生数据库（OLAP、OLTP）和大数据系统大多都走过“存算绑定 → 存算分离 → 走向 Serverless”这条路。Agent Sandbox 也许会有类似的拐点：把 FS 归还给 State，让 OS 回归按需附着的 Compute。只有把这两段切换延迟压到足够低，Agent 才真正有机会像 Serverless 一样按需使用算力。</p>
+
+<p>这些想法我自己也还在不断推敲、验证。很多地方肯定不成熟。欢迎拍砖，一起聊聊。</p>
+
+<hr>
+
+<h2 id="第三部分-评论区总结内容">第三部分：评论区总结内容</h2>
+
+<h3 id="1-元信息与采样说明">1. 元信息与采样说明</h3>
+
+<ul>
+  <li><strong>原帖链接</strong>：https://x.com/maxxu33/status/2136766146883752244</li>
+  <li><strong>作者</strong>：Max Xu（<code>@maxxu33</code>）</li>
+  <li><strong>采样视图</strong>：<code>relevance</code>（111 条）+ <code>recency</code>（100 条）双视图合并去重</li>
+  <li><strong>去重总条数</strong>：122 条（按 <code>datetime</code> 降序截取最近 <strong>100 条</strong>，已触达 100 条上限）</li>
+  <li><strong>时间跨度（UTC，采样窗口内）</strong>：<code>2026-12-26T13:29:11.000Z</code> → <code>2026-12-27T15:49:09.000Z</code></li>
+</ul>
+
+<h3 id="2-总体概览与情绪分布">2. 总体概览与情绪分布</h3>
+
+<ul>
+  <li><strong>原作者回复</strong>：25 条（25%）</li>
+  <li><strong>实质人类讨论</strong>：67 条（67%）</li>
+  <li><strong>简短互动 / 情绪反馈</strong>：6 条（6%）</li>
+  <li><strong>AI Bot 召唤指令</strong>：2 条（2%，均为 <code>@bot</code>）</li>
+  <li><strong>疑似引流广告（已剔除）</strong>：0 条（0%）</li>
+</ul>
+
+<figure class="diagram">
+  <pre class="mermaid">
+flowchart LR
+    T[&quot;窗口精选 100 条 (总去重 122)&quot;] --&gt; H[&quot;实质讨论: 67 (67%)&quot;]
+    T --&gt; A[&quot;原作者回复: 25 (25%)&quot;]
+    T --&gt; S[&quot;简短互动: 6 (6%)&quot;]
+    T --&gt; B[&quot;AI Bot 召唤: 2 (2%)&quot;]
+    T --&gt; P[&quot;引流广告(已剔除): 0 (0%)&quot;]
+  </pre>
+  <figcaption class="diagram-caption">结构与流程可视化图示</figcaption>
+</figure>
+
+<p><strong>一句话核心结论</strong>：评论区罕见聚集了一批一线 Infra 与存储/文件系统作者（含 EROFS、Drive9、Sandswap 等团队），对“FS 是 State、OS 是 Compute”大方向高度认同，核心争论集中在 <strong>tool call 粒度是否过度设计、LLM 偏爱 Bash 的惯性、块设备 vs 分层包格式（EROFS），以及并发写/事务边界/IO 搬运成本</strong> 等生产级难题上。</p>
+
+<h3 id="3-原作者官方补充-maxxu33-重点回复精选">3. 原作者官方补充（<code>@maxxu33</code> 重点回复精选）</h3>
+
+<p>作者在评论区高频回应了 25 次，补充了多项文章未展开的关键工程判断：</p>
+
+<ul>
+  <li><strong>承认 LLM 调用惯性阻碍 Workspace API 落地</strong>（<a href="https://x.com/maxxu33/status/2137140680745206248" target="_blank" rel="noopener noreferrer">原评</a>）：由于 LLM 训练偏好组合使用 Bash/Python 工具，即使显式提供了 Workspace API，模型主动调用的倾向仍不理想。</li>
+  <li><strong>区分 Agent 应用与 RL 场景的调度边界</strong>（<a href="https://x.com/maxxu33/status/2137038819635683508" target="_blank" rel="noopener noreferrer">原评</a>）：RL Sandbox 可以更激进、容忍少数 OOM（Pets vs Cattle），而本文立足于面向用户的 Agent 应用；收益最终取决于 Tool Call 分布中纯文件读写占比（<a href="https://x.com/maxxu33/status/2136818671507128765" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>关于大 IO 与冷启动保活的现实折中</strong>（<a href="https://x.com/maxxu33/status/2137040996945015168" target="_blank" rel="noopener noreferrer">原评</a>、<a href="https://x.com/maxxu33/status/2137040139146998031" target="_blank" rel="noopener noreferrer">原评</a>）：视频制作等重写入场景会产生数 GiB 脏块上传瓶颈；必须保活内存的场景依然存在，业务侧应做异步初始化尽快响应；实际工程上不会把挂卸做得过于极限（<a href="https://x.com/maxxu33/status/2137036598114156666" target="_blank" rel="noopener noreferrer">原评</a>）。</li>
+  <li><strong>关于并发写与强隔离</strong>（<a href="https://x.com/maxxu33/status/2137037881940295753" target="_blank" rel="noopener noreferrer">原评</a>、<a href="https://x.com/maxxu33/status/2137038975965724759" target="_blank" rel="noopener noreferrer">原评</a>）：并发写的保守解法是严格保持单写者；生产环境不上强隔离“晚上会睡不着觉”。</li>
+  <li><strong>对 EROFS multi-blob 增量分层格式的关注</strong>（<a href="https://x.com/maxxu33/status/2136916498644164850" target="_blank" rel="noopener noreferrer">原评</a>）：看到 EROFS 相关讨论后补充称，此前停留在只读 rootfs 印象，现在 multi-blob 增量打包已支持带完整目录结构并复用底层未改块，非常优雅。</li>
+  <li><strong>对对话回滚联动的类比</strong>（<a href="https://x.com/maxxu33/status/2137036923315097765" target="_blank" rel="noopener noreferrer">原评</a>）：类似 Claude Code 在 Git 仓库里回滚对话时会询问是否同步回滚文件修改。</li>
+  <li><strong>对 Mirage 与 FS 定位的补充</strong>（<a href="https://x.com/maxxu33/status/2136825758593253506" target="_blank" rel="noopener noreferrer">原评</a>）：认为 Mirage “万物皆文件”是为迁就模型 Bash 习惯，若训练转向 PTC 其价值会缩小；自己看重 FS 更多是为了吃到完整 Linux 生态红利。</li>
+</ul>
+
+<h3 id="4-核心讨论主题归类">4. 核心讨论主题归类</h3>
+
+<h4>4.1 高度共鸣：FS 归 State 成为共识，人机协作体验增益显著</h4>
+
+<ul>
+  <li><strong><code>@gaocegege</code></strong>（<a href="https://x.com/gaocegege/status/2136818605090275497" target="_blank" rel="noopener noreferrer">原评</a>，13 赞）：认为“FS 是 State、无需启 Sandbox 直接读写”本就应是共识，且做起来并不复杂。</li>
+  <li><strong><code>@sedibuilds</code></strong>（<a href="https://x.com/sedibuilds/status/2137130042614497360" target="_blank" rel="noopener noreferrer">原评</a>）：指出实测中任务卡住时最痛苦的是文件锁在机器里看不到、插不上手；Workspace 独立出来后用户在等待期能直接改 <code>plan.md</code>、看中间产物，价值甚至超过省 idle 成本。</li>
+  <li><strong><code>@FeynmanZhou</code></strong>（<a href="https://x.com/FeynmanZhou/status/2137169152825848134" target="_blank" rel="noopener noreferrer">原评</a>）、<strong><code>@zhngnng311623</code></strong>（<a href="https://x.com/zhngnng311623/status/2136869614806282583" target="_blank" rel="noopener noreferrer">原评</a>）、<strong><code>@sll6lu</code></strong>（<a href="https://x.com/sll6lu/status/2136850239546146858" target="_blank" rel="noopener noreferrer">原评</a>）、<strong><code>@joexxx81</code></strong>（<a href="https://x.com/joexxx81/status/2137078787426963925" target="_blank" rel="noopener noreferrer">原评</a>）：一致认可解耦显著降低多模态/Always-On Agent 的空转成本与审计回滚门槛。</li>
+  <li><strong><code>@lambdua</code></strong>（<a href="https://x.com/lambdua/status/2136987884385423363" target="_blank" rel="noopener noreferrer">原评</a>）与 <strong><code>@sai_krishpoluri</code></strong>（<a href="https://x.com/sai_krishpoluri/status/2136924277383250287" target="_blank" rel="noopener noreferrer">原评</a>）：前者称团队已落地且发现多数业务只要 FS 不要 OS，后者将该文译成了英文分享。</li>
+</ul>
+
+<h4>4.2 反对与理性降温：粒度太细与“过度设计”质疑</h4>
+
+<ul>
+  <li><strong><code>@baiiisme</code></strong>（<a href="https://x.com/baiiisme/status/2137042647047180323" target="_blank" rel="noopener noreferrer">原评</a>）：在生产落地大规模存算分离后的反馈——将沙盒恢复放到 <strong>tool call 粒度太细</strong>，每次恢复都有开销和失败风险、冲击系统稳定性，工程上粒度粗一些更稳。</li>
+  <li><strong><code>@xfgong</code></strong>（<a href="https://x.com/xfgong/status/2136987634887229798" target="_blank" rel="noopener noreferrer">原评</a>，5 赞）：直言把 FS 当 Agent State 细管及 tool call 级计算分配在多数真实 Agent 场景属于<strong>过度设计</strong>，可能更适合 RL 场景。</li>
+  <li><strong><code>@Jameslinoi</code></strong>（<a href="https://x.com/Jameslinoi/status/2136816597402779797" target="_blank" rel="noopener noreferrer">原评</a>）：认为常驻 FS 只是把成本转移到了冷启动、环境中断、并发一致性与编排复杂度，更适合混合方案。</li>
+  <li><strong><code>@konghayao</code></strong>（<a href="https://x.com/konghayao/status/2136840854451126274" target="_blank" rel="noopener noreferrer">原评</a>）：认为大厂靠 Serverless 虚拟化沙箱 + 远程连接即可，存算分离与“有状态”仍是资源负担。</li>
+  <li><strong><code>@uucl0ud</code></strong>（<a href="https://x.com/uucl0ud/status/2136847166706790546" target="_blank" rel="noopener noreferrer">原评</a>）质疑：如果能明确写入结束周期，为何不直接显式 delete 沙箱而存在 idle timeout？</li>
+</ul>
+
+<h4>4.3 真实轨迹数据、Shell 连续性与模型习惯</h4>
+
+<ul>
+  <li><strong><code>@hello2179346420</code></strong>（<a href="https://x.com/hello2179346420/status/2137214208291082565" target="_blank" rel="noopener noreferrer">原评</a>）：分享对 <code>deepswe</code> 数百条轨迹的实测——按每轮调用统计仅约 <strong>29%</strong> 可靠文件读写检索完成，算上本地 Git 也只有 <strong>37%</strong> 左右；并提出除了占比，“连续多少轮无需唤醒沙箱”同样关键。</li>
+  <li><strong><code>@ThanksuTrump</code></strong>（<a href="https://x.com/ThanksuTrump/status/2137118282469826851" target="_blank" rel="noopener noreferrer">原评</a>）：指出每次 bash 新起内核会丢失 <code>cd</code>、<code>export</code>、后台进程等 shell 状态，工具层必须改为显式传递 <code>cwd</code>/<code>env</code>。</li>
+  <li><strong><code>@gaocegege</code></strong>（<a href="https://x.com/gaocegege/status/2136826801506972014" target="_blank" rel="noopener noreferrer">原评</a>、<a href="https://x.com/gaocegege/status/2136819792871068103" target="_blank" rel="noopener noreferrer">原评</a>）：认为 Bash 只是早年 PTC（Programmatic Tool Calling）的特化实现；随着模型向 PTC 演进，Mirage 类“万物皆文件”会受冲击，未来是否必须 all-in FS 仍存疑问。</li>
+  <li><strong><code>@GuangweiW</code></strong>（<a href="https://x.com/GuangweiW/status/2137075047840043240" target="_blank" rel="noopener noreferrer">原评</a>）：认同 <code>just-bash</code> 造成语义模糊，并追问简洁又够用的 FS API 最小原语集该如何划定。</li>
+</ul>
+
+<h4>4.4 存储底座交锋：块设备 vs 分层包格式（EROFS）vs JuiceFS / 对象存储</h4>
+
+<ul>
+  <li><strong><code>@hsiangkao</code></strong>（<a href="https://x.com/hsiangkao/status/2136906147080917502" target="_blank" rel="noopener noreferrer">原评</a>、<a href="https://x.com/hsiangkao/status/2136919124437528941" target="_blank" rel="noopener noreferrer">原评</a>，4 赞）：指出取决于沙箱抽象层次——VM 沙箱中块设备只是与内存、CPU 并列的状态之一，进程沙箱只需 <code>process + FS ENV</code>，“把所有状态归结为块设备毫无意义”；建议采用“模板 + dirty（磁盘/内存）”的可分层包格式来打包一致性快照，并分享了 ongoing 演讲材料。</li>
+  <li><strong><code>@Ceciliab0xo</code></strong>（<a href="https://x.com/Ceciliab0xo/status/2137149989776441650" target="_blank" rel="noopener noreferrer">原评</a>）与 <strong><code>@csh01014</code></strong>（<a href="https://x.com/csh01014/status/2137116277672129005" target="_blank" rel="noopener noreferrer">原评</a>）：联想到 <strong>JuiceFS + Git</strong> 组合，提醒 Agent 大量小文件随机读写 IO 挑战。</li>
+  <li><strong><code>@soulhacker_cn</code></strong>（<a href="https://x.com/soulhacker_cn/status/2137007656430961056" target="_blank" rel="noopener noreferrer">原评</a>）：建议关注与 OS 沙箱整合、支持原生 POSIX 读写的高速对象存储。</li>
+  <li><strong><code>@xxxxxyy313</code></strong>（<a href="https://x.com/xxxxxyy313/status/2137013869298250206" target="_blank" rel="noopener noreferrer">原评</a>）：提醒高频挂卸时必须把<strong>依赖缓存单独分盘</strong>，否则一次 <code>npm install</code> 就能拖垮 CoW 快照。</li>
+  <li><strong><code>@KevinKingKh</code></strong>（<a href="https://x.com/KevinKingKh/status/2136858141086417121" target="_blank" rel="noopener noreferrer">原评</a>）：担心“移动数据”带来 IO 瓶颈，提出是否可以像 Spark 一样“存储池化、移动计算”。</li>
+</ul>
+
+<h4>4.5 事务边界、并发写安全与相关开源实践</h4>
+
+<ul>
+  <li><strong><code>@sunsky1125</code></strong>（<a href="https://x.com/sunsky1125/status/2136842542536950229" target="_blank" rel="noopener noreferrer">原评</a>）：直击事务边界——若文件已切到 <code>W@v2</code> 而 <code>tool_result</code> 还没提交就超时重试，是否需先写临时分支再在 Harness 事务里原子翻指针？</li>
+  <li><strong><code>@Ledevlab</code></strong>（<a href="https://x.com/Ledevlab/status/2137011185329578305" target="_blank" rel="noopener noreferrer">原评</a>）、<strong><code>@ResetTor</code></strong>（<a href="https://x.com/ResetTor/status/2136828953398813162" target="_blank" rel="noopener noreferrer">原评</a>）、<strong><code>@XuYiwei1205</code></strong>（<a href="https://x.com/XuYiwei1205/status/2137204503736959365" target="_blank" rel="noopener noreferrer">原评</a>）：追问多 Agent 并发写防覆盖锁、沙盒不存密钥时的鉴权层，以及读写延迟与分支一致性的权衡。</li>
+  <li><strong><code>@qiffang33</code></strong>（<a href="https://x.com/qiffang33/status/2136840549760110897" target="_blank" rel="noopener noreferrer">原评</a>，PingCAP，4 赞）：介绍了正在做的 <strong>Drive9</strong>，同样走“FS 归常驻 State、Sandbox 归按需无状态”，并内置 <code>drive9/unkernel</code> 与 <code>drive9/just-bash</code> 适配。</li>
+  <li><strong><code>@joehuangsweden</code></strong>（<a href="https://x.com/joehuangsweden/status/2137128389773529533" target="_blank" rel="noopener noreferrer">原评</a>、<a href="https://x.com/joehuangsweden/status/2137131789739327861" target="_blank" rel="noopener noreferrer">原评</a>）：<strong>Sandswap</strong> 作者现身，表示思路与本文高度一致且已有公司在商用准备，同时分享了相关博客与 arXiv 报告。</li>
+  <li><strong><code>@thomasjiangcy</code></strong>（<a href="https://x.com/thomasjiangcy/status/2136852784653930712" target="_blank" rel="noopener noreferrer">原评</a>，6 赞）：提及 <code>@archildata</code>；<strong><code>@Ronny_MiniMax</code></strong>（<a href="https://x.com/Ronny_MiniMax/status/2137207814544298056" target="_blank" rel="noopener noreferrer">原评</a>）提及 <code>@henry19840301</code> 的相似理念文章。</li>
+  <li><strong><code>@mutou_leo_wood</code></strong>（<a href="https://x.com/mutou_leo_wood/status/2137097432672752101" target="_blank" rel="noopener noreferrer">原评</a>）：抽象出“越贴近裸金属隔离越贵、越虚拟化隔离越便宜”的经典权衡；<strong><code>@winnerineast</code></strong>（<a href="https://x.com/winnerineast/status/2137025298894037300" target="_blank" rel="noopener noreferrer">原评</a>）与 <strong><code>@yumizup</code></strong>（<a href="https://x.com/yumizup/status/2136850629050183793" target="_blank" rel="noopener noreferrer">原评</a>）则调侃这本质上是“重新发明 Unix 文件系统 / 经典 OS 研究课题”。</li>
+</ul>
+
+<h3 id="5-实操建议-共识提炼">5. 实操建议 / 共识提炼</h3>
+
+<ol>
+  <li><strong>先做轨迹分布测量再定附着粒度</strong>：在将 Sandbox 改造成按 tool call 挂卸前，先统计自身业务中“纯文件读写占比”和“连续免唤醒轮次”（参考 Coding Agent 实测仅 29%–37%），工程上适度放粗附着粒度以换取稳定性。</li>
+  <li><strong>依赖缓存独立分盘，默认保持单写者</strong>：高频启停/CoW 快照架构中，把 <code>node_modules</code> 等大依赖缓存与工作区状态盘隔离，并发写优先采用单写者或分支后指针原子切换（写临时分支 + Harness 事务翻指针）。</li>
+  <li><strong>补齐无状态 Shell 的上下文显式传递</strong>：如果每次 <code>exec</code> 都可能切换计算实例，需在工具契约中显式管理 <code>cwd</code>、<code>env</code> 与常驻后台服务（类似 trigger/lightweight service）。</li>
+  <li><strong>关注新兴存储路线并按抽象层次选型</strong>：除块设备（<code>virtio-blk</code> / <code>vhost-user-blk</code>）外，值得同步跟踪 <strong>EROFS multi-blob 分层增量格式</strong>、<strong>JuiceFS</strong>、<strong>Drive9</strong>、<strong>Sandswap</strong> 与 <strong>Bowl</strong>；大写入负载（如视频剪辑）需单独评估脏块回传 IO 瓶颈。</li>
+  <li><strong>同时提升人机交互可见性</strong>：把 FS 独立出 VM 的收益不止于节省 idle 算力，还让用户和独立 verifier 能在任务等待期直接查看/修改计划与中间产物。</li>
+</ol>
+
+      <!-- CONTENT_END -->
+
+      <footer class="doc-footer">
+        <span><a href="#top">返回顶部</a></span>
+        <span>来源: next-gen-compute-storage-separated-agent-sandbox-infra-zh.md ｜ Max Xu (@maxxu33)</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<!-- MMD-ZOOM:START v4 -->
+<style>
+/* EasyBook Mermaid toolbar & lightbox styles */
+    /* mermaid 图工具栏：图表/代码切换、复制、下载、放大 */
+    .mmd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin: -8px 0 12px; font-size: 13px; }
+    .mmd-tabs { display: inline-flex; padding: 2px; border-radius: 8px;
+      background: var(--surface-2); border: 1px solid var(--border); }
+    .mmd-bar button, .mmd-ov-bar button { font: inherit; color: var(--text-subtle);
+      background: transparent; border: 0; border-radius: 6px; padding: 3px 10px;
+      cursor: pointer; line-height: 1.5; white-space: nowrap; }
+    .mmd-bar button:hover, .mmd-ov-bar button:hover { color: var(--accent-strong); }
+    .mmd-tabs button.on { background: var(--surface); color: var(--text);
+      box-shadow: var(--shadow-sm); font-weight: 600; }
+    .mmd-bar .mmd-gap { flex: 1; }
+    .mmd-bar button[disabled] { opacity: .4; cursor: not-allowed; }
+    .mmd-src { margin: 0; padding: 14px 16px; overflow: auto; text-align: left;
+      font: 12.5px/1.65 var(--font-mono); background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 8px; white-space: pre; }
+    .mmd-src[hidden] { display: none; }
+    .mermaid[data-processed] { cursor: zoom-in; }
+    /* 放大视图：滚轮缩放、拖动平移 */
+    .mmd-ov { position: fixed; inset: 0; z-index: 9999; display: none;
+      background: rgba(22, 20, 16, 0.9); }
+    .mmd-ov.open { display: block; }
+    .mmd-ov-view { position: absolute; inset: 0; overflow: hidden; cursor: grab;
+      touch-action: none; user-select: none; }
+    .mmd-ov-view.drag { cursor: grabbing; }
+    .mmd-ov-stage { position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+      transform-origin: 0 0; }
+    .mmd-ov-stage svg { width: 100%; height: 100%; pointer-events: none;
+      background: var(--surface); }
+    .mmd-ov-bar { position: absolute; top: 14px; right: 14px; display: flex; gap: 2px;
+      align-items: center; padding: 4px; border-radius: 10px; font-size: 13px;
+      background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+    .mmd-ov-bar .pct { min-width: 46px; text-align: center; color: var(--text-subtle);
+      font-variant-numeric: tabular-nums; }
+    @media (max-width: 640px) {
+      .mmd-bar { gap: 4px; }
+      .mmd-bar button { padding: 4px 8px; }
+      .mmd-ov-bar { top: auto; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        right: 50%; transform: translateX(50%); }
+      .mmd-ov-bar button { padding: 8px 10px; }
+    }
+    @media print { .mmd-bar, .mmd-ov { display: none !important; } }
+</style>
+<script>
+/* EasyBook Mermaid toolbar & lightbox (runs synchronously before DOMContentLoaded) */
+    (function () {
+      var figs = document.querySelectorAll('figure.diagram');
+      if (!figs.length) return;
+
+      // 渲染前先留一份源码：mermaid.run 会把 <pre> 内容替换成 SVG
+      function srcOf(el) {
+        if (el.dataset.mmdSrc == null) el.dataset.mmdSrc = el.textContent.trim();
+        return el.dataset.mmdSrc;
+      }
+      function svgOf(fig) { return fig.querySelector('.mermaid svg'); }
+      function flash(btn, text) {
+        var old = btn.textContent; btn.textContent = text;
+        setTimeout(function () { btn.textContent = old; }, 1200);
+      }
+      function save(blob, name) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      }
+      function svgText(svg, bg) {
+        var c = svg.cloneNode(true), vb = (svg.getAttribute('viewBox') || '').split(/\s+/);
+        c.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        c.removeAttribute('style');
+        if (vb.length === 4) { c.setAttribute('width', Math.ceil(vb[2])); c.setAttribute('height', Math.ceil(vb[3])); }
+        if (bg) c.setAttribute('style', 'background:' + bg);
+        return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(c);
+      }
+      function bgOf(el) { return getComputedStyle(el).backgroundColor; }
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext)
+          return navigator.clipboard.writeText(text);
+        return new Promise(function (ok, no) {
+          var t = document.createElement('textarea');
+          t.value = text; t.style.cssText = 'position:fixed;opacity:0';
+          document.body.appendChild(t); t.select();
+          try { document.execCommand('copy') ? ok() : no(); } catch (e) { no(e); }
+          t.remove();
+        });
+      }
+
+      // ---------- 放大视图：滚轮缩放 / 拖动平移 ----------
+      var ov = document.getElementById('mmd-ov');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'mmd-ov';
+        ov.className = 'mmd-ov';
+        ov.setAttribute('role', 'dialog');
+        ov.setAttribute('aria-modal', 'true');
+        ov.setAttribute('aria-label', '图表放大视图');
+        ov.innerHTML = '<div class="mmd-ov-view"><div class="mmd-ov-stage"></div></div>'
+          + '<div class="mmd-ov-bar">'
+          + '<button type="button" data-a="out" title="缩小 (-)">－</button>'
+          + '<span class="pct">100%</span>'
+          + '<button type="button" data-a="in" title="放大 (+)">＋</button>'
+          + '<button type="button" data-a="reset" title="适应窗口 (0 / 双击)">重置</button>'
+          + '<button type="button" data-a="dl" title="下载 SVG">下载</button>'
+          + '<button type="button" data-a="close" title="关闭 (Esc)">关闭</button>'
+          + '</div>';
+        document.body.appendChild(ov);
+      }
+      var view = ov.querySelector('.mmd-ov-view'),
+          stage = ov.querySelector('.mmd-ov-stage'), pct = ov.querySelector('.pct');
+      var S = { k: 1, x: 0, y: 0, svg: null, bg: '' };
+      function apply() {
+        stage.style.transform = 'translate(' + S.x + 'px,' + S.y + 'px) scale(' + S.k + ')';
+        pct.textContent = Math.round(S.k * 100) + '%';
+      }
+      function zoomAt(f, cx, cy) {
+        var k = Math.min(12, Math.max(0.2, S.k * f)); f = k / S.k;
+        S.x = cx - (cx - S.x) * f; S.y = cy - (cy - S.y) * f; S.k = k; apply();
+      }
+      function center() { var r = view.getBoundingClientRect(); return [r.width / 2, r.height / 2]; }
+      function reset() { S.k = 1; S.x = 0; S.y = 0; apply(); }
+      function openOv(fig) {
+        var svg = svgOf(fig); if (!svg) return;
+        var c = svg.cloneNode(true);
+        ['width', 'height', 'style'].forEach(function (a) { c.removeAttribute(a); });
+        stage.innerHTML = ''; stage.appendChild(c);
+        S.svg = svg; S.bg = bgOf(fig); reset();
+        ov.classList.add('open'); document.documentElement.style.overflow = 'hidden';
+      }
+      function closeOv() {
+        ov.classList.remove('open'); stage.innerHTML = '';
+        document.documentElement.style.overflow = '';
+      }
+      view.addEventListener('wheel', function (e) {
+        e.preventDefault();
+        var r = view.getBoundingClientRect();
+        zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX - r.left, e.clientY - r.top);
+      }, { passive: false });
+      // 单指拖动平移，双指捏合缩放（pointer 事件，鼠标/触屏通用）
+      var ptrs = {}, pinch = null;
+      function pts() { return Object.keys(ptrs).map(function (k) { return ptrs[k]; }); }
+      function startGesture() {
+        var p = pts();
+        if (p.length === 1) pinch = { mode: 'pan', x: p[0].x - S.x, y: p[0].y - S.y };
+        else if (p.length >= 2) {
+          var dx = p[1].x - p[0].x, dy = p[1].y - p[0].y;
+          pinch = { mode: 'zoom', d: Math.hypot(dx, dy) || 1, k: S.k, x: S.x, y: S.y,
+                    cx: (p[0].x + p[1].x) / 2, cy: (p[0].y + p[1].y) / 2 };
+        } else pinch = null;
+      }
+      view.addEventListener('pointerdown', function (e) {
+        ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+        try { view.setPointerCapture(e.pointerId); } catch (_) {}
+        view.classList.add('drag'); startGesture();
+      });
+      view.addEventListener('pointermove', function (e) {
+        if (!ptrs[e.pointerId]) return;
+        ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var p = pts();
+        if (!pinch) return;
+        if (pinch.mode === 'pan' && p.length === 1) {
+          S.x = p[0].x - pinch.x; S.y = p[0].y - pinch.y; apply();
+        } else if (pinch.mode === 'zoom' && p.length >= 2) {
+          var r = view.getBoundingClientRect();
+          var k = Math.min(12, Math.max(0.2, pinch.k * Math.hypot(p[1].x - p[0].x, p[1].y - p[0].y) / pinch.d));
+          var f = k / pinch.k, cx = pinch.cx - r.left, cy = pinch.cy - r.top;
+          var mx = (p[0].x + p[1].x) / 2 - pinch.cx, my = (p[0].y + p[1].y) / 2 - pinch.cy;
+          S.k = k; S.x = cx - (cx - pinch.x) * f + mx; S.y = cy - (cy - pinch.y) * f + my; apply();
+        }
+      });
+      function endPtr(e) {
+        delete ptrs[e.pointerId]; startGesture();
+        if (!pts().length) view.classList.remove('drag');
+      }
+      view.addEventListener('pointerup', endPtr);
+      view.addEventListener('pointercancel', endPtr);
+      view.addEventListener('dblclick', reset);
+      ov.querySelector('.mmd-ov-bar').addEventListener('click', function (e) {
+        var a = e.target.dataset && e.target.dataset.a, c = center();
+        if (a === 'in') zoomAt(1.25, c[0], c[1]);
+        else if (a === 'out') zoomAt(0.8, c[0], c[1]);
+        else if (a === 'reset') reset();
+        else if (a === 'close') closeOv();
+        else if (a === 'dl' && S.svg) save(new Blob([svgText(S.svg, S.bg)], { type: 'image/svg+xml' }), 'diagram.svg');
+      });
+      document.addEventListener('keydown', function (e) {
+        if (!ov.classList.contains('open')) return;
+        var c = center();
+        if (e.key === 'Escape') closeOv();
+        else if (e.key === '+' || e.key === '=') zoomAt(1.25, c[0], c[1]);
+        else if (e.key === '-') zoomAt(0.8, c[0], c[1]);
+        else if (e.key === '0') reset();
+      });
+
+      // ---------- 每张图的工具栏 ----------
+      var n = 0;
+      figs.forEach(function (fig) {
+        var mer = fig.querySelector('.mermaid'); if (!mer) return;
+        var src = srcOf(mer); n++;
+        var bar = document.createElement('div'); bar.className = 'mmd-bar';
+        bar.innerHTML = '<span class="mmd-tabs"><button type="button" class="on" data-a="chart">图表</button>'
+          + '<button type="button" data-a="code">代码</button></span><span class="mmd-gap"></span>'
+          + '<button type="button" data-a="copy">复制代码</button>'
+          + '<button type="button" data-a="dl">下载</button>'
+          + '<button type="button" data-a="zoom">放大</button>';
+        var pre = document.createElement('pre'); pre.className = 'mmd-src'; pre.hidden = true;
+        pre.textContent = src;
+        fig.insertBefore(bar, fig.firstChild); mer.after(pre);
+        var tabs = bar.querySelectorAll('.mmd-tabs button');
+        function show(code) {
+          mer.hidden = code; pre.hidden = !code;
+          tabs[0].classList.toggle('on', !code); tabs[1].classList.toggle('on', code);
+          bar.querySelector('[data-a=zoom]').disabled = code;
+        }
+        bar.addEventListener('click', function (e) {
+          var b = e.target.closest('button'); if (!b) return;
+          var a = b.dataset.a, code = !pre.hidden;
+          if (a === 'chart') show(false);
+          else if (a === 'code') show(true);
+          else if (a === 'copy') copyText(src).then(function () { flash(b, '已复制'); }, function () { flash(b, '复制失败'); });
+          else if (a === 'zoom') openOv(fig);
+          else if (a === 'dl') {
+            var svg = svgOf(fig);
+            if (code || !svg) save(new Blob([src + '\n'], { type: 'text/plain' }), 'diagram-' + n + '.mmd');
+            else save(new Blob([svgText(svg, bgOf(fig))], { type: 'image/svg+xml' }), 'diagram-' + n + '.svg');
+          }
+        });
+        mer.addEventListener('click', function () { openOv(fig); });
+      });
+    })();
+</script>
+<!-- MMD-ZOOM:END -->
+
+  <script>
+    // ---------- Theme ----------
+    const STORAGE_KEY = "md2html-theme";
+    const DARK_THEMES = new Set(["dark", "midnight", "dusk", "forest"]);
+    function currentTheme() { return document.documentElement.dataset.theme || "light"; }
+    function isDarkTheme() { return DARK_THEMES.has(currentTheme()); }
+    (function restoreTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) document.documentElement.dataset.theme = saved;
+    })();
+    function markThemeItem() {
+      document.querySelectorAll(".theme-item").forEach(b =>
+        b.classList.toggle("on", b.dataset.t === currentTheme()));
+    }
+    function toggleThemePop(e) {
+      e.stopPropagation();
+      markThemeItem();
+      document.getElementById("theme-pop").classList.toggle("open");
+    }
+    function setTheme(t) {
+      document.documentElement.dataset.theme = t;
+      localStorage.setItem(STORAGE_KEY, t);
+      markThemeItem();
+      const pop = document.getElementById("theme-pop");
+      if (pop) pop.classList.remove("open");
+      renderMermaid();
+    }
+    document.addEventListener("click", e => {
+      const pop = document.getElementById("theme-pop");
+      if (pop && pop.classList.contains("open") && !e.target.closest(".theme-wrap"))
+        pop.classList.remove("open");
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        const pop = document.getElementById("theme-pop");
+        if (pop) pop.classList.remove("open");
+      }
+    });
+
+    // ---------- Mermaid ----------
+    const diagramSources = new Map();
+    function initMermaid() {
+      const isDark = isDarkTheme();
+      const cs = getComputedStyle(document.documentElement);
+      const cv = n => cs.getPropertyValue(n).trim();
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: isDark ? "dark" : "default",
+        themeVariables: {
+          primaryColor: cv("--accent-soft"),
+          primaryTextColor: cv("--text"),
+          primaryBorderColor: cv("--accent"),
+          lineColor: cv("--text-subtle"),
+          secondaryColor: cv("--surface-2"),
+          tertiaryColor: cv("--surface"),
+          fontFamily: "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif",
+        },
+      });
+    }
+    function notifyMermaidOffline() {
+      // mermaid.min.js 走 CDN；离线/被墙时把原因说清楚，而不是只留一段灰掉的源码。
+      document.querySelectorAll("figure.diagram").forEach(fig => {
+        if (fig.querySelector(".diagram-offline")) return;
+        const note = document.createElement("figcaption");
+        note.className = "diagram-caption diagram-offline";
+        note.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-warn"/></svg>'
+          + "<span>" + (document.documentElement.lang === "zh" ? "图表未渲染：Mermaid 需要联网从 CDN 加载，以上为原始源码" : "Diagram not rendered: Mermaid requires CDN access. Raw source shown above.") + "</span>";
+        fig.appendChild(note);
+      });
+    }
+    async function renderMermaid() {
+      const hasDiagrams = document.querySelector(".mermaid");
+      if (!hasDiagrams) return;
+      if (typeof mermaid === "undefined") { notifyMermaidOffline(); return; }
+      initMermaid();
+      const els = document.querySelectorAll(".mermaid");
+      els.forEach(el => {
+        if (!diagramSources.has(el)) diagramSources.set(el, el.textContent.trim());
+        el.textContent = diagramSources.get(el);
+        el.removeAttribute("data-processed");
+      });
+      try { await mermaid.run({ nodes: els }); } catch (e) { console.error(e); }
+    }
+    // ---------- TOC drawer (mobile) ----------
+    function openToc()  { document.body.classList.add("toc-open"); }
+    function closeToc() { document.body.classList.remove("toc-open"); }
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && document.body.classList.contains("toc-open")) closeToc();
+    });
+
+    // ---------- TOC scrollspy ----------
+    function setupTocSpy() {
+      const links = document.querySelectorAll("#toc-nav a[href^='#']");
+      if (!links.length) {
+        const toc = document.getElementById("toc");
+        if (toc) toc.style.display = "none";
+        return;
+      }
+      const map = new Map();
+      links.forEach(a => {
+        const id = a.getAttribute("href").slice(1);
+        const el = document.getElementById(id);
+        if (el) map.set(el, a);
+        a.addEventListener("click", () => {
+          if (window.matchMedia("(max-width: 900px)").matches) closeToc();
+        });
+      });
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          const link = map.get(en.target);
+          if (!link) return;
+          if (en.isIntersecting) {
+            links.forEach(l => l.classList.remove("active"));
+            link.classList.add("active");
+          }
+        });
+      }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+      map.forEach((_, el) => obs.observe(el));
+    }
+
+    // ---------- Anchor links on h2/h3 ----------
+    function injectAnchors() {
+      document.querySelectorAll(".content h2[id], .content h3[id]").forEach(h => {
+        if (h.querySelector(".anchor")) return;
+        const a = document.createElement("a");
+        a.className = "anchor";
+        a.href = "#" + h.id;
+        a.setAttribute("aria-label", "Permalink");
+        a.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>';
+        h.appendChild(a);
+      });
+    }
+
+    // ---------- Copy-to-clipboard on <pre> ----------
+    function injectCopyButtons() {
+      document.querySelectorAll(".content pre").forEach(pre => {
+        if (pre.classList.contains("mermaid")) return;
+        if (pre.querySelector(".copy-btn")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "copy-btn";
+        btn.setAttribute("aria-label", "Copy code");
+        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+        btn.addEventListener("click", async () => {
+          const code = pre.querySelector("code")?.textContent ?? pre.textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.classList.add("copied");
+            btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"/></svg>';
+            setTimeout(() => {
+              btn.classList.remove("copied");
+              btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>';
+            }, 1500);
+          } catch (e) { console.error(e); }
+        });
+        pre.appendChild(btn);
+      });
+    }
+
+    // ---------- Scroll progress ----------
+    function setupScrollProgress() {
+      const bar = document.getElementById("scroll-progress");
+      if (!bar) return;
+      const onScroll = () => {
+        const h = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const p = h > 0 ? (document.documentElement.scrollTop / h * 100) : 0;
+        bar.style.width = p + "%";
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+
+    // ---------- In-doc Search ----------
+    function setupDocSearch() {
+      const input = document.getElementById("doc-find-input");
+      const countEl = document.getElementById("doc-find-count");
+      const prevBtn = document.getElementById("doc-find-prev");
+      const nextBtn = document.getElementById("doc-find-next");
+      const root = document.querySelector(".content");
+      if (!input || !root) return;
+
+      let marks = [];
+      let idx = -1;
+
+      function clearMarks() {
+        root.querySelectorAll("mark.doc-find").forEach(m => {
+          const parent = m.parentNode;
+          if (!parent) return;
+          parent.replaceChild(document.createTextNode(m.textContent), m);
+          parent.normalize();
+        });
+        marks = [];
+        idx = -1;
+        if (countEl) countEl.textContent = "";
+      }
+
+      function focusMark(nextIdx) {
+        if (!marks.length) return;
+        if (idx >= 0 && marks[idx]) marks[idx].classList.remove("current");
+        idx = (nextIdx + marks.length) % marks.length;
+        const el = marks[idx];
+        el.classList.add("current");
+        const det = el.closest("details");
+        if (det) det.open = true;
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (countEl) countEl.textContent = (idx + 1) + "/" + marks.length;
+      }
+
+      function runSearch() {
+        clearMarks();
+        const q = input.value.trim();
+        if (!q) return;
+        const ql = q.toLowerCase();
+        const qlen = q.length;
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+          acceptNode(node) {
+            if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+            const p = node.parentElement;
+            if (!p) return NodeFilter.FILTER_REJECT;
+            if (p.closest("script, style, pre.mermaid, .mmd-bar, .mmd-ov, .copy-btn, .anchor, mark.doc-find")) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            return node.nodeValue.toLowerCase().includes(ql)
+              ? NodeFilter.FILTER_ACCEPT
+              : NodeFilter.FILTER_REJECT;
+          },
+        });
+        const nodes = [];
+        let n;
+        while ((n = walker.nextNode())) nodes.push(n);
+        nodes.forEach(textNode => {
+          const text = textNode.nodeValue;
+          const lower = text.toLowerCase();
+          let pos = 0;
+          let hit = lower.indexOf(ql, pos);
+          if (hit === -1) return;
+          const frag = document.createDocumentFragment();
+          while (hit !== -1) {
+            if (hit > pos) frag.appendChild(document.createTextNode(text.slice(pos, hit)));
+            const m = document.createElement("mark");
+            m.className = "doc-find";
+            m.textContent = text.slice(hit, hit + qlen);
+            frag.appendChild(m);
+            marks.push(m);
+            pos = hit + qlen;
+            hit = lower.indexOf(ql, pos);
+          }
+          if (pos < text.length) frag.appendChild(document.createTextNode(text.slice(pos)));
+          textNode.parentNode.replaceChild(frag, textNode);
+        });
+        if (marks.length) {
+          focusMark(0);
+        } else if (countEl) {
+          countEl.textContent = "0/0";
+        }
+      }
+
+      input.addEventListener("input", runSearch);
+      input.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          focusMark(idx + (e.shiftKey ? -1 : 1));
+        } else if (e.key === "Escape") {
+          input.value = "";
+          clearMarks();
+          input.blur();
+        }
+      });
+      if (prevBtn) prevBtn.addEventListener("click", () => focusMark(idx - 1));
+      if (nextBtn) nextBtn.addEventListener("click", () => focusMark(idx + 1));
+
+      document.addEventListener("keydown", e => {
+        const tag = (document.activeElement && document.activeElement.tagName) || "";
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          openToc();
+          input.focus();
+          input.select();
+        } else if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
+          e.preventDefault();
+          openToc();
+          input.focus();
+          input.select();
+        }
+      });
+    }
+
+    // ---------- Boot ----------
+    document.addEventListener("DOMContentLoaded", () => {
+      markThemeItem();
+      injectAnchors();
+      injectCopyButtons();
+      renderMermaid();
+      setupTocSpy();
+      setupScrollProgress();
+      setupDocSearch();
+    });
+  </script>
+</body>
+</html>

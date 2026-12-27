@@ -4,9 +4,9 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（173 篇）
+## 已收录文章（174 篇）
 
-### 2026 年 12 月（142 篇）
+### 2026 年 12 月（143 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
@@ -70,6 +70,7 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 | 2026-12-20 | [译] 如何逃离老鼠赛跑：90 天破除收入天花板的完整地图 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/escape-rat-race-90-day-income-ceiling-map-zh/escape-rat-race-90-day-income-ceiling-map-zh-zh.html) |
 | 2026-12-20 | 2027 年，普通人怎么靠 AI 赚到第一桶 10,000 美元？【译】 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/how-to-make-first-10000-with-ai-in-2027/how-to-make-first-10000-with-ai-in-2027-zh.html) |
 | 2026-12-20 | Mirage AgentVFS 解读（一）：从 MCP 上下文瓶颈到「一切皆文件」交互范式 | ssldy (@xiangnong111) | [打开 HTML](./2026/12/mirage-agentvfs-part1-everything-is-a-file/mirage-agentvfs-part1-everything-is-a-file-zh.html) |
+| 2026-12-20 | 我视野里的下一代存算分离 Agent Sandbox Infra | Max Xu (@maxxu33) | [打开 HTML](./2026/12/next-gen-compute-storage-separated-agent-sandbox-infra/next-gen-compute-storage-separated-agent-sandbox-infra-zh.html) |
 | 2026-12-20 | 火的不对称性与网络安全的新物理学 | Satya Nadella（@satyanadella） | [打开 HTML](./2026/12/the-asymmetry-of-fire-and-new-physics-of-cyber/the-asymmetry-of-fire-and-new-physics-of-cyber-zh.html) |
 | 2026-12-20 | 每个团队都将需要的编程智能体脚手架 | Zach Lloyd (@zachlloydtweets) | [打开 HTML](./2026/12/the-coding-agent-scaffold-every-team-will-need/the-coding-agent-scaffold-every-team-will-need-zh.html) |
 | 2026-12-19 | 我用 AI 给 4 岁娃造了一座会说英语的小镇 | 用AI带娃的老爸 (@FuErnest85572) | [打开 HTML](./2026/12/ai-english-town-for-4yo-kid/ai-english-town-for-4yo-kid-zh.html) |
