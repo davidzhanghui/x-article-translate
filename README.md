@@ -4,12 +4,13 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（163 篇）
+## 已收录文章（164 篇）
 
-### 2026 年 12 月（132 篇）
+### 2026 年 12 月（133 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-26 | 如何打造属于你自己的大学：20 门如同开启现实生活作弊码的冷门学科 | Pascio（@IAmPascio） | [打开 HTML](./2026/12/how-to-build-your-own-university/how-to-build-your-own-university-zh.html) |
 | 2026-12-26 | [译] 上班带娃1年干出50万美元：一人公司的3条血泪教训 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/solo-business-500k-with-job-and-kids-zh/solo-business-500k-with-job-and-kids-zh-zh.html) |
 | 2026-12-26 | [译] 别再卖软件了：新App涨4.45倍，均收跌28% | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/stop-selling-software-app-revenue-drop-zh/stop-selling-software-app-revenue-drop-zh-zh.html) |
 | 2026-12-25 | 从零看懂 Claude 记忆：为什么需要“做梦”？ | 纳米AI (@antiAIvo) | [打开 HTML](./2026/12/claude-memory-from-scratch-why-dreaming/claude-memory-from-scratch-why-dreaming-zh.html) |
