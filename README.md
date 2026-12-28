@@ -4,17 +4,22 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（177 篇）
+## 已收录文章（182 篇）
 
-### 2026 年 12 月（145 篇）
+### 2026 年 12 月（150 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-28 | [译] 用AI从0赚100万美元：38家小公司和7个冷门金矿 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/zero-to-1m-with-ai-38-businesses-7-niches-zh/zero-to-1m-with-ai-38-businesses-7-niches-zh-zh.html) |
 | 2026-12-27 | [译] 2027用AI赚钱的10条野路子：不到50美元起步 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/10-ai-side-hustles-2027-under-50-dollars/10-ai-side-hustles-2027-under-50-dollars-zh.html) |
 | 2026-12-27 | 属于生者的黄金时代 | Satya Nadella（@satyanadella） | [打开 HTML](./2026/12/a-golden-age-for-the-living/a-golden-age-for-the-living-zh.html) |
+| 2026-12-27 | [译] 我有 ADHD，每天全天候用 AI 干活：防脑炸的 6 条保命铁律 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/adhd-working-with-ai-6-rules-zh/adhd-working-with-ai-6-rules-zh-zh.html) |
 | 2026-12-27 | Agentic 设计流程剖析 | Kamil Bachanek（@k_bachanek） | [打开 HTML](./2026/12/anatomy-of-agentic-design-process/anatomy-of-agentic-design-process-zh.html) |
 | 2026-12-27 | 一个时代的终结：写给传统软件的年终悼词 | 爱比特 (@ez4yzs) | [打开 HTML](./2026/12/end-of-an-era-eulogy-for-traditional-software/end-of-an-era-eulogy-for-traditional-software-zh.html) |
 | 2026-12-27 | 从亿万富翁到“破产”边缘 | Andrew Wilkinson（@awilkinson） | [打开 HTML](./2026/12/from-billionaire-to-broke/from-billionaire-to-broke-zh.html) |
+| 2026-12-27 | [译] 34岁退休后我悟透了：变富不是靠运气，是技能问题 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/getting-wealthy-is-a-skill-issue-zh/getting-wealthy-is-a-skill-issue-zh-zh.html) |
+| 2026-12-27 | 元认知：拉爆学习、决策与成长差距的唯一底层能力【译】 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/metacognition-learning-decision-growth-zh/metacognition-learning-decision-growth-zh-zh.html) |
+| 2026-12-27 | 古腾堡括号正在闭合：全民读写时代黄昏里的警示与不对称优势 | JA Westenberg（@jawestenberg） | [打开 HTML](./2026/12/the-gutenberg-parenthesis-is-closing/the-gutenberg-parenthesis-is-closing-zh.html) |
 | 2026-12-27 | [译] 解除 Opus 5.6 阉割感：10 套提示词 + Top 1% 满血配置 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/unlock-opus-5-6-10-prompts-top-1-percent-setup/unlock-opus-5-6-10-prompts-top-1-percent-setup-zh.html) |
 | 2026-12-26 | 让 AI 真正做出你想要界面的 50 个设计术语 | Isaac（@isaacdsign） | [打开 HTML](./2026/12/50-design-words-that-make-ai-build-what-you-actually-want/50-design-words-that-make-ai-build-what-you-actually-want-zh.html) |
 | 2026-12-26 | 为什么说 AI 时代最好的教育产品，是家长亲手给娃做的？结合 3 大教育学理论，拆解普通家长的 5 步通用法 | 用AI带娃的老爸 (@FuErnest85572) | [打开 HTML](./2026/12/ai-era-parent-made-education-product/ai-era-parent-made-education-product-zh.html) |
