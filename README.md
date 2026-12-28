@@ -4,12 +4,14 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（182 篇）
+## 已收录文章（184 篇）
 
-### 2026 年 12 月（150 篇）
+### 2026 年 12 月（152 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-28 | 2027年的AI影视创作，我看到了三种不同的未来。 | 数字生命卡兹克 (@Khazix0918) | [打开 HTML](./2026/12/ai-filmmaking-2027-three-futures-khazix/ai-filmmaking-2027-three-futures-khazix-zh.html) |
+| 2026-12-28 | [译] 让 Claude Code 干重活的 12 条心法 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/claude-code-bigger-work-12-lessons-zh/claude-code-bigger-work-12-lessons-zh-zh.html) |
 | 2026-12-28 | [译] 用AI从0赚100万美元：38家小公司和7个冷门金矿 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/zero-to-1m-with-ai-38-businesses-7-niches-zh/zero-to-1m-with-ai-38-businesses-7-niches-zh-zh.html) |
 | 2026-12-27 | [译] 2027用AI赚钱的10条野路子：不到50美元起步 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/10-ai-side-hustles-2027-under-50-dollars/10-ai-side-hustles-2027-under-50-dollars-zh.html) |
 | 2026-12-27 | 属于生者的黄金时代 | Satya Nadella（@satyanadella） | [打开 HTML](./2026/12/a-golden-age-for-the-living/a-golden-age-for-the-living-zh.html) |
