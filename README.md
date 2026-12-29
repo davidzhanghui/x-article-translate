@@ -4,17 +4,20 @@ X / Twitter 深度长文采集、高清原图本地化、评论区洞察与三�
 
 直接打开根目录 [`index.html`](./index.html) 即可在浏览器中离线浏览全部译文（支持明暗主题、目录导航、按年月筛选、Mermaid 图表与关键词搜索）。
 
-## 已收录文章（189 篇）
+## 已收录文章（192 篇）
 
-### 2026 年 12 月（157 篇）
+### 2026 年 12 月（160 篇）
 
 | 发布日期 | 中文标题 | 作者 | 网页阅读 |
 | :--- | :--- | :--- | :--- |
+| 2026-12-29 | 毫无保留地分享一下，我们折腾了一整年的AI+短视频的全套工作流。 | 数字生命卡兹克 (@Khazix0918) | [打开 HTML](./2026/12/ai-short-video-full-workflow-year-review-khazix/ai-short-video-full-workflow-year-review-khazix-zh.html) |
+| 2026-12-29 | [译] 劫持注意力的爆款钩子大师课：15套模板+5大视觉狠招 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/attention-hijacking-viral-hooks-masterclass/attention-hijacking-viral-hooks-masterclass-zh.html) |
 | 2026-12-28 | 2027年的AI影视创作，我看到了三种不同的未来。 | 数字生命卡兹克 (@Khazix0918) | [打开 HTML](./2026/12/ai-filmmaking-2027-three-futures-khazix/ai-filmmaking-2027-three-futures-khazix-zh.html) |
 | 2026-12-28 | [译] Astra 6.3 就是 SEO 的 AGI：白嫖 1800+ 外链的 10 套 Prompt | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/astra-6-3-seo-agi-1800-backlinks-10-prompts/astra-6-3-seo-agi-1800-backlinks-10-prompts-zh.html) |
 | 2026-12-28 | [译] 让 Claude Code 干重活的 12 条心法 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/claude-code-bigger-work-12-lessons-zh/claude-code-bigger-work-12-lessons-zh-zh.html) |
 | 2026-12-28 | Gemini + Notebook 搭全自动知识库：汇报、PPT、论文一键搞定（附指令） | edisonZ (@ai_edisonZ) | [打开 HTML](./2026/12/gemini-notebook-auto-knowledge-base/gemini-notebook-auto-knowledge-base-zh.html) |
 | 2026-12-28 | 【译】2027用AI赚钱的10条路：100美元起，14天见钱 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/make-money-with-ai-2027-10-paths-100-dollars/make-money-with-ai-2027-10-paths-100-dollars-zh.html) |
+| 2026-12-28 | 人类可读代码即将消亡 | Zach Lloyd（@zachlloydtweets） | [打开 HTML](./2026/12/the-impending-death-of-human-readable-code/the-impending-death-of-human-readable-code-zh.html) |
 | 2026-12-28 | 【译】每天2小时做IP：78天涨粉1.7万、月入1.5万刀 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/two-hours-a-day-ip-78-days-17k-followers/two-hours-a-day-ip-78-days-17k-followers-zh.html) |
 | 2026-12-28 | 你迟早会用 AI（哪怕嘴上撒谎说不用） | JA Westenberg（@jawestenberg） | [打开 HTML](./2026/12/you-are-going-to-use-ai-even-if-you-lie-about-it/you-are-going-to-use-ai-even-if-you-lie-about-it-zh.html) |
 | 2026-12-28 | [译] 用AI从0赚100万美元：38家小公司和7个冷门金矿 | 蛋黄堡 (@Hamburgerai) | [打开 HTML](./2026/12/zero-to-1m-with-ai-38-businesses-7-niches-zh/zero-to-1m-with-ai-38-businesses-7-niches-zh-zh.html) |
